@@ -1,5 +1,7 @@
 """Tests for runtime ownership helpers."""
 
+import os
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -71,6 +73,54 @@ class TestChownToRuntime(unittest.TestCase):
     @patch("frigate.util.ownership.get_runtime_ids", return_value=(1500, 1500))
     def test_swallows_oserror(self, *_):
         ownership.chown_to_runtime("/config/test")  # must not raise
+
+
+class TestFindUnwritableDatabasePath(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.db_dir = os.path.join(tmp.name, "db")
+        os.mkdir(self.db_dir)
+        # restore access so cleanup can remove the tree
+        self.addCleanup(os.chmod, self.db_dir, 0o755)
+        self.db_path = os.path.join(self.db_dir, "frigate.db")
+        self.db_files = (
+            self.db_path,
+            f"{self.db_path}-wal",
+            f"{self.db_path}-shm",
+            os.path.join(self.db_dir, "backup.db"),
+        )
+
+    def test_writable_directory_without_database(self):
+        assert ownership.find_unwritable_database_path(self.db_files) is None
+
+    def test_writable_directory_and_database(self):
+        open(self.db_path, "w").close()
+        assert ownership.find_unwritable_database_path(self.db_files) is None
+
+    def test_missing_directory(self):
+        missing_dir = os.path.join(self.db_dir, "missing")
+        db_files = (os.path.join(missing_dir, "frigate.db"),)
+        assert ownership.find_unwritable_database_path(db_files) == missing_dir
+
+    @unittest.skipIf(os.geteuid() == 0, "root bypasses permission checks")
+    def test_unwritable_directory(self):
+        os.chmod(self.db_dir, 0o555)
+        assert ownership.find_unwritable_database_path(self.db_files) == self.db_dir
+
+    @unittest.skipIf(os.geteuid() == 0, "root bypasses permission checks")
+    def test_unwritable_database(self):
+        open(self.db_path, "w").close()
+        os.chmod(self.db_path, 0o444)
+        assert ownership.find_unwritable_database_path(self.db_files) == self.db_path
+
+    @unittest.skipIf(os.geteuid() == 0, "root bypasses permission checks")
+    def test_unwritable_backup(self):
+        backup = self.db_files[3]
+        open(self.db_path, "w").close()
+        open(backup, "w").close()
+        os.chmod(backup, 0o444)
+        assert ownership.find_unwritable_database_path(self.db_files) == backup
 
 
 if __name__ == "__main__":

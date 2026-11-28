@@ -4,6 +4,7 @@ import multiprocessing as mp
 import os
 import secrets
 import shutil
+import sys
 from collections.abc import Callable
 from multiprocessing import Queue
 from multiprocessing.managers import DictProxy, SyncManager
@@ -91,7 +92,7 @@ from frigate.timeline import TimelineProcessor
 from frigate.track.object_processing import TrackedObjectProcessor
 from frigate.util.builtin import empty_and_close_queue
 from frigate.util.image import UntrackedSharedMemory
-from frigate.util.ownership import chown_to_runtime
+from frigate.util.ownership import chown_to_runtime, find_unwritable_database_path
 from frigate.util.process import FrigateProcess
 from frigate.util.runtime_deps import RuntimeDependencyError
 from frigate.util.services import set_file_limit
@@ -197,8 +198,32 @@ class FrigateApp:
             except PermissionError:
                 logger.error("Unable to write to /config to save DB state")
 
+        def exit_if_unwritable(paths: tuple[str, ...]) -> None:
+            unwritable = find_unwritable_database_path(paths)
+
+            if unwritable is None:
+                return
+
+            logger.error(
+                "Frigate is running as uid %s, gid %s and can't write to %s. Make "
+                "sure it exists and is owned by that user, see "
+                "https://docs.frigate.video/configuration/non_root#custom-database-location",
+                os.getuid(),
+                os.getgid(),
+                unwritable,
+            )
+            sys.exit(1)
+
+        db_path = self.config.database.path
+        backup_path = db_path.replace("frigate.db", "backup.db")
+        db_files = (db_path, f"{db_path}-wal", f"{db_path}-shm", backup_path)
+
+        # the ownership sweep covers /config and /media/frigate only, so a
+        # database kept elsewhere can still be owned by root after upgrading
+        exit_if_unwritable(db_files[:3])
+
         # Migrate DB schema
-        migrate_db = SqliteDatabase(self.config.database.path)
+        migrate_db = SqliteDatabase(db_path)
 
         # Run migrations
         del logging.getLogger("peewee_migrate").handlers[:]
@@ -206,10 +231,8 @@ class FrigateApp:
 
         if len(router.diff) > 0:
             logger.info("Making backup of DB before migrations...")
-            shutil.copyfile(
-                self.config.database.path,
-                self.config.database.path.replace("frigate.db", "backup.db"),
-            )
+            exit_if_unwritable((backup_path,))
+            shutil.copyfile(db_path, backup_path)
 
         router.run()
 
@@ -235,12 +258,7 @@ class FrigateApp:
 
         # a root frigate service creates these as root; wal and shm recreated
         # later in the run are realigned by the per-boot /config sweep
-        for db_file in (
-            self.config.database.path,
-            f"{self.config.database.path}-wal",
-            f"{self.config.database.path}-shm",
-            self.config.database.path.replace("frigate.db", "backup.db"),
-        ):
+        for db_file in db_files:
             if os.path.exists(db_file):
                 chown_to_runtime(db_file)
 
