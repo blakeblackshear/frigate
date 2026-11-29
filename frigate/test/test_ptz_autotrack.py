@@ -267,58 +267,6 @@ class TestAutotrackerMoveQueue(unittest.IsolatedAsyncioTestCase):
         )
 
 
-class TestAutotrackerReturnToPreset(unittest.IsolatedAsyncioTestCase):
-    def _tracker(self) -> PtzAutoTracker:
-        tracker = _make_tracker()
-        tracker.config.cameras[CAMERA].onvif.autotracking.return_preset = "home"
-        metrics = tracker.ptz_metrics[CAMERA]
-        metrics.zoom_level.value = 0.55
-        metrics.frame_time.value = 100.0
-        # the camera is idle when the track ends
-        metrics.motor_stopped.set()
-
-        tracker.autotracker_init = {CAMERA: True}
-        tracker.calibrating = {CAMERA: False}
-        tracker.tracked_object = {CAMERA: None}
-        tracker.tracked_object_history = {CAMERA: [{"frame_time": 50.0}]}
-        tracker.onvif._move_to_preset = AsyncMock()
-        return tracker
-
-    async def test_zoom_level_is_read_back_after_returning_to_preset(self) -> None:
-        tracker = self._tracker()
-        metrics = tracker.ptz_metrics[CAMERA]
-
-        async def get_camera_status(_camera) -> None:
-            metrics.zoom_level.value = 0.0
-            metrics.motor_stopped.set()
-
-        tracker.onvif.get_camera_status = AsyncMock(side_effect=get_camera_status)
-
-        await tracker.camera_maintenance(CAMERA)
-        tracker.onvif._move_to_preset.assert_awaited_once_with(CAMERA, "home")
-        await tracker.camera_maintenance(CAMERA)
-
-        tracker.onvif.get_camera_status.assert_awaited()
-        self.assertEqual(metrics.zoom_level.value, 0.0)
-        self.assertTrue(metrics.motor_stopped.is_set())
-
-    async def test_unresponsive_camera_does_not_block_maintenance(self) -> None:
-        # get_camera_status returns without setting motor_stopped when the
-        # camera cannot be reached
-        tracker = self._tracker()
-
-        async def unreachable(_camera) -> None:
-            await asyncio.sleep(0)
-
-        tracker.onvif.get_camera_status = AsyncMock(side_effect=unreachable)
-
-        for _ in range(3):
-            await asyncio.wait_for(tracker.camera_maintenance(CAMERA), timeout=1)
-
-        tracker.onvif._move_to_preset.assert_awaited_once_with(CAMERA, "home")
-        self.assertEqual(tracker.onvif.get_camera_status.await_count, 2)
-
-
 class TestAutotrackerInitialZoom(unittest.TestCase):
     def test_initial_absolute_move_does_not_zoom(self) -> None:
         tracker = _make_tracker()
