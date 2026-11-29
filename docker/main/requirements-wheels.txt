@@ -58,7 +58,7 @@ pyclipper == 1.4.*
 shapely == 2.2.*
 rapidfuzz==3.14.*
 # HailoRT
-argcomplete==3.7.*
+argcomplete==3.8.*
 contextlib2==21.6.*
 future==1.0.*
 netaddr==1.3.*
