@@ -319,6 +319,22 @@ class TestAutotrackerReturnToPreset(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(tracker.onvif.get_camera_status.await_count, 2)
 
 
+class TestAutotrackerInitialZoom(unittest.TestCase):
+    def test_initial_absolute_move_does_not_zoom(self) -> None:
+        tracker = _make_tracker()
+        tracker.config.cameras[
+            CAMERA
+        ].onvif.autotracking.zooming = ZoomingModeEnum.absolute
+        # stale level from the previous track, not yet read back from the preset
+        tracker.ptz_metrics[CAMERA].zoom_level.value = 0.55
+        tracker.tracked_object_metrics = {CAMERA: {}}
+        box = (900, 400, 1000, 600)
+        obj = MagicMock()
+        obj.obj_data = {"box": box}
+
+        self.assertEqual(tracker._get_zoom_amount(CAMERA, obj, box, 0), 0)
+
+
 class TestMaxTargetBox(unittest.TestCase):
     def test_follows_zoom_factor(self) -> None:
         self.assertAlmostEqual(calculate_max_target_box(0.5), 0.6**2)
