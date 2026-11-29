@@ -1422,6 +1422,7 @@ class PtzAutoTracker(threading.Thread):
             )
 
             # update stored zoom level from preset
+            self.ptz_metrics[camera].motor_stopped.clear()
             await self._wait_until_stopped(camera)
 
             self.dispatcher.publish(

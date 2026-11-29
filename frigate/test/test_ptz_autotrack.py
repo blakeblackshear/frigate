@@ -267,6 +267,37 @@ class TestAutotrackerMoveQueue(unittest.IsolatedAsyncioTestCase):
         )
 
 
+class TestAutotrackerReturnToPreset(unittest.IsolatedAsyncioTestCase):
+    async def test_zoom_level_is_read_back_after_returning_to_preset(self) -> None:
+        # the camera reports idle before the preset move, so motor_stopped is still
+        # set when it returns; the zoom level of the last track must not be kept
+        tracker = _make_tracker()
+        tracker.config.cameras[CAMERA].onvif.autotracking.return_preset = "home"
+        metrics = tracker.ptz_metrics[CAMERA]
+        metrics.zoom_level.value = 0.55
+        metrics.frame_time.value = 100.0
+        metrics.motor_stopped.set()
+
+        tracker.autotracker_init = {CAMERA: True}
+        tracker.calibrating = {CAMERA: False}
+        tracker.tracked_object = {CAMERA: None}
+        tracker.tracked_object_history = {CAMERA: [{"frame_time": 50.0}]}
+
+        async def get_camera_status(_camera) -> None:
+            metrics.zoom_level.value = 0.0
+            metrics.motor_stopped.set()
+
+        tracker.onvif._move_to_preset = AsyncMock()
+        tracker.onvif.get_camera_status = AsyncMock(side_effect=get_camera_status)
+
+        await tracker.camera_maintenance(CAMERA)
+
+        tracker.onvif._move_to_preset.assert_awaited_once_with(CAMERA, "home")
+        tracker.onvif.get_camera_status.assert_awaited()
+        self.assertEqual(metrics.zoom_level.value, 0.0)
+        self.assertTrue(metrics.motor_stopped.is_set())
+
+
 class TestMaxTargetBox(unittest.TestCase):
     def test_follows_zoom_factor(self) -> None:
         self.assertAlmostEqual(calculate_max_target_box(0.5), 0.6**2)
