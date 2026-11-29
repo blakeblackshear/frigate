@@ -45,7 +45,7 @@ scipy == 1.17.*
 openvino == 2026.4.*
 onnxruntime == 1.32.*
 # Embeddings
-transformers == 5.22.*
+transformers == 5.24.*
 # Generative AI
 google-genai == 3.6.*
 ollama == 0.6.*
