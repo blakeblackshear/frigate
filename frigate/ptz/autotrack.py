@@ -1421,9 +1421,10 @@ class PtzAutoTracker(threading.Thread):
                 autotracker_config.return_preset.lower(),
             )
 
-            # update stored zoom level from preset
+            # the camera was idle, so mark it as moving: the status check at the
+            # top of maintenance then updates the stored zoom level from preset
+            # without blocking the other cameras if this one stops responding
             self.ptz_metrics[camera].motor_stopped.clear()
-            await self._wait_until_stopped(camera)
 
             self.dispatcher.publish(
                 f"{camera}/ptz_autotracker/active", "OFF", retain=False
