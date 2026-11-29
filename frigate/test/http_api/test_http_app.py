@@ -280,6 +280,7 @@ class TestHttpApp(BaseTestHttp):
             assert camera["ffmpeg"]["inputs"][0]["input_args"] == auth_header
             assert camera["ffmpeg"]["input_args"] == auth_header
             assert camera["ffmpeg_cmds"]
+            assert camera["detect_resolution_source"] == "config"
             assert config["go2rtc"]["streams"]["front_door"][0] == secret_path
             assert "webtorrent" in config["go2rtc"]
 

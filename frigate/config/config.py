@@ -1213,6 +1213,11 @@ class FrigateConfig(FrigateBaseModel):
                         if stream_info.get("height")
                         else DEFAULT_DETECT_DIMENSIONS["height"]
                     )
+                    camera_config._detect_resolution_source = (
+                        "probed"
+                        if stream_info.get("width") and stream_info.get("height")
+                        else "default"
+                    )
 
             # Warn if detect fps > 10
             if camera_config.detect.fps > 10 and camera_config.type != "lpr":

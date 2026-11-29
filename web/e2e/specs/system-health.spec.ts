@@ -1072,6 +1072,76 @@ test.describe("System — Health notices sources @medium", () => {
     ).toHaveCount(0);
   });
 
+  test("a camera on the fallback detect resolution is flagged", async ({
+    frigateApp,
+  }) => {
+    await frigateApp.installDefaults({
+      config: { cameras: { garage: { detect_resolution_source: "default" } } },
+      stats: QUIET_STATS,
+    });
+    await frigateApp.goto("/system#health");
+
+    const row = frigateApp.page.getByTestId(
+      "health-problem-config:detect:detect-resolution-not-probed:camera.garage",
+    );
+    await expect(row).toBeVisible({ timeout: 15_000 });
+    await expect(row).toHaveAttribute("data-severity", "warning");
+    await expect(
+      frigateApp.page.getByTestId(
+        "health-problem-config:detect:detect-resolution-not-probed:camera.front_door",
+      ),
+    ).toHaveCount(0);
+  });
+
+  test("an unprobeable resolution is only flagged when Frigate must probe it", async ({
+    frigateApp,
+  }) => {
+    const noSize = [
+      {
+        return_code: 0,
+        stderr: "",
+        stdout: {
+          streams: [
+            { codec_type: "video", codec_name: "h264" },
+            { codec_type: "audio", codec_name: "aac" },
+          ],
+        },
+      },
+    ];
+    await frigateApp.installDefaults({
+      config: {
+        cameras: {
+          backyard: { detect_resolution_source: "probed" },
+          front_door: { detect_resolution_source: "default" },
+        },
+      },
+      ffprobe: { backyard: noSize, front_door: noSize, garage: noSize },
+      stats: QUIET_STATS,
+    });
+    await frigateApp.goto("/system#health");
+
+    await frigateApp.page
+      .getByRole("button", { name: "Run stream checks" })
+      .click();
+
+    await expect(
+      frigateApp.page.getByTestId(
+        "health-problem-stream:backyard:0:resolution-unknown",
+      ),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      frigateApp.page.getByTestId(
+        "health-problem-stream:garage:0:resolution-unknown",
+      ),
+    ).toHaveCount(0);
+    // the startup probe's own row already covers this camera
+    await expect(
+      frigateApp.page.getByTestId(
+        "health-problem-stream:front_door:0:resolution-unknown",
+      ),
+    ).toHaveCount(0);
+  });
+
   test("wizard-only Reolink advice stays off the tab", async ({
     frigateApp,
   }) => {

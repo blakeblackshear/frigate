@@ -672,9 +672,14 @@ export function buildClonedCameraPayloads({
         formData: sourceSectionValue as ConfigSectionData,
       },
     );
+    // a fallback detect size would become an explicit value on the target
+    const fallbackDetect =
+      section === "detect" && sourceCfg.detect_resolution_source === "default"
+        ? ["width", "height"]
+        : [];
     let pendingSectionValue: unknown = sanitizeSectionData(
       cloneDeep(sourceSectionValue) as ConfigSectionData,
-      resolvedHiddenFields,
+      [...resolvedHiddenFields, ...fallbackDetect],
     );
 
     if (FILTER_SECTION_DEFS[section]) {

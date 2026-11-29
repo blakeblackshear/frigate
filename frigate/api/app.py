@@ -336,6 +336,8 @@ def config(request: Request):
         for cmd in camera_dict["ffmpeg_cmds"]:
             cmd["cmd"] = clean_camera_user_pass(" ".join(cmd["cmd"]))
 
+        camera_dict["detect_resolution_source"] = camera.detect_resolution_source
+
         # masking misses vendor-specific credentials in paths and args, and the
         # non-admin UI never reads them
         if not is_admin:
