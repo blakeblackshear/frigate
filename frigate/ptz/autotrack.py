@@ -1191,9 +1191,10 @@ class PtzAutoTracker(threading.Thread):
 
         # absolute zooming separately from pan/tilt
         if camera_config.onvif.autotracking.zooming == ZoomingModeEnum.absolute:
-            # don't zoom on initial move
+            # don't zoom on initial move. the stored zoom level can still be
+            # the previous track's if this one starts right after a preset return
             if "target_box" not in tom:
-                zoom = current_zoom_level
+                zoom = 0
             else:
                 if (
                     result := self._should_zoom_in(
@@ -1420,9 +1421,6 @@ class PtzAutoTracker(threading.Thread):
                 camera,
                 autotracker_config.return_preset.lower(),
             )
-
-            # update stored zoom level from preset
-            await self._wait_until_stopped(camera)
 
             self.dispatcher.publish(
                 f"{camera}/ptz_autotracker/active", "OFF", retain=False
