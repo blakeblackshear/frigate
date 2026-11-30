@@ -1530,8 +1530,10 @@
       "description": "These settings apply only to this camera and override the global settings.",
       "noCameras": "No cameras available"
     },
-    "advancedSettingsCount": "Advanced Settings ({{count}})",
-    "advancedCount": "Advanced ({{count}})",
+    "advancedSettingsCount_one": "Advanced Settings ({{count}})",
+    "advancedSettingsCount_other": "Advanced Settings ({{count}})",
+    "advancedCount_one": "Advanced ({{count}})",
+    "advancedCount_other": "Advanced ({{count}})",
     "showAdvanced": "Show Advanced Settings",
     "tabs": {
       "sharedDefaults": "Shared Defaults",
