@@ -2,9 +2,11 @@
 
 import datetime
 import logging
+import os
 import subprocess as sp
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from multiprocessing import resource_tracker as _mprt
 from multiprocessing import shared_memory as _mpshm
 from string import printable
@@ -270,6 +272,38 @@ def get_image_quality_params(ext: str, quality: int | None) -> list[int]:
         return [int(cv2.IMWRITE_WEBP_QUALITY), quality if quality is not None else 60]
 
     return []
+
+
+def write_image(path: str, image: np.ndarray, params: Sequence[int] = ()) -> bool:
+    """Encode an image by the path's extension and write it to disk.
+
+    OpenCV 4.11 keeps a reference to every path string passed to cv2.imwrite
+    or cv2.imread (opencv/opencv#28047), so recurring writes encode in memory.
+    """
+    ok, encoded = cv2.imencode(os.path.splitext(path)[1], image, list(params))
+
+    if not ok:
+        return False
+
+    try:
+        encoded.tofile(path)
+    except OSError:
+        return False
+
+    return True
+
+
+def read_image(path: str, flags: int = cv2.IMREAD_COLOR) -> np.ndarray | None:
+    """Read and decode an image without passing the path to OpenCV."""
+    try:
+        data = np.fromfile(path, dtype=np.uint8)
+    except OSError:
+        return None
+
+    if data.size == 0:
+        return None
+
+    return cv2.imdecode(data, flags)
 
 
 def relative_box_to_absolute(

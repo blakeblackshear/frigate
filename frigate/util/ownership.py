@@ -45,3 +45,21 @@ def chown_to_runtime(path: str) -> None:
         os.chown(path, *ids)
     except OSError as err:
         logger.warning(f"Unable to set ownership of {path}: {err}")
+
+
+def find_unwritable_database_path(db_files: tuple[str, ...]) -> str | None:
+    """Return the database directory or file the current user can't write, if any.
+
+    db_files starts with the database itself. SQLite creates its -wal and -shm
+    files next to it, so the directory has to be writable too.
+    """
+    db_dir = os.path.dirname(os.path.abspath(db_files[0]))
+
+    if not os.access(db_dir, os.W_OK | os.X_OK):
+        return db_dir
+
+    for path in db_files:
+        if os.path.exists(path) and not os.access(path, os.R_OK | os.W_OK):
+            return path
+
+    return None

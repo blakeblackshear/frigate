@@ -36,6 +36,8 @@ export interface FaceRecognitionConfig {
 export type SearchModel = "jinav1" | "jinav2" | (string & NonNullable<unknown>);
 export type SearchModelSize = "small" | "large";
 
+export type DetectResolutionSource = "config" | "probed" | "default";
+
 export type LiveTranscodeQuality = {
   height: number;
   bitrate: number;
@@ -116,6 +118,7 @@ export interface CameraConfig {
     cmd: string;
     roles: string[];
   }[];
+  detect_resolution_source?: DetectResolutionSource;
   live: {
     height: number;
     quality: number;

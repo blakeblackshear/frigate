@@ -24,6 +24,7 @@ from frigate.util.image import (
     draw_timestamp,
     is_better_thumbnail,
     is_label_printable,
+    write_image,
 )
 
 logger = logging.getLogger(__name__)
@@ -647,7 +648,7 @@ class CameraState:
         thumb = cv2.resize(img_frame, dsize=(width, 175), interpolation=cv2.INTER_AREA)
         thumb_path = os.path.join(THUMB_DIR, self.name)
         os.makedirs(thumb_path, exist_ok=True)
-        cv2.imwrite(os.path.join(thumb_path, f"{event_id}.webp"), thumb)
+        write_image(os.path.join(thumb_path, f"{event_id}.webp"), thumb)
 
     def shutdown(self) -> None:
         for obj in self.tracked_objects.values():

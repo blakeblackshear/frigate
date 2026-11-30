@@ -2483,5 +2483,45 @@ class TestFfmpegPath(unittest.TestCase):
         )
 
 
+class TestDetectResolutionSource(unittest.TestCase):
+    def setUp(self):
+        self.config = {
+            "mqtt": {"host": "mqtt"},
+            "cameras": {
+                "back": {
+                    "ffmpeg": {
+                        "inputs": [
+                            {"path": "rtsp://10.0.0.1:554/video", "roles": ["detect"]}
+                        ]
+                    },
+                }
+            },
+        }
+
+    def test_set_in_config(self):
+        self.config["cameras"]["back"]["detect"] = {"width": 1920, "height": 1080}
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "config"
+
+    def test_set_globally(self):
+        self.config["detect"] = {"width": 1920, "height": 1080}
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "config"
+
+    @patch(
+        "frigate.config.config.stream_info_retriever.get_stream_info",
+        return_value={"width": 2560, "height": 1440, "fourcc": "h264"},
+    )
+    def test_probed_from_stream(self, _):
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "probed"
+        assert (camera.detect.width, camera.detect.height) == (2560, 1440)
+
+    def test_probe_failed_uses_default(self):
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "default"
+        assert (camera.detect.width, camera.detect.height) == (1280, 720)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
