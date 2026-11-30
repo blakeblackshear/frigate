@@ -2064,6 +2064,12 @@ paths:
           schema:
             type: number
             title: After
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            title: Sort
       responses:
         '200':
           description: Successful Response

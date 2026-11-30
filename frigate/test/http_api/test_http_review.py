@@ -277,6 +277,82 @@ class TestHttpReview(BaseTestHttp):
             assert len(response_json) == 1
             assert response_json[0]["id"] == id_reviewed
 
+    def _insert_unordered_reviews(self, now: float) -> None:
+        """Insert three reviews out of start-time order."""
+        super().insert_mock_review_segment("123456.middle", now - 200, now - 190)
+        super().insert_mock_review_segment("123456.newest", now - 100, now - 90)
+        super().insert_mock_review_segment("123456.oldest", now - 300, now - 290)
+
+    def test_get_review_sort_date_asc(self):
+        now = datetime.now().timestamp()
+
+        with AuthTestClient(self.app) as client:
+            self._insert_unordered_reviews(now)
+            response = client.get("/review", params={"sort": "date_asc"})
+            assert response.status_code == 200
+            assert [r["id"] for r in response.json()] == [
+                "123456.oldest",
+                "123456.middle",
+                "123456.newest",
+            ]
+
+    def test_get_review_sort_date_desc(self):
+        now = datetime.now().timestamp()
+
+        with AuthTestClient(self.app) as client:
+            self._insert_unordered_reviews(now)
+            response = client.get("/review", params={"sort": "date_desc"})
+            assert response.status_code == 200
+            assert [r["id"] for r in response.json()] == [
+                "123456.newest",
+                "123456.middle",
+                "123456.oldest",
+            ]
+
+    def test_get_review_sort_default_is_newest_first(self):
+        now = datetime.now().timestamp()
+
+        with AuthTestClient(self.app) as client:
+            self._insert_unordered_reviews(now)
+            response = client.get("/review")
+            assert response.status_code == 200
+            assert [r["id"] for r in response.json()] == [
+                "123456.newest",
+                "123456.middle",
+                "123456.oldest",
+            ]
+
+    def test_get_review_sort_unknown_value_is_newest_first(self):
+        now = datetime.now().timestamp()
+
+        with AuthTestClient(self.app) as client:
+            self._insert_unordered_reviews(now)
+            response = client.get("/review", params={"sort": "score_asc"})
+            assert response.status_code == 200
+            assert [r["id"] for r in response.json()] == [
+                "123456.newest",
+                "123456.middle",
+                "123456.oldest",
+            ]
+
+    def test_get_review_sort_date_asc_with_after_and_limit(self):
+        """Test that date_asc with a limit returns the oldest reviews in the range."""
+        now = datetime.now().timestamp()
+
+        with AuthTestClient(self.app) as client:
+            super().insert_mock_review_segment("123456.third", now - 200, now - 190)
+            super().insert_mock_review_segment("123456.first", now - 400, now - 390)
+            super().insert_mock_review_segment("123456.too_early", now - 500, now - 490)
+            super().insert_mock_review_segment("123456.fourth", now - 100, now - 90)
+            super().insert_mock_review_segment("123456.second", now - 300, now - 290)
+            params = {"after": now - 450, "limit": 2, "sort": "date_asc"}
+            response = client.get("/review", params=params)
+            assert response.status_code == 200
+            assert [r["id"] for r in response.json()] == [
+                "123456.first",
+                "123456.second",
+            ]
+
     def test_get_review_with_label_filter_matches_verified(self):
         """Test that a label filter also matches the `-verified` variant."""
         now = datetime.now().timestamp()
