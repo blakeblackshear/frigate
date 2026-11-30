@@ -73,4 +73,4 @@ faster-whisper==1.2.*
 librosa==0.11.*
 soundfile==0.14.*
 # Memory profiling
-memray == 1.20.*
+memray == 1.21.*
