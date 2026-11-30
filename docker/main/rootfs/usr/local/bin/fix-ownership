@@ -189,7 +189,7 @@ done
 # go2rtc (separate user) must be able to REACH its HomeKit state in /config.
 # Write access is per-file, not per-directory: go2rtc's PatchConfig rewrites
 # the first -config file via os.WriteFile (in-place truncate, no rename,
-# verified against go2rtc v1.9.14 internal/app/config.go), and the file is
+# verified against go2rtc v1.10.0 internal/app/config.go), and the file is
 # always pre-created by setup_homekit_config before go2rtc starts, so
 # O_CREATE never needs directory write. See header comment for why g+w is
 # forbidden here.

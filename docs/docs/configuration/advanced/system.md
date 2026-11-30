@@ -413,7 +413,7 @@ There is one exception, and it only affects [`FRIGATE_ROOT_SERVICES`](/configura
 
 ### Custom go2rtc version
 
-Frigate currently includes go2rtc v1.9.14, there may be certain cases where you want to run a different version of go2rtc.
+Frigate currently includes go2rtc v1.10.0, there may be certain cases where you want to run a different version of go2rtc.
 
 To do this:
 
