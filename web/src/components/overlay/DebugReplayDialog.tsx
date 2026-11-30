@@ -33,6 +33,13 @@ import { CustomTimeSelector } from "./CustomTimeSelector";
 const REPLAY_TIME_OPTIONS = ["1", "5", "timeline", "custom"] as const;
 type ReplayTimeOption = (typeof REPLAY_TIME_OPTIONS)[number];
 
+const REPLAY_TIME_LABEL_KEYS: Record<ReplayTimeOption, string> = {
+  "1": "dialog.preset.1m",
+  "5": "dialog.preset.5m",
+  timeline: "dialog.preset.timeline",
+  custom: "dialog.preset.custom",
+};
+
 type DebugReplayContentProps = {
   currentTime: number;
   latestTime: number;
@@ -159,11 +166,7 @@ export function DebugReplayContent({
                 value={opt}
               />
               <Label className="cursor-pointer" htmlFor={`replay-${opt}`}>
-                {opt === "custom"
-                  ? t("dialog.preset.custom")
-                  : opt === "timeline"
-                    ? t("dialog.preset.timeline")
-                    : t(`dialog.preset.${opt}m`)}
+                {t(REPLAY_TIME_LABEL_KEYS[opt])}
               </Label>
             </div>
           ))}

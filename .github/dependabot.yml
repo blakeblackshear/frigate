@@ -133,9 +133,6 @@ updates:
       # monaco-worker-manager releases its PR 4
       - dependency-name: "monaco-editor"
         versions: [">=0.54.0"]
-      # Later versions need Node 22 and extract false keys
-      - dependency-name: "i18next-cli"
-        versions: [">1.5.11"]
 
   - package-ecosystem: "npm"
     directory: "/docs"

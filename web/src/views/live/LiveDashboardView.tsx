@@ -720,7 +720,7 @@ function NoCameraView({ cameraGroup }: { cameraGroup?: string }) {
         description={t(`noCameras.${type}.description`)}
         buttonText={
           type !== "restricted" && isDefault
-            ? t(`noCameras.${type}.buttonText`)
+            ? t("noCameras.default.buttonText")
             : undefined
         }
         link={

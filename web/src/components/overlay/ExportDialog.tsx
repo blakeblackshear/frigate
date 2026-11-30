@@ -1009,7 +1009,7 @@ export function ExportContent({
                   {isNaN(parseInt(opt))
                     ? opt == "timeline"
                       ? t("export.time.fromTimeline")
-                      : t(`export.time.${opt}`)
+                      : t("export.time.custom")
                     : t("export.time.lastHour", {
                         count: parseInt(opt),
                       })}

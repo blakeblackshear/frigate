@@ -102,6 +102,13 @@ const DEBUG_OPTION_I18N_KEY: Record<keyof DebugOptions, string> = {
   paths: "paths",
 };
 
+const DEBUG_OPTION_TIPS_I18N_KEY: Partial<Record<keyof DebugOptions, string>> =
+  {
+    motion: "debug.motion.tips",
+    regions: "debug.regions.tips",
+    paths: "debug.paths.tips",
+  };
+
 export default function Replay() {
   const { t } = useTranslation(["views/replay", "views/settings", "common"]);
   const navigate = useNavigate();
@@ -501,9 +508,10 @@ export default function Replay() {
                                       </ul>
                                     </>
                                   ) : (
-                                    <Trans ns="views/settings">
-                                      {`debug.${i18nKey}.tips`}
-                                    </Trans>
+                                    <Trans
+                                      ns="views/settings"
+                                      i18nKey={DEBUG_OPTION_TIPS_I18N_KEY[key]}
+                                    />
                                   )}
                                 </PopoverContent>
                               </Popover>
