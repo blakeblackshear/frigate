@@ -47,6 +47,10 @@ Tools that enrich, query, or back up the events, snapshots, and reviews Frigate 
 It supports automatically setting the sub labels in Frigate for person objects that are detected and recognized.
 This is a fork (with fixed errors and new features) of [original Double Take](https://github.com/jakowenko/double-take) project which, unfortunately, isn't being maintained by author.
 
+### [Frigate Decisions](https://github.com/nat-e/frigate-decisions)
+
+[Frigate Decisions](https://github.com/nat-e/frigate-decisions) lets you call AI Decision Models (Jev, OpenAI Decisions, etc.) to ask your cameras yes/no questions in plain language (e.g. "Is a dog on the sofa?", "Is the garage door open?") and turns the answers into Frigate alerts or detections, with their recordings.
+
 ### [Frigate Snap-Sync](https://github.com/thequantumphysicist/frigate-snap-sync/)
 
 [Frigate Snap-Sync](https://github.com/thequantumphysicist/frigate-snap-sync/) is a program that works in tandem with Frigate. It responds to Frigate when a snapshot or a review is made (and more can be added), and uploads them to one or more remote server(s) of your choice.
