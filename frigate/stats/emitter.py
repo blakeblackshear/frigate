@@ -105,6 +105,9 @@ class StatsEmitter(threading.Thread):
         self.stop_event = stop_event
         self.hardware_stats = HardwareStats(config)
         self.stats_history: list[dict[str, Any]] = []
+        # API requests can snapshot while run() does, and hardware stats share
+        # one zmq socket
+        self.snapshot_lock = threading.Lock()
         self.skipped_detections = EpisodeTracker(SKIPPED_DETECTIONS_PCT)
         self.dropped_frames = EpisodeTracker(DROPPED_FRAMES_PCT)
         self.ffmpeg_cpu = EpisodeTracker(FFMPEG_HIGH_CPU_PCT)
@@ -124,7 +127,10 @@ class StatsEmitter(threading.Thread):
         else:
             # not stored: cameras are still starting, so a stored snapshot would
             # report 0 fps until the first collection in run()
-            return stats_snapshot(self.config, self.stats_tracking, self.hardware_stats)
+            with self.snapshot_lock:
+                return stats_snapshot(
+                    self.config, self.stats_tracking, self.hardware_stats
+                )
 
     def get_stats_history(self, keys: list[str] | None = None) -> list[dict[str, Any]]:
         """Get stats history.
@@ -319,9 +325,10 @@ class StatsEmitter(threading.Thread):
                 last_version_check = time.time()
 
             logger.debug("Starting stats collection")
-            stats = stats_snapshot(
-                self.config, self.stats_tracking, self.hardware_stats
-            )
+            with self.snapshot_lock:
+                stats = stats_snapshot(
+                    self.config, self.stats_tracking, self.hardware_stats
+                )
             self.stats_history.append(stats)
             self.stats_history = self.stats_history[-MAX_STATS_POINTS:]
             self._update_notices(stats, time.time())

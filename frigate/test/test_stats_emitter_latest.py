@@ -1,5 +1,6 @@
 """Tests for the latest stats served before the first collection."""
 
+import threading
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -13,6 +14,7 @@ class TestLatestStats(unittest.TestCase):
         self.emitter.stats_tracking = MagicMock()
         self.emitter.hardware_stats = MagicMock()
         self.emitter.stats_history = []
+        self.emitter.snapshot_lock = threading.Lock()
 
     def test_startup_snapshot_is_not_reused(self):
         with patch.object(
