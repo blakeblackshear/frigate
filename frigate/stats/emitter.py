@@ -122,11 +122,9 @@ class StatsEmitter(threading.Thread):
         if len(self.stats_history) > 0:
             return self.stats_history[-1]
         else:
-            stats = stats_snapshot(
-                self.config, self.stats_tracking, self.hardware_stats
-            )
-            self.stats_history.append(stats)
-            return stats
+            # not stored: cameras are still starting, so a stored snapshot would
+            # report 0 fps until the first collection in run()
+            return stats_snapshot(self.config, self.stats_tracking, self.hardware_stats)
 
     def get_stats_history(self, keys: list[str] | None = None) -> list[dict[str, Any]]:
         """Get stats history.
