@@ -350,6 +350,10 @@
         "enabled_in_config": {
             "label": "Estado original de notificaciones",
             "description": "Indica si las notificaciones estaban habilitadas en la configuración estática original."
+        },
+        "ttl": {
+            "label": "Notificacion TTL",
+            "description": "Cómo gestiona el servicio de notificaciones push un aviso enviado mientras una alerta está activa si no se puede conectar con tu dispositivo. Inmediato lo entrega al instante o lo descarta. Confiable sigue reintentando durante un máximo de 30 segundos. La notificación que se envía cuando finaliza una alerta siempre se conserva hasta por una hora."
         }
     },
     "audio_transcription": {
