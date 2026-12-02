@@ -441,7 +441,7 @@
     "unsavedChanges": "Kaydedilmemiş Hareket İnce Ayar değişiklikleri ({{camera}})"
   },
   "debug": {
-    "title": "Hata Ayıklama",
+    "title": "Hata Ayıkla",
     "boundingBoxes": {
       "colors": {
         "label": "Nesne Çerçevesi Renkleri",
@@ -1525,8 +1525,10 @@
       "description": "Bu ayarlar yalnızca bu kameraya özgüdür ve genel ayarların önüne geçer.",
       "noCameras": "Hiç kamera yok"
     },
-    "advancedSettingsCount": "Gelişmiş Ayarlar ({{count}} adet)",
-    "advancedCount": "Gelişmiş ({{count}} adet)",
+    "advancedSettingsCount_one": "Gelişmiş Ayarlar ({{count}} adet)",
+    "advancedSettingsCount_other": "Gelişmiş Ayarlar ({{count}} adet)",
+    "advancedCount_one": "Gelişmiş ({{count}} adet)",
+    "advancedCount_other": "Gelişmiş ({{count}} adet)",
     "showAdvanced": "Gelişmiş Ayarları Göster",
     "tabs": {
       "sharedDefaults": "Paylaşımlı Varsayılanlar",
@@ -2024,7 +2026,8 @@
       "maxFramesSet": "Maksimum kare sayısını ayarlamak varsayılan davranışı değiştirir ve sabit nesne takibini devre dışı bırakır. Buna gerek duyulan durumlar çok enderdir, dikkatli kullanın.",
       "squareResolution": "Kare şeklinde bir tespit çözünürlüğü olağan dışıdır. Algılama genişliği ve yüksekliği nesne tespit modelinin boyutlarıyla değil, kameranızın en:boy oranıyla eşleşmelidir (örneğin 16:9). Eşleşmeyen bir en:boy oranı görüntüyü gerebilir ve algılama isabetini düşürebilir.",
       "resolutionHigh": "Tespit çözünürlüğü önerilenden yüksek. Tespit isabetini yükseltmeden kaynak kullanımını artırabilir. Çoğu kamera için 1080p veya altı tespit çözünürlüğü önerilir.",
-      "globalResolutionMultipleCameras": "Birden fazla kamera yapılandırıldığında genel bir tespit çözünürlüğü ayarlanır. Tüm kameralar aynı çözünürlük ve en:boy oranını paylaşmadığı sürece her kamera için algılama genişliği ve yüksekliği kameranın yerleşik en:boy oranıyla eşleşecek şekilde tanımlanmalıdır."
+      "globalResolutionMultipleCameras": "Birden fazla kamera yapılandırıldığında genel bir tespit çözünürlüğü ayarlanır. Tüm kameralar aynı çözünürlük ve en:boy oranını paylaşmadığı sürece her kamera için algılama genişliği ve yüksekliği kameranın yerleşik en:boy oranıyla eşleşecek şekilde tanımlanmalıdır.",
+      "resolutionNotProbed": "Frigate bu kameranın tespit çözünürlüğünü yoklayamadığı için varsayılan olarak 1280x720 kullanıyor. Bu, kamera ile uyuşmayabilir. Algılama genişliği ve yüksekliğini yayın ile eşleşecek şekilde ayarlayın."
     },
     "model": {
       "optimizedFor320": "Frigate, çoğu kurulumda en iyi tercih olan 320x320 modeli için optimize edilmiştir. 640x640 modeller daha yavaştır ve yalnızca belirli senaryolarda yardımcı olur.",
