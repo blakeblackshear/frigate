@@ -1312,8 +1312,12 @@
       "description": "Ove postavke se primjenjuju samo na ovu kameru i prekrivaju globalne postavke.",
       "noCameras": "Nema dostupnih kamera"
     },
-    "advancedSettingsCount": "Napredne postavke ({{count}})",
-    "advancedCount": "Napredno ({{count}})",
+    "advancedSettingsCount_one": "Napredne postavke ({{count}})",
+    "advancedSettingsCount_few": "",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Napredno ({{count}})",
+    "advancedCount_few": "",
+    "advancedCount_other": "",
     "showAdvanced": "Prikaži napredne postavke",
     "tabs": {
       "sharedDefaults": "Dijeljene zadane vrijednosti",
