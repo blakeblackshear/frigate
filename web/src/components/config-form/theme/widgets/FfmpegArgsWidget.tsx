@@ -251,12 +251,19 @@ export function FfmpegArgsWidget(props: WidgetProps) {
     id,
   ].join(":");
 
+  // An empty manual box is no change, so the form falls back to the saved
+  // value while Manual stays chosen.
   const chosenMode = useCallback(
     (current: unknown) => {
       const chosen = chosenModes.get(modeKey);
-      return chosen && isEqual(chosen.value, current) ? chosen.mode : undefined;
+      if (!chosen) return undefined;
+      const emptyManual = chosen.mode === "manual" && chosen.value === "";
+      return isEqual(chosen.value, current) ||
+        (emptyManual && isEqual(current, savedValue))
+        ? chosen.mode
+        : undefined;
     },
-    [modeKey],
+    [modeKey, savedValue],
   );
 
   // A remount mounts the replacement before the timer fires, so only leaving
@@ -337,14 +344,34 @@ export function FfmpegArgsWidget(props: WidgetProps) {
         return;
       }
 
-      if (mode === "preset" || mode === "auto") {
-        choose(nextMode, "");
+      // Start from the saved manual args, if any, so a switch back to Manual
+      // shows them instead of an empty box.
+      if (mode === "preset" || mode === "auto" || mode === "disabled") {
+        const savedIsManual =
+          resolveMode(
+            savedValue,
+            presetOptions,
+            defaultMode,
+            allowInherit,
+            hwaccelModes,
+          ) === "manual";
+        choose(nextMode, savedIsManual ? normalizeManualText(savedValue) : "");
         return;
       }
 
       choose(nextMode, normalizeManualText(value));
     },
-    [choose, isInherited, mode, presetOptions, savedValue, value],
+    [
+      allowInherit,
+      choose,
+      defaultMode,
+      hwaccelModes,
+      isInherited,
+      mode,
+      presetOptions,
+      savedValue,
+      value,
+    ],
   );
 
   const handlePresetChange = useCallback(
@@ -358,7 +385,10 @@ export function FfmpegArgsWidget(props: WidgetProps) {
     [choose],
   );
 
-  const manualValue = normalizeManualText(value);
+  const manualValue =
+    mode === "manual" && chosenModes.get(modeKey)?.value === ""
+      ? ""
+      : normalizeManualText(value);
   const presetValue =
     typeof value === "string" && presetOptions.includes(value) ? value : "";
   const fallbackDescriptionKey = useMemo(() => {
