@@ -42,6 +42,10 @@
         "num_threads": {
             "label": "Erkennungsthreads",
             "description": "Anzahl der Threads, die für die Audioerkennungsverarbeitung verwendet werden sollen."
+        },
+        "labelmap": {
+            "label": "Anpassung der Audio-Labelmap",
+            "description": "Überschreibungen oder Neuzuordnungen, die mit der Standard-Audio-Labelmap zusammengeführt werden."
         }
     },
     "friendly_name": {
@@ -73,6 +77,10 @@
         "order": {
             "label": "Position",
             "description": "Numerische Position, die Reihenfolge der Kamera im Birdseye-Layout steuert."
+        },
+        "modes": {
+            "label": "Aktivitätsarten",
+            "description": "Aktivitätsarten, bei denen Kameras in Birdseye angezeigt werden."
         }
     },
     "detect": {
@@ -133,6 +141,10 @@
         "annotation_offset": {
             "label": "Anmerkung Offset",
             "description": "Millisekunden zur Verschiebung der Anmerkungen, um die Begrenzungsrahmen der Zeitleiste besser an die Aufnahmen anzupassen; kann positiv oder negativ sein."
+        },
+        "scene": {
+            "label": "Erkennungsszene",
+            "description": "Die Umgebung, auf die diese Kamera blickt; bestimmt, welches der konfigurierten Modelle für sie läuft. Kameras mit 'default' verwenden das Modell mit der Szene 'default'."
         }
     },
     "mqtt": {
@@ -197,7 +209,11 @@
             "label": "Ursprüngliche Meldungen geben an",
             "description": "Gibt an, ob Benachrichtigungen in der ursprünglichen statischen Konfiguration aktiviert waren."
         },
-        "description": "Einstellungen zum Aktivieren und Verwalten von Benachrichtigungen für diese Kamera."
+        "description": "Einstellungen zum Aktivieren und Verwalten von Benachrichtigungen für diese Kamera.",
+        "ttl": {
+            "description": "Wie der Push-Dienst eine während eines aktiven Alarms gesendete Benachrichtigung behandelt, wenn dein Gerät nicht erreichbar ist. „Sofort“ stellt sie direkt zu oder verwirft sie. „Zuverlässig“ versucht es bis zu 30 Sekunden lang erneut. Die Benachrichtigung zum Ende eines Alarms wird immer bis zu einer Stunde vorgehalten.",
+            "label": "Benachrichtigungs-TTL"
+        }
     },
     "ffmpeg": {
         "label": "Streams (FFmpeg)",
@@ -228,6 +244,10 @@
             "record": {
                 "label": "Ausgabeargumente aufzeichnen",
                 "description": "Standardausgabeargumente für Datensatzrollen-Streams."
+            },
+            "record_sub": {
+                "label": "Ausgabeargumente für Substream-Aufnahme",
+                "description": "Ausgabeargumente für Streams mit der Rolle record_sub. Ist dies nicht gesetzt, werden die Ausgabeargumente der Aufnahme verwendet."
             }
         },
         "retry_interval": {
@@ -281,6 +301,30 @@
         "quality": {
             "label": "Live Qualität",
             "description": "Kodierungsqualität für den jsmpeg-Stream (1 = höchst, 31 = niedrigst)."
+        },
+        "transcode": {
+            "source": {
+                "description": "Zu transkodierender go2rtc-Stream. Standardmäßig der erste Live-Stream.",
+                "label": "Quellstream"
+            },
+            "qualities": {
+                "bitrate": {
+                    "description": "Ziel- und maximale Videobitrate in kbps.",
+                    "label": "Bitrate"
+                },
+                "label": "Qualitätsstufen",
+                "description": "Pro Qualitätsstufe wird ein transkodierter Stream hinzugefügt.",
+                "height": {
+                    "label": "Höhe",
+                    "description": "Ausgabehöhe in Pixeln; die Breite folgt dem Seitenverhältnis der Quelle."
+                }
+            },
+            "label": "Transkodierte Streams",
+            "description": "Live-Streams in niedrigerer Qualität, die bei Bedarf von go2rtc transkodiert werden.",
+            "enabled": {
+                "label": "Transkodierte Streams aktivieren",
+                "description": "Live-Streams in niedrigerer Qualität hinzufügen, die go2rtc in Echtzeit transkodiert, während jemand zuschaut."
+            }
         }
     },
     "lpr": {
@@ -557,6 +601,54 @@
         "enabled_in_config": {
             "label": "Ursprünglicher Aufnahmestatus",
             "description": "Gibt an, ob die Aufzeichnung in der ursprünglichen statischen Konfiguration aktiviert war."
+        },
+        "sub": {
+            "label": "Substream-Aufnahme",
+            "description": "Einstellungen für die Aufnahme eines zweiten Streams in niedrigerer Qualität.",
+            "enabled": {
+                "label": "Substream-Aufnahme aktivieren",
+                "description": "Aufnahme eines zweiten Streams in niedrigerer Qualität für adaptive Wiedergabe und längere Aufbewahrung aktivieren."
+            },
+            "continuous": {
+                "label": "Kontinuierliche Aufbewahrung des Substreams",
+                "description": "Anzahl der Tage, die Substream-Aufnahmen unabhängig von verfolgten Objekten oder Bewegung aufbewahrt werden.",
+                "days": {
+                    "label": "Aufbewahrungstage",
+                    "description": "Tage, die Aufnahmen aufbewahrt werden."
+                }
+            },
+            "motion": {
+                "label": "Bewegungsaufbewahrung des Substreams",
+                "description": "Anzahl der Tage, die durch Bewegung ausgelöste Substream-Aufnahmen aufbewahrt werden.",
+                "days": {
+                    "label": "Aufbewahrungstage",
+                    "description": "Tage, die Aufnahmen aufbewahrt werden."
+                }
+            },
+            "alerts": {
+                "label": "Alarm-Aufbewahrung des Substreams",
+                "description": "Aufbewahrungseinstellungen für Substream-Aufnahmen von Alarmen.",
+                "days": {
+                    "label": "Aufbewahrungstage",
+                    "description": "Anzahl der Tage, die Aufnahmen von Erkennungsereignissen aufbewahrt werden."
+                },
+                "mode": {
+                    "label": "Aufbewahrungsmodus",
+                    "description": "Aufbewahrungsmodus: all (alle Segmente speichern), motion (Segmente mit Bewegung speichern) oder active_objects (Segmente mit aktiven Objekten speichern)."
+                }
+            },
+            "detections": {
+                "label": "Erkennungs-Aufbewahrung des Substreams",
+                "description": "Aufbewahrungseinstellungen für Substream-Aufnahmen von Erkennungen.",
+                "days": {
+                    "label": "Aufbewahrungstage",
+                    "description": "Anzahl der Tage, die Aufnahmen von Erkennungsereignissen aufbewahrt werden."
+                },
+                "mode": {
+                    "label": "Aufbewahrungsmodus",
+                    "description": "Aufbewahrungsmodus: all (alle Segmente speichern), motion (Segmente mit Bewegung speichern) oder active_objects (Segmente mit aktiven Objekten speichern)."
+                }
+            }
         }
     },
     "review": {
@@ -648,6 +740,14 @@
             "activity_context_prompt": {
                 "label": "Aufforderung zum Aktivitätskontext",
                 "description": "Eine benutzerdefinierte Eingabeaufforderung, die beschreibt, was als verdächtiges Verhalten gilt und was nicht, um den Zusammenfassungen der generativen KI einen Kontext zu geben."
+            },
+            "response_style": {
+                "label": "Antwortstil",
+                "description": "Stilvorgabe für generierte Beschreibungen von Überprüfungselementen. Vorgaben passen Ton und Detailgrad von Titel, Zusammenfassung und Szenenbeschreibung an; 'default' lässt den integrierten Prompt unverändert."
+            },
+            "frame_mode": {
+                "description": "Wie Frames dem Modell übergeben werden. 'frames' sendet den Prompt gefolgt von den Frames, was zu Modellen passt, die eine Abfolge gut selbst verfolgen. 'annotated_frames' beschriftet jeden Frame und fügt aus der Objektverfolgung abgeleitete Notizen ein, was Modellen hilft, die bei sich wiederholenden oder umkehrenden Aktivitäten den Überblick verlieren.",
+                "label": "Frame-Modus"
             }
         }
     },

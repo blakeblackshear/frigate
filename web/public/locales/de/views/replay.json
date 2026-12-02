@@ -24,6 +24,11 @@
             "stopError": "Die Wiedergabe der Debug-Daten konnte nicht beendet werden: {{error}}",
             "goToReplay": "Zur Aufzeichnung",
             "noRecordings": "Keine Aufnahmen im ausgewählten Zeitraum gefunden"
+        },
+        "activeSession": {
+            "description": "Für {{camera}} läuft bereits eine Debug-Wiedergabesitzung. Beende sie, um eine neue zu starten.",
+            "stop": "Wiedergabe beenden",
+            "stopping": "Wird beendet..."
         }
     },
     "page": {

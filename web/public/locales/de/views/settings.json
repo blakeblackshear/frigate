@@ -88,7 +88,7 @@
     "profiles": "Profile",
     "systemGo2rtcStreams": "go2rtc-streams",
     "maintenance": "Wartung",
-    "systemDetectorsAndModel": "Detektoren und Modell"
+    "systemDetectorsAndModel": "Erkennungsmodell"
   },
   "dialog": {
     "unsavedChanges": {
@@ -119,17 +119,24 @@
       "liveFallbackTimeout": {
         "label": "Live Player Ausfallzeitlimit",
         "desc": "Wenn der hochwertige Live-Stream einer Kamera nicht verfügbar ist, wechsle nach dieser Anzahl von Sekunden in den Modus für geringe Bandbreite. Standard: 3."
+      },
+      "naturalAspectLayout": {
+        "label": "Natürliche Seitenverhältnisse verwenden",
+        "desc": "Passt in den Live-Dashboards von Kameragruppen jede Kachel an das natürliche Seitenverhältnis ihrer Kamera an. Wenn deaktiviert, werden Kameras auf eine Standardkachel (breit, quer oder hoch) eingepasst.",
+        "descNote": "Das Ein- oder Ausschalten dieser Einstellung löscht das gespeicherte Layout aller Live-Dashboards von Kameragruppen. Eine manuelle Neukonfiguration ist dann erforderlich."
       }
     },
     "storedLayouts": {
       "title": "Gespeicherte Ansichten",
       "clearAll": "Lösche alle Ansichten",
-      "desc": "Das Layout der Kameras in einer Kameragruppe kann verschoben/geändert werden. Die Positionen werden im lokalen Cache des Browsers gespeichert."
+      "desc": "Das Layout der Kameras in einer Kameragruppe kann verschoben/geändert werden. Die Positionen werden im lokalen Cache des Browsers gespeichert.",
+      "clearConfirm": "Dadurch wird das gespeicherte Layout aller Kameragruppen in diesem Browser gelöscht. Dies kann nicht rückgängig gemacht werden."
     },
     "cameraGroupStreaming": {
       "title": "Einstellungen für Kamera-Gruppen-Streaming",
       "clearAll": "Alle Streamingeinstellungen löschen",
-      "desc": "Die Streaming-Einstellungen für jede Kameragruppe werden im lokalen Cache des Browsers gespeichert."
+      "desc": "Die Streaming-Einstellungen für jede Kameragruppe werden im lokalen Cache des Browsers gespeichert.",
+      "clearConfirm": "Dadurch werden die Streaming-Einstellungen aller Kameragruppen in diesem Browser gelöscht. Dies kann nicht rückgängig gemacht werden."
     },
     "recordingsViewer": {
       "title": "Aufzeichnungsbetrachter",
@@ -150,11 +157,20 @@
     "toast": {
       "success": {
         "clearStoredLayout": "Gespeichertes Layout für {{cameraName}} gelöscht",
-        "clearStreamingSettings": "Streaming Einstellungen aller Kameragruppen bereinigt."
+        "clearStreamingSettings": "Streaming Einstellungen aller Kameragruppen bereinigt.",
+        "exportUiSettings": "Einstellungen exportiert",
+        "importUiSettings": "Einstellungen importiert"
       },
       "error": {
         "clearStoredLayoutFailed": "Das gespeicherte Layout konnte nicht gelöscht werden: {{errorMessage}}",
-        "clearStreamingSettingsFailed": "Die Streaming-Einstellungen konnten nicht gelöscht werden: {{errorMessage}}"
+        "clearStreamingSettingsFailed": "Die Streaming-Einstellungen konnten nicht gelöscht werden: {{errorMessage}}",
+        "exportUiSettingsFailed": "Export der Einstellungen fehlgeschlagen",
+        "importNothingToApply": "Import der Einstellungen fehlgeschlagen: Die Datei enthält keine Einstellungen",
+        "importInvalidJson": "Import der Einstellungen fehlgeschlagen: Die Datei ist kein gültiges JSON",
+        "importWrongType": "Import der Einstellungen fehlgeschlagen: Die Datei ist kein Frigate-Einstellungsexport",
+        "importUnsupportedVersion": "Import der Einstellungen fehlgeschlagen: Die Datei erfordert eine neuere Frigate-Version",
+        "importInvalidSchema": "Import der Einstellungen fehlgeschlagen: Die Datei ist fehlerhaft",
+        "importUiSettingsFailed": "Import der Einstellungen fehlgeschlagen"
       }
     },
     "backupRestore": {
@@ -174,7 +190,15 @@
         "streaming_one": "Streaming Einstellungen ({{count}} Kamera)",
         "streaming_other": "Streaming Einstellungen ({{count}} Kameras)",
         "preferences_one": "Benutzeroberfläche Vorgaben ({{count}} Einstellung)",
-        "preferences_other": "Benutzeroberfläche Vorgaben ({{count}} Einstellungen)"
+        "preferences_other": "Benutzeroberfläche Vorgaben ({{count}} Einstellungen)",
+        "unknownGroups_one": "Die Kameragruppe {{groups}} existiert auf diesem Server nicht. Ihre Einstellungen werden gespeichert, aber nicht verwendet.",
+        "unknownGroups_other": "Die Kameragruppen {{groups}} existieren auf diesem Server nicht. Ihre Einstellungen werden gespeichert, aber nicht verwendet.",
+        "unknownCameras_one": "Die Kamera {{cameras}} existiert auf diesem Server nicht. Ihre Streaming-Einstellungen werden ignoriert.",
+        "unknownCameras_other": "Die Kameras {{cameras}} existieren auf diesem Server nicht. Ihre Streaming-Einstellungen werden ignoriert.",
+        "confirm": "Importieren",
+        "layoutsPhone": "Layouts von Kameragruppen werden auf Smartphones nicht importiert, da dort immer das Standardraster verwendet wird.",
+        "layoutsModeOn": "Diese Layouts verwenden Kachelgrößen nach Seitenverhältnis der Kamera, daher wird beim Import auch „Natürliche Seitenverhältnisse verwenden“ eingeschaltet.",
+        "layoutsModeOff": "Diese Layouts verwenden Standard-Kachelgrößen, daher wird beim Import auch „Natürliche Seitenverhältnisse verwenden“ ausgeschaltet."
       }
     }
   },
@@ -495,7 +519,8 @@
     "title": "Benutzer",
     "management": {
       "title": "Benutzerverwaltung",
-      "desc": "Verwalte die Benutzerkonten dieser Frigate-Instanz."
+      "desc": "Verwalte die Benutzerkonten dieser Frigate-Instanz.",
+      "authDisabled": "Die integrierte Authentifizierung ist deaktiviert. Diese Konten werden erst zur Anmeldung verwendet, wenn sie aktiviert ist."
     },
     "table": {
       "changeRole": "Benutzerrolle ändern",
@@ -565,7 +590,8 @@
         "title": "Neuen Benutzer anlegen",
         "desc": "Füge ein neues Benutzerkonto hinzu und lege eine Rolle für den Zugriff auf Bereiche der Frigate-Benutzeroberfläche fest.",
         "usernameOnlyInclude": "Der Benutzername darf nur Buchstaben, Zahlen, . oder _ enthalten",
-        "confirmPassword": "Bitte bestätige dein Passwort"
+        "confirmPassword": "Bitte bestätige dein Passwort",
+        "usernameOnlyDots": "Der Benutzername darf nicht nur aus Punkten bestehen"
       },
       "passwordSetting": {
         "updatePassword": "Passwort für {{username}} aktualisieren",
@@ -593,8 +619,8 @@
     },
     "title": "Benachrichtigungen",
     "notificationUnavailable": {
-      "desc": "Web Push Benachrichtigungen erfordern einen sicheren Kontext (<code>https://…</code>). Das ist eine Vorgabe des Browsers. Greife auf Frigate gesichert zu um Benachrichtigungen zu nutzen.",
-      "descPwa": "Unter iOS sind Web-Push-Benachrichtigungen nur verfügbar, wenn Frigate auf Ihrem Startbildschirm installiert ist. Öffnen Sie das Menü <strong>Teilen</strong>, wählen Sie <strong>Zum Startbildschirm hinzufügen</strong> und öffnen Sie Frigate über das neue Symbol, um dieses Gerät für Benachrichtigungen zu registrieren."
+      "desc": "Web Push Benachrichtigungen erfordern einen sicheren Kontext (https://…). Das ist eine Vorgabe des Browsers. Greife auf Frigate gesichert zu um Benachrichtigungen zu nutzen.",
+      "descPwa": "Unter iOS sind Web-Push-Benachrichtigungen nur verfügbar, wenn Frigate auf Ihrem Startbildschirm installiert ist. Öffnen Sie das Menü Teilen, wählen Sie Zum Startbildschirm hinzufügen und öffnen Sie Frigate über das neue Symbol, um dieses Gerät für Benachrichtigungen zu registrieren."
     },
     "cameras": {
       "desc": "Wähle aus für welche Kameras Benachrichtigungen aktiviert werden sollen.",
@@ -627,19 +653,33 @@
       "24hours": "für 24 Stunden pausieren",
       "5minutes": "Für 5 Minuten pausieren",
       "10minutes": "Für 10 Minuten pausieren",
-      "suspend": "Pausieren"
+      "suspend": "Pausieren",
+      "custom": "Pausieren bis..."
     },
     "cancelSuspension": "Pausieren abbrechen",
     "suspended": "Benachrichtigungen für {{time}} pausiert",
     "unsavedChanges": "Nicht gespeicherte Änderungen an den Benachrichtigungen",
-    "unsavedRegistrations": "Nicht gespeicherte Benachrichtigungsanmeldungen"
+    "unsavedRegistrations": "Nicht gespeicherte Benachrichtigungsanmeldungen",
+    "customSuspension": {
+      "title": "Benutzerdefinierte Pausierzeit",
+      "description": "Benachrichtigungen für diese Kamera bis zur gewählten Zeit pausieren.",
+      "untilLabel": "Pausieren bis",
+      "invalidTime": "Wähle einen Zeitpunkt in der Zukunft."
+    }
   },
   "frigatePlus": {
     "title": "Frigate+ Einstellungen",
     "apiKey": {
       "title": "Frigate+ API Key",
       "desc": "Der Frigate+ API Key aktiviert die Integration des Frigate+ Dienstes.",
-      "plusLink": "Lese mehr zu Frigate+"
+      "plusLink": "Lese mehr zu Frigate+",
+      "serverValid": "Frigate+ hat diesen API-Schlüssel akzeptiert",
+      "serverInvalid": "Frigate+ hat diesen API-Schlüssel abgelehnt",
+      "serverUnreachable": "Frigate+ ist zur Überprüfung dieses API-Schlüssels nicht erreichbar",
+      "formatValid": "Frigate+-API-Schlüssel erkannt und entspricht dem erwarteten Format",
+      "formatInvalid": "Frigate+-API-Schlüssel nicht erkannt oder entspricht nicht dem erwarteten Format",
+      "validate": "Mit Frigate+ überprüfen",
+      "validating": "Wird überprüft…"
     },
     "snapshotConfig": {
       "desc": "Für die Übermittlung an Frigate+ müssen Snapshots in Ihrer Konfiguration aktiviert sein.",
@@ -673,7 +713,8 @@
         "ariaLabel": "Modelle nach Typ filtern",
         "baseModels": "Basismodelle",
         "fineTunedModels": "Optimierte Modelle"
-      }
+      },
+      "showIncompatible": "Inkompatible Modelle anzeigen"
     },
     "toast": {
       "error": "Speichern der Konfigurationsänderungen fehlgeschlagen: {{errorMessage}}",
@@ -912,7 +953,9 @@
       "actions": "Aktionen",
       "noRoles": "Keine benutzerdefinierten Rollen gefunden.",
       "editCameras": "Kameras bearbeiten",
-      "deleteRole": "Rolle löschen"
+      "deleteRole": "Rolle löschen",
+      "cameraCount_one": "{{count}} Kamera",
+      "cameraCount_other": "{{count}} Kameras"
     },
     "toast": {
       "success": {
@@ -976,7 +1019,8 @@
         "nameLength": "Der Kameraname darf höchsten 64 Zeichen lang sein",
         "invalidCharacters": "Der Kameraname enthält ungültige Zeichen",
         "nameExists": "Der Kameraname existiert bereits",
-        "customUrlRtspRequired": "Benutzerdefinierte URLs müssen mit „rtsp://“ oder \"rtsps://\" beginnen. Für Nicht-RTSP-Kamerastreams ist eine manuelle Konfiguration erforderlich."
+        "customUrlRtspRequired": "Benutzerdefinierte URLs müssen mit „rtsp://“ oder \"rtsps://\" beginnen. Für Nicht-RTSP-Kamerastreams ist eine manuelle Konfiguration erforderlich.",
+        "onvifPortInvalid": "Der ONVIF-Port muss eine ganze Zahl von 1 bis 65535 sein"
       },
       "connectionSettings": "Verbindungseinstellungen",
       "detectionMethod": "Stream Erkennungsmethode",
@@ -1029,7 +1073,7 @@
       }
     },
     "step3": {
-      "description": "Konfigurieren Sie Stream-Rollen und fügen Sie zusätzliche Streams für Ihre Kamera hinzu.",
+      "description": "Konfigurieren Sie Eigenschaften, Stream-Rollen und fügen Sie zusätzliche Streams für Ihre Kamera hinzu.",
       "streamTitle": "Stream {{number}}",
       "roles": "Rollen",
       "streamsTitle": "Kamera Stream",
@@ -1063,11 +1107,26 @@
         "title": "Stream Rollen",
         "detect": "Hauptfeed für die Objekterkennung.",
         "record": "Speichert Segmente des Video-Feeds basierend auf den Konfigurationseinstellungen.",
-        "audio": "Feed für audiobasierte Erkennung."
+        "audio": "Feed für audiobasierte Erkennung.",
+        "record_sub": "Aufnahmen in niedrigerer Qualität für adaptive Wiedergabe und längere Aufbewahrung (üblicherweise der Substream der Kamera)."
       },
       "featuresPopover": {
         "title": "Stream Funktionen",
         "description": "Verwenden Sie go2rtc-Restreaming, um die Verbindungen zu Ihrer Kamera zu reduzieren."
+      },
+      "appleCompatibility": {
+        "title": "Wiedergabe auf Apple-Geräten verbessern",
+        "description": "Aktiviere dies, wenn du Aufnahmen in Safari oder auf einem iPhone, iPad oder Mac ansiehst."
+      },
+      "ptz": {
+        "title": "PTZ-Steuerung aktivieren",
+        "detectedNote": "Über ONVIF wurde PTZ-Unterstützung erkannt. Wenn es sich um eine PTZ-Kamera handelt, kannst du mit dieser Option Schwenken, Neigen und Zoomen der Kamera über die Oberfläche steuern.",
+        "connectionDetails": "ONVIF-Verbindungsdetails",
+        "host": "ONVIF-Host",
+        "port": "ONVIF-Port",
+        "username": "ONVIF-Benutzername",
+        "password": "ONVIF-Passwort",
+        "hostRequiredWarning": "Wenn die PTZ-Steuerung aktiviert ist, sind ONVIF-Host und -Port erforderlich."
       }
     },
     "step4": {
@@ -1136,7 +1195,7 @@
         "edit": "Kameradaten bearbeiten",
         "title": "Kameradaten bearbeiten",
         "description": "Aktualisieren Sie den Anzeigenamen, die externe URL und die Sichtbarkeit, die für diese Kamera in der gesamten Frigate-Benutzeroberfläche verwendet werden.",
-        "friendlyNameLabel": "Display Name",
+        "friendlyNameLabel": "angezeigter Name",
         "friendlyNameHelp": "Der in der Benutzeroberfläche von „Frigate“ für diese Kamera angezeigte Spitzname. Lassen Sie das Feld leer, um die Kamera-ID zu verwenden.",
         "webuiUrlLabel": "URL der Web-Benutzeroberfläche",
         "webuiUrlHelp": "URL, um die Web-Benutzeroberfläche der Kamera direkt aus der Debug-Ansicht aufzurufen. Lassen Sie das Feld leer, um den Link zu deaktivieren.",
@@ -1380,7 +1439,8 @@
     "overriddenBaseConfigHeading_other": "Das Profil {{profile}} überschreibt di Felder {{count}} aus der Basiskonfiguration:",
     "overriddenBaseConfigNoDeltas": "Das Profil {{profile}} überschreibt diesen Abschnitt, jedoch weichen keine Feldwerte von der Basiskonfiguration ab.",
     "overriddenLiveTooltip": "Diese Kamera verwendet einen anderen Wert als der in der Konfiguration gespeicherte und hier gezeigte Wert. Die Live Anzeige, MQTT, oder ein aktives Profil kann den Wert während des Betriebs ändern.",
-    "overriddenLiveValue": "Laufender Wert: {{value}}"
+    "overriddenLiveValue": "Laufender Wert: {{value}}",
+    "overriddenLive": "Überschrieben (Live)"
   },
   "timestampPosition": {
     "tl": "Oben links",
@@ -1428,7 +1488,9 @@
         "orphansDeleted": "Datenleiche gelöscht",
         "aborted": "Abgebrochen. Die Löschung würde den Sicherheitsgrenzwert überschreiten.",
         "error": "Fehler",
-        "totals": "Total"
+        "totals": "Total",
+        "spaceToReclaim": "Freizugebender Speicherplatz",
+        "spaceReclaimed": "Freigegebener Speicherplatz"
       },
       "event_snapshots": "Momentaufnahmen von verfolgten Objekten",
       "event_thumbnails": "Miniaturansichten der verfolgten Objekte",
@@ -1458,8 +1520,10 @@
       "description": "Diese Einstellungen gelten nur für diese Kamera und haben Vorrang vor den allgemeinen Einstellungen.",
       "noCameras": "Keine Kameras verfügbar"
     },
-    "advancedSettingsCount": "Erweiterte Einstellungen ({{count}})",
-    "advancedCount": "Fortgeschritten ({{count}})",
+    "advancedSettingsCount_one": "Erweiterte Einstellungen ({{count}})",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Fortgeschritten ({{count}})",
+    "advancedCount_other": "",
     "showAdvanced": "Erweiterte Einstellungen anzeigen",
     "tabs": {
       "sharedDefaults": "Gemeinsame Standardeinstellungen",
@@ -1521,8 +1585,11 @@
         "preset-record-generic-audio-aac": "Aufnahme (Allgemein + Audio in AAC)",
         "preset-record-mjpeg": "Aufzeichnung – MJPEG-Kameras",
         "preset-record-jpeg": "Aufnahme – JPEG-Kameras",
-        "preset-record-ubiquiti": "Aufzeichnung – Ubiquiti-Kameras"
-      }
+        "preset-record-ubiquiti": "Aufzeichnung – Ubiquiti-Kameras",
+        "preset-apple-silicon-h264": "Apple Silicon (H.264)",
+        "preset-apple-silicon-h265": "Apple Silicon (H.265)"
+      },
+      "sameAsRecord": "Wie Ausgabeargumente der Aufnahme"
     },
     "cameraInputs": {
       "itemTitle": "Stream {{index}}",
@@ -1607,14 +1674,18 @@
       "options": {
         "detect": "Erkennen",
         "record": "Aufnahme",
-        "audio": "Audio"
-      }
+        "audio": "Audio",
+        "record_sub": "Aufnahme (Substream)"
+      },
+      "roleInUse": "Bereits einem anderen Stream zugewiesen",
+      "recordSubConflict": "Ein Stream kann nicht gleichzeitig die Rollen record und record_sub haben"
     },
     "genaiRoles": {
       "options": {
         "embeddings": "Einbetten",
         "descriptions": "Beschreibung",
-        "chat": "Chat"
+        "chat": "Chat",
+        "transcribe": "Transkription"
       }
     },
     "semanticSearchModel": {
@@ -1641,7 +1712,12 @@
     "addCustomLabel": "Benutzerdefiniertes Etikett hinzufügen...",
     "knownPlates": {
       "namePlaceholder": "z.B. das Auto der Frau",
-      "platePlaceholder": "Kennzeichen oder regulärer Ausdruck"
+      "platePlaceholder": "Kennzeichen oder regulärer Ausdruck",
+      "assignedTo": "Zugeordnet zu {{name}}",
+      "detected": "Erkannte Kennzeichen",
+      "noneDetected": "Noch keine Kennzeichen erkannt",
+      "search": "Kennzeichen suchen oder eingeben",
+      "useCustom": "„{{value}}“ verwenden"
     },
     "genaiModel": {
       "placeholder": "Modell auswählen oder eingeben…",
@@ -1665,7 +1741,15 @@
       "noGo2rtcStreams": "Es sind keine go2rtc-Streams konfiguriert",
       "availableStreams": "Verfügbare Streams",
       "useCustom": "Verwende „{{value}}“",
-      "addStream": "Stream hinzufügen"
+      "addStream": "Stream hinzufügen",
+      "reorderHandle": "Ziehen zum Neuordnen",
+      "transcodedBadge": "Transkodiert",
+      "autoOrder": "Automatisch sortieren",
+      "autoOrderTips": "Bitrate jedes Streams messen und absteigend sortieren",
+      "measuring": "Wird gemessen…",
+      "rate": "{{kbps}} kbps",
+      "rateSet": "{{kbps}} kbps (festgelegt)",
+      "rateFailed": "Messung fehlgeschlagen"
     },
     "ptzPresets": {
       "placeholder": "Wählen Sie eine Voreinstellung aus oder geben Sie eine ein...",
@@ -1676,7 +1760,38 @@
     },
     "defaultRole": {
       "admin": "Admin",
-      "viewer": "Betrachter"
+      "viewer": "Betrachter",
+      "none": "Keine (Zugriff verweigern)"
+    },
+    "birdseyeModes": {
+      "summary": "{{count}} ausgewählt",
+      "options": {
+        "continuous": "Kontinuierlich",
+        "motion": "Bewegung",
+        "all_objects": "Alle Objekte",
+        "alerts": "Alarme",
+        "detections": "Erkennungen"
+      }
+    },
+    "liveTranscode": {
+      "title": "Transkodierte Streams",
+      "description": "Fügt Streams in niedrigerer Qualität hinzu, die go2rtc in Echtzeit transkodiert, während jemand zuschaut.",
+      "unavailable": "Transkodierte Streams benötigen einen go2rtc-Stream als Quelle. Füge zuerst einen unter go2rtc-Streams hinzu.",
+      "enable": "Transkodierte Streams aktivieren",
+      "source": "Quellstream",
+      "heightOption": "{{height}}p",
+      "removeQuality": "Qualität entfernen",
+      "height": "Höhe",
+      "bitrate": "Bitrate (kbps)",
+      "addQuality": "Qualität hinzufügen"
+    },
+    "audioTranscriptionModel": {
+      "placeholder": "Modell auswählen…",
+      "builtIn": "Integrierte Modelle",
+      "genaiProviders": "GenAI-Anbieter"
+    },
+    "audioTranscriptionModelSize": {
+      "notApplicable": "Nicht zutreffend für GenAI-Anbieter"
     }
   },
   "globalConfig": {
@@ -1712,7 +1827,8 @@
     "saveAllPartial_other": "{{successCount}} von {{totalCount}} Abschnitten wurden gespeichert. {{failCount}} sind fehlgeschlagen.",
     "saveAllFailure": "Es konnten nicht alle Abschnitte gespeichert werden.",
     "saveAllSuccessRestartRequired_one": "Der Abschnitt {{count}} wurde erfolgreich gespeichert. Starte Frigate neu, um die Änderungen zu übernehmen.",
-    "saveAllSuccessRestartRequired_other": "Alle {{count}} Abschnitte wurden erfolgreich gespeichert. Starte Frigate neu, um die Änderungen zu übernehmen."
+    "saveAllSuccessRestartRequired_other": "Alle {{count}} Abschnitte wurden erfolgreich gespeichert. Starte Frigate neu, um die Änderungen zu übernehmen.",
+    "go2rtcSyncFailed": "Gespeichert, aber go2rtc konnte nicht aktualisiert werden. Starte Frigate neu, um die Änderungen zu übernehmen."
   },
   "profiles": {
     "title": "Profile",
@@ -1827,13 +1943,18 @@
       "recordDisabled": "Aufnahme ist deaktiviert, Überprüfungspunkt konnte nicht erstellt werden.",
       "detectDisabled": "Die Objekterkennung ist deaktiviert. Für die Überprüfung von Elementen müssen Objekte erkannt werden, um Warnmeldungen und Erkennungen zu kategorisieren.",
       "allNonAlertDetections": "Alle Aktivitäten, die keine Warnmeldungen auslösen, werden als Erkennungen erfasst.",
-      "genaiImageSourceRecordingsRecordDisabled": "Als Bildquelle ist „Aufnahmen“ eingestellt, die Aufnahmefunktion ist jedoch deaktiviert. Frigate greift in diesem Fall auf Vorschaubilder zurück."
+      "genaiImageSourceRecordingsRecordDisabled": "Als Bildquelle ist „Aufnahmen“ eingestellt, die Aufnahmefunktion ist jedoch deaktiviert. Frigate greift in diesem Fall auf Vorschaubilder zurück.",
+      "recordRuntimeDisabled": "Die Aufnahme ist in deiner Konfiguration aktiviert, aber für diese Kamera derzeit ausgeschaltet, daher werden keine Überprüfungselemente erzeugt. Schalte sie in der Live-Ansicht der Kamera wieder ein oder prüfe, ob ein aktives Profil sie deaktiviert.",
+      "detectRuntimeDisabled": "Die Objekterkennung ist in deiner Konfiguration aktiviert, aber für diese Kamera derzeit ausgeschaltet. Überprüfungselemente benötigen erkannte Objekte, um Alarme und Erkennungen einzuordnen. Schalte sie in der Live-Ansicht der Kamera wieder ein oder prüfe, ob ein aktives Profil sie deaktiviert.",
+      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Die Bildquelle ist auf 'recordings' gesetzt, aber die Aufnahme ist für diese Kamera derzeit ausgeschaltet, obwohl deine Konfiguration sie aktiviert. Frigate greift auf Vorschaubilder zurück."
     },
     "audio": {
       "noAudioRole": "Für keinen Stream ist die Audio-Rolle definiert. Sie müssen die Audio-Rolle aktivieren, damit die Audioerkennung funktioniert."
     },
     "audioTranscription": {
-      "audioDetectionDisabled": "Die Audioerkennung ist für diese Kamera nicht aktiviert. Für die Audio-Transkription muss die Audioerkennung aktiviert sein."
+      "audioDetectionDisabled": "Die Audioerkennung ist für diese Kamera nicht aktiviert. Für die Audio-Transkription muss die Audioerkennung aktiviert sein.",
+      "audioDetectionRuntimeDisabled": "Die Audioerkennung ist in deiner Konfiguration aktiviert, aber für diese Kamera derzeit ausgeschaltet, daher läuft keine Audiotranskription. Schalte sie in der Live-Ansicht der Kamera wieder ein oder prüfe, ob ein aktives Profil sie deaktiviert.",
+      "genaiProviderSelected": "Ein GenAI-Anbieter ist ausgewählt, daher werden die Einstellungen für Gerät und Modellgröße ignoriert."
     },
     "detect": {
       "fpsGreaterThanFive": "Es wird nicht empfohlen, den Wert für die FPS-Erkennung auf mehr als 5 zu setzen. Höhere Werte können zu Leistungseinbußen führen und bieten keinerlei Vorteile.",
@@ -1843,7 +1964,9 @@
       "maxFramesSet": "Die Festlegung einer maximalen Bildrate überschreibt das Standardverhalten und deaktiviert die Verfolgung stationärer Objekte. Dies ist nur in sehr wenigen Fällen erforderlich; verwenden Sie diese Option daher mit Bedacht.",
       "squareResolution": "Eine quadratische Erkennungsauflösung ist ungewöhnlich. Die Erkennungsbreite und -höhe sollten dem Seitenverhältnis Ihrer Kamera entsprechen (zum Beispiel 16:9) und nicht den Abmessungen des Objekterkennungsmodells. Ein nicht übereinstimmendes Seitenverhältnis kann das Bild verzerren und die Erkennungsgenauigkeit beeinträchtigen.",
       "resolutionHigh": "Diese Erkennungsauflösung liegt über der empfohlenen Wert und kann zu einem erhöhten Ressourcenverbrauch führen, ohne die Erkennungsgenauigkeit zu verbessern. Für die meisten Kameras wird eine Erkennungsauflösung von maximal 1080p empfohlen.",
-      "globalResolutionMultipleCameras": "Bei der Konfiguration mehrerer Kameras wird eine globale Erkennungsauflösung festgelegt. Sofern nicht alle Kameras dieselbe Auflösung und dasselbe Seitenverhältnis aufweisen, sollten die Erkennungsbreite und -höhe für jede Kamera separat festgelegt werden, um dem nativen Seitenverhältnis der jeweiligen Kamera zu entsprechen."
+      "globalResolutionMultipleCameras": "Bei der Konfiguration mehrerer Kameras wird eine globale Erkennungsauflösung festgelegt. Sofern nicht alle Kameras dieselbe Auflösung und dasselbe Seitenverhältnis aufweisen, sollten die Erkennungsbreite und -höhe für jede Kamera separat festgelegt werden, um dem nativen Seitenverhältnis der jeweiligen Kamera zu entsprechen.",
+      "sceneWithoutModel": "Für diese Szene ist kein Erkennungsmodell konfiguriert, daher verwendet diese Kamera das Standardmodell. Füge ein Modell für diese Szene hinzu, damit die Kamera ein eigenes erhält.",
+      "runtimeDisabled": "Die Objekterkennung ist in deiner Konfiguration aktiviert, aber für diese Kamera derzeit ausgeschaltet. Snapshots, Überprüfungselemente und Erweiterungen wie Gesichtserkennung, Kennzeichenerkennung und generative KI funktionieren erst wieder, wenn sie in der Live-Ansicht der Kamera eingeschaltet wird oder das aktive Profil sie nicht mehr deaktiviert."
     },
     "faceRecognition": {
       "globalDisabled": "Die Gesichtserkennungserweiterung muss aktiviert sein, damit die Gesichtserkennungsfunktionen bei dieser Kamera funktionieren.",
@@ -1856,10 +1979,13 @@
       "modelSizeLarge": "Das „große“ Modell ist für mehrzeilige Kennzeichen optimiert. Das „kleine“ Modell bietet eine bessere Leistung als das „große“ und sollte verwendet werden, sofern in Ihrer Region keine mehrzeiligen Kennzeichenformate verwendet werden."
     },
     "record": {
-      "noRecordRole": "Für keinen Stream ist die Rolle „Record“ definiert. Die Aufzeichnung funktioniert nicht."
+      "noRecordRole": "Für keinen Stream ist die Rolle „Record“ definiert. Die Aufzeichnung funktioniert nicht.",
+      "noRecordSubRole": "Für keinen Stream ist die Rolle record_sub definiert. Die Substream-Aufnahme funktioniert nicht.",
+      "profileBaseDisabled": "Die Aufnahme ist in der Basiskonfiguration dieser Kamera deaktiviert, daher hat das Aktivieren in einem Profil keine Wirkung. Aktiviere die Aufnahme in der Basiskonfiguration und deaktiviere sie stattdessen über ein Profil."
     },
     "snapshots": {
-      "detectDisabled": "Die Objekterkennung ist deaktiviert. Es werden keine Momentaufnahmen von verfolgten Objekten erstellt."
+      "detectDisabled": "Die Objekterkennung ist deaktiviert. Es werden keine Momentaufnahmen von verfolgten Objekten erstellt.",
+      "detectRuntimeDisabled": "Die Objekterkennung ist in deiner Konfiguration aktiviert, aber für diese Kamera derzeit ausgeschaltet, daher werden keine Snapshots erstellt. Schalte sie in der Live-Ansicht der Kamera wieder ein oder prüfe, ob ein aktives Profil sie deaktiviert."
     },
     "objects": {
       "genaiNoDescriptionsProvider": "Sie müssen einen GenAI-Anbieter mit der Rolle „Beschreibung“ konfigurieren, damit Beschreibungen generiert werden können."
@@ -1877,6 +2003,17 @@
     "model": {
       "optimizedFor320": "Frigate ist für ein 320x320-Modell optimiert, was für die meisten Konfigurationen die beste Wahl ist. Ein 640x640-Modell ist langsamer und bietet nur in bestimmten Szenarien Vorteile.",
       "inputDimensionsNotDetectResolution": "Die Eingangsbreite und -höhe des Modells beziehen sich auf die Abmessungen des Objekterkennungsmodells und nicht auf die Erkennungsauflösung Ihrer Kamera. Sie sollten mit den Abmessungen des von Ihnen verwendeten Modells übereinstimmen – in der Regel quadratische Abmessungen wie 320×320 oder 640×640."
+    },
+    "birdseye": {
+      "objectTrackingDetectDisabled": "Birdseye enthält verfolgte Objekte, aber die Objekterkennung ist für diese Kamera deaktiviert. Die Kamera wird nicht in Birdseye angezeigt.",
+      "objectTrackingDetectRuntimeDisabled": "Birdseye enthält verfolgte Objekte, aber die Objekterkennung ist für diese Kamera derzeit ausgeschaltet, obwohl deine Konfiguration sie aktiviert. Die Kamera erscheint erst wieder in Birdseye, wenn sie in der Live-Ansicht der Kamera eingeschaltet wird oder das aktive Profil sie nicht mehr deaktiviert."
+    },
+    "notifications": {
+      "profileBaseDisabled": "Keine Kamera hat Benachrichtigungen in ihrer Basiskonfiguration aktiviert, daher hat das Aktivieren in einem Profil keine Wirkung. Aktiviere Benachrichtigungen in der Basiskonfiguration mindestens einer Kamera.",
+      "ttlDelay": "Benachrichtigungen können bis zu 30 Sekunden verspätet ankommen und verlinken auch nach Ende des Überprüfungselements noch auf die Live-Ansicht."
+    },
+    "live": {
+      "noGo2rtcStream": "Die Live-Ansicht dieser Kamera verwendet einen einfachen Player mit niedrigerer Bildrate und ohne Audio. Richte einen go2rtc-Stream für diese Kamera ein, um flüssigeres Video und Audio zu erhalten."
     }
   },
   "birdseye": {
@@ -1915,6 +2052,10 @@
     "imageSource": {
       "recordings": "Aufnahmen",
       "previews": "Vorschau"
+    },
+    "frameMode": {
+      "frames": "Einzelbilder",
+      "annotated_frames": "Annotierte Frames"
     }
   },
   "logger": {
@@ -1934,5 +2075,50 @@
     "overrideGlobal": "Dieser Abschnitt überschreibt die globale Konfiguration",
     "overrideProfile": "Dieser Abschnitt wird durch das Profil {{profile}} überschrieben",
     "unsaved": "Dieser Abschnitt enthält ungespeicherte Änderungen"
+  },
+  "detectionModels": {
+    "title": "Erkennungsmodelle",
+    "description": "Konfiguriere die Objekterkennungsmodelle und die Hardware, auf der sie jeweils laufen. Füge ein Modell für eine Szene nur hinzu, wenn einige Kameras ein anders trainiertes Modell benötigen, z. B. Wärmebildkameras. Kameras wählen ein Modell über die Szene in ihren Erkennungseinstellungen.",
+    "addModel": "Modell hinzufügen",
+    "cameras_one": "{{count}} Kamera",
+    "cameras_other": "{{count}} Kameras",
+    "scene": {
+      "label": "Szene",
+      "description": "Ein Name für die Kameras, für die dieses Modell gedacht ist. Kameras wählen ein Modell, indem sie in ihren Erkennungseinstellungen dieselbe Szene festlegen; Kameras ohne Szene verwenden das Standardmodell. Nutze Szenen, um unterschiedliche Modelle auszuführen, nicht um ein Modell auf mehrere Hardware aufzuteilen, da Modelle mit derselben Modelldatei zusammengefasst werden.",
+      "placeholder": "thermal"
+    },
+    "hardware": {
+      "label": "Hardware",
+      "placeholder": "Hardware auswählen",
+      "loading": "Suche nach Erkennungshardware...",
+      "none": "Keine Hardware ausgewählt",
+      "claimedBy": "verwendet von {{scene}}",
+      "detectorCount": "Detektoren",
+      "countRecommended_one": "Empfohlen für {{count}} Kamera",
+      "countRecommended_other": "Empfohlen für {{count}} Kameras",
+      "unrecognized": "Dieses Modell ist für Hardware konfiguriert, die auf diesem System nicht gefunden wurde: {{devices}}",
+      "description": "Die Hardware, auf der dieses Modell die Erkennung ausführt.",
+      "detectorCountDescription": "Wie viele Erkennungsprozesse auf dieser Hardware laufen sollen. Mehr Detektoren bewältigen mehr Kameras, benötigen aber zusätzlichen Gerätespeicher.",
+      "unitsDescription": "Jede Einheit führt ihren eigenen Erkennungsprozess aus. Eine Einheit, die nicht geteilt werden kann, z. B. ein Coral, kann nur von einem Modell verwendet werden."
+    },
+    "tabs": {
+      "plus": "Frigate+",
+      "custom": "Benutzerdefiniertes Modell"
+    },
+    "plusModel": {
+      "noModelSelected": "Frigate+-Modell auswählen"
+    },
+    "scenes": {
+      "default": "Standard"
+    }
+  },
+  "notificationTtl": {
+    "immediate": "Sofort",
+    "reliable": "Zuverlässig"
+  },
+  "analyticsPreview": {
+    "show": "Vorschau des Berichts",
+    "desc": "Frigate sendet diesen Bericht einmal täglich, solange das Teilen aktiviert ist. Er enthält niemals Kameranamen, Zonen, Labels oder Adressen.",
+    "error": "Vorschau konnte nicht erstellt werden"
   }
 }
