@@ -1526,8 +1526,12 @@
       "description": "Гэтыя налады датычацца толькі гэтай камеры і перавызначаюць глабальныя.",
       "noCameras": "Няма даступных камер"
     },
-    "advancedSettingsCount": "Пашыраныя налады ({{count}})",
-    "advancedCount": "Пашыраныя ({{count}})",
+    "advancedSettingsCount_one": "Пашыраныя налады ({{count}})",
+    "advancedSettingsCount_few": "",
+    "advancedSettingsCount_many": "",
+    "advancedCount_one": "Пашыраныя ({{count}})",
+    "advancedCount_few": "",
+    "advancedCount_many": "",
     "showAdvanced": "Паказаць пашыраныя налады",
     "tabs": {
       "sharedDefaults": "Агульныя прадвызначаныя",
