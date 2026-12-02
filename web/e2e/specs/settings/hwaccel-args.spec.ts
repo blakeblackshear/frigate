@@ -199,6 +199,43 @@ test.describe("hwaccel args widget @medium", () => {
     }
   });
 
+  test("an input's Manual does not take the camera's saved args", async ({
+    frigateApp,
+  }) => {
+    await openSettings(
+      frigateApp,
+      "/settings?page=cameraFfmpeg&camera=front_door",
+      {
+        cameras: {
+          front_door: {
+            ffmpeg: {
+              input_args: "-rtsp_transport tcp",
+              inputs: [
+                {
+                  path: "rtsp://10.0.0.1:554/video",
+                  roles: ["record", "detect"],
+                  input_args: "-rtsp_transport udp",
+                },
+              ],
+            },
+          },
+        },
+      },
+    );
+
+    const field = "root_inputs_0_input_args";
+    await expect(manualInput(frigateApp, field)).toHaveValue(
+      "-rtsp_transport udp",
+    );
+    await radio(frigateApp, field, "preset").click();
+    await radio(frigateApp, field, "manual").click();
+
+    await expect(radio(frigateApp, field, "manual")).toBeChecked();
+    await expect(manualInput(frigateApp, field)).not.toHaveValue(
+      "-rtsp_transport tcp",
+    );
+  });
+
   test("Disabled keeps the side-by-side layout", async ({ frigateApp }) => {
     test.skip(frigateApp.isMobile, "the layout stacks on narrow screens");
     await openSettings(frigateApp, "/settings?page=globalFfmpeg");

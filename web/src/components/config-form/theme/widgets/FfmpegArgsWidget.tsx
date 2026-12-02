@@ -217,8 +217,10 @@ export function FfmpegArgsWidget(props: WidgetProps) {
 
   const isInheritedFromGlobal = isInherited(value);
 
+  // globalFieldPath points at the camera-level field, not an input's own
+  // value, so input-scoped fields have no saved value to fall back to.
   const savedValue =
-    globalFieldPath && formContext?.baselineFormData
+    !isInputScoped && globalFieldPath && formContext?.baselineFormData
       ? get(formContext.baselineFormData, globalFieldPath)
       : undefined;
 
