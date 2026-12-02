@@ -82,7 +82,8 @@
     "never": "Nunca",
     "inProgress": "Em progresso",
     "invalidStartTime": "Horário de início inválido",
-    "invalidEndTime": "Horário de término inválido"
+    "invalidEndTime": "Horário de término inválido",
+    "custom": "Personalizar..."
   },
   "selectItem": "Selecionar {{item}}",
   "unit": {
@@ -216,7 +217,8 @@
       "hr": "Hrvatski (Croata)",
       "bs": "Bosanski (Bósnio)",
       "zhHant": "Chinês Tradicional",
-      "be": "Bielorrusso"
+      "be": "Bielorrusso",
+      "srLatn": "Srpski (Serbian, Latin)"
     },
     "systemLogs": "Logs de sistema",
     "settings": "Configurações",
@@ -363,5 +365,9 @@
     "action": {
       "toggleTheme": "Alternar modo claro e escuro"
     }
+  },
+  "plusRateLimited": {
+    "retryIn": "O Frigate+ está limitando a taxa de requisições. Tente novamente em {{duration}}.",
+    "retryLater": "O Frigate+ está limitando a taxa de requisições. Tente novamente mais tarde."
   }
 }
