@@ -87,8 +87,11 @@ const record: SectionConfigOverrides = {
           "ui:widget": "FfmpegArgsWidget",
           "ui:options": {
             suppressMultiSchema: true,
+            forceSplitLayout: true,
             ffmpegPresetField: "hwaccel_args",
             ffmpegGlobalFieldPath: "export.hwaccel_args",
+            unsetLabelKey: "configForm.ffmpegArgs.sameAsFfmpeg",
+            cameraFallbackPath: "ffmpeg.hwaccel_args",
           },
         },
       },
