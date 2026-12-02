@@ -1409,8 +1409,10 @@
       "manualPlaceholder": "Skriv inn FFmpeg-argumenter",
       "selectPreset": "Velg forhåndsinnstilling"
     },
-    "advancedCount": "Avansert ({{count}})",
-    "advancedSettingsCount": "Avanserte innstillinger ({{count}})",
+    "advancedCount_one": "Avansert ({{count}})",
+    "advancedCount_other": "",
+    "advancedSettingsCount_one": "Avanserte innstillinger ({{count}})",
+    "advancedSettingsCount_other": "",
     "timezone": {
       "defaultOption": "Bruk nettleserens tidssone"
     },
