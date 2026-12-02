@@ -1466,8 +1466,12 @@
       "title": "Impostazioni telecamera",
       "description": "Queste impostazioni si applicano solo a questa telecamera e sovrascrivono le impostazioni globali."
     },
-    "advancedSettingsCount": "Impostazioni avanzate ({{count}})",
-    "advancedCount": "Avanzato ({{count}})",
+    "advancedSettingsCount_one": "Impostazioni avanzate ({{count}})",
+    "advancedSettingsCount_many": "",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Avanzato ({{count}})",
+    "advancedCount_many": "",
+    "advancedCount_other": "",
     "showAdvanced": "Mostra impostazioni avanzate",
     "additionalProperties": {
       "keyLabel": "Chiave",
