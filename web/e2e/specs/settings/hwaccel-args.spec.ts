@@ -231,9 +231,65 @@ test.describe("hwaccel args widget @medium", () => {
     await radio(frigateApp, field, "manual").click();
 
     await expect(radio(frigateApp, field, "manual")).toBeChecked();
-    await expect(manualInput(frigateApp, field)).not.toHaveValue(
-      "-rtsp_transport tcp",
+    await expect(manualInput(frigateApp, field)).toHaveValue(
+      "-rtsp_transport udp",
     );
+  });
+
+  test("a cleared input box does not carry to the next input after a delete", async ({
+    frigateApp,
+  }) => {
+    await openSettings(
+      frigateApp,
+      "/settings?page=cameraFfmpeg&camera=front_door",
+      {
+        cameras: {
+          front_door: {
+            ffmpeg: {
+              inputs: [
+                {
+                  path: "rtsp://10.0.0.1:554/main",
+                  roles: ["record"],
+                  input_args: "-first 1",
+                },
+                {
+                  path: "rtsp://10.0.0.1:554/sub",
+                  roles: ["detect"],
+                  input_args: "-second 2",
+                },
+              ],
+            },
+          },
+        },
+      },
+    );
+
+    const field = "root_inputs_0_input_args";
+    await manualInput(frigateApp, field).fill("");
+    await frigateApp.page
+      .getByRole("button", { name: "Delete", exact: true })
+      .first()
+      .click();
+
+    await expect(manualInput(frigateApp, field)).toHaveValue("-second 2");
+  });
+
+  test("a saved list round-trips through Manual unchanged", async ({
+    frigateApp,
+  }) => {
+    await openSettings(frigateApp, "/settings?page=globalFfmpeg", {
+      ffmpeg: { hwaccel_args: ["-hwaccel", "vaapi"] },
+    });
+
+    const manual = radio(frigateApp, "root_hwaccel_args", "manual");
+    await expect(manual).toBeChecked();
+    await radio(frigateApp, "root_hwaccel_args", "disabled").click();
+    await expect(save(frigateApp)).toBeEnabled();
+    await manual.click();
+
+    await expect(manual).toBeChecked();
+    await expect(manualInput(frigateApp)).toHaveValue("-hwaccel vaapi");
+    await expect(save(frigateApp)).toBeDisabled();
   });
 
   test("Disabled keeps the side-by-side layout", async ({ frigateApp }) => {

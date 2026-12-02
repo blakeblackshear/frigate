@@ -357,7 +357,7 @@ export function FfmpegArgsWidget(props: WidgetProps) {
             allowInherit,
             hwaccelModes,
           ) === "manual";
-        choose(nextMode, savedIsManual ? normalizeManualText(savedValue) : "");
+        choose(nextMode, savedIsManual ? savedValue : "");
         return;
       }
 
@@ -388,7 +388,7 @@ export function FfmpegArgsWidget(props: WidgetProps) {
   );
 
   const manualValue =
-    mode === "manual" && chosenModes.get(modeKey)?.value === ""
+    chosenMode(value) === "manual" && chosenModes.get(modeKey)?.value === ""
       ? ""
       : normalizeManualText(value);
   const presetValue =
