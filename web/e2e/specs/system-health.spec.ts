@@ -57,12 +57,12 @@ const EVENT_NOTICE = {
   muted_at: null,
 };
 
-// a repeated device gets a '#2' suffix, which a raw URL would cut off as a fragment
-const SUFFIXED_NOTICE = {
+// nginx would merge the slashes if this id went in the URL path
+const ZMQ_NOTICE = {
   ...EVENT_NOTICE,
-  id: "detector_stuck:openvino:GPU#2",
-  scope: "openvino:GPU#2",
-  params: { detector: "openvino:GPU#2" },
+  id: "detector_stuck:zmq:tcp://host:5555",
+  scope: "zmq:tcp://host:5555",
+  params: { detector: "zmq:tcp://host:5555" },
 };
 
 test.describe("System — Health tab @medium", () => {
@@ -103,17 +103,17 @@ test.describe("System — Health tab @medium", () => {
 
   for (const action of ["acknowledge", "mute"] as const) {
     test(`${action} posts and removes the row`, async ({ frigateApp }) => {
-      const path = `/api/notices/${encodeURIComponent(SUFFIXED_NOTICE.id)}/${action}`;
+      const path = `/api/notices/${action}`;
       await frigateApp.installDefaults({
         config: RESTREAMED,
         stats: QUIET_STATS,
-        notices: [SUFFIXED_NOTICE],
+        notices: [ZMQ_NOTICE],
       });
 
       // the list shrinks after the POST so the refetch shows the row gone
       let hidden = false;
       await frigateApp.page.route("**/api/notices", (route) =>
-        route.fulfill({ json: hidden ? [] : [SUFFIXED_NOTICE] }),
+        route.fulfill({ json: hidden ? [] : [ZMQ_NOTICE] }),
       );
       await frigateApp.page.route(
         (url) => url.pathname.endsWith(path),
@@ -126,10 +126,12 @@ test.describe("System — Health tab @medium", () => {
       await frigateApp.goto("/system#health");
       const request = frigateApp.page.waitForRequest(
         (req) =>
-          new URL(req.url()).pathname.endsWith(path) && req.method() === "POST",
+          new URL(req.url()).pathname.endsWith(path) &&
+          req.method() === "POST" &&
+          req.postDataJSON()?.id === ZMQ_NOTICE.id,
       );
       await frigateApp.page
-        .getByTestId(`health-problem-notice:${SUFFIXED_NOTICE.id}`)
+        .getByTestId(`health-problem-notice:${ZMQ_NOTICE.id}`)
         .getByRole("button", {
           name: action === "mute" ? "Mute" : "Acknowledge",
           exact: true,
@@ -272,7 +274,7 @@ test.describe("System — Health tab @medium", () => {
         url.searchParams.get("include_hidden") === "true",
       (route) => route.fulfill({ json: [MUTED_NOTICE] }),
     );
-    const path = `/api/notices/${encodeURIComponent(MUTED_NOTICE.id)}/hidden`;
+    const path = "/api/notices/unhide";
     await frigateApp.page.route(
       (url) => url.pathname.endsWith(path),
       (route) => route.fulfill({ json: { success: true } }),
@@ -285,7 +287,9 @@ test.describe("System — Health tab @medium", () => {
 
     const request = frigateApp.page.waitForRequest(
       (req) =>
-        new URL(req.url()).pathname.endsWith(path) && req.method() === "DELETE",
+        new URL(req.url()).pathname.endsWith(path) &&
+        req.method() === "POST" &&
+        req.postDataJSON()?.id === MUTED_NOTICE.id,
     );
     await frigateApp.page
       .getByTestId(
@@ -1356,7 +1360,7 @@ test.describe("System — Health notices sources @medium", () => {
 
     // the list gains the mute after the POST so the refetch hides the row
     let muted = false;
-    const path = `/api/notices/${encodeURIComponent(id)}/mute`;
+    const path = "/api/notices/mute";
     await frigateApp.page.route(
       (url) => url.pathname.endsWith(path),
       (route) => {
@@ -1376,7 +1380,9 @@ test.describe("System — Health notices sources @medium", () => {
     );
     const request = frigateApp.page.waitForRequest(
       (req) =>
-        new URL(req.url()).pathname.endsWith(path) && req.method() === "POST",
+        new URL(req.url()).pathname.endsWith(path) &&
+        req.method() === "POST" &&
+        req.postDataJSON()?.id === id,
     );
     await row.getByRole("button", { name: "Mute", exact: true }).click();
     await request;
