@@ -211,4 +211,35 @@ test.describe("Navigation — mobile @critical @mobile", () => {
     expect(Number(alpha ?? 1)).toBe(1);
     expect(Number(strip!.opacity)).toBe(1);
   });
+
+  test("installed app on Android has no status bar strip", async ({
+    frigateApp,
+  }) => {
+    test.skip(!frigateApp.isMobile, "Mobile-only");
+    await frigateApp.page.addInitScript(() => {
+      Object.defineProperty(window.navigator, "userAgent", {
+        value:
+          "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+      });
+      Object.defineProperty(window.navigator, "standalone", { value: true });
+    });
+    await frigateApp.goto("/");
+    await expect(
+      frigateApp.page.locator('a[href="/review"]').first(),
+    ).toBeVisible();
+    const fixedAtTop = await frigateApp.page.evaluate(() => {
+      const x = window.innerWidth / 2;
+      return Array.from(document.querySelectorAll("body *")).some((e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          getComputedStyle(e).position == "fixed" &&
+          r.left <= x &&
+          r.right >= x &&
+          r.top <= 4 &&
+          r.bottom > 6
+        );
+      });
+    });
+    expect(fixedAtTop).toBe(false);
+  });
 });
