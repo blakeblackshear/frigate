@@ -1501,8 +1501,12 @@
       "description": "Aquests paràmetres només s'apliquen a aquesta càmera i substitueixen els paràmetres globals.",
       "noCameras": "No hi ha càmeres disponibles"
     },
-    "advancedSettingsCount": "Configuració avançada ({{count}})",
-    "advancedCount": "Avançat ({{count}})",
+    "advancedSettingsCount_one": "Configuració avançada ({{count}})",
+    "advancedSettingsCount_many": "Configuracions avançades ({{count}})",
+    "advancedSettingsCount_other": "Configuracions avançades ({{count}})",
+    "advancedCount_one": "Avançat ({{count}})",
+    "advancedCount_many": "Avançats ({{count}})",
+    "advancedCount_other": "Avançats ({{count}})",
     "showAdvanced": "Mostra la configuració avançada",
     "tabs": {
       "sharedDefaults": "Per defecte compartit",
@@ -1987,7 +1991,8 @@
       "resolutionHigh": "Aquesta resolució de detecció és més alta del recomanat i pot causar un ús més elevat dels recursos sense millorar la precisió de detecció. Es recomana una resolució de detecció a o per sota de 1080p per a la majoria de les càmeres.",
       "globalResolutionMultipleCameras": "S'estableix una resolució de detecció global mentre es configuren diverses càmeres. Tret que totes les càmeres comparteixin la mateixa resolució i relació d'aspecte, l'amplada i l'alçada de la detecció s'haurien de definir per càmera perquè coincideixi amb la relació d'aspecte nativa de cada càmera.",
       "sceneWithoutModel": "Aquestes disposicions utilitzen la mida de la rajola de la relació d'aspecte de la càmera, de manera que la importació d'elles també activarà \"Utilitza les proporcions d'aspecte natural\".",
-      "runtimeDisabled": "La detecció d'objectes està activada a la configuració, però actualment està desactivada per a aquesta càmera. Instantànies, articles de revisió i enriquiments com el reconeixement de rostres, el reconeixement de matrícules i la IA Generativa no funcionaran fins que no s'encengui des de la vista en viu de la càmera, o fins que el perfil actiu deixi d'inhabilitar-lo."
+      "runtimeDisabled": "La detecció d'objectes està activada a la configuració, però actualment està desactivada per a aquesta càmera. Instantànies, articles de revisió i enriquiments com el reconeixement de rostres, el reconeixement de matrícules i la IA Generativa no funcionaran fins que no s'encengui des de la vista en viu de la càmera, o fins que el perfil actiu deixi d'inhabilitar-lo.",
+      "resolutionNotProbed": "Frigate ha pogut verificar la resolució de la càmera, de manera que s'utilitza una resolució predeterminada de 1280x720, que pot no coincidir amb la de la càmera. Establir l'amplada de detecció i l'alçada per igualar el fluix."
     },
     "faceRecognition": {
       "globalDisabled": "L'enriquiment del reconeixement facial s'ha d'habilitar perquè les funcions de reconeixement facial funcionin en aquesta càmera.",
