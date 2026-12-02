@@ -6,7 +6,7 @@
     "label": "攝影機設定",
     "friendly_name": {
         "label": "顯示名稱",
-        "description": "攝影機在 Frigate 介面顯示的名稱"
+        "description": "攝影機在 Frigate 介面的顯示名稱"
     },
     "enabled": {
         "label": "已啟用",
@@ -25,7 +25,7 @@
         },
         "min_volume": {
             "label": "最小音量",
-            "description": "執行音訊偵測所需的最小 RMS 音量門檻；數值越低，敏感度越高（例如：200 高、500 中、1000 低）。"
+            "description": "執行音訊偵測所需的最小 RMS 音量臨界值；數值越低，敏感度越高（例如：200 高、500 中、1000 低）。"
         },
         "listen": {
             "label": "監聽的音訊類型",
@@ -244,7 +244,7 @@
         "label": "即時監控觀看",
         "streams": {
             "label": "即時監控流名稱",
-            "description": "配置的流名稱到用於即時監控播放的 restream/go2rtc 名稱的對應。"
+            "description": "將已設定的串流名稱，對應至用於即時監控觀看的 restream/go2rtc 名稱。"
         },
         "height": {
             "label": "即時監控高度",
@@ -272,22 +272,22 @@
         },
         "skip_motion_threshold": {
             "label": "跳過移動臨界值",
-            "description": "如果單幀中畫面變化超過此比例，偵測器將判定為無移動並立即重新校準。這可以節省 CPU 並減少閃電、風暴等情況下的誤報，但也可能會錯過真正的事件，如 PTZ 攝影機自動追蹤物件。你需要權衡取捨：是否犧牲少量錄製片段，換取更少無效影片與更低的誤檢。保持為空即可關閉該功能。"
+            "description": "若設為 0.0 到 1.0 之間的數值，當單幀中畫面變化超過此比例時，偵測器將判定為無移動並立即重新校準。這可以節省 CPU 並減少閃電、風暴等情況下的誤報，但也可能會錯過真正發生的事件，如 PTZ 攝影機自動追蹤物件。你需要權衡取捨：是否犧牲少量錄製片段，換取更少無效影片與更低的誤檢。保持為空即可關閉該功能。"
         },
         "improve_contrast": {
             "label": "改善對比度",
             "description": "在移動分析之前對幀應用對比度改善以幫助偵測。"
         },
         "contour_area": {
-            "label": "輪廓區域",
-            "description": "移動輪廓被計入所需的最小輪廓區域（像素）。"
+            "label": "輪廓面積",
+            "description": "移動輪廓被計入所需的最小輪廓面積（像素）。"
         },
         "delta_alpha": {
             "label": "Delta alpha",
             "description": "用於移動計算的幀差異中使用的 alpha 混合因子。"
         },
         "frame_alpha": {
-            "label": "畫面 alpha 通道",
+            "label": "畫面 alpha 值",
             "description": "移動預處理時混合畫面所使用的 alpha 值。"
         },
         "frame_height": {
@@ -296,7 +296,7 @@
         },
         "mask": {
             "label": "遮罩座標",
-            "description": "定義用於包含/排除區域的移動遮罩多邊形的有序 x,y 座標。"
+            "description": "定義用於包含／排除區域的移動遮罩多邊形的有序 x,y 座標。"
         },
         "mqtt_off_delay": {
             "label": "MQTT 關閉延遲",
@@ -320,22 +320,22 @@
         },
         "filters": {
             "label": "物件過濾器",
-            "description": "應用於偵測到的物件以減少誤報的過濾器（區域、比例、信心度）。",
+            "description": "套用於偵測物件的篩選條件，用於減少誤報（面積、比例、信心度）。",
             "min_area": {
-                "label": "最小物件區域",
-                "description": "此物件類型所需的最小邊界框區域（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
+                "label": "最小物件面積",
+                "description": "此物件類型所需的最小邊界框面積（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
             },
             "max_area": {
-                "label": "最大物件區域",
-                "description": "此物件類型允許的最大邊界框區域（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
+                "label": "最大物件面積",
+                "description": "此物件類型允許的最大邊界框面積（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
             },
             "min_ratio": {
-                "label": "最小縱橫比",
-                "description": "邊界框所需的最小寬高比。"
+                "label": "最小長寬比",
+                "description": "邊界框所需的最小長寬比。"
             },
             "max_ratio": {
-                "label": "最大縱橫比",
-                "description": "邊界框允許的最大寬高比。"
+                "label": "最大長寬比",
+                "description": "邊界框允許的最大長寬比。"
             },
             "threshold": {
                 "label": "信心度臨界值",
@@ -372,7 +372,7 @@
                 "description": "使用物件快照而不是縮圖給生成式 AI 進行描述生成。"
             },
             "prompt": {
-                "label": "字幕提示",
+                "label": "描述提示詞",
                 "description": "使用生成式 AI 生成描述時使用的預設提示模板。"
             },
             "object_prompts": {
@@ -437,13 +437,13 @@
         },
         "detections": {
             "label": "偵測保留",
-            "description": "偵測事件的錄影保留設定，包括前後捕獲時長。",
+            "description": "偵測事件的錄影保留設定，包括預／延錄時長。",
             "pre_capture": {
-                "label": "前捕獲秒數",
+                "label": "預錄秒數",
                 "description": "偵測事件之前包含在錄影中的秒數。"
             },
             "post_capture": {
-                "label": "後捕獲秒數",
+                "label": "延錄秒數",
                 "description": "偵測事件之後包含在錄影中的秒數。"
             },
             "retain": {
@@ -461,13 +461,13 @@
         },
         "alerts": {
             "label": "警報保留",
-            "description": "警報事件的錄影保留設定，包括前後捕獲時長。",
+            "description": "警報事件的錄影保留設定，包括預／延錄時長。",
             "pre_capture": {
-                "label": "前捕獲秒數",
+                "label": "預錄秒數",
                 "description": "偵測事件之前包含在錄影中的秒數。"
             },
             "post_capture": {
-                "label": "後捕獲秒數",
+                "label": "延錄秒數",
                 "description": "偵測事件之後包含在錄影中的秒數。"
             },
             "retain": {
@@ -485,7 +485,7 @@
         },
         "export": {
             "label": "匯出配置",
-            "description": "匯出錄影時使用的設定，如延時攝影和硬體加速。",
+            "description": "匯出錄影時使用的設定，如縮時攝影和硬體加速。",
             "hwaccel_args": {
                 "label": "匯出硬體加速引數",
                 "description": "用於匯出/轉碼操作的硬體加速引數。"
@@ -620,7 +620,7 @@
         },
         "crop": {
             "label": "裁剪快照",
-            "description": "在 API 生成的快照裁剪到偵測到的物件邊界框。"
+            "description": "將 API 生成的快照裁剪到偵測到的物件邊界框。"
         },
         "required_zones": {
             "label": "必需區域",
@@ -688,15 +688,15 @@
         "label": "音訊轉錄",
         "description": "用於事件和即時字幕的即時和語音音訊轉錄設定。",
         "live_enabled": {
-            "label": "即時監控轉寫",
-            "description": "在接收到音訊時開啟即時監控持續轉寫。"
+            "label": "即時轉錄",
+            "description": "在接收到音訊時啟用即時持續轉錄。"
         },
         "enabled": {
-            "label": "啟用語音轉文字",
-            "description": "開啟或關閉手動觸發的音訊事件轉寫。"
+            "label": "啟用音訊轉錄",
+            "description": "開啟或關閉手動觸發的音訊事件轉錄。"
         },
         "enabled_in_config": {
-            "label": "原始轉寫狀態"
+            "label": "原始轉錄狀態"
         }
     },
     "semantic_search": {
@@ -705,8 +705,8 @@
             "label": "觸發器",
             "description": "攝影機特定語意搜尋觸發器的操作和相符條件。",
             "friendly_name": {
-                "label": "友好名稱",
-                "description": "在 UI 中為此觸發器顯示的可選友好名稱。"
+                "label": "顯示名稱",
+                "description": "在 UI 中為此觸發器顯示的可選顯示名稱。"
             },
             "enabled": {
                 "label": "開啟此觸發器",
@@ -738,8 +738,8 @@
             "description": "開啟或關閉人臉辨識。"
         },
         "min_area": {
-            "label": "最小人臉區域",
-            "description": "需要嘗試進行人臉辨識的人臉偵測框最小大小（像素）。"
+            "label": "最小人臉面積",
+            "description": "需要嘗試進行人臉辨識的人臉偵測框最小面積（像素）。"
         },
         "description": "該攝影機的人臉偵測與辨識設定。"
     },
@@ -751,8 +751,8 @@
             "description": "在此攝影機上啟用或停用車牌辨識。"
         },
         "min_area": {
-            "label": "最小車牌區域",
-            "description": "嘗試辨識所需的最小車牌區域（像素）。"
+            "label": "最小車牌面積",
+            "description": "嘗試辨識所需的最小車牌面積（像素）。"
         },
         "enhancement": {
             "label": "增強級別",
@@ -765,7 +765,7 @@
     },
     "profiles": {
         "label": "設定檔",
-        "description": "可在執行時切換指定命名的設定檔，支援區域性覆蓋引數。"
+        "description": "可在執行時切換指定命名的設定檔，支援部分覆蓋引數。"
     },
     "onvif": {
         "label": "ONVIF",
@@ -853,13 +853,13 @@
     },
     "ui": {
         "label": "攝影機介面",
-        "description": "此攝影機在頁面中的顯示順序和可見度。顯示順序僅影響預設儀錶板。如需更精細的控制，請使用「攝影機組」。",
+        "description": "此攝影機在頁面中的顯示順序和可見度。顯示順序僅影響預設儀表板。如需更精細的控制，請使用「攝影機群組」。",
         "order": {
             "label": "UI 順序",
-            "description": "用於在頁面中排序攝影機的順序（只會影響預設儀錶板和清單）；數值越大則在越後面。"
+            "description": "用於在頁面中排序攝影機的順序（只會影響預設儀表板和清單）；數值越大則在越後面。"
         },
         "dashboard": {
-            "label": "在即時儀錶板上顯示",
+            "label": "在即時儀表板上顯示",
             "description": "切換此攝影機是否顯示在預設的「所有攝影機」即時監控面板上。此攝影機在使用者介面的其他所有位置（包括攝影機群組與設定）仍可正常使用。"
         },
         "review": {
@@ -876,7 +876,7 @@
         "description": "區域允許您定義幀的特定區域，以便確定物件是否在特定區域內。",
         "friendly_name": {
             "label": "區域名稱",
-            "description": "區域的友好名稱，顯示在 Frigate UI 中。如果未設定，將使用區域名稱的格式化版本。"
+            "description": "區域的顯示名稱，顯示在 Frigate UI 中。如果未設定，將使用區域名稱的格式化版本。"
         },
         "enabled": {
             "label": "開啟",
@@ -889,20 +889,20 @@
             "label": "區域過濾器",
             "description": "應用於此區域內物件的過濾器。用於減少誤報或限制哪些物件被認為存在於區域內。",
             "min_area": {
-                "label": "最小物件區域",
-                "description": "此物件類型所需的最小邊界框區域（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
+                "label": "最小物件面積",
+                "description": "此物件類型所需的最小邊界框面積（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
             },
             "max_area": {
-                "label": "最大物件區域",
-                "description": "此物件類型允許的最大邊界框區域（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
+                "label": "最大物件面積",
+                "description": "此物件類型允許的最大邊界框面積（像素或百分比）。可以是像素（整數）或百分比（0.000001 到 0.99 之間的浮點數）。"
             },
             "min_ratio": {
-                "label": "最小縱橫比",
-                "description": "邊界框所需的最小寬高比。"
+                "label": "最小長寬比",
+                "description": "邊界框所需的最小長寬比。"
             },
             "max_ratio": {
-                "label": "最大縱橫比",
-                "description": "邊界框允許的最大寬高比。"
+                "label": "最大長寬比",
+                "description": "邊界框允許的最大長寬比。"
             },
             "threshold": {
                 "label": "信心度臨界值",
@@ -922,7 +922,7 @@
         },
         "coordinates": {
             "label": "座標",
-            "description": "定義區域區域的多邊形座標。可以是逗號分隔的字串或座標字串清單。座標應該是相對的（0-1）或絕對的（傳統）。"
+            "description": "定義區域範圍的多邊形座標。可以是逗號分隔的字串或座標字串清單。座標應該是相對的（0-1）或絕對的（舊版）。"
         },
         "distances": {
             "label": "真實世界距離",

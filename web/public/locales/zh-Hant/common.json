@@ -151,7 +151,7 @@
   },
   "menu": {
     "system": "系統",
-    "systemMetrics": "系統訊息",
+    "systemMetrics": "系統狀態與指標",
     "configuration": "設定",
     "systemLogs": "系統日誌",
     "settings": "設定",
