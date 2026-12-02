@@ -1,4 +1,4 @@
-import type { WidgetProps } from "@rjsf/utils";
+import type { RJSFSchema, WidgetProps } from "@rjsf/utils";
 import useSWR from "swr";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +25,7 @@ type FfmpegPresetResponse = {
 };
 
 type FfmpegArgsMode =
-  "preset" | "manual" | "inherit" | "none" | "auto" | "disabled";
+  "preset" | "manual" | "inherit" | "default" | "auto" | "disabled";
 
 // RJSF remounts the widget when the value flips between a string and a list,
 // so the user's mode choice lives outside the component. It applies only
@@ -68,6 +68,20 @@ const getPresetOptions = (
   return [];
 };
 
+// AnyOfField hands the widget a branch without the default, so read it
+// from the section schema, which arrives with its $refs resolved.
+const getSchemaDefault = (
+  rootSchema: RJSFSchema | undefined,
+  fieldPath: string | undefined,
+): unknown => {
+  if (!rootSchema || !fieldPath) {
+    return undefined;
+  }
+
+  const schemaPath = fieldPath.split(".").flatMap((key) => ["properties", key]);
+  return get(rootSchema, [...schemaPath, "default"]);
+};
+
 const resolveMode = (
   value: unknown,
   presets: string[],
@@ -77,7 +91,7 @@ const resolveMode = (
 ): FfmpegArgsMode => {
   if (value === null || value === undefined) {
     if (allowInherit) return "inherit";
-    return hwaccelModes ? "auto" : "none";
+    return hwaccelModes ? "auto" : "default";
   }
 
   if (allowInherit && Array.isArray(value) && value.length === 0) {
@@ -157,14 +171,26 @@ export function FfmpegArgsWidget(props: WidgetProps) {
   const useSplitLayout = options?.splitLayout !== false;
 
   // Detect camera-level top-level fields (not inside inputs array).
-  // These should show "Use global setting" instead of "None".
+  // These should show "Use global setting" instead of "Default".
   const isInputScoped = id.includes("_inputs_");
   const showUseGlobalSetting = isCameraLevel && !isInputScoped && !allowInherit;
 
-  // Hardware acceleration offers Auto and Disabled in place of None. Auto
+  // Hardware acceleration offers Auto and Disabled in place of Default. Auto
   // sends the literal "auto" because the form holds the resolved value, so a
   // delete could target a key that is absent from the YAML.
   const hwaccelModes = presetField === "hwaccel_args" && !allowInherit;
+
+  const unsetMode: FfmpegArgsMode =
+    showUseGlobalSetting || allowInherit
+      ? "inherit"
+      : hwaccelModes
+        ? "auto"
+        : "default";
+
+  const schemaDefault =
+    unsetMode === "default"
+      ? getSchemaDefault(props.registry?.rootSchema, globalFieldPath)
+      : undefined;
 
   // Extract the global value for this specific field to detect inheritance
   const globalFieldValue = useMemo(() => {
@@ -233,6 +259,9 @@ export function FfmpegArgsWidget(props: WidgetProps) {
     if (hwaccelModes && value === "" && !isEqual(savedValue, "")) {
       return "manual" as FfmpegArgsMode;
     }
+    if (schemaDefault !== undefined && isEqual(value, schemaDefault)) {
+      return "default" as FfmpegArgsMode;
+    }
     return resolveMode(
       value,
       presetOptions,
@@ -249,6 +278,7 @@ export function FfmpegArgsWidget(props: WidgetProps) {
     allowInherit,
     hwaccelModes,
     savedValue,
+    schemaDefault,
   ]);
 
   const modeKey = [
@@ -324,15 +354,27 @@ export function FfmpegArgsWidget(props: WidgetProps) {
 
   const handleModeChange = useCallback(
     (nextMode: FfmpegArgsMode) => {
-      // Restoring an inherited saved value leaves the form clean. Sending
-      // undefined would delete a key that may be absent from the YAML.
+      // An empty record_sub is the backend's "same as record" at both levels.
+      // Deleting it could target a key absent from the YAML, and a camera
+      // would fall back to the global value instead.
+      if (nextMode === "inherit" && presetField === "output_args.record_sub") {
+        choose(nextMode, []);
+        return;
+      }
+
+      // Restoring an inherited or default saved value leaves the form clean.
+      // Sending undefined would delete a key that may be absent from the
+      // YAML. A global value that differs from the default must be in it.
       if (nextMode === "inherit") {
         choose(nextMode, isInherited(savedValue) ? savedValue : undefined);
         return;
       }
 
-      if (nextMode === "none") {
-        choose(nextMode, undefined);
+      if (nextMode === "default") {
+        choose(
+          nextMode,
+          isEqual(savedValue, schemaDefault) ? savedValue : undefined,
+        );
         return;
       }
 
@@ -362,7 +404,12 @@ export function FfmpegArgsWidget(props: WidgetProps) {
 
       // Start from the saved manual args, if any, so a switch back to Manual
       // shows them instead of an empty box.
-      if (mode === "preset" || mode === "auto" || mode === "disabled") {
+      if (
+        mode === "preset" ||
+        mode === "default" ||
+        mode === "auto" ||
+        mode === "disabled"
+      ) {
         const savedIsManual =
           resolveMode(
             savedValue,
@@ -384,8 +431,10 @@ export function FfmpegArgsWidget(props: WidgetProps) {
       hwaccelModes,
       isInherited,
       mode,
+      presetField,
       presetOptions,
       savedValue,
+      schemaDefault,
       value,
     ],
   );
@@ -454,12 +503,6 @@ export function FfmpegArgsWidget(props: WidgetProps) {
       ? schema.description
       : translatedDescription;
 
-  const unsetMode: FfmpegArgsMode =
-    showUseGlobalSetting || allowInherit
-      ? "inherit"
-      : hwaccelModes
-        ? "auto"
-        : "none";
   const unsetLabel = showUseGlobalSetting
     ? t("configForm.ffmpegArgs.useGlobalSetting", { ns: "views/settings" })
     : allowInherit
@@ -470,7 +513,7 @@ export function FfmpegArgsWidget(props: WidgetProps) {
         ? t(unsetLabelKey ?? "configForm.ffmpegArgs.auto", {
             ns: "views/settings",
           })
-        : t(unsetLabelKey ?? "configForm.ffmpegArgs.none", {
+        : t(unsetLabelKey ?? "configForm.ffmpegArgs.default", {
             ns: "views/settings",
           });
 
@@ -528,7 +571,7 @@ export function FfmpegArgsWidget(props: WidgetProps) {
         </p>
       ) : mode === "auto" ||
         mode === "inherit" ||
-        mode === "none" ||
+        mode === "default" ||
         mode === "disabled" ? null : mode === "preset" && canUsePresets ? (
         <Select
           value={presetValue}

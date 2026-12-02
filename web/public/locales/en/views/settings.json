@@ -1607,7 +1607,7 @@
       "preset": "Preset",
       "manual": "Manual arguments",
       "inherit": "Inherit from camera setting",
-      "none": "None",
+      "default": "Default",
       "auto": "Auto",
       "autoDescription": "Frigate detects Nvidia or VAAPI hardware. After saving, this field shows the detected preset, or Disabled if none is found. Other hardware needs a preset.",
       "disabled": "Disabled",
