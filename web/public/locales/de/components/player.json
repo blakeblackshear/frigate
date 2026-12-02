@@ -29,16 +29,33 @@
     },
     "decodedFrames": "Dekodierte Bilder:",
     "droppedFrameRate": "Verlorene Bildrate:",
-    "totalFrames": "Bilder insgesamt:"
+    "totalFrames": "Bilder insgesamt:",
+    "stream": "Stream:",
+    "streamAuto": "{{stream}} (auto)"
   },
   "toast": {
     "error": {
-      "submitFrigatePlusFailed": "Bild an Frigate+ senden gescheitert"
+      "submitFrigatePlusFailed": "Bild an Frigate+ senden gescheitert",
+      "playRecordingsFailed": "Wiedergabe der Aufnahmen fehlgeschlagen (Fehler {{code}}): {{message}}"
     },
     "success": {
       "submittedFrigatePlus": "Bild erfolgreich an Frigate+ gesendet"
     }
   },
   "noPreviewFoundFor": "Keine Vorschau für {{cameraName}} gefunden",
-  "cameraOff": "Kamera ist ausgeschaltet"
+  "cameraOff": "Kamera ist ausgeschaltet",
+  "quality": {
+    "auto": "Auto",
+    "autoLow": "Wiedergabe in niedriger Qualität (begrenzte Bandbreite)",
+    "autoLowCodec": "Wiedergabe in niedriger Qualität (Original wird von diesem Browser nicht unterstützt)",
+    "autoLowSaveData": "Wiedergabe in niedriger Qualität (Datensparmodus)",
+    "main": "Original",
+    "sub": "Niedrig",
+    "notSupportedBrowser": "Von diesem Browser nicht unterstützt",
+    "label": "Qualität",
+    "noAudio": "Kein Audio",
+    "audioRate": "{{rate}} kHz Audio",
+    "audioCodecRate": "{{codec}} {{rate}} kHz",
+    "noRecordings": "Keine Aufnahmen in diesem Zeitraum"
+  }
 }

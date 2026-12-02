@@ -2,7 +2,12 @@
   "lowBandwidthMode": "Modus für geringe Bandbreite",
   "twoWayTalk": {
     "enable": "Gegensprechfunktion aktivieren",
-    "disable": "Gegensprechfunktion ausschalten"
+    "disable": "Gegensprechfunktion ausschalten",
+    "requiresWebRTC": "Gegensprechen erfordert WebRTC, das nicht verfügbar ist",
+    "error": {
+      "microphone": "Gegensprechen konnte nicht auf dein Mikrofon zugreifen",
+      "refused": "Gegensprechen konnte nicht gestartet werden. Details findest du in der Browserkonsole."
+    }
   },
   "cameraAudio": {
     "enable": "Kamera-Audio aktivieren",
@@ -114,7 +119,11 @@
     },
     "lowBandwidth": {
       "tips": "Die Live-Ansicht befindet sich aufgrund von Puffer- oder Stream-Fehlern im Modus mit geringer Bandbreite.",
-      "resetStream": "Stream zurücksetzen"
+      "resetStream": "Stream zurücksetzen",
+      "force": {
+        "label": "Modus für niedrige Bandbreite erzwingen",
+        "desc": "Immer den integrierten Feed für niedrige Bandbreite von Frigate statt des ausgewählten Streams abspielen. Funktioniert mit jeder Verbindung, bietet aber geringere Qualität und kein Audio."
+      }
     },
     "title": "Stream",
     "playInBackground": {
@@ -122,7 +131,46 @@
       "label": "Im Hintergrund abspielen"
     },
     "debug": {
-      "picker": "Stream Auswahl nicht verfügbar im Debug Modus. Die Debug Ansicht nutzt immer den Stream, welcher der Rolle zugewiesen ist."
+      "picker": "Stream Auswahl nicht verfügbar im Debug Modus. Die Debug Ansicht nutzt immer den Stream, welcher der Rolle zugewiesen ist.",
+      "technology": "Die Auswahl der Streaming-Technologie ist im Debug-Modus nicht verfügbar."
+    },
+    "mode": "Streaming-Technologie",
+    "technology": {
+      "description": "Wähle deine bevorzugte Streaming-Technologie. Bei Wiedergabe- oder Netzwerkfehlern kann Frigate trotzdem auf den Modus für niedrige Bandbreite zurückfallen.",
+      "unavailable": {
+        "not-configured": "Füge zum Aktivieren IP:8555 dieses Servers unter go2rtc → webrtc → candidates hinzu.",
+        "browser": "Dein Browser unterstützt WebRTC nicht.",
+        "unreachable": "WebRTC konnte keine Verbindung herstellen. Prüfe, ob Port 8555 erreichbar ist und ein eventueller STUN-/TURN-Server korrekt ist.",
+        "video-codec": "Der Videocodec dieses Streams wird von WebRTC in diesem Browser nicht unterstützt.",
+        "audio-codec": "Der Audiocodec dieses Streams wird von WebRTC nicht unterstützt. Transkodiere mit go2rtc nach Opus oder G.711.",
+        "checking": "Prüfe WebRTC-Verfügbarkeit…",
+        "notConfiguredOptional": "Optional: Die Live-Ansicht funktioniert auch ohne. WebRTC wird hauptsächlich für Gegensprechen benötigt."
+      },
+      "name": {
+        "mse": "MSE",
+        "webrtc": "WebRTC",
+        "jsmpeg": "JSMpeg"
+      },
+      "tips": {
+        "mse": "Empfohlener Standard, breite Kompatibilität und flüssige Wiedergabe",
+        "webrtc": "Erfordert zusätzliche Einrichtung und wird nicht auf jedem Gerät unterstützt"
+      }
+    },
+    "metadata": {
+      "loading": "Stream-Metadaten werden abgerufen…"
+    },
+    "auto": {
+      "label": "Auto",
+      "tips": "Wechselt Streams passend zu deiner Verbindung",
+      "selected": "Auto · {{stream}}",
+      "floorLabel": "Niedrige Bandbreite",
+      "retry": "Höchste Qualität versuchen",
+      "reason": {
+        "bandwidth": "{{stream}} wird abgespielt, da die Verbindung für einen Stream höherer Qualität nicht ausreichte",
+        "codec": "{{stream}} wird abgespielt, da dieser Browser keinen Stream höherer Qualität abspielen kann",
+        "saveData": "{{stream}} wird abgespielt, da der Datensparmodus aktiv ist",
+        "floor": "Der Feed für niedrige Bandbreite wird abgespielt, da kein Stream mithalten konnte"
+      }
     }
   },
   "effectiveRetainMode": {

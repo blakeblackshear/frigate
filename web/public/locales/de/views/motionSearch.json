@@ -57,7 +57,9 @@
         "invalidTimeRange": "Die Endzeit muss nach der Startzeit liegen",
         "searchFailed": "Suche fehlgeschlagen: {{message}}",
         "polygonTooSmall": "Ein Polygon muss mindestens 3 Punkte haben",
-        "unknown": "Unbekannter Fehler"
+        "unknown": "Unbekannter Fehler",
+        "alreadyRunning": "Es läuft bereits eine Bewegungssuche. Warte, bis sie fertig ist, oder brich sie ab.",
+        "tooManySearches": "Es laufen zu viele Bewegungssuchen. Versuche es erneut, sobald eine abgeschlossen ist."
     },
     "changePercentage": "Um {{percentage}} % verändert",
     "metrics": {
