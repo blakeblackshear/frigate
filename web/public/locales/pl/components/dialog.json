@@ -104,14 +104,17 @@
       "selectWithActivity": "Kamery z obiektami śledzonymi",
       "selectGroup": "Wybierz grupę",
       "noMatchingCameras": "Nie ma kamer spełniających Twoje wyszukiwanie",
-      "selectedCount": "{{selected}} / {{total}} wybrane"
+      "selectedCount": "{{selected}} / {{total}} wybrane",
+      "noCamerasSelected": "Wybierz co najmniej jedną kamerę",
+      "caseNameDefault": "Eksport z wielu kamer - {{date}}"
     },
     "case": {
       "newCaseOption": "Utwórz nowy przypadek",
       "newCaseNamePlaceholder": "Nazwa nowego przypadku",
       "newCaseDescriptionPlaceholder": "Opis przypadku",
       "label": "Przypadek",
-      "placeholder": "Wybierz przypadek"
+      "placeholder": "Wybierz przypadek",
+      "nameRequired": "Nazwa przypadku jest wymagana"
     },
     "queueing": "Dodawanie eksportu do kolejki...",
     "tabs": {
@@ -138,7 +141,13 @@
       }
     },
     "stream": {
-      "label": "Jakość"
+      "label": "Jakość",
+      "auto": "Automatyczna",
+      "main": "Oryginalna",
+      "sub": "Niska",
+      "autoDesc": "Wykorzystuje strumień główny, a gdy ten jest niedostępny, przechodzi na strumień pomocniczy o niższej jakości.",
+      "mainDesc": "Eksportuje wyłącznie główny strumień w oryginalnej jakości. Będą pominięte przedziały czasowe, w których główny strumień nie jest dostępny.",
+      "subDesc": "Eksportuje wyłącznie strumień pomocniczy o niższej jakości. Będą pominięte przedziały czasowe, w których strumień pomocniczy nie jest dostępny."
     }
   },
   "recording": {
@@ -146,7 +155,8 @@
       "markAsReviewed": "Oznacz jako sprawdzone",
       "deleteNow": "Usuń teraz",
       "export": "Eksportuj",
-      "markAsUnreviewed": "Oznacz jako niesprawdzone"
+      "markAsUnreviewed": "Oznacz jako niesprawdzone",
+      "generateDescription": "Wygeneruj opis"
     },
     "confirmDelete": {
       "title": "Potwierdź Usunięcie",
@@ -165,6 +175,12 @@
       "custom": "Własny znacznik czasu",
       "button": "Udostępnij adres URL ze znacznikiem czasu",
       "shareTitle": "Znacznik czasu przeglądu Frigate: {{camera}}"
+    },
+    "genaiDescription": {
+      "toast": {
+        "success": "Dla przeglądanej pozycji zgłoszono prośbę o opis wygenerowany przez GenAI.",
+        "error": "Nie udało się pobrać opisu: {{error}}"
+      }
     }
   },
   "streaming": {
