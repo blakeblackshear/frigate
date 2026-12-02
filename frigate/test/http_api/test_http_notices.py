@@ -59,7 +59,9 @@ class TestHttpNotices(BaseTestHttp):
         )
 
         with self.client() as client:
-            response = client.post("/notices/detector_stuck:ov/acknowledge")
+            response = client.post(
+                "/notices/acknowledge", json={"id": "detector_stuck:ov"}
+            )
             listed = client.get("/notices").json()
             hidden = client.get("/notices", params={"include_hidden": True}).json()
 
@@ -70,7 +72,7 @@ class TestHttpNotices(BaseTestHttp):
 
     def test_acknowledging_a_check_is_404(self):
         with self.client() as client:
-            response = client.post(f"/notices/{CONFIG_CHECK}/acknowledge")
+            response = client.post("/notices/acknowledge", json={"id": CONFIG_CHECK})
 
         self.assertEqual(response.status_code, 404)
 
@@ -81,32 +83,49 @@ class TestHttpNotices(BaseTestHttp):
 
         with self.client() as client:
             response = client.post(
-                "/notices/model_download_failed:yolo/model.onnx/mute"
+                "/notices/mute", json={"id": "model_download_failed:yolo/model.onnx"}
             )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.registry.active(), [])
 
+    def test_ids_that_path_handling_would_mangle(self):
+        scopes = ["zmq:tcp://wildcat-test:5555", "openvino:GPU#2", "a/../b?c%2F"]
+        for scope in scopes:
+            self.registry.raise_notice("detector_stuck", scope=scope, params={})
+
+        with self.client() as client:
+            responses = [
+                client.post(
+                    "/notices/acknowledge", json={"id": f"detector_stuck:{scope}"}
+                )
+                for scope in scopes
+            ]
+
+        self.assertEqual([r.status_code for r in responses], [200] * 3)
+        self.assertEqual(self.registry.active(), [])
+
     def test_unknown_ids_are_404(self):
         with self.client() as client:
             responses = [
-                client.post("/notices/nope/acknowledge"),
-                client.post("/notices/nope/mute"),
-                client.delete("/notices/nope/hidden"),
+                client.post("/notices/acknowledge", json={"id": "nope"}),
+                client.post("/notices/mute", json={"id": "nope"}),
+                client.post("/notices/unhide", json={"id": "nope"}),
             ]
 
         self.assertEqual([r.status_code for r in responses], [404, 404, 404])
 
     def test_requires_admin(self):
         viewer = {"remote-user": "viewer", "remote-role": "viewer"}
+        ov = {"id": "detector_stuck:ov"}
 
         with TestClient(self.app) as client:
             responses = [
                 client.get("/notices", headers=viewer),
                 client.get("/notices/muted_checks", headers=viewer),
-                client.post("/notices/detector_stuck:ov/acknowledge", headers=viewer),
-                client.post("/notices/detector_stuck:ov/mute", headers=viewer),
-                client.delete("/notices/detector_stuck:ov/hidden", headers=viewer),
+                client.post("/notices/acknowledge", json=ov, headers=viewer),
+                client.post("/notices/mute", json=ov, headers=viewer),
+                client.post("/notices/unhide", json=ov, headers=viewer),
                 client.delete("/notices/hidden", headers=viewer),
             ]
 
@@ -114,8 +133,8 @@ class TestHttpNotices(BaseTestHttp):
 
     def test_muted_checks_are_listed_once(self):
         with self.client() as client:
-            first = client.post(f"/notices/{CONFIG_CHECK}/mute")
-            again = client.post(f"/notices/{CONFIG_CHECK}/mute")
+            first = client.post("/notices/mute", json={"id": CONFIG_CHECK})
+            again = client.post("/notices/mute", json={"id": CONFIG_CHECK})
             listed = client.get("/notices/muted_checks").json()
             hidden = client.get("/notices", params={"include_hidden": True}).json()
 
@@ -134,8 +153,8 @@ class TestHttpNotices(BaseTestHttp):
         self.registry.mute(CONFIG_CHECK)
 
         with self.client() as client:
-            notice = client.delete("/notices/detector_stuck:ov/hidden")
-            check = client.delete(f"/notices/{CONFIG_CHECK}/hidden")
+            notice = client.post("/notices/unhide", json={"id": "detector_stuck:ov"})
+            check = client.post("/notices/unhide", json={"id": CONFIG_CHECK})
             listed = client.get("/notices").json()
             checks = client.get("/notices/muted_checks").json()
 

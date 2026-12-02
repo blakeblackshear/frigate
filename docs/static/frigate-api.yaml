@@ -4346,7 +4346,7 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
-  /notices/{notice_id}/acknowledge:
+  /notices/acknowledge:
     post:
       tags:
         - Notices
@@ -4358,14 +4358,13 @@ paths:
 
         Config and stream check rows and the update notice never repeat, so they
         can only be muted.
-      operationId: acknowledge_notice_notices__notice_id__acknowledge_post
-      parameters:
-        - name: notice_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Notice Id
+      operationId: acknowledge_notice_notices_acknowledge_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeIdBody'
       responses:
         '200':
           description: Successful Response
@@ -4381,7 +4380,7 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
-  /notices/{notice_id}/mute:
+  /notices/mute:
     post:
       tags:
         - Notices
@@ -4390,14 +4389,13 @@ paths:
         **Access:** Admin role required.
 
         Hide a notice or a config or stream check row for good.
-      operationId: mute_notice_notices__notice_id__mute_post
-      parameters:
-        - name: notice_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Notice Id
+      operationId: mute_notice_notices_mute_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeIdBody'
       responses:
         '200':
           description: Successful Response
@@ -4413,8 +4411,8 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
-  /notices/{notice_id}/hidden:
-    delete:
+  /notices/unhide:
+    post:
       tags:
         - Notices
       summary: Unhide Notice
@@ -4422,14 +4420,13 @@ paths:
         **Access:** Admin role required.
 
         Show an acknowledged or muted notice or check row again.
-      operationId: unhide_notice_notices__notice_id__hidden_delete
-      parameters:
-        - name: notice_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Notice Id
+      operationId: unhide_notice_notices_unhide_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeIdBody'
       responses:
         '200':
           description: Successful Response
@@ -9324,6 +9321,15 @@ components:
         - status
       title: MotionSearchStatusResponse
       description: Response containing job status and results.
+    NoticeIdBody:
+      properties:
+        id:
+          type: string
+          title: Notice or check row id
+      type: object
+      required:
+        - id
+      title: NoticeIdBody
     PlaybackSourceEnum:
       type: string
       enum:
