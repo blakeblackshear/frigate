@@ -67,7 +67,8 @@
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
-        "jsmpeg": "JSMpeg"
+        "jsmpeg": "JSMpeg",
+        "debug": "Hata Ayıkla"
       },
       "tips": {
         "mse": "Varsayılan ve önerilen seçenek, yaygın uyumluluk ve akıcı oynatma",
