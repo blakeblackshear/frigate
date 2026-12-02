@@ -206,7 +206,9 @@ test.describe("Navigation — mobile @critical @mobile", () => {
     });
     expect(strip).not.toBeNull();
     expect(strip!.widthShare).toBeGreaterThan(0.9);
-    expect(strip!.background).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    // WebKit blends a colour below 0.75 alpha with the page; require solid
+    const alpha = strip!.background.match(/rgba?\(([^)]+)\)/)![1].split(",")[3];
+    expect(Number(alpha ?? 1)).toBe(1);
     expect(Number(strip!.opacity)).toBe(1);
   });
 });
