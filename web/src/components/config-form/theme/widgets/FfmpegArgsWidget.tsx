@@ -217,30 +217,21 @@ export function FfmpegArgsWidget(props: WidgetProps) {
 
   const isInheritedFromGlobal = isInherited(value);
 
-  // An input's saved value sits at inputs.N. The path check skips a saved
-  // entry that belongs to another input after a delete or reorder.
-  const savedValue = useMemo(() => {
-    const baseline = formContext?.baselineFormData;
-    if (!baseline || !globalFieldPath) return undefined;
-    if (!isInputScoped) return get(baseline, globalFieldPath);
-
-    const index = id.match(/_inputs_(\d+)_/)?.[1];
-    const savedInput = get(baseline, ["inputs", index ?? ""]);
-    const currentInput = get(formContext?.formData, ["inputs", index ?? ""]);
-    return savedInput && get(savedInput, "path") === get(currentInput, "path")
-      ? get(savedInput, globalFieldPath)
+  // globalFieldPath points at the camera-level field, not an input's own
+  // value, so input-scoped fields have no saved value to fall back to.
+  const savedValue =
+    !isInputScoped && globalFieldPath && formContext?.baselineFormData
+      ? get(formContext.baselineFormData, globalFieldPath)
       : undefined;
-  }, [
-    formContext?.baselineFormData,
-    formContext?.formData,
-    globalFieldPath,
-    id,
-    isInputScoped,
-  ]);
 
   const detectedMode = useMemo(() => {
     if (showUseGlobalSetting && isInheritedFromGlobal) {
       return "inherit" as FfmpegArgsMode;
+    }
+    // A pending "" is a cleared Manual box. It means Disabled only when it
+    // is the saved value.
+    if (hwaccelModes && value === "" && !isEqual(savedValue, "")) {
+      return "manual" as FfmpegArgsMode;
     }
     return resolveMode(
       value,
@@ -257,6 +248,7 @@ export function FfmpegArgsWidget(props: WidgetProps) {
     defaultMode,
     allowInherit,
     hwaccelModes,
+    savedValue,
   ]);
 
   const modeKey = [
@@ -274,8 +266,16 @@ export function FfmpegArgsWidget(props: WidgetProps) {
       const chosen = chosenModes.get(modeKey);
       if (!chosen) return undefined;
       const emptyManual = chosen.mode === "manual" && chosen.value === "";
+      // RJSF hands an unset list-valued field back as []
+      const unsetList =
+        chosen.value === undefined &&
+        Array.isArray(current) &&
+        current.length === 0;
       return isEqual(chosen.value, current) ||
-        (emptyManual && isEqual(current, savedValue))
+        unsetList ||
+        (emptyManual &&
+          savedValue !== undefined &&
+          isEqual(current, savedValue))
         ? chosen.mode
         : undefined;
     },

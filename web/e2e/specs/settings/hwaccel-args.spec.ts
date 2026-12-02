@@ -236,39 +236,6 @@ test.describe("hwaccel args widget @medium", () => {
     );
   });
 
-  test("clearing an input's saved Manual args keeps the box empty", async ({
-    frigateApp,
-  }) => {
-    await openSettings(
-      frigateApp,
-      "/settings?page=cameraFfmpeg&camera=front_door",
-      {
-        cameras: {
-          front_door: {
-            ffmpeg: {
-              inputs: [
-                {
-                  path: "rtsp://10.0.0.1:554/video",
-                  roles: ["record", "detect"],
-                  input_args: "-rtsp_transport udp",
-                },
-              ],
-            },
-          },
-        },
-      },
-    );
-
-    // Editing first makes the form dirty, so clearing resets it to saved.
-    const field = "root_inputs_0_input_args";
-    await manualInput(frigateApp, field).fill("-rtsp");
-    await expect(save(frigateApp)).toBeEnabled();
-    await manualInput(frigateApp, field).fill("");
-
-    await expect(radio(frigateApp, field, "manual")).toBeChecked();
-    await expect(manualInput(frigateApp, field)).toHaveValue("");
-  });
-
   test("a cleared input box does not carry to the next input after a delete", async ({
     frigateApp,
   }) => {
@@ -305,6 +272,109 @@ test.describe("hwaccel args widget @medium", () => {
       .click();
 
     await expect(manualInput(frigateApp, field)).toHaveValue("-second 2");
+  });
+
+  test("a deleted input's args don't return on an input with the same path", async ({
+    frigateApp,
+  }) => {
+    await openSettings(
+      frigateApp,
+      "/settings?page=cameraFfmpeg&camera=front_door",
+      {
+        cameras: {
+          front_door: {
+            ffmpeg: {
+              inputs: [
+                {
+                  path: "rtsp://10.0.0.1:554/video",
+                  roles: ["record"],
+                  input_args: "-rtsp_transport tcp",
+                },
+                {
+                  path: "rtsp://10.0.0.1:554/video",
+                  roles: ["detect"],
+                  input_args: "-rtsp_transport udp",
+                },
+              ],
+            },
+          },
+        },
+      },
+    );
+
+    await frigateApp.page
+      .getByRole("button", { name: "Delete", exact: true })
+      .first()
+      .click();
+
+    const field = "root_inputs_0_input_args";
+    await expect(manualInput(frigateApp, field)).toHaveValue(
+      "-rtsp_transport udp",
+    );
+    await radio(frigateApp, field, "preset").click();
+    await radio(frigateApp, field, "manual").click();
+
+    await expect(manualInput(frigateApp, field)).toHaveValue("");
+  });
+
+  test("a cleared Manual hwaccel box stays Manual across a camera switch", async ({
+    frigateApp,
+  }) => {
+    await openSettings(
+      frigateApp,
+      "/settings?page=cameraFfmpeg&camera=front_door",
+      { cameras: { front_door: { ffmpeg: { hwaccel_args: "-hw g" } } } },
+    );
+
+    // Another edit keeps the form dirty, so the cleared "" stays pending.
+    await frigateApp.page
+      .getByRole("switch", { name: "Apple compatibility" })
+      .click();
+    await manualInput(frigateApp).fill("");
+    await frigateApp.page
+      .getByRole("button", { name: "Select a camera" })
+      .click();
+    await frigateApp.page.getByRole("switch", { name: "Backyard" }).click();
+    await frigateApp.page
+      .getByRole("button", { name: "Select a camera" })
+      .click();
+    await frigateApp.page.getByRole("switch", { name: "Front Door" }).click();
+
+    await expect(
+      radio(frigateApp, "root_hwaccel_args", "manual"),
+    ).toBeChecked();
+    await expect(manualInput(frigateApp)).toHaveValue("");
+  });
+
+  test("Inherit on a list-valued camera field shows Inherit", async ({
+    frigateApp,
+  }) => {
+    const capture = await openSettings(
+      frigateApp,
+      "/settings?page=cameraFfmpeg&camera=front_door",
+      {
+        cameras: {
+          front_door: {
+            ffmpeg: { hwaccel_args: [], input_args: ["-a", "1"] },
+          },
+        },
+      },
+    );
+
+    for (const field of ["root_hwaccel_args", "root_input_args"]) {
+      const inherit = radio(frigateApp, field, "inherit");
+      await inherit.click();
+      await expect(inherit).toBeChecked();
+    }
+
+    await save(frigateApp).click();
+    await expect.poll(capture.saved, { timeout: 5_000 }).toMatchObject({
+      config_data: {
+        cameras: {
+          front_door: { ffmpeg: { hwaccel_args: "", input_args: "" } },
+        },
+      },
+    });
   });
 
   test("a saved list round-trips through Manual unchanged", async ({
