@@ -30,6 +30,12 @@ import {
   toolResponsesById,
 } from "@/utils/chatUtil";
 
+/**
+ * The in-flight turn. `content`, `reasoning`, and `stats` cover only the
+ * current model call; each time the backend emits the chain they are attached
+ * to the assistant message that call produced and reset, so every round of
+ * reasoning stays with its own tool calls.
+ */
 type StreamingTurn = {
   content: string;
   reasoning: string;
@@ -152,10 +158,34 @@ export default function ChatPage() {
       abortRef.current = controller;
 
       let chain: ChatMessage[] = [];
-      let stats: ChatStats | undefined;
-      let reasoning = "";
       let hadError = false;
       let approvals: PendingToolCall[] | null = null;
+      // Reasoning and stats for the current model call, attached to the
+      // assistant message it produces once that message shows up in the chain.
+      let segmentReasoning = "";
+      let segmentStats: ChatStats | undefined;
+      let seenChainLength = 0;
+      const extrasByIndex = new Map<
+        number,
+        Pick<ChatMessage, "reasoning" | "stats">
+      >();
+
+      // The backend never sees reasoning or stats, so the chain it returns
+      // lacks them. Restore them from earlier turns and from this turn's
+      // model calls. The backend prepends a system message on the first turn.
+      const decorate = (raw: ChatMessage[]): ChatMessage[] => {
+        const offset =
+          raw[0]?.role === "system" && messagesToSend[0]?.role !== "system"
+            ? 1
+            : 0;
+        return raw.map((m, i) => {
+          const prior = i >= offset ? messagesToSend[i - offset] : undefined;
+          const extras = extrasByIndex.get(i);
+          const reasoning = extras?.reasoning ?? prior?.reasoning;
+          const stats = extras?.stats ?? prior?.stats;
+          return reasoning || stats ? { ...m, reasoning, stats } : m;
+        });
+      };
 
       await streamChatCompletion(
         url,
@@ -165,17 +195,43 @@ export default function ChatPage() {
           onContentDelta: (delta) =>
             setStreaming((s) => (s ? { ...s, content: s.content + delta } : s)),
           onReasoningDelta: (delta) => {
-            reasoning += delta;
+            segmentReasoning += delta;
             setStreaming((s) =>
               s ? { ...s, reasoning: s.reasoning + delta } : s,
             );
           },
           onChain: (fullChain) => {
-            chain = fullChain;
-            setStreaming((s) => (s ? { ...s, chain: fullChain } : s));
+            // Credit the current call's reasoning to the newest assistant
+            // message added since the last chain, then start a new segment.
+            for (let i = fullChain.length - 1; i >= seenChainLength; i--) {
+              if (fullChain[i].role !== "assistant") continue;
+              if (segmentReasoning || segmentStats) {
+                extrasByIndex.set(i, {
+                  reasoning: segmentReasoning || undefined,
+                  stats: segmentStats,
+                });
+              }
+              segmentReasoning = "";
+              segmentStats = undefined;
+              break;
+            }
+            seenChainLength = fullChain.length;
+            chain = decorate(fullChain);
+            const decorated = chain;
+            setStreaming((s) =>
+              s
+                ? {
+                    ...s,
+                    chain: decorated,
+                    content: "",
+                    reasoning: segmentReasoning,
+                    stats: segmentStats,
+                  }
+                : s,
+            );
           },
           onStats: (s) => {
-            stats = s;
+            segmentStats = s;
             setStreaming((cur) => (cur ? { ...cur, stats: s } : cur));
           },
           onApprovalRequired: (toolCalls) => {
@@ -190,14 +246,14 @@ export default function ChatPage() {
             loadingRef.current = false;
             setIsLoading(false);
             setStreaming(null);
-            const lastMsg = chain[chain.length - 1];
+            // Keep whatever the backend got through, even when the turn ends
+            // without a final answer (error, stop, or tool iteration limit).
+            // Dropping it would make the tool calls and reasoning vanish.
+            if (chain.length === 0) return;
+            const committed = chain;
+            setMessages(committed);
+            const lastMsg = committed[committed.length - 1];
             if (!hadError && lastMsg?.role === "assistant") {
-              const committed = chain.map((m, i) =>
-                i === chain.length - 1
-                  ? { ...m, reasoning: reasoning || undefined, stats }
-                  : m,
-              );
-              setMessages(committed);
               if (approvals?.length) {
                 // Calls to always-allowed tools are answered here without
                 // prompting; anything else waits for the user.
@@ -377,13 +433,12 @@ export default function ChatPage() {
 
     return (
       <div key={i} className="flex flex-col gap-2">
-        {calls.length > 0 && <ToolCallsGroup toolCalls={calls} />}
+        {/* Messages in the chain are finished model calls, so their
+            reasoning is complete even when they ended in tool calls. */}
         {hasText(msg.reasoning) && (
-          <ReasoningBubble
-            reasoning={msg.reasoning}
-            answerStarted={!!contentText}
-          />
+          <ReasoningBubble reasoning={msg.reasoning} answerStarted />
         )}
+        {calls.length > 0 && <ToolCallsGroup toolCalls={calls} />}
         {contentText && (
           <MessageBubble
             role="assistant"

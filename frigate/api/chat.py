@@ -1667,6 +1667,18 @@ async def chat_completion(
                 yield _emit_chain()
 
             yield _emit_chain()
+            if stream_iterations >= max_iterations:
+                # Without this the turn ends on tool results with no answer,
+                # and the client has nothing to tell the user.
+                logger.warning(
+                    "Max tool iterations (%d) reached in chat stream", max_iterations
+                )
+                yield _emit(
+                    {
+                        "type": "error",
+                        "error": "I reached the maximum number of tool call iterations. Please try rephrasing your question.",
+                    }
+                )
             yield _emit({"type": "done"})
 
         return StreamingResponse(
