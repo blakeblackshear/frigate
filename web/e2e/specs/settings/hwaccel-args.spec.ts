@@ -236,6 +236,39 @@ test.describe("hwaccel args widget @medium", () => {
     );
   });
 
+  test("clearing an input's saved Manual args keeps the box empty", async ({
+    frigateApp,
+  }) => {
+    await openSettings(
+      frigateApp,
+      "/settings?page=cameraFfmpeg&camera=front_door",
+      {
+        cameras: {
+          front_door: {
+            ffmpeg: {
+              inputs: [
+                {
+                  path: "rtsp://10.0.0.1:554/video",
+                  roles: ["record", "detect"],
+                  input_args: "-rtsp_transport udp",
+                },
+              ],
+            },
+          },
+        },
+      },
+    );
+
+    // Editing first makes the form dirty, so clearing resets it to saved.
+    const field = "root_inputs_0_input_args";
+    await manualInput(frigateApp, field).fill("-rtsp");
+    await expect(save(frigateApp)).toBeEnabled();
+    await manualInput(frigateApp, field).fill("");
+
+    await expect(radio(frigateApp, field, "manual")).toBeChecked();
+    await expect(manualInput(frigateApp, field)).toHaveValue("");
+  });
+
   test("a cleared input box does not carry to the next input after a delete", async ({
     frigateApp,
   }) => {

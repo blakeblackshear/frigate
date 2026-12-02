@@ -217,12 +217,26 @@ export function FfmpegArgsWidget(props: WidgetProps) {
 
   const isInheritedFromGlobal = isInherited(value);
 
-  // globalFieldPath points at the camera-level field, not an input's own
-  // value, so input-scoped fields have no saved value to fall back to.
-  const savedValue =
-    !isInputScoped && globalFieldPath && formContext?.baselineFormData
-      ? get(formContext.baselineFormData, globalFieldPath)
+  // An input's saved value sits at inputs.N. The path check skips a saved
+  // entry that belongs to another input after a delete or reorder.
+  const savedValue = useMemo(() => {
+    const baseline = formContext?.baselineFormData;
+    if (!baseline || !globalFieldPath) return undefined;
+    if (!isInputScoped) return get(baseline, globalFieldPath);
+
+    const index = id.match(/_inputs_(\d+)_/)?.[1];
+    const savedInput = get(baseline, ["inputs", index ?? ""]);
+    const currentInput = get(formContext?.formData, ["inputs", index ?? ""]);
+    return savedInput && get(savedInput, "path") === get(currentInput, "path")
+      ? get(savedInput, globalFieldPath)
       : undefined;
+  }, [
+    formContext?.baselineFormData,
+    formContext?.formData,
+    globalFieldPath,
+    id,
+    isInputScoped,
+  ]);
 
   const detectedMode = useMemo(() => {
     if (showUseGlobalSetting && isInheritedFromGlobal) {
