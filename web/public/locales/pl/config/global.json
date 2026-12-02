@@ -362,7 +362,7 @@
             "description": "Próg różnicy pikseli używany przez detektor ruchu; wyższe wartości zmniejszają czułość (zakres 1-255)."
         },
         "lightning_threshold": {
-            "label": "Próg pioruna",
+            "label": "Próg oświetlenia",
             "description": "Próg do wykrywania i ignorowania krótkich skoków oświetlenia (niższe wartości są bardziej czułe, zakres od 0.3 do 1.0). Nie zapobiega to całkowicie detekcji ruchu; powoduje jedynie, że detektor przestaje analizować kolejne klatki po przekroczeniu progu. Nagrania oparte na ruchu są nadal tworzone podczas tych zdarzeń."
         },
         "skip_motion_threshold": {

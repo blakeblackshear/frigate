@@ -82,7 +82,8 @@
     "inProgress": "W trakcie",
     "invalidStartTime": "Nieprawidłowy czas rozpoczęcia",
     "invalidEndTime": "Nieprawidłowy czas zakończenia",
-    "never": "Nigdy"
+    "never": "Nigdy",
+    "custom": "Dowolny..."
   },
   "unit": {
     "speed": {
@@ -363,5 +364,9 @@
     },
     "title": "Menu poleceń",
     "description": "Szukaj stron, kamer, ustawień i akcji"
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ ogranicza liczbę żądań. Spróbuj ponownie za {{duration}}.",
+    "retryLater": "Frigate+ ogranicza liczbę żądań. Spróbuj ponownie później."
   }
 }
