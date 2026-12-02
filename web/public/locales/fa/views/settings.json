@@ -1441,8 +1441,10 @@
       "description": "این تنظیمات فقط برای این دوربین اعمال می‌شود و تنظیمات سراسری را لغو می‌کند.",
       "noCameras": "دوربینی در دسترس نیست"
     },
-    "advancedSettingsCount": "تنظیمات پیشرفته ({{count}})",
-    "advancedCount": "پیشرفته ({{count}})",
+    "advancedSettingsCount_one": "تنظیمات پیشرفته ({{count}})",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "پیشرفته ({{count}})",
+    "advancedCount_other": "",
     "showAdvanced": "نمایش تنظیمات پیشرفته",
     "tabs": {
       "sharedDefaults": "پیش‌فرض‌های مشترک",
