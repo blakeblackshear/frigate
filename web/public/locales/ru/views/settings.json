@@ -1455,8 +1455,12 @@
       "description": "Эти настройки применяются только к этой камере и переопределяют глобальные настройки.",
       "noCameras": "Нет доступных камер"
     },
-    "advancedSettingsCount": "Расширенные настройки ({{count}})",
-    "advancedCount": "Расширенный ({{count}})",
+    "advancedSettingsCount_one": "Расширенные настройки ({{count}})",
+    "advancedSettingsCount_few": "",
+    "advancedSettingsCount_many": "",
+    "advancedCount_one": "Расширенный ({{count}})",
+    "advancedCount_few": "",
+    "advancedCount_many": "",
     "showAdvanced": "Показать дополнительные настройки",
     "tabs": {
       "sharedDefaults": "Общие настройки по умолчанию",
