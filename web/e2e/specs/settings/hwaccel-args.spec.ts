@@ -1,8 +1,10 @@
 /**
- * Hardware acceleration args widget -- MEDIUM tier.
+ * FFmpeg args widget -- MEDIUM tier.
  *
  * Global hwaccel offers Auto (writes "auto") and Disabled (writes []).
  * Cameras offer Disabled next to "Inherit from global setting".
+ * Global input and record args offer Default, and record_sub offers
+ * "Same as record" (writes []).
  */
 
 import { readFileSync } from "node:fs";
@@ -49,7 +51,10 @@ async function openSettings(
       json: {
         hwaccel_args: ["preset-vaapi", "preset-nvidia"],
         input_args: ["preset-rtsp-generic"],
-        output_args: { record: ["preset-record-generic"], detect: [] },
+        output_args: {
+          record: ["preset-record-generic", "preset-record-generic-audio-aac"],
+          detect: [],
+        },
       },
     }),
   );
@@ -574,5 +579,202 @@ test.describe("hwaccel args widget @medium", () => {
     await expect(
       radio(frigateApp, "root_export_hwaccel_args", "inherit"),
     ).toBeChecked();
+  });
+});
+
+const DEFAULT_MODE = "default";
+const DEFAULTED_FIELDS = ["root_input_args", "root_output_args_record"];
+const RECORD_SUB = "root_output_args_record_sub";
+
+const showOutputArgs = (app: FrigateApp) =>
+  app.page.getByText("Output arguments", { exact: true }).first().click();
+
+const showGlobalArgs = async (app: FrigateApp) => {
+  await app.page
+    .getByRole("button", { name: /Advanced/ })
+    .first()
+    .click();
+  await showOutputArgs(app);
+};
+
+const switchSection = (app: FrigateApp, name: string) =>
+  app.page
+    .locator('[data-sidebar="menu-sub-button"]', {
+      hasText: new RegExp(`^${name}$`),
+    })
+    .click();
+
+test.describe("ffmpeg default args @medium", () => {
+  test("global defaults show Default", async ({ frigateApp }) => {
+    await openSettings(frigateApp, "/settings?page=globalFfmpeg");
+    await showGlobalArgs(frigateApp);
+
+    for (const field of DEFAULTED_FIELDS) {
+      await expect(radio(frigateApp, field, DEFAULT_MODE)).toBeChecked();
+    }
+  });
+
+  test("global Default on defaults sends no delete", async ({ frigateApp }) => {
+    const capture = await openSettings(
+      frigateApp,
+      "/settings?page=globalFfmpeg",
+    );
+    await showGlobalArgs(frigateApp);
+
+    for (const field of DEFAULTED_FIELDS) {
+      const unset = radio(frigateApp, field, DEFAULT_MODE);
+      await radio(frigateApp, field, "manual").click();
+      await manualInput(frigateApp, field).fill("-x 1");
+      await unset.click();
+      await expect(unset).toBeChecked();
+    }
+
+    await frigateApp.page
+      .getByRole("switch", { name: "Apple compatibility" })
+      .click();
+    await save(frigateApp).click();
+    await expect.poll(capture.saved, { timeout: 5_000 }).toMatchObject({
+      config_data: { ffmpeg: { apple_compatibility: true } },
+    });
+    const { ffmpeg } = (
+      capture.saved() as { config_data: { ffmpeg: Record<string, unknown> } }
+    ).config_data;
+    expect(ffmpeg).not.toHaveProperty("input_args");
+    expect(ffmpeg).not.toHaveProperty("output_args");
+  });
+
+  test("Default then Manual starts with an empty box", async ({
+    frigateApp,
+  }) => {
+    await openSettings(frigateApp, "/settings?page=globalFfmpeg");
+    await showGlobalArgs(frigateApp);
+
+    for (const field of DEFAULTED_FIELDS) {
+      const manual = radio(frigateApp, field, "manual");
+      await manual.click();
+
+      await expect(manual).toBeChecked();
+      await expect(manualInput(frigateApp, field)).toHaveValue("");
+    }
+    await expect(save(frigateApp)).toBeDisabled();
+  });
+
+  test("global Default on defaults stays across a section switch", async ({
+    frigateApp,
+  }) => {
+    test.skip(frigateApp.isMobile, "the section sidebar is desktop only");
+    await openSettings(frigateApp, "/settings?page=globalFfmpeg");
+    await showGlobalArgs(frigateApp);
+
+    for (const field of DEFAULTED_FIELDS) {
+      await radio(frigateApp, field, "manual").click();
+      await manualInput(frigateApp, field).fill("-x 1");
+      await radio(frigateApp, field, DEFAULT_MODE).click();
+    }
+    await switchSection(frigateApp, "Recording");
+    await switchSection(frigateApp, "FFmpeg");
+    await showGlobalArgs(frigateApp);
+
+    for (const field of DEFAULTED_FIELDS) {
+      await expect(radio(frigateApp, field, DEFAULT_MODE)).toBeChecked();
+    }
+    await expect(save(frigateApp)).toBeDisabled();
+  });
+
+  test("global Default on saved args deletes them", async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "the section sidebar is desktop only");
+    const capture = await openSettings(
+      frigateApp,
+      "/settings?page=globalFfmpeg",
+      { ffmpeg: { input_args: "-in 1", output_args: { record: "-out 1" } } },
+    );
+    await showGlobalArgs(frigateApp);
+
+    for (const field of DEFAULTED_FIELDS) {
+      await radio(frigateApp, field, DEFAULT_MODE).click();
+    }
+    await switchSection(frigateApp, "Recording");
+    await switchSection(frigateApp, "FFmpeg");
+    await showGlobalArgs(frigateApp);
+    for (const field of DEFAULTED_FIELDS) {
+      await expect(radio(frigateApp, field, DEFAULT_MODE)).toBeChecked();
+    }
+
+    await save(frigateApp).click();
+    await expect.poll(capture.saved, { timeout: 5_000 }).toMatchObject({
+      config_data: {
+        ffmpeg: { input_args: "", output_args: { record: "" } },
+      },
+    });
+  });
+
+  test("Same as record on defaults leaves nothing to save", async ({
+    frigateApp,
+  }) => {
+    await openSettings(frigateApp, "/settings?page=globalFfmpeg");
+    await showGlobalArgs(frigateApp);
+
+    const sameAsRecord = radio(frigateApp, RECORD_SUB, "inherit");
+    await expect(sameAsRecord).toBeChecked();
+    await radio(frigateApp, RECORD_SUB, "preset").click();
+    await expect(save(frigateApp)).toBeEnabled();
+    await sameAsRecord.click();
+
+    await expect(sameAsRecord).toBeChecked();
+    await expect(save(frigateApp)).toBeDisabled();
+  });
+
+  test("global Same as record on saved args saves an empty list", async ({
+    frigateApp,
+  }) => {
+    const capture = await openSettings(
+      frigateApp,
+      "/settings?page=globalFfmpeg",
+      { ffmpeg: { output_args: { record_sub: "preset-record-generic" } } },
+    );
+    await showGlobalArgs(frigateApp);
+
+    await radio(frigateApp, RECORD_SUB, "inherit").click();
+    await save(frigateApp).click();
+    await expect.poll(capture.saved, { timeout: 5_000 }).toMatchObject({
+      config_data: { ffmpeg: { output_args: { record_sub: [] } } },
+    });
+  });
+
+  test("camera Same as record over a global value saves an empty list", async ({
+    frigateApp,
+  }) => {
+    const recordSub = { output_args: { record_sub: "preset-record-generic" } };
+    const capture = await openSettings(
+      frigateApp,
+      "/settings?page=cameraFfmpeg&camera=front_door",
+      { ffmpeg: recordSub, cameras: { front_door: { ffmpeg: recordSub } } },
+    );
+
+    const sameAsRecord = radio(frigateApp, RECORD_SUB, "inherit");
+    await showOutputArgs(frigateApp);
+    await sameAsRecord.click();
+    await frigateApp.page
+      .getByRole("button", { name: "Select a camera" })
+      .click();
+    await frigateApp.page.getByRole("switch", { name: "Backyard" }).click();
+    await frigateApp.page
+      .getByRole("button", { name: "Select a camera" })
+      .click();
+    await frigateApp.page.getByRole("switch", { name: "Front Door" }).click();
+    await expect(radio(frigateApp, "root_input_args", "inherit")).toBeVisible();
+    if (!(await sameAsRecord.isVisible())) {
+      await showOutputArgs(frigateApp);
+    }
+    await expect(sameAsRecord).toBeChecked();
+
+    await save(frigateApp).click();
+    await expect.poll(capture.saved, { timeout: 5_000 }).toMatchObject({
+      config_data: {
+        cameras: {
+          front_door: { ffmpeg: { output_args: { record_sub: [] } } },
+        },
+      },
+    });
   });
 });
