@@ -1472,8 +1472,12 @@
       "birdseye": "Birdseye",
       "masksAndZones": "Máscaras / zonas"
     },
-    "advancedSettingsCount": "Ajustes avanzados ({{count}})",
-    "advancedCount": "Avanzado ({{count}})",
+    "advancedSettingsCount_one": "Ajustes avanzados ({{count}})",
+    "advancedSettingsCount_many": "",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Avanzado ({{count}})",
+    "advancedCount_many": "",
+    "advancedCount_other": "",
     "showAdvanced": "Mostrar ajustes avanzados",
     "tabs": {
       "sharedDefaults": "Valores predeterminados compartidos",

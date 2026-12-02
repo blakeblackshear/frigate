@@ -69,9 +69,9 @@
       "batchSuccess_other": "Se iniciaron {{count}} exportaciones. Abriendo el caso ahora.",
       "batchPartial": "Se iniciaron {{successful}} de {{total}} exportaciones. Cámaras fallidas: {{failedCameras}}",
       "batchFailed": "No se pudieron iniciar {{total}} exportaciones. Cámaras fallidas: {{failedCameras}}",
-      "batchQueuedSuccess_one": "1 exportación en cola. Abriendo el caso ahora.",
-      "batchQueuedSuccess_many": "{{count}} exportaciones en cola. Abriendo el caso ahora.",
-      "batchQueuedSuccess_other": "{{count}} exportaciones en cola. Abriendo el caso ahora.",
+      "batchQueuedSuccess_one": "1 exportación en cola.",
+      "batchQueuedSuccess_many": "{{count}} exportaciones en cola.",
+      "batchQueuedSuccess_other": "{{count}} exportaciones en cola.",
       "batchQueuedPartial": "{{successful}} de {{total}} exportaciones en cola. Cámaras fallidas: {{failedCameras}}",
       "batchQueueFailed": "No se pudieron poner en cola {{total}} exportaciones. Cámaras fallidas: {{failedCameras}}"
     },
@@ -87,7 +87,8 @@
       "newCaseDescriptionPlaceholder": "Descripción de caso",
       "newCaseOption": "Crear nuevo caso",
       "newCaseNamePlaceholder": "Nombre del nuevo caso",
-      "placeholder": "Selecciona un caso"
+      "placeholder": "Selecciona un caso",
+      "nameRequired": "El nombre del caso es obligatorio"
     },
     "queueing": "Poniendo la exportación en cola…",
     "tabs": {
@@ -116,7 +117,9 @@
       "selectWithActivity": "Cámaras con objetos rastreados",
       "selectGroup": "Seleccionar grupo",
       "noMatchingCameras": "Ninguna cámara coincide con tu búsqueda",
-      "selectedCount": "{{selected}} / {{total}} seleccionadas"
+      "selectedCount": "{{selected}} / {{total}} seleccionadas",
+      "noCamerasSelected": "Selecciona al menos una cámara",
+      "caseNameDefault": "Exportación multicámara - {{date}}"
     },
     "multi": {
       "title_one": "Exportar 1 revisión",
@@ -203,7 +206,8 @@
     },
     "genaiDescription": {
       "toast": {
-        "error": "Error al solicitar la descripción: {{error}}"
+        "error": "Error al solicitar la descripción: {{error}}",
+        "success": "Se ha solicitado una descripción generada por IA."
       }
     }
   },

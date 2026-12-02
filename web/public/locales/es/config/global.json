@@ -402,7 +402,11 @@
             "label": "Estado original de notificaciones",
             "description": "Indica si las notificaciones estaban habilitadas en la configuración estática original."
         },
-        "description": "Ajustes para habilitar y controlar las notificaciones de todas las cámaras; se pueden sobrescribir por cámara."
+        "description": "Ajustes para habilitar y controlar las notificaciones de todas las cámaras; se pueden sobrescribir por cámara.",
+        "ttl": {
+            "label": "Notificacion TTL",
+            "description": "Cómo gestiona el servicio de notificaciones push un aviso enviado mientras una alerta está activa si no se puede conectar con tu dispositivo. Inmediato lo entrega al instante o lo descarta. Confiable sigue reintentando durante un máximo de 30 segundos. La notificación que se envía cuando finaliza una alerta siempre se conserva hasta por una hora."
+        }
     },
     "networking": {
         "ipv6": {
