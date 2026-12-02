@@ -1201,7 +1201,7 @@
       },
       "disableSuccess": "{{cameraName}} har inaktiverats och sparats i konfigurationen.",
       "details": {
-        "webuiUrlInvalid": "Måste vara en giltig URL (t.ex. https://example.com).",
+        "webuiUrlInvalid": "Måste vara en giltig URL (t.ex. https://exempel.se).",
         "dashboardLabel": "Visa på Live-panelen",
         "dashboardHelp": "Visa den här kameran på standardpanelen Live med alla kameror. Den är fortfarande tillgänglig överallt annars, inklusive kameragrupper.",
         "reviewLabel": "Visa i granskning",
@@ -1488,8 +1488,10 @@
       "description": "Dessa inställningar gäller endast den här kameran och åsidosätter de globala inställningarna.",
       "noCameras": "Inga kameror tillgängliga"
     },
-    "advancedSettingsCount": "Avancerade inställningar ({{count}})",
-    "advancedCount": "Avancerat ({{count}})",
+    "advancedSettingsCount_one": "Avancerad inställning ({{count}})",
+    "advancedSettingsCount_other": "Avancerade inställningar ({{count}})",
+    "advancedCount_one": "Avancerat ({{count}})",
+    "advancedCount_other": "Avancerade ({{count}})",
     "showAdvanced": "Visa avancerade inställningar",
     "objectLabels": {
       "empty": "Inga objektetiketter tillgängliga",
@@ -1956,7 +1958,8 @@
       "resolutionHigh": "Den här detekteringsupplösningen är högre än rekommenderat och kan öka resursanvändningen utan att förbättra detekteringsnoggrannheten. En detekteringsupplösning på högst 1080p rekommenderas för de flesta kameror.",
       "globalResolutionMultipleCameras": "En global detekteringsupplösning är inställd samtidigt som flera kameror är konfigurerade. Om inte alla kameror har samma upplösning och bildförhållande bör detekteringsbredd och -höjd definieras per kamera för att matcha varje kameras ursprungliga bildförhållande.",
       "sceneWithoutModel": "Ingen detekteringsmodell är konfigurerad för den här scenen, så kameran använder i stället standardmodellen. Lägg till en modell för den här scenen så att kameran får en egen.",
-      "runtimeDisabled": "Objektdetektering är aktiverad i konfigurationen, men är just nu avstängd för den här kameran. Ögonblicksbilder, granskningsobjekt och berikningar som ansiktsigenkänning, registreringsskyltigenkänning och generativ AI fungerar inte förrän den aktiveras igen från kamerans livevy eller den aktiva profilen slutar inaktivera den."
+      "runtimeDisabled": "Objektdetektering är aktiverad i konfigurationen, men är just nu avstängd för den här kameran. Ögonblicksbilder, granskningsobjekt och berikningar som ansiktsigenkänning, registreringsskyltigenkänning och generativ AI fungerar inte förrän den aktiveras igen från kamerans livevy eller den aktiva profilen slutar inaktivera den.",
+      "resolutionNotProbed": "Frigate kunde inte fastställa upplösningen för kamerans detekteringsström, så ett standardvärde på 1280x720 används – vilket kanske inte stämmer överens med kameran. Ställ in bredd och höjd för detektering så att de matchar strömmen."
     },
     "objects": {
       "genaiNoDescriptionsProvider": "Du måste konfigurera en GenAI-leverantör med rollen 'descriptions' för att beskrivningar ska kunna skapas."

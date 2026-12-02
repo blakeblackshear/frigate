@@ -189,7 +189,8 @@
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
-        "jsmpeg": "JSMpeg"
+        "jsmpeg": "JSMpeg",
+        "debug": "Felsökning"
       },
       "tips": {
         "mse": "Rekommenderat standardval med bred kompatibilitet och smidig uppspelning",
