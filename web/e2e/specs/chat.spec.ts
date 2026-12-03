@@ -26,6 +26,10 @@ async function installChatStreamOverride(
   await app.page.addInitScript(
     ({ chunks, chunkDelayMs, status }) => {
       (window as unknown as { __chatRequests: unknown[] }).__chatRequests = [];
+      // Count of mocked streams that emitted every chunk, so tests can wait
+      // for a stream to finish instead of sleeping.
+      (window as unknown as { __chatStreamsDone: number }).__chatStreamsDone =
+        0;
       const origFetch = window.fetch;
       window.fetch = async (input, init) => {
         const url =
@@ -57,6 +61,9 @@ async function installChatStreamOverride(
                 );
               }
               controller.close();
+              (
+                window as unknown as { __chatStreamsDone: number }
+              ).__chatStreamsDone += 1;
             },
           });
           return new Response(stream, { status: 200 });
@@ -464,8 +471,19 @@ test.describe("Chat — new chat @medium", () => {
     });
     await frigateApp.page.getByRole("button", { name: "New chat" }).click();
 
-    // Outlast the remaining chunks, then confirm nothing came back.
-    await frigateApp.page.waitForTimeout(1_500);
+    // Wait for the stale stream to deliver its last chunk, then confirm
+    // nothing came back.
+    await expect
+      .poll(
+        () =>
+          frigateApp.page.evaluate(
+            () =>
+              (window as unknown as { __chatStreamsDone: number })
+                .__chatStreamsDone,
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(1);
     await expect(
       frigateApp.page.getByRole("heading", { level: 1 }),
     ).toBeVisible();
