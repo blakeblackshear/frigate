@@ -4,7 +4,7 @@ import Wrapper from "@/components/Wrapper";
 import Sidebar from "@/components/navigation/Sidebar";
 import CommandMenu from "@/components/menu/CommandMenu";
 
-import { isDesktop, isMobile } from "react-device-detect";
+import { isDesktop, isIOS, isMobile } from "react-device-detect";
 import Statusbar from "./components/Statusbar";
 import Bottombar from "./components/navigation/Bottombar";
 import { lazy, useContext, useEffect, useState } from "react";
@@ -113,6 +113,11 @@ function DefaultAppView() {
       <ChromeErrorBoundary>{isDesktop && <Statusbar />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isDesktop && <CommandMenu />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isMobile && <Bottombar />}</ChromeErrorBoundary>
+      {isIOS && isPWA && (
+        // iOS 26+ blurs the top of a Home Screen web app unless an opaque,
+        // fixed, full-width box sits under the status bar
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-2 bg-background landscape:hidden" />
+      )}
       <div
         id="pageRoot"
         className={cn(
