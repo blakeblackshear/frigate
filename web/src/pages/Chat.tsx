@@ -187,20 +187,29 @@ export default function ChatPage() {
         });
       };
 
+      // This request owns the chat until New chat or a newer request replaces
+      // abortRef. Callbacks from a request that lost ownership (including the
+      // onDone that follows an abort) must not touch the current chat.
+      const owns = () => abortRef.current === controller;
+
       await streamChatCompletion(
         url,
         headers,
         toWire(messagesToSend),
         {
-          onContentDelta: (delta) =>
-            setStreaming((s) => (s ? { ...s, content: s.content + delta } : s)),
+          onContentDelta: (delta) => {
+            if (!owns()) return;
+            setStreaming((s) => (s ? { ...s, content: s.content + delta } : s));
+          },
           onReasoningDelta: (delta) => {
+            if (!owns()) return;
             segmentReasoning += delta;
             setStreaming((s) =>
               s ? { ...s, reasoning: s.reasoning + delta } : s,
             );
           },
           onChain: (fullChain) => {
+            if (!owns()) return;
             // Credit the current call's reasoning to the newest assistant
             // message added since the last chain, then start a new segment.
             for (let i = fullChain.length - 1; i >= seenChainLength; i--) {
@@ -231,6 +240,7 @@ export default function ChatPage() {
             );
           },
           onStats: (s) => {
+            if (!owns()) return;
             segmentStats = s;
             setStreaming((cur) => (cur ? { ...cur, stats: s } : cur));
           },
@@ -238,10 +248,12 @@ export default function ChatPage() {
             approvals = toolCalls;
           },
           onError: (message) => {
+            if (!owns()) return;
             hadError = true;
             setError(message);
           },
           onDone: () => {
+            if (!owns()) return;
             abortRef.current = null;
             loadingRef.current = false;
             setIsLoading(false);
@@ -358,8 +370,10 @@ export default function ChatPage() {
   );
 
   const stopGeneration = useCallback(() => {
+    // Keep abortRef pointing at the stopped request so its onDone can still
+    // commit the partial chain. A message sent before that onDone fires
+    // replaces abortRef, and the stale onDone then does nothing.
     abortRef.current?.abort();
-    abortRef.current = null;
     loadingRef.current = false;
     setIsLoading(false);
     setStreaming(null);
@@ -368,8 +382,11 @@ export default function ChatPage() {
   }, []);
 
   const startNewChat = useCallback(() => {
-    abortRef.current?.abort();
+    // Give up ownership before aborting so the aborted request's onDone
+    // cannot restore the conversation being cleared.
+    const controller = abortRef.current;
     abortRef.current = null;
+    controller?.abort();
     loadingRef.current = false;
     setIsLoading(false);
     setStreaming(null);
