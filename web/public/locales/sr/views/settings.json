@@ -1611,7 +1611,6 @@
       "preset": "Претподешавање",
       "manual": "Ручни аргументи",
       "inherit": "Наследи из подешавања камере",
-      "none": "Нема",
       "useGlobalSetting": "Наследи из глобалног подешавања",
       "selectPreset": "Изаберите претподешавање",
       "manualPlaceholder": "Унесите FFmpeg аргументе",
@@ -1643,7 +1642,12 @@
         "preset-apple-silicon-h264": "Apple Silicon (H.264)",
         "preset-apple-silicon-h265": "Apple Silicon (H.265)"
       },
-      "sameAsRecord": "Исто као излазни аргументи за снимање"
+      "sameAsRecord": "Исто као излазни аргументи за снимање",
+      "auto": "Аутоматски",
+      "autoDescription": "Frigate открива Nvidia или VAAPI хардвер. Након чувања, ово поље приказује откривену унапред дефинисану поставку или Онемогућено ако ниједна није пронађена. Остали хардвер захтева унапред дефинисану поставку.",
+      "disabled": "Онемогућено",
+      "sameAsFfmpeg": "Исто као FFmpeg хардверско убрзање",
+      "default": "Подразумевано"
     },
     "cameraInputs": {
       "itemTitle": "Стрим {{index}}",
