@@ -114,7 +114,7 @@ class CustomStateClassificationProcessor(DeferredRealtimeProcessorApi):
             else (self.inference_speed * 9 + duration) / 10
         )
 
-        if self.metrics and self.model_config.name:
+        if self.metrics and self.model_config.name and not self._stop_event.is_set():
             self.metrics.classification_speeds[self.model_config.name] = (
                 self.inference_speed
             )
@@ -470,7 +470,7 @@ class CustomObjectClassificationProcessor(DeferredRealtimeProcessorApi):
             else (self.inference_speed * 9 + duration) / 10
         )
 
-        if self.metrics and self.model_config.name:
+        if self.metrics and self.model_config.name and not self._stop_event.is_set():
             self.metrics.classification_speeds[self.model_config.name] = (
                 self.inference_speed
             )

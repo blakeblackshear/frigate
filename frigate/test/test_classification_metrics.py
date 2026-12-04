@@ -115,6 +115,17 @@ class TestClassificationMetrics(unittest.TestCase):
         self.assertNotIn("breed_classification_events_per_second", stats)
         self.assertIn("gate_classification_speed", stats)
 
+    def test_worker_finishing_after_removal_does_not_restore_stats(self):
+        processor = self._make_object_processor("breed")
+        maintainer = EmbeddingMaintainer.__new__(EmbeddingMaintainer)
+        maintainer.metrics = self.metrics
+        maintainer.realtime_processors = [processor]
+
+        maintainer._remove_custom_classification_processor("breed")
+        processor._CustomObjectClassificationProcessor__update_metrics(0.010)
+
+        self.assertNotIn("breed_classification_speed", self._stats())
+
     def test_stats_tolerate_missing_rate(self):
         self.metrics.classification_speeds["breed"] = 0.01
 
