@@ -412,6 +412,8 @@ class EmbeddingMaintainer(threading.Thread):
             else:
                 remaining.append(processor)
         self.realtime_processors = remaining
+        self.metrics.classification_speeds.pop(model_name, None)
+        self.metrics.classification_cps.pop(model_name, None)
 
     def _handle_custom_classification_update(
         self, topic: str, model_config: Any

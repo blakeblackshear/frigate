@@ -216,13 +216,12 @@ def embeddings_stats(
             embeddings_metrics.object_desc_dps.value, 2
         )
 
-    for key in embeddings_metrics.classification_speeds.keys():
-        stats[f"{key}_classification_speed"] = round(
-            embeddings_metrics.classification_speeds[key].value * 1000, 2
-        )
-        stats[f"{key}_classification_events_per_second"] = round(
-            embeddings_metrics.classification_cps[key].value, 2
-        )
+    speeds = embeddings_metrics.classification_speeds.copy()
+    cps = embeddings_metrics.classification_cps.copy()
+
+    for key, speed in speeds.items():
+        stats[f"{key}_classification_speed"] = round(speed * 1000, 2)
+        stats[f"{key}_classification_events_per_second"] = round(cps.get(key, 0.0), 2)
 
     devices = dict(embeddings_metrics.runtime_devices)
 

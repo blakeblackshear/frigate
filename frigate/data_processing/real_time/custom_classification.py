@@ -16,7 +16,7 @@ from frigate.config import FrigateConfig
 from frigate.config.classification import CustomClassificationConfig
 from frigate.const import CLIPS_DIR, MODEL_CACHE_DIR
 from frigate.log import suppress_stderr_during
-from frigate.util.builtin import EventsPerSecond, InferenceSpeed, load_labels
+from frigate.util.builtin import EventsPerSecond, load_labels
 from frigate.util.classification import resize_classification_image
 from frigate.util.file import trim_oldest_files
 from frigate.util.image import calculate_region, write_image
@@ -58,16 +58,11 @@ class CustomStateClassificationProcessor(DeferredRealtimeProcessorApi):
         self.labelmap: dict[int, str] = {}
         self.classifications_per_second = EventsPerSecond()
         self.state_history: dict[str, dict[str, Any]] = {}
+        self.inference_speed: float | None = None
 
-        if (
-            self.metrics
-            and self.model_config.name in self.metrics.classification_speeds
-        ):
-            self.inference_speed: InferenceSpeed | None = InferenceSpeed(
-                self.metrics.classification_speeds[self.model_config.name]
-            )
-        else:
-            self.inference_speed = None
+        if self.metrics:
+            self.metrics.classification_speeds[self.model_config.name] = 0.0
+            self.metrics.classification_cps[self.model_config.name] = 0.0
 
         # monotonic so a backward wall clock step can't pause classification
         self.last_run = time.monotonic()
@@ -113,8 +108,16 @@ class CustomStateClassificationProcessor(DeferredRealtimeProcessorApi):
 
     def __update_metrics(self, duration: float) -> None:
         self.classifications_per_second.update()
-        if self.inference_speed:
-            self.inference_speed.update(duration)
+        self.inference_speed = (
+            duration
+            if self.inference_speed is None
+            else (self.inference_speed * 9 + duration) / 10
+        )
+
+        if self.metrics and self.model_config.name:
+            self.metrics.classification_speeds[self.model_config.name] = (
+                self.inference_speed
+            )
 
     def _should_save_image(
         self, camera: str, detected_state: str, score: float = 1.0
@@ -199,10 +202,10 @@ class CustomStateClassificationProcessor(DeferredRealtimeProcessorApi):
         if not self.model_config.name or not self.model_config.state_config:
             return
 
-        if self.metrics and self.model_config.name in self.metrics.classification_cps:
-            self.metrics.classification_cps[
-                self.model_config.name
-            ].value = self.classifications_per_second.eps()
+        if self.metrics:
+            self.metrics.classification_cps[self.model_config.name] = (
+                self.classifications_per_second.eps()
+            )
         camera = str(frame_data.get("camera"))
 
         if camera not in self.model_config.state_config.cameras:
@@ -429,16 +432,11 @@ class CustomObjectClassificationProcessor(DeferredRealtimeProcessorApi):
         self.classification_history: dict[str, list[tuple[str, float, float]]] = {}
         self.labelmap: dict[int, str] = {}
         self.classifications_per_second = EventsPerSecond()
+        self.inference_speed: float | None = None
 
-        if (
-            self.metrics
-            and self.model_config.name in self.metrics.classification_speeds
-        ):
-            self.inference_speed: InferenceSpeed | None = InferenceSpeed(
-                self.metrics.classification_speeds[self.model_config.name]
-            )
-        else:
-            self.inference_speed = None
+        if self.metrics:
+            self.metrics.classification_speeds[self.model_config.name] = 0.0
+            self.metrics.classification_cps[self.model_config.name] = 0.0
 
         self.__build_detector()
 
@@ -466,8 +464,16 @@ class CustomObjectClassificationProcessor(DeferredRealtimeProcessorApi):
 
     def __update_metrics(self, duration: float) -> None:
         self.classifications_per_second.update()
-        if self.inference_speed:
-            self.inference_speed.update(duration)
+        self.inference_speed = (
+            duration
+            if self.inference_speed is None
+            else (self.inference_speed * 9 + duration) / 10
+        )
+
+        if self.metrics and self.model_config.name:
+            self.metrics.classification_speeds[self.model_config.name] = (
+                self.inference_speed
+            )
 
     def get_weighted_score(
         self,
@@ -543,10 +549,10 @@ class CustomObjectClassificationProcessor(DeferredRealtimeProcessorApi):
         if not self.model_config.name or not self.model_config.object_config:
             return
 
-        if self.metrics and self.model_config.name in self.metrics.classification_cps:
-            self.metrics.classification_cps[
-                self.model_config.name
-            ].value = self.classifications_per_second.eps()
+        if self.metrics:
+            self.metrics.classification_cps[self.model_config.name] = (
+                self.classifications_per_second.eps()
+            )
 
         if obj_data["false_positive"]:
             return
