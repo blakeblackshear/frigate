@@ -82,7 +82,8 @@
     "inProgress": "In corso",
     "invalidStartTime": "Ora di inizio non valida",
     "invalidEndTime": "Ora di fine non valida",
-    "never": "Mai"
+    "never": "Mai",
+    "custom": "Personalizzato..."
   },
   "button": {
     "cancel": "Annulla",
@@ -219,7 +220,8 @@
       "hr": "Hrvatski (Croato)",
       "bs": "Bosanski (Bosniaco)",
       "zhHant": "繁體中文 (Cinese Tradizionale)",
-      "be": "Беларуская (Bielorusso)"
+      "be": "Беларуская (Bielorusso)",
+      "srLatn": "Srpski (Serbo, Latino)"
     },
     "darkMode": {
       "label": "Modalità scura",
@@ -363,5 +365,9 @@
     "action": {
       "toggleTheme": "Attiva/disattiva la modalità chiara e scura"
     }
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ sta limitando il numero di richieste. Riprova in {{duration}}.",
+    "retryLater": "Frigate+ sta limitando il numero di richieste. Riprova più tardi."
   }
 }

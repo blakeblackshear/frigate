@@ -87,7 +87,8 @@
       "placeholder": "Seleziona un caso",
       "newCaseOption": "Crea un nuovo caso",
       "newCaseNamePlaceholder": "Nuovo nome del caso",
-      "newCaseDescriptionPlaceholder": "Descrizione del caso"
+      "newCaseDescriptionPlaceholder": "Descrizione del caso",
+      "nameRequired": "Il nome del caso è obbligatorio"
     },
     "queueing": "Accodamento per l'esportazione...",
     "tabs": {
@@ -116,7 +117,8 @@
       "selectWithActivity": "Telecamere con oggetti tracciati",
       "selectGroup": "Seleziona gruppo",
       "noMatchingCameras": "Nessuna telecamera corrisponde alla tua ricerca",
-      "selectedCount": "Selezionati {{selected}} su {{total}}"
+      "selectedCount": "Selezionati {{selected}} su {{total}}",
+      "noCamerasSelected": "Scegli almeno una telecamera"
     },
     "multi": {
       "title_one": "Esporta 1 revisione",
