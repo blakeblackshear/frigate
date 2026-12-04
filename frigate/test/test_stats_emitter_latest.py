@@ -1,0 +1,36 @@
+"""Tests for the latest stats served before the first collection."""
+
+import threading
+import unittest
+from unittest.mock import MagicMock, patch
+
+from frigate.stats import emitter
+
+
+class TestLatestStats(unittest.TestCase):
+    def setUp(self):
+        self.emitter = emitter.StatsEmitter.__new__(emitter.StatsEmitter)
+        self.emitter.config = MagicMock()
+        self.emitter.stats_tracking = MagicMock()
+        self.emitter.hardware_stats = MagicMock()
+        self.emitter.stats_history = []
+        self.emitter.snapshot_lock = threading.Lock()
+
+    def test_startup_snapshot_is_not_reused(self):
+        with patch.object(
+            emitter,
+            "stats_snapshot",
+            side_effect=[{"camera_fps": 0.0}, {"camera_fps": 5.0}],
+        ):
+            self.assertEqual(self.emitter.get_latest_stats(), {"camera_fps": 0.0})
+            self.assertEqual(self.emitter.get_latest_stats(), {"camera_fps": 5.0})
+
+        self.assertEqual(self.emitter.stats_history, [])
+
+    def test_collected_stats_are_served(self):
+        self.emitter.stats_history = [{"camera_fps": 4.0}, {"camera_fps": 5.0}]
+
+        with patch.object(emitter, "stats_snapshot") as snapshot:
+            self.assertEqual(self.emitter.get_latest_stats(), {"camera_fps": 5.0})
+
+        snapshot.assert_not_called()
