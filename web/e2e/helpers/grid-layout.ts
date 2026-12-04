@@ -13,7 +13,8 @@
  * Tiles measured in separate round-trips can straddle that reflow and disagree
  * on scale, so cameraBoxes() takes every measurement in one evaluate.
  *
- * Used by live-grid-aspect-modes.spec.ts and masonry-live-grid.spec.ts.
+ * Used by live-grid-aspect-modes.spec.ts, live-grid-legacy-layouts.spec.ts and
+ * masonry-live-grid.spec.ts.
  */
 
 import { expect, type Page } from "@playwright/test";
