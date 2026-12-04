@@ -1593,7 +1593,6 @@
       "preset": "Прэсет",
       "manual": "Аргументы ўручную",
       "inherit": "Успадкаваць з налады камеры",
-      "none": "Няма",
       "useGlobalSetting": "Успадкаваць з глабальнай налады",
       "selectPreset": "Выберыце прэсет",
       "manualPlaceholder": "Увядзіце аргументы FFmpeg",
