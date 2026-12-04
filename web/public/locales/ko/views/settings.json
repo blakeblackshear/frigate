@@ -1554,7 +1554,6 @@
       "preset": "프리셋",
       "manual": "수동 인수",
       "inherit": "카메라 설정에서 상속",
-      "none": "없음",
       "useGlobalSetting": "전역 설정에서 상속",
       "selectPreset": "프리셋 선택",
       "manualPlaceholder": "FFmpeg 인수 입력",
