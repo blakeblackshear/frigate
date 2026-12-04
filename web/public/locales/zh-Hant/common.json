@@ -70,7 +70,8 @@
     "inProgress": "處理中",
     "invalidStartTime": "無效的起始時間",
     "invalidEndTime": "無效的結束時間",
-    "never": "永不"
+    "never": "永不",
+    "custom": "自訂..."
   },
   "unit": {
     "speed": {
