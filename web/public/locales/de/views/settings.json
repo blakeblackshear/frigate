@@ -1557,7 +1557,6 @@
       "preset": "Voreinstellung",
       "manual": "Manuelle Argumente",
       "inherit": "Von den Kameraeinstellungen übernehmen",
-      "none": "Keine",
       "useGlobalSetting": "Von der globalen Einstellung übernehmen",
       "selectPreset": "Voreinstellung auswählen",
       "manualPlaceholder": "FFmpeg-Argumente eingeben",
