@@ -206,11 +206,12 @@ def get_region_from_grid(
     # get region based on grid size
     return calculate_region(
         frame_shape,
-        max(0, centroid[0] - size / 2),
-        max(0, centroid[1] - size / 2),
-        min(frame_shape[1], centroid[0] + size / 2),
-        min(frame_shape[0], centroid[1] + size / 2),
+        centroid[0] - size / 2,
+        centroid[1] - size / 2,
+        centroid[0] + size / 2,
+        centroid[1] + size / 2,
         min_region,
+        multiplier=1,
     )
 
 

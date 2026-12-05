@@ -369,4 +369,14 @@ class TestRegionGrid(unittest.TestCase):
         ]
 
         region = get_region_from_grid(frame_shape, box, 320, region_grid)
-        assert region[2] - region[0] > 320
+        assert region[2] - region[0] == 640
+
+    def test_region_out_of_range_at_corner(self):
+        """Test that a corner region is upsized to the learned size and kept in frame."""
+        frame_shape = (720, 1280)
+        box = [0, 0, 30, 30]
+        cell = {"sizes": [0.5], "mean": 0.5, "std_dev": 0.1}
+        region_grid = [[cell] * 8 for _ in range(8)]
+
+        region = get_region_from_grid(frame_shape, box, 320, region_grid)
+        assert region == (0, 0, 640, 640)
