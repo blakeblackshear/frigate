@@ -868,6 +868,8 @@ class ReviewSegmentMaintainer(threading.Thread):
                             current_segment.audio.add(audio)
                             current_segment.last_detection_time = frame_time
                 elif topic == DetectionTypeEnum.api or topic == DetectionTypeEnum.lpr:
+                    prev_data = current_segment.get_data(False)
+
                     if manual_info["state"] == ManualEventState.complete:
                         current_segment.add_manual_detection(manual_info)
                         if topic == DetectionTypeEnum.api:
@@ -929,6 +931,17 @@ class ReviewSegmentMaintainer(threading.Thread):
                             logger.error(
                                 f"Event with ID {event_id} has a set duration and can not be ended manually."
                             )
+
+                    # publish the added detection so the stored review and
+                    # the reviews topic reflect it while the segment is open
+                    if current_segment.get_data(False) != prev_data:
+                        self._publish_segment_update(
+                            current_segment,
+                            self.config.cameras[camera],
+                            None,
+                            [],
+                            prev_data,
+                        )
             else:
                 if topic == DetectionTypeEnum.video:
                     if (
