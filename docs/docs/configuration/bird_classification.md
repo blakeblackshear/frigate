@@ -97,3 +97,5 @@ Advanced parameters:
   - Species that the geomodel cannot map always pass the filter.
 
 The filter is applied at runtime and follows the date, so it tracks the season automatically. Changes to the latitude and longitude take effect on the next classification.
+While the geomodel is enabled but cannot be loaded (for example a failed download), bird sub labels are withheld rather than published unfiltered.
+Both coordinates are required when the filter is enabled.

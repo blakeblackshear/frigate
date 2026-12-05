@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from .base import FrigateBaseModel
 
@@ -138,6 +138,17 @@ class BirdGeomodelConfig(FrigateBaseModel):
         gt=0.0,
         le=1.0,
     )
+
+    @model_validator(mode="after")
+    def validate_coordinates(self) -> "BirdGeomodelConfig":
+        # an enabled filter without coordinates would pass every species, so
+        # reject the incomplete setup at validation time
+        if self.enabled and (self.latitude is None or self.longitude is None):
+            raise ValueError(
+                "Bird geomodel filter requires latitude and longitude when enabled"
+            )
+
+        return self
 
 
 class BirdClassificationConfig(FrigateBaseModel):
