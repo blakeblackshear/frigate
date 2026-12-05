@@ -6,6 +6,20 @@ const classification: SectionConfigOverrides = {
     restartRequired: ["bird.enabled"],
     hiddenFields: ["custom"],
     advancedFields: [],
+    uiSchema: {
+      bird: {
+        geomodel: {
+          latitude: {
+            // the numeric bounds would otherwise render these as a slider,
+            // which is impractical for entering decimal degree coordinates
+            "ui:widget": "text",
+          },
+          longitude: {
+            "ui:widget": "text",
+          },
+        },
+      },
+    },
   },
 };
 
