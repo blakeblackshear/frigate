@@ -87,6 +87,10 @@ Apps and displays for viewing Frigate outside of its built-in web UI.
 
 [Periscope](https://github.com/maksz42/periscope) is a lightweight Android app that turns old devices into live viewers for Frigate. It works on Android 2.2 and above, including Android TV. It supports authentication and HTTPS.
 
+### [Tender for Frigate](https://github.com/sweebee/tender)
+
+[Tender for Frigate](https://github.com/sweebee/tender) is an open-source native app for Frigate on iPhone, iPad, Mac, Android and Android TV. It has live view through go2rtc with audio, two-way talk and PTZ, alerts and detections, motion review across all cameras, recordings with a scrubbable timeline, explore with semantic search, exports and Frigate's settings, for several servers side by side. Push notifications come from Frigate itself through a relay that cannot read them. No account, analytics or tracking.
+
 ### [yuFriEye](https://apps.apple.com/app/id6832456692)
 
 [yuFriEye](https://apps.apple.com/app/id6832456692) is a free native iOS, iPadOS and macOS client for Frigate. It shows the live camera grid with low-latency go2rtc streams, alerts and detections with clip playback and motion boxes, recordings by day with continuous playback, Frigate and go2rtc logs, and supports multiple servers with local and remote addresses. Works with or without Frigate authentication; no account or data collection.
