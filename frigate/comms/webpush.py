@@ -259,12 +259,15 @@ class WebPushClient(Communicator):
 
             # create new claim
             for endpoint in endpoints:
-                claim = {
-                    "sub": f"mailto:{self.config.notifications.email}",
-                    "aud": endpoint,
-                    "exp": self.refresh,
-                }
-                self.claim_headers[endpoint] = self.vapid.sign(claim)
+                self._sign_claim(endpoint)
+
+    def _sign_claim(self, audience: str) -> None:
+        claim = {
+            "sub": f"mailto:{self.config.notifications.email}",
+            "aud": audience,
+            "exp": self.refresh,
+        }
+        self.claim_headers[audience] = self.vapid.sign(claim)
 
     def cleanup_registrations(self) -> None:
         # concurrent cleanups would each restore what the other removed
@@ -308,12 +311,23 @@ class WebPushClient(Communicator):
 
         pushers = _build_web_pushers(user, stored_user.notification_tokens)
 
+        # A send that already ran check_registrations() reads the new pushers
+        # right after, so sign claims for new push services before the swap.
+        # Once the claims expire, check_registrations() signs them all again.
+        if self.refresh > datetime.datetime.now().timestamp():
+            for pusher in pushers:
+                audience = _vapid_audience(pusher.subscription_info["endpoint"])
+                if audience not in self.claim_headers:
+                    self._sign_claim(audience)
+
         # swap in a new dict so the notification thread never iterates one
         # that changes size underneath it
         self.web_pushers = {**self.web_pushers, user: pushers}
 
-        # sign claims on the next send, a new endpoint may use a new push service
-        self.refresh = 0
+        # a user created after startup, like the first admin on a new install,
+        # is missing from the camera access cache as well
+        if user not in self.user_cameras:
+            self._refresh_user_cameras()
 
     def suspend_notifications(self, camera: str, minutes: int) -> None:
         """Suspend notifications for a specific camera."""
