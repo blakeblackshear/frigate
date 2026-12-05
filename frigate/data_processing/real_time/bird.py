@@ -285,6 +285,38 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
 
         return float(self.geomodel_cache[1][geomodel_id])
 
+    def geomodel_allows(self, best_id: int) -> bool:
+        """Decide whether the geomodel filter allows a classification to publish.
+
+        Returns True for species that pass the filter, False for species
+        rejected by their predicted occurrence probability. While the
+        enabled geomodel is not available (download still running or a
+        failed load), every classification is withheld: users who enabled
+        the filter expect implausible species to be suppressed, so
+        publishing unfiltered results would silently defeat that choice.
+        Species the classifier cannot map onto the geomodel taxonomy always
+        pass so an outdated taxonomy never suppresses plausible birds.
+        """
+        geomodel_config = self.config.classification.bird.geomodel
+
+        if not self.geomodel_session:
+            if not self.geomodel_unavailable_logged:
+                logger.warning(
+                    "Bird geomodel is enabled but not loaded yet, bird sub labels are withheld until it is available"
+                )
+                self.geomodel_unavailable_logged = True
+            return False
+
+        geomodel_score = self.__geomodel_score(best_id)
+
+        if geomodel_score is not None and geomodel_score < geomodel_config.threshold:
+            logger.debug(
+                f"Species {self.labelmap[best_id]} has geomodel score {round(geomodel_score, 3)} at this location and week, dropping classification"
+            )
+            return False
+
+        return True
+
     def process_frame(self, obj_data: dict[str, Any], frame: np.ndarray) -> None:
         if (
             not self.interpreter
@@ -346,28 +378,8 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
 
         geomodel_config = self.config.classification.bird.geomodel
 
-        if geomodel_config.enabled:
-            if not self.geomodel_session:
-                # users who enabled the filter expect implausible species to
-                # be suppressed, so stop publishing sub labels until the
-                # geomodel becomes available instead of passing everything
-                if not self.geomodel_unavailable_logged:
-                    logger.warning(
-                        "Bird geomodel is enabled but not loaded yet, bird sub labels are withheld until it is available"
-                    )
-                    self.geomodel_unavailable_logged = True
-                return
-
-            geomodel_score = self.__geomodel_score(best_id)
-
-            if (
-                geomodel_score is not None
-                and geomodel_score < geomodel_config.threshold
-            ):
-                logger.debug(
-                    f"Species {self.labelmap[best_id]} has geomodel score {round(geomodel_score, 3)} at this location and week, dropping classification"
-                )
-                return
+        if geomodel_config.enabled and not self.geomodel_allows(best_id):
+            return
 
         previous_score = self.detected_birds.get(obj_data["id"], 0.0)
 

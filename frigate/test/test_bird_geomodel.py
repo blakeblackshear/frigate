@@ -1,14 +1,24 @@
 """Test the bird classification geomodel helpers."""
 
 import datetime
+import os
+import tempfile
 import unittest
+from types import SimpleNamespace
+from typing import Any
+from unittest import mock
 
+import numpy as np
+
+import frigate.data_processing.real_time.bird as bird_module
 from frigate.config.classification import BirdGeomodelConfig
 from frigate.data_processing.real_time.bird import (
+    BirdRealTimeProcessor,
     geomodel_week,
     map_classifier_to_geomodel,
     normalize_scientific_name,
 )
+from frigate.util import downloader as downloader_module
 
 
 class TestGeomodelWeek(unittest.TestCase):
@@ -149,6 +159,254 @@ class TestBirdGeomodelConfig(unittest.TestCase):
 
         with self.assertRaises(ValidationError):
             BirdGeomodelConfig(enabled=True, latitude=50.83, longitude=-181.0)
+
+
+class _FakeGeomodelSession:
+    """Minimal geomodel session: scores are returned in species order."""
+
+    def __init__(self, scores: list[float]):
+        self.scores = np.asarray(scores, dtype=np.float32)
+        self.calls = 0
+
+    def get_inputs(self):
+        return [_NamedInput("input")]
+
+    def run(self, _, feeds):
+        self.calls += 1
+        return [self.scores.reshape(1, -1)]
+
+
+class _NamedInput:
+    def __init__(self, name: str):
+        self.name = name
+
+
+class _FakeInterpreter:
+    """Minimal tflite interpreter returning a fixed classification."""
+
+    def __init__(self, best_id: int, best_score: float = 0.95, classes: int = 965):
+        self.best_id = best_id
+        self.probs = np.full(classes, 0.0001, dtype=np.float32)
+        self.probs[best_id] = best_score
+
+    def get_input_details(self):
+        return [{}]
+
+    def get_output_details(self):
+        return [{}]
+
+    def set_tensor(self, _, __):
+        pass
+
+    def invoke(self):
+        pass
+
+    def get_tensor(self, _):
+        return self.probs.reshape(1, -1)
+
+
+def make_processor(
+    enabled: bool, session: _FakeGeomodelSession | None, threshold: float = 0.03
+) -> Any:
+    """Build a BirdRealTimeProcessor without touching models on disk."""
+    proc = BirdRealTimeProcessor.__new__(BirdRealTimeProcessor)
+    proc.labelmap = {42: "Test Bird"}
+    proc.scientific_labels = {42: "Turdus merula"}
+    proc.tensor_input_details = [{"index": 0}]
+    proc.tensor_output_details = [{"index": 0}]
+    proc.detected_birds = {}
+    proc.geomodel_session = session
+    proc.geomodel_species_index = {}
+    proc.species_to_geomodel = {42: 7}
+    proc.geomodel_cache = None
+    proc.geomodel_unavailable_logged = False
+    proc.geomodel_files = {
+        "geomodel.onnx": "https://example/geomodel.onnx",
+        "geomodel_labels.txt": "https://example/geomodel_labels.txt",
+    }
+    proc.model_files = dict(proc.geomodel_files)
+    config = SimpleNamespace()
+    config.classification = SimpleNamespace()
+    config.classification.bird = SimpleNamespace(
+        threshold=0.9,
+        geomodel=SimpleNamespace(
+            enabled=enabled,
+            latitude=50.83,
+            longitude=12.92,
+            threshold=threshold,
+        ),
+    )
+    proc.config = config
+    return proc
+
+
+class TestBirdGeomodelFilterDecisions(unittest.TestCase):
+    def test_mapped_species_above_threshold_is_accepted(self):
+        session = _FakeGeomodelSession([0.0] * 7 + [0.5])
+        proc = make_processor(enabled=True, session=session)
+        self.assertTrue(proc.geomodel_allows(42))
+
+    def test_mapped_species_below_threshold_is_rejected(self):
+        session = _FakeGeomodelSession([0.0] * 7 + [0.001])
+        proc = make_processor(enabled=True, session=session)
+        self.assertFalse(proc.geomodel_allows(42))
+
+    def test_unmapped_species_passes_filter(self):
+        session = _FakeGeomodelSession([0.0, 0.0])
+        proc = make_processor(enabled=True, session=session)
+        proc.species_to_geomodel = {}
+        self.assertTrue(proc.geomodel_allows(42))
+
+    def test_unavailable_model_withholds_all_species(self):
+        proc = make_processor(enabled=True, session=None)
+        self.assertFalse(proc.geomodel_allows(42))
+        # the withheld state is logged once, not per frame
+        self.assertFalse(proc.geomodel_allows(42))
+        self.assertTrue(proc.geomodel_unavailable_logged)
+
+    def test_prediction_cached_until_location_changes(self):
+        session = _FakeGeomodelSession([0.1] + [0.0] * 7)
+        proc = make_processor(enabled=True, session=session)
+
+        proc.geomodel_allows(42)
+        proc.geomodel_allows(42)
+        self.assertEqual(session.calls, 1)
+
+        proc.config.classification.bird.geomodel.longitude = 13.0
+        proc.geomodel_allows(42)
+        self.assertEqual(session.calls, 2)
+
+
+class TestBirdProcessorProcessFrame(unittest.TestCase):
+    def setUp(self):
+        self.frame = np.zeros((336, 224), dtype=np.uint8)
+        self.obj_data = {"label": "bird", "id": "obj-1", "box": [5, 5, 100, 100]}
+
+    def test_filtered_in_species_publishes_sub_label(self):
+        proc = make_processor(
+            enabled=True, session=_FakeGeomodelSession([0.0] * 7 + [0.5])
+        )
+        proc.interpreter = _FakeInterpreter(best_id=42)
+        published = []
+        proc.sub_label_publisher = SimpleNamespace(
+            publish=lambda data, _: published.append(data)
+        )
+
+        proc.process_frame(self.obj_data, self.frame.copy())
+
+        self.assertEqual(len(published), 1)
+        obj_id, label, score = published[0]
+        self.assertEqual(obj_id, "obj-1")
+        self.assertEqual(label, "Test Bird")
+        # the processor normalizes raw interpreter outputs before publishing
+        expected = round(
+            _FakeInterpreter(42).probs[42] / _FakeInterpreter(42).probs.sum(), 2
+        )
+        self.assertEqual(score, expected)
+        self.assertEqual(proc.detected_birds["obj-1"], expected)
+
+    def test_filtered_out_species_does_not_publish(self):
+        proc = make_processor(
+            enabled=True, session=_FakeGeomodelSession([0.0] * 7 + [0.001])
+        )
+        proc.interpreter = _FakeInterpreter(best_id=42)
+        published = []
+        proc.sub_label_publisher = SimpleNamespace(
+            publish=lambda data, _: published.append(data)
+        )
+
+        proc.process_frame(self.obj_data, self.frame.copy())
+
+        self.assertEqual(published, [])
+        self.assertNotIn("obj-1", proc.detected_birds)
+
+    def test_ignored_and_low_confidence_labels_never_publish(self):
+        session = _FakeGeomodelSession([0.0] * 7 + [0.5])
+        proc = make_processor(enabled=True, session=session)
+        proc.interpreter = _FakeInterpreter(best_id=42)
+        published = []
+        proc.sub_label_publisher = SimpleNamespace(
+            publish=lambda data, _: published.append(data)
+        )
+
+        # non-bird labels are skipped before classification runs
+        proc.process_frame(
+            {"label": "person", "id": "obj-1", "box": [5, 5, 100, 100]},
+            self.frame.copy(),
+        )
+        self.assertEqual(published, [])
+
+        # a classification below the classifier threshold is dropped before
+        # the geomodel is even consulted
+        proc.interpreter = _FakeInterpreter(best_id=42, best_score=0.5)
+        proc.process_frame(self.obj_data, self.frame.copy())
+        self.assertEqual(published, [])
+        self.assertEqual(session.calls, 0)
+
+
+class TestBirdProcessorRuntimeConfig(unittest.TestCase):
+    def _payload(self, enabled: bool) -> Any:
+        return SimpleNamespace(
+            bird=SimpleNamespace(
+                geomodel=SimpleNamespace(
+                    enabled=enabled, latitude=50.83, longitude=12.92, threshold=0.03
+                )
+            )
+        )
+
+    def test_enabling_without_files_starts_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bird_module.MODEL_CACHE_DIR = tmp
+            proc = make_processor(enabled=False, session=None)
+            downloads = []
+
+            with mock.patch.object(downloader_module, "ModelDownloader") as fake:
+                fake.return_value = SimpleNamespace(
+                    ensure_model_files=lambda: downloads.append(
+                        fake.call_args.kwargs["file_names"]
+                    )
+                )
+                proc.update_config("config/classification", self._payload(True))
+
+            self.assertEqual(len(downloads), 1)
+            self.assertEqual(downloads[0], ["geomodel.onnx", "geomodel_labels.txt"])
+            self.assertIsNone(proc.geomodel_session)
+            # the processor stays usable but the filter stays inactive
+            self.assertFalse(proc.geomodel_allows(42))
+
+    def test_enabling_with_existing_files_builds_geomodel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bird_module.MODEL_CACHE_DIR = tmp
+            bird_dir = os.path.join(tmp, "bird")
+            os.makedirs(bird_dir)
+            for name in ("geomodel.onnx", "geomodel_labels.txt"):
+                open(os.path.join(bird_dir, name), "w").close()
+            proc = make_processor(enabled=False, session=None)
+            built = []
+
+            with mock.patch.object(
+                BirdRealTimeProcessor,
+                "_BirdRealTimeProcessor__build_geomodel",
+                lambda self: built.append(self),
+            ):
+                proc.update_config("config/classification", self._payload(True))
+
+            self.assertEqual(len(built), 1)
+
+    def test_disabled_update_does_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bird_module.MODEL_CACHE_DIR = tmp
+            proc = make_processor(enabled=False, session=None)
+            built = []
+
+            with mock.patch.object(
+                BirdRealTimeProcessor,
+                "_BirdRealTimeProcessor__build_geomodel",
+                lambda self: built.append(self),
+            ):
+                proc.update_config("config/classification", self._payload(False))
+
+            self.assertEqual(built, [])
 
 
 if __name__ == "__main__":
