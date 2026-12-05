@@ -53,6 +53,11 @@ MAX_ENDPOINT_LENGTH = 2048
 INTERNAL_HOST_SUFFIXES = (".local", ".localdomain", ".internal", ".home.arpa")
 
 
+# Published with a username after /notifications/register stores a subscription,
+# so the running client picks it up without a restart.
+NOTIFICATION_SUBSCRIPTIONS_TOPIC = "config/notification_subscriptions"
+
+
 def validate_push_endpoint(endpoint: Any) -> str | None:
     """Return a reason the endpoint is unusable, or None when it is valid.
 
@@ -294,6 +299,22 @@ class WebPushClient(Communicator):
                     f"Cleaned up {len(expired)} notification subscriptions for {user}"
                 )
 
+    def reload_web_pushers(self, user: str) -> None:
+        """Rebuild a user's pushers from the database after a new registration."""
+        stored_user: User | None = User.get_or_none(User.username == user)
+
+        if stored_user is None:
+            return
+
+        pushers = _build_web_pushers(user, stored_user.notification_tokens)
+
+        # swap in a new dict so the notification thread never iterates one
+        # that changes size underneath it
+        self.web_pushers = {**self.web_pushers, user: pushers}
+
+        # sign claims on the next send, a new endpoint may use a new push service
+        self.refresh = 0
+
     def suspend_notifications(self, camera: str, minutes: int) -> None:
         """Suspend notifications for a specific camera."""
         suspend_until = int(
@@ -345,6 +366,9 @@ class WebPushClient(Communicator):
                     break
                 if config_topic == "config/notifications" and config_payload:
                     self.config.notifications = config_payload
+                elif config_topic == NOTIFICATION_SUBSCRIPTIONS_TOPIC:
+                    if isinstance(config_payload, str):
+                        self.reload_web_pushers(config_payload)
                 elif config_topic == "config/auth":
                     if isinstance(config_payload, AuthConfig):
                         self.config.auth = config_payload
