@@ -99,6 +99,7 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         self.species_to_geomodel: dict[int, int] = {}
         # cached ((week, latitude, longitude), per-species scores) prediction
         self.geomodel_cache: tuple[tuple[int, float, float], np.ndarray] | None = None
+        self.geomodel_unavailable_logged = False
 
         GITHUB_RAW_ENDPOINT = os.environ.get(
             "GITHUB_RAW_ENDPOINT", "https://raw.githubusercontent.com"
@@ -179,7 +180,35 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
                 i += 1
                 line = f.readline()
 
-        self.__build_geomodel()
+        geomodel_config = self.config.classification.bird.geomodel
+
+        if not geomodel_config.enabled:
+            return
+
+        if not all(
+            os.path.exists(os.path.join(MODEL_CACHE_DIR, "bird", name))
+            for name in self.geomodel_files
+        ):
+            logger.warning(
+                "Bird geomodel files are missing, the geographic filter stays inactive until the download completes"
+            )
+            return
+
+        self.__attempt_build_geomodel()
+
+    def __attempt_build_geomodel(self) -> None:
+        """Load the geomodel without breaking the bird classifier on failure.
+
+        A failed geomodel load (missing or corrupt files, missing runtime)
+        must not take down the shared enrichment processor, so failures only
+        leave the session unset and the filter is treated as unavailable.
+        """
+        try:
+            self.__build_geomodel()
+        except Exception:
+            logger.exception(
+                "Failed to load bird geomodel, the geographic filter stays inactive"
+            )
 
     def __build_geomodel(self) -> None:
         """Load the geomodel and map the classifier labels onto its species."""
@@ -238,12 +267,6 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         geomodel_config = self.config.classification.bird.geomodel
         latitude = geomodel_config.latitude
         longitude = geomodel_config.longitude
-
-        if latitude is None or longitude is None:
-            logger.warning(
-                "Bird geomodel is enabled but latitude/longitude are not configured"
-            )
-            return None
 
         week = geomodel_week(datetime.datetime.now().date())
 
@@ -324,6 +347,17 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         geomodel_config = self.config.classification.bird.geomodel
 
         if geomodel_config.enabled:
+            if not self.geomodel_session:
+                # users who enabled the filter expect implausible species to
+                # be suppressed, so stop publishing sub labels until the
+                # geomodel becomes available instead of passing everything
+                if not self.geomodel_unavailable_logged:
+                    logger.warning(
+                        "Bird geomodel is enabled but not loaded yet, bird sub labels are withheld until it is available"
+                    )
+                    self.geomodel_unavailable_logged = True
+                return
+
             geomodel_score = self.__geomodel_score(best_id)
 
             if (
@@ -369,7 +403,7 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
             self.model_files.update(self.geomodel_files)
 
             if not missing:
-                self.__build_geomodel()
+                self.__attempt_build_geomodel()
             else:
                 # conditionally import ModelDownloader
                 from frigate.util.downloader import ModelDownloader
@@ -379,7 +413,7 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
                     download_path=download_path,
                     file_names=missing,
                     download_func=self.__download_models,
-                    complete_func=self.__build_geomodel,
+                    complete_func=self.__attempt_build_geomodel,
                 ).ensure_model_files()
 
     def handle_request(

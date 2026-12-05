@@ -3,6 +3,7 @@
 import datetime
 import unittest
 
+from frigate.config.classification import BirdGeomodelConfig
 from frigate.data_processing.real_time.bird import (
     geomodel_week,
     map_classifier_to_geomodel,
@@ -115,6 +116,39 @@ class TestMapClassifierToGeomodel(unittest.TestCase):
             {0: "Parus major"}, {}, self.species_index, self.common_index
         )
         self.assertEqual(mapping, {0: 0})
+
+
+class TestBirdGeomodelConfig(unittest.TestCase):
+    def test_disabled_without_coordinates_is_valid(self):
+        config = BirdGeomodelConfig()
+        self.assertFalse(config.enabled)
+
+    def test_enabled_requires_both_coordinates(self):
+        with self.assertRaises(ValueError):
+            BirdGeomodelConfig(enabled=True)
+
+        with self.assertRaises(ValueError):
+            BirdGeomodelConfig(enabled=True, latitude=50.83)
+
+        with self.assertRaises(ValueError):
+            BirdGeomodelConfig(enabled=True, longitude=12.92)
+
+    def test_enabled_with_coordinates_is_valid(self):
+        config = BirdGeomodelConfig(enabled=True, latitude=50.83, longitude=12.92)
+        self.assertEqual(config.latitude, 50.83)
+        self.assertEqual(config.threshold, 0.03)
+
+    def test_coordinate_bounds(self):
+        BirdGeomodelConfig(enabled=True, latitude=-90.0, longitude=-180.0)
+        BirdGeomodelConfig(enabled=True, latitude=90.0, longitude=180.0)
+
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError):
+            BirdGeomodelConfig(enabled=True, latitude=95.0, longitude=12.92)
+
+        with self.assertRaises(ValidationError):
+            BirdGeomodelConfig(enabled=True, latitude=50.83, longitude=-181.0)
 
 
 if __name__ == "__main__":
