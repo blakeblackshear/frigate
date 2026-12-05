@@ -26,10 +26,11 @@ class DataProcessorMetrics:
     review_desc_dps: ValueProxy[float]
     object_desc_speed: ValueProxy[float]
     object_desc_dps: ValueProxy[float]
-    classification_speeds: DictProxy[str, ValueProxy[float]]
-    classification_cps: DictProxy[str, ValueProxy[float]]
+    classification_speeds: DictProxy[str, float]
+    classification_cps: DictProxy[str, float]
+    runtime_devices: DictProxy[str, str]
 
-    def __init__(self, manager: SyncManager, custom_classification_models: list[str]):
+    def __init__(self, manager: SyncManager):
         self.image_embeddings_speed = manager.Value("d", 0.0)
         self.image_embeddings_eps = manager.Value("d", 0.0)
         self.text_embeddings_speed = manager.Value("d", 0.0)
@@ -46,11 +47,7 @@ class DataProcessorMetrics:
         self.object_desc_dps = manager.Value("d", 0.0)
         self.classification_speeds = manager.dict()
         self.classification_cps = manager.dict()
-
-        if custom_classification_models:
-            for key in custom_classification_models:
-                self.classification_speeds[key] = manager.Value("d", 0.0)
-                self.classification_cps[key] = manager.Value("d", 0.0)
+        self.runtime_devices = manager.dict()
 
 
 class DataProcessorModelRunner:

@@ -25,7 +25,12 @@
     "editName": "Name ändern",
     "deleteExport": "Export löschen",
     "assignToCase": "Hinzufügen zum Fall",
-    "removeFromCase": "Vom Gehäuse entfernen"
+    "removeFromCase": "Vom Gehäuse entfernen",
+    "caseOptions": "Fall-Optionen",
+    "shareCase": "Fall teilen",
+    "downloadCase": "Fall herunterladen",
+    "editCase": "Fall bearbeiten",
+    "deleteCase": "Fall löschen"
   },
   "headings": {
     "cases": "Fälle",
@@ -63,7 +68,8 @@
     "copying": "kopieren",
     "encoding": "Codierung",
     "encodingRetry": "Kodierung (Wiederholung)",
-    "finalizing": "Abschließen"
+    "finalizing": "Abschließen",
+    "merging": "Zusammenführen"
   },
   "caseView": {
     "noDescription": "keine Beschreibung",
