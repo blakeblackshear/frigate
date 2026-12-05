@@ -1469,7 +1469,6 @@
       "inherit": "继承摄像头设置",
       "selectPreset": "选择预设",
       "manualPlaceholder": "输入 FFmpeg 参数",
-      "none": "无",
       "useGlobalSetting": "继承全局设置",
       "presetLabels": {
         "preset-rpi-64-h264": "树莓派（H.264）",

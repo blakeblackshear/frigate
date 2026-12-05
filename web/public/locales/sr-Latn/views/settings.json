@@ -983,11 +983,15 @@
       "preset": "Unapred podešeno",
       "manual": "Ručni argumenti",
       "inherit": "Nasledi iz podešavanja kamere",
-      "none": "Nema",
       "sameAsRecord": "Isto kao izlazni argumenti za snimanje",
       "useGlobalSetting": "Nasledi iz globalnog podešavanja",
       "selectPreset": "Izaberite unapred podešeno",
-      "manualPlaceholder": "Unesite FFmpeg argumente"
+      "manualPlaceholder": "Unesite FFmpeg argumente",
+      "disabled": "Onemogućeno",
+      "sameAsFfmpeg": "Isto kao FFmpeg hardversko ubrzanje",
+      "autoDescription": "Frigate otkriva Nvidia ili VAAPI hardver. Nakon čuvanja, ovo polje prikazuje otkrivenu unapred definisanu postavku ili Onemogućeno ako nijedna nije pronađena. Ostali hardver zahteva unapred definisanu postavku.",
+      "auto": "Automatski",
+      "default": "Podrazimevano"
     },
     "cameraInputs": {
       "itemTitle": "Strim {{index}}",

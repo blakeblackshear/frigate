@@ -1515,7 +1515,6 @@
       "preset": "Preajuste",
       "manual": "Argumentos manuales",
       "inherit": "Heredar del ajuste de cámara",
-      "none": "Ninguno",
       "useGlobalSetting": "Heredar del ajuste global",
       "selectPreset": "Seleccionar preajuste",
       "manualPlaceholder": "Introduce argumentos de FFmpeg",
