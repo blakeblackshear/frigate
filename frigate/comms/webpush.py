@@ -184,6 +184,9 @@ class WebPushClient(Communicator):
         self.claim_headers: dict[str, dict[str, str]] = {}
         self.refresh: int = 0
         self.web_pushers: dict[str, list[WebPusher]] = {}
+        # guards claim_headers, refresh and web_pushers, so a send never picks
+        # up a pusher without a valid claim for its push service
+        self.registration_lock = threading.RLock()
         self.expired_subs: dict[str, list[str]] = {}
         self.expired_subs_lock = threading.Lock()
         self.cleanup_lock = threading.Lock()
@@ -243,23 +246,24 @@ class WebPushClient(Communicator):
         self.suspension_thread.start()
 
     def check_registrations(self) -> None:
-        # check for valid claim or create new one
-        now = datetime.datetime.now().timestamp()
-        if len(self.claim_headers) == 0 or self.refresh < now:
-            self.refresh = int(
-                (datetime.datetime.now() + datetime.timedelta(hours=1)).timestamp()
-            )
-            endpoints: set[str] = set()
+        with self.registration_lock:
+            # check for valid claim or create new one
+            now = datetime.datetime.now().timestamp()
+            if len(self.claim_headers) == 0 or self.refresh < now:
+                self.refresh = int(
+                    (datetime.datetime.now() + datetime.timedelta(hours=1)).timestamp()
+                )
+                endpoints: set[str] = set()
 
-            # get a unique set of push endpoints
-            for pushers in self.web_pushers.values():
-                for push in pushers:
-                    endpoint: str = push.subscription_info["endpoint"]
-                    endpoints.add(_vapid_audience(endpoint))
+                # get a unique set of push endpoints
+                for pushers in self.web_pushers.values():
+                    for push in pushers:
+                        endpoint: str = push.subscription_info["endpoint"]
+                        endpoints.add(_vapid_audience(endpoint))
 
-            # create new claim
-            for endpoint in endpoints:
-                self._sign_claim(endpoint)
+                # create new claim
+                for endpoint in endpoints:
+                    self._sign_claim(endpoint)
 
     def _sign_claim(self, audience: str) -> None:
         claim = {
@@ -296,7 +300,8 @@ class WebPushClient(Communicator):
                     User.username == user
                 ).execute()
 
-                self.web_pushers[user] = _build_web_pushers(user, user_subs)
+                with self.registration_lock:
+                    self.web_pushers[user] = _build_web_pushers(user, user_subs)
 
                 logger.info(
                     f"Cleaned up {len(expired)} notification subscriptions for {user}"
@@ -310,19 +315,19 @@ class WebPushClient(Communicator):
             return
 
         pushers = _build_web_pushers(user, stored_user.notification_tokens)
+        audiences = {_vapid_audience(p.subscription_info["endpoint"]) for p in pushers}
 
-        # A send that already ran check_registrations() reads the new pushers
-        # right after, so sign claims for new push services before the swap.
-        # Once the claims expire, check_registrations() signs them all again.
-        if self.refresh > datetime.datetime.now().timestamp():
-            for pusher in pushers:
-                audience = _vapid_audience(pusher.subscription_info["endpoint"])
-                if audience not in self.claim_headers:
+        with self.registration_lock:
+            # Sign this user's push services again, even ones with a claim:
+            # cleanup leaves claims behind that may have expired since. When all
+            # claims have expired, the next check_registrations() signs them.
+            if self.refresh > datetime.datetime.now().timestamp():
+                for audience in audiences:
                     self._sign_claim(audience)
 
-        # swap in a new dict so the notification thread never iterates one
-        # that changes size underneath it
-        self.web_pushers = {**self.web_pushers, user: pushers}
+            # swap in a new dict, loops over the pushers outside the lock keep
+            # iterating the old one
+            self.web_pushers = {**self.web_pushers, user: pushers}
 
         # a user created after startup, like the first admin on a new install,
         # is missing from the camera access cache as well
@@ -479,12 +484,23 @@ class WebPushClient(Communicator):
         while not self.stop_event.is_set():
             try:
                 notification = self.notification_queue.get(timeout=1.0)
-                self.check_registrations()
 
-                for pusher in self.web_pushers[notification.user]:
+                # take the pushers together with their claims, so a reload in
+                # between cannot hand over a pusher without a claim
+                with self.registration_lock:
+                    self.check_registrations()
+                    sends = [
+                        (
+                            pusher,
+                            self.claim_headers[
+                                _vapid_audience(pusher.subscription_info["endpoint"])
+                            ].copy(),
+                        )
+                        for pusher in self.web_pushers[notification.user]
+                    ]
+
+                for pusher, headers in sends:
                     endpoint = pusher.subscription_info["endpoint"]
-
-                    headers = self.claim_headers[_vapid_audience(endpoint)].copy()
                     headers["urgency"] = "high"
 
                     resp = pusher.send(

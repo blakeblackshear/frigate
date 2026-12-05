@@ -1,5 +1,7 @@
 """Tests for loading new push subscriptions without a restart."""
 
+import queue
+import threading
 import time
 import unittest
 from types import SimpleNamespace
@@ -7,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 from peewee import SqliteDatabase
 
-from frigate.comms.webpush import WebPushClient
+from frigate.comms.webpush import PushNotification, WebPushClient
 from frigate.models import User
 
 OLD = {"endpoint": "https://push.example.com/old", "keys": {}}
@@ -46,6 +48,7 @@ class TestReloadWebPushers(unittest.TestCase):
         self.client.refresh = int(time.time()) + 3600
         self.client.claim_headers = {"https://push.example.com": {"old": "claim"}}
         self.client.web_pushers = {"alice": [_pusher(OLD)]}
+        self.client.registration_lock = threading.RLock()
         self.client._refresh_user_cameras()
 
     def tearDown(self):
@@ -63,7 +66,7 @@ class TestReloadWebPushers(unittest.TestCase):
         self.assertIsNot(self.client.web_pushers, before)
 
     @patch("frigate.comms.webpush._build_web_pushers", side_effect=_build)
-    def test_signs_claim_for_new_push_service_before_the_swap(self, _build_pushers):
+    def test_signs_claims_before_the_swap(self, _build_pushers):
         User.update(notification_tokens=[OLD, NEW]).execute()
         pushers_when_signed = []
         self.client.vapid.sign.side_effect = lambda claim: (
@@ -73,15 +76,28 @@ class TestReloadWebPushers(unittest.TestCase):
 
         self.client.reload_web_pushers("alice")
 
-        # only the new push service is signed, and before the new pushers show
-        self.client.vapid.sign.assert_called_once()
-        self.assertEqual(pushers_when_signed, [1])
+        # both push services are signed, before the new pushers show up
+        self.assertEqual(pushers_when_signed, [1, 1])
+        self.assertEqual(
+            self.client.claim_headers,
+            {
+                "https://push.example.com": {"aud": "https://push.example.com"},
+                "https://other.example.com": {"aud": "https://other.example.com"},
+            },
+        )
+
+    @patch("frigate.comms.webpush._build_web_pushers", side_effect=_build)
+    def test_signs_again_over_a_claim_left_by_cleanup(self, _build_pushers):
+        # cleanup removed the subscription, the hourly check then skipped its
+        # push service, so the claim it left behind has expired
+        self.client.claim_headers["https://other.example.com"] = {"stale": "claim"}
+        User.update(notification_tokens=[NEW]).execute()
+
+        self.client.reload_web_pushers("alice")
+
         self.assertEqual(
             self.client.claim_headers["https://other.example.com"],
             {"aud": "https://other.example.com"},
-        )
-        self.assertEqual(
-            self.client.claim_headers["https://push.example.com"], {"old": "claim"}
         )
 
     @patch("frigate.comms.webpush._build_web_pushers", side_effect=_build)
@@ -119,6 +135,50 @@ class TestReloadWebPushers(unittest.TestCase):
         self.client.reload_web_pushers("alice")
 
         self.assertIs(self.client.user_cameras, cache)
+
+    @patch.object(
+        User,
+        "get_or_none",
+        return_value=SimpleNamespace(notification_tokens=[OLD, NEW]),
+    )
+    @patch("frigate.comms.webpush._build_web_pushers", side_effect=_build)
+    def test_worker_takes_pushers_and_claims_together(self, _build_pushers, _get):
+        sent = []
+
+        def send(**kwargs):
+            sent.append(kwargs["headers"])
+            self.client.stop_event.set()
+            return SimpleNamespace(status_code=201)
+
+        old = MagicMock(subscription_info=OLD)
+        old.send.side_effect = send
+        self.client.web_pushers = {"alice": [old]}
+        self.client.stop_event = threading.Event()
+        self.client.notification_queue = queue.Queue()
+        self.client.notification_queue.put(
+            PushNotification(user="alice", payload={}, title="t", message="m")
+        )
+
+        # a reload that starts while the worker collects its sends must wait
+        reload_thread = threading.Thread(
+            target=self.client.reload_web_pushers, args=("alice",)
+        )
+        reload_waited = []
+
+        def check_registrations():
+            reload_thread.start()
+            reload_thread.join(timeout=0.2)
+            reload_waited.append(reload_thread.is_alive())
+
+        self.client.check_registrations = check_registrations
+
+        self.client._process_notifications()
+        reload_thread.join(timeout=5)
+
+        self.assertEqual(reload_waited, [True])
+        self.assertEqual(sent, [{"old": "claim", "urgency": "high"}])
+        self.assertEqual(len(self.client.web_pushers["alice"]), 2)
+        self.assertIn("https://other.example.com", self.client.claim_headers)
 
     @patch("frigate.comms.webpush._build_web_pushers")
     def test_ignores_unknown_user(self, _build_pushers):
