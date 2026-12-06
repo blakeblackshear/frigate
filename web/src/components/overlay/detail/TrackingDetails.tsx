@@ -983,7 +983,7 @@ function LifecycleIconRow({
     () =>
       Array.isArray(item.data.box) && item.data.box.length >= 4
         ? (aspectRatio * (item.data.box[2] / item.data.box[3])).toFixed(2)
-        : "N/A",
+        : undefined,
     [aspectRatio, item.data.box],
   );
 
@@ -1094,7 +1094,7 @@ function LifecycleIconRow({
                     {t("trackingDetails.lifecycleItemDesc.header.score")}
                   </span>
                   <span className="font-medium text-primary">
-                    {currentScore ?? "N/A"}
+                    {currentScore ?? t("label.notAvailable", { ns: "common" })}
                   </span>
                   {(computedScore || topScore) && (
                     <button
@@ -1141,7 +1141,13 @@ function LifecycleIconRow({
                   <span className="text-primary-variant">
                     {t("trackingDetails.lifecycleItemDesc.header.ratio")}
                   </span>
-                  <span className="font-medium text-primary">{ratio}</span>
+                  <span className="font-medium text-primary">
+                    {ratio ??
+                      t("label.notAvailable", {
+                        ns: "common",
+                        defaultValue: "N/A",
+                      })}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-primary-variant">
@@ -1159,7 +1165,7 @@ function LifecycleIconRow({
                       · {areaPct}%
                     </span>
                   ) : (
-                    <span>N/A</span>
+                    <span>{t("label.notAvailable", { ns: "common" })}</span>
                   )}
                 </div>
                 {attributeAreaPx !== undefined &&

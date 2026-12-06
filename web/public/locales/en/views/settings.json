@@ -414,7 +414,8 @@
       "notConnected": "Not Connected",
       "errors": {
         "hostRequired": "Host/IP address is required"
-      }
+      },
+      "snapshotAlt": "Camera snapshot"
     },
     "step3": {
       "description": "Configure features, stream roles, and add additional streams for your camera.",
@@ -521,7 +522,8 @@
           "substreamWarning": "Substream 1 is locked to a low resolution. Many Hikvision cameras support additional substreams that need to be enabled in the camera's settings. It is recommended to check and utilize those streams if available."
         }
       }
-    }
+    },
+    "invalidData": "Invalid wizard data"
   },
   "cameraManagement": {
     "title": "Manage Cameras",
@@ -953,7 +955,8 @@
         "title": "Enabled",
         "description": "Whether this mask is enabled in the config file. If disabled, it cannot be enabled by MQTT. Disabled masks are ignored at runtime."
       }
-    }
+    },
+    "selectObjectType": "Select an object type"
   },
   "motionDetectionTuner": {
     "title": "Motion Detection Tuner",

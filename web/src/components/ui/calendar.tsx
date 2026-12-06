@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { DayPicker } from "react-day-picker";
+import { DayPicker, labelDayButton } from "react-day-picker";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { useDateLocale } from "@/hooks/use-date-locale";
@@ -13,10 +14,28 @@ function Calendar({
   ...props
 }: CalendarProps) {
   const locale = useDateLocale();
+  const { t } = useTranslation(["components/filter"]);
 
   return (
     <DayPicker
       locale={locale}
+      labels={{
+        labelPrevious: () =>
+          t("dates.previousMonth", "Go to the previous month"),
+        labelNext: () => t("dates.nextMonth", "Go to the next month"),
+        labelDayButton: (date, modifiers, options, dateLib) => {
+          const day = labelDayButton(date, {}, options, dateLib);
+          const label = modifiers.today
+            ? t("dates.today", { date: day, defaultValue: "Today, {{date}}" })
+            : day;
+          return modifiers.selected
+            ? t("dates.selectedDay", {
+                date: label,
+                defaultValue: "{{date}}, selected",
+              })
+            : label;
+        },
+      }}
       navLayout={"around"}
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}

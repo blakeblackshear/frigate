@@ -743,7 +743,10 @@ export function RecordingView({
             </Button>
             <Button
               className="flex items-center gap-2.5 rounded-lg"
-              aria-label="Go to the main camera live view"
+              aria-label={t(
+                "recordings.goToLive",
+                "Go to the main camera live view",
+              )}
               size="sm"
               onClick={() => {
                 navigate(`/#${mainCamera}`);
@@ -903,7 +906,7 @@ export function RecordingView({
                 <ToggleGroupItem
                   className={`${timelineType == "detail" ? "" : "text-muted-foreground"}`}
                   value="detail"
-                  aria-label="Detail Stream"
+                  aria-label={t("detail.aria")}
                 >
                   <div className="">{t("detail.label")}</div>
                 </ToggleGroupItem>

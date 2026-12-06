@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import Heading from "@/components/ui/heading";
 import useSWR from "swr";
 import { FrigateConfig } from "@/types/frigateConfig";
@@ -131,6 +132,7 @@ const generateRandomEvent = (): ReviewSegment => {
 };
 
 function UIPlayground() {
+  const { t } = useTranslation(["views/playground", "common", "views/events"]);
   const { data: config } = useSWR<FrigateConfig>("config");
   const contentRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -227,12 +229,21 @@ function UIPlayground() {
 
   const [selectedIcon, setSelectedIcon] = useState<IconElement>();
 
+  const formatTimestamp = (timestamp: number) =>
+    new Date(timestamp * 1000).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      month: "short",
+      day: "2-digit",
+      second: "2-digit",
+    });
+
   return (
     <>
       <div className="h-full w-full">
         <div className="flex h-full">
           <div className="no-scrollbar mr-5 mt-4 flex-1 content-start gap-2 overflow-y-auto">
-            <Heading as="h2">UI Playground</Heading>
+            <Heading as="h2">{t("title", "UI Playground")}</Heading>
 
             <ObjectPathPlotter />
 
@@ -242,57 +253,63 @@ function UIPlayground() {
             />
 
             {selectedIcon?.name && (
-              <p>Selected icon name: {selectedIcon.name}</p>
+              <p>
+                {t("selectedIcon", {
+                  icon: selectedIcon.name,
+                  defaultValue: "Selected icon name: {{icon}}",
+                })}
+              </p>
             )}
 
             <Heading as="h4" className="my-5">
-              Scrubber
+              {t("scrubber", "Scrubber")}
             </Heading>
             <p className="text-small">
-              Shows the 10 most recent events within the last 4 hours
+              {t(
+                "scrubberDescription",
+                "Shows the 10 most recent events within the last 4 hours",
+              )}
             </p>
 
             {!config && <ActivityIndicator />}
 
             <div ref={contentRef}>
               <Heading as="h4" className="my-5">
-                Timeline
+                {t("timeline.label", { ns: "views/events" })}
               </Heading>
               <p className="text-small">
-                Handlebar timestamp: {handlebarTime} -&nbsp;
-                {new Date(handlebarTime * 1000).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  month: "short",
-                  day: "2-digit",
-                  second: "2-digit",
+                {t("handlebarTimestamp", {
+                  timestamp: handlebarTime,
+                  date: formatTimestamp(handlebarTime),
+                  defaultValue: "Handlebar timestamp: {{timestamp}} ({{date}})",
                 })}
               </p>
               <p className="text-small">
-                Handlebar is dragging: {isDragging ? "yes" : "no"}
-              </p>
-              <p className="text-small">
-                Export start timestamp: {exportStartTime} -&nbsp;
-                {new Date(exportStartTime * 1000).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  month: "short",
-                  day: "2-digit",
-                  second: "2-digit",
+                {t("handlebarDragging", {
+                  state: t(isDragging ? "button.yes" : "button.no", {
+                    ns: "common",
+                  }),
+                  defaultValue: "Handlebar is dragging: {{state}}",
                 })}
               </p>
               <p className="text-small">
-                Export end timestamp: {exportEndTime} -&nbsp;
-                {new Date(exportEndTime * 1000).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  month: "short",
-                  day: "2-digit",
-                  second: "2-digit",
+                {t("exportStart", {
+                  timestamp: exportStartTime,
+                  date: formatTimestamp(exportStartTime),
+                  defaultValue:
+                    "Export start timestamp: {{timestamp}} ({{date}})",
+                })}
+              </p>
+              <p className="text-small">
+                {t("exportEnd", {
+                  timestamp: exportEndTime,
+                  date: formatTimestamp(exportEndTime),
+                  defaultValue:
+                    "Export end timestamp: {{timestamp}} ({{date}})",
                 })}
               </p>
               <div className="my-4">
-                <Heading as="h4">Timeline type</Heading>
+                <Heading as="h4">{t("timelineType", "Timeline Type")}</Heading>
                 <Select
                   defaultValue={isEventsReviewTimeline ? "event" : "motion"}
                   onValueChange={(checked) => {
@@ -300,14 +317,20 @@ function UIPlayground() {
                   }}
                 >
                   <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Select a timeline" />
+                    <SelectValue
+                      placeholder={t("selectTimeline", "Select a timeline")}
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectLabel>Timeline Type</SelectLabel>
-                      <SelectItem value="event">Event Review</SelectItem>
+                      <SelectLabel>
+                        {t("timelineType", "Timeline Type")}
+                      </SelectLabel>
+                      <SelectItem value="event">
+                        {t("eventReview", "Event Review")}
+                      </SelectItem>
                       <SelectItem value="motion">
-                        Motion/Audio Review
+                        {t("motionReview", "Motion and Audio Review")}
                       </SelectItem>
                     </SelectGroup>
                   </SelectContent>
@@ -330,7 +353,7 @@ function UIPlayground() {
                   }}
                 />
                 <Label className="ml-2" htmlFor="exporthandles">
-                  Show Export Handles
+                  {t("showExportHandles", "Show Export Handles")}
                 </Label>
               </div>
               <div>
@@ -342,26 +365,29 @@ function UIPlayground() {
                   }}
                   disabled={!showExportHandles}
                 >
-                  Export
+                  {t("button.export", { ns: "common" })}
                 </Button>
               </div>
               <div className="my-4 w-[40px]">
                 <CameraActivityIndicator />
               </div>
-              zoom level: {zoomLevel}
+              {t("zoomLevel", {
+                level: zoomLevel,
+                defaultValue: "Zoom level: {{level}}",
+              })}
               <p>
                 <Button
                   variant="default"
                   onClick={handleZoomOut}
                   disabled={zoomLevel === 0}
                 >
-                  Zoom Out
+                  {t("zoomOut", { ns: "views/events" })}
                 </Button>
                 <Button
                   onClick={handleZoomIn}
                   disabled={zoomLevel === possibleZoomLevels.length - 1}
                 >
-                  Zoom In
+                  {t("zoomIn", { ns: "views/events" })}
                 </Button>
               </p>
               <div ref={containerRef} className="">
@@ -374,17 +400,22 @@ function UIPlayground() {
                 )}
               </div>
               <Heading as="h4" className="my-5">
-                Color scheme
+                {t("colorScheme", "Color scheme")}
               </Heading>
               <p className="text-small">
-                Colors as set by the current theme. See the{" "}
-                <a
-                  className="underline"
-                  href="https://ui.shadcn.com/docs/theming"
-                >
-                  shadcn theming docs
-                </a>{" "}
-                for usage.
+                <Trans
+                  ns="views/playground"
+                  i18nKey="colorDescription"
+                  defaults="Colors as set by the current theme. See the <docs>shadcn theming docs</docs> for usage."
+                  components={{
+                    docs: (
+                      <a
+                        className="underline"
+                        href="https://ui.shadcn.com/docs/theming"
+                      />
+                    ),
+                  }}
+                />
               </p>
               <div className="my-5">
                 {colors.map((color, index) => (

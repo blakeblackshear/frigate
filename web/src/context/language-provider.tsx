@@ -15,6 +15,15 @@ const initialState: LanguageProviderState = {
 const LanguageProviderContext =
   createContext<LanguageProviderState>(initialState);
 
+function getSupportedLanguage(language?: string | null): string | undefined {
+  if (!language || supportedLanguageKeys.includes(language)) {
+    return language || undefined;
+  }
+
+  const [base] = language.split("-");
+  return supportedLanguageKeys.includes(base) ? base : undefined;
+}
+
 export function LanguageProvider({
   children,
   defaultLanguage = "en",
@@ -25,38 +34,25 @@ export function LanguageProvider({
   defaultLanguage?: string;
   storageKey?: string;
 }) {
-  const systemLanguage = useMemo<string>(() => {
-    if (typeof window === "undefined") return defaultLanguage;
-
-    const systemLanguage = window.navigator.language;
-
-    if (supportedLanguageKeys.includes(systemLanguage)) {
-      return systemLanguage;
-    }
-
-    // browser languages may include a -REGION (ex: en-US)
-    if (systemLanguage.includes("-")) {
-      const shortenedSystemLanguage = systemLanguage.split("-")[0];
-
-      if (supportedLanguageKeys.includes(shortenedSystemLanguage)) {
-        return shortenedSystemLanguage;
-      }
-    }
-
-    return defaultLanguage;
+  const systemLanguage = useMemo(() => {
+    const browserLanguage =
+      typeof navigator === "undefined" ? undefined : navigator.language;
+    return getSupportedLanguage(browserLanguage) ?? defaultLanguage;
   }, [defaultLanguage]);
 
-  const [language, setLanguage] = useState<string>(() => {
+  const [language, setLanguage] = useState(() => {
+    let initialLanguage = systemLanguage;
     try {
-      const storedData = localStorage.getItem(storageKey);
-      const newLanguage = storedData || systemLanguage;
-      i18next.changeLanguage(newLanguage);
-      return newLanguage;
+      initialLanguage =
+        getSupportedLanguage(localStorage.getItem(storageKey)) ??
+        systemLanguage;
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error("Error retrieving language data from storage:", error);
-      return defaultLanguage;
     }
+
+    i18next.changeLanguage(initialLanguage);
+    return initialLanguage;
   });
 
   useEffect(() => {

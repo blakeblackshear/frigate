@@ -175,7 +175,7 @@ export default function CameraWizardDialog({
   const handleSave = useCallback(
     (wizardData: WizardFormData) => {
       if (!wizardData.cameraName || !wizardData.streams) {
-        toast.error("Invalid wizard data");
+        toast.error(t("cameraWizard.invalidData", "Invalid wizard data"));
         return;
       }
 

@@ -1,0 +1,27 @@
+{
+  "pathPlotter": {
+    "title": "Tracked Object Paths",
+    "selectTimeRange": "Select a time range",
+    "lastHours_one": "Last {{count}} hour",
+    "lastHours_other": "Last {{count}} hours",
+    "cameraSnapshot": "Latest snapshot from {{camera}}",
+    "legend": "Legend",
+    "clearSelection": "Clear Selection"
+  },
+  "title": "UI Playground",
+  "selectedIcon": "Selected icon name: {{icon}}",
+  "scrubber": "Scrubber",
+  "scrubberDescription": "Shows the 10 most recent events within the last 4 hours",
+  "handlebarTimestamp": "Handlebar timestamp: {{timestamp}} ({{date}})",
+  "handlebarDragging": "Handlebar is dragging: {{state}}",
+  "exportStart": "Export start timestamp: {{timestamp}} ({{date}})",
+  "exportEnd": "Export end timestamp: {{timestamp}} ({{date}})",
+  "timelineType": "Timeline Type",
+  "selectTimeline": "Select a timeline",
+  "eventReview": "Event Review",
+  "motionReview": "Motion and Audio Review",
+  "showExportHandles": "Show Export Handles",
+  "zoomLevel": "Zoom level: {{level}}",
+  "colorScheme": "Color scheme",
+  "colorDescription": "Colors as set by the current theme. See the <docs>shadcn theming docs</docs> for usage."
+}

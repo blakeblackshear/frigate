@@ -57,5 +57,7 @@
       "submitFrigatePlusFailed": "Failed to submit frame to Frigate+",
       "playRecordingsFailed": "Failed to play recordings (error {{code}}): {{message}}"
     }
-  }
+  },
+  "iosVersionRequired": "iOS 17.1 or greater is required for this live stream type.",
+  "videoUnavailable": "Video not available"
 }

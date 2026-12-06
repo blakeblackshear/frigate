@@ -2069,7 +2069,7 @@ function CameraSelectButton({
   const trigger = (
     <Button
       className="flex items-center gap-2 bg-selected smart-capitalize hover:bg-selected"
-      aria-label="Select a camera"
+      aria-label={t("cameraManagement.selectCamera")}
       size="sm"
     >
       <FaVideo className="text-background dark:text-primary" />

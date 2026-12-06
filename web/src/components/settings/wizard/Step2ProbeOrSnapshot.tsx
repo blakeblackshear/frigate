@@ -521,7 +521,10 @@ export default function Step2ProbeOrSnapshot({
                   <div className="relative flex justify-center">
                     <img
                       src={testResult.snapshot}
-                      alt="Camera snapshot"
+                      alt={t(
+                        "cameraWizard.step2.snapshotAlt",
+                        "Camera snapshot",
+                      )}
                       className="max-h-[50dvh] max-w-full rounded-lg object-contain"
                     />
                     <div className="absolute bottom-2 right-2 rounded-md bg-black/70 p-3 text-sm backdrop-blur-sm">

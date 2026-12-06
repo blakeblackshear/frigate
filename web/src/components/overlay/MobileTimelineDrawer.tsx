@@ -26,7 +26,10 @@ export default function MobileTimelineDrawer({
       <DrawerTrigger asChild>
         <Button
           className="rounded-lg smart-capitalize"
-          aria-label="Select timeline or events list"
+          aria-label={t(
+            "timeline.selectMode",
+            "Select timeline or events list",
+          )}
           size="sm"
         >
           <FaFlag className="text-secondary-foreground" />

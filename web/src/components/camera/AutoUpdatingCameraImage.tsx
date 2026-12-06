@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CameraImage from "./CameraImage";
 
@@ -23,6 +24,7 @@ export default function AutoUpdatingCameraImage({
   reloadInterval = MIN_LOAD_TIMEOUT_MS,
   periodicCache = false,
 }: AutoUpdatingCameraImageProps) {
+  const { t } = useTranslation(["components/camera"]);
   const [key, setKey] = useState(Date.now());
   const [fps, setFps] = useState<string>("0");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -115,7 +117,11 @@ export default function AutoUpdatingCameraImage({
         searchParams={cacheKey}
         className={cameraClasses}
       />
-      {showFps ? <span className="text-xs">Displaying at {fps}fps</span> : null}
+      {showFps ? (
+        <span className="text-xs">
+          {t("displayFps", { fps, defaultValue: "Displaying at {{fps}} fps" })}
+        </span>
+      ) : null}
     </div>
   );
 }

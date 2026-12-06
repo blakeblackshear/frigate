@@ -104,7 +104,9 @@
     "ID": "ID",
     "none": "None",
     "all": "All",
-    "other": "Other"
+    "other": "Other",
+    "loading": "Loading…",
+    "notAvailable": "N/A"
   },
   "list": {
     "two": "{{0}} and {{1}}",
@@ -167,7 +169,9 @@
     "savingAll": "Saving All…",
     "undoAll": "Undo All",
     "retry": "Retry",
-    "reload": "Reload"
+    "reload": "Reload",
+    "compare": "Compare",
+    "toggleSidebar": "Toggle Sidebar"
   },
   "menu": {
     "system": "System",
@@ -325,7 +329,8 @@
     "staleDesc": "Part of the interface could not be loaded, which usually means Frigate was updated while this tab was open. Reload to pick up the new version.",
     "partial": "Part of the interface stopped working.",
     "copyDetails": "Copy details",
-    "copyFailed": "Could not copy details to clipboard"
+    "copyFailed": "Could not copy details to clipboard",
+    "unknown": "Unknown error"
   },
   "plusRateLimited": {
     "retryIn": "Frigate+ is rate limiting requests. Try again in {{duration}}.",

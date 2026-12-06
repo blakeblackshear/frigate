@@ -827,7 +827,7 @@ function LifecycleItem({
     () =>
       Array.isArray(item?.data.box) && item?.data.box.length >= 4
         ? (aspectRatio * (item?.data.box[2] / item?.data.box[3])).toFixed(2)
-        : "N/A",
+        : undefined,
     [aspectRatio, item],
   );
 
@@ -881,7 +881,7 @@ function LifecycleItem({
     if (item?.data?.score !== undefined) {
       return (item.data.score * 100).toFixed(0) + "%";
     }
-    return "N/A";
+    return undefined;
   }, [item?.data?.score]);
 
   return (
@@ -925,7 +925,9 @@ function LifecycleItem({
                       ns: "views/explore",
                     })}
                   </span>
-                  <span className="font-medium text-foreground">{score}</span>
+                  <span className="font-medium text-foreground">
+                    {score ?? t("label.notAvailable", { ns: "common" })}
+                  </span>
                 </div>
 
                 <div className="flex items-start gap-1">
@@ -934,7 +936,13 @@ function LifecycleItem({
                       ns: "views/explore",
                     })}
                   </span>
-                  <span className="font-medium text-foreground">{ratio}</span>
+                  <span className="font-medium text-foreground">
+                    {ratio ??
+                      t("label.notAvailable", {
+                        ns: "common",
+                        defaultValue: "N/A",
+                      })}
+                  </span>
                 </div>
 
                 <div className="flex items-start gap-1">
@@ -956,7 +964,7 @@ function LifecycleItem({
                       {areaPct}%
                     </span>
                   ) : (
-                    <span>N/A</span>
+                    <span>{t("label.notAvailable", { ns: "common" })}</span>
                   )}
                 </div>
 

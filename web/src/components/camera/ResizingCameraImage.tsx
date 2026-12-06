@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useApiHost } from "@/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
@@ -22,6 +23,7 @@ export default function CameraImage({
   stretch = false,
   fitAspect,
 }: CameraImageProps) {
+  const { t } = useTranslation(["components/camera"]);
   const { data: config } = useSWR("config");
   const apiHost = useApiHost();
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -108,7 +110,9 @@ export default function CameraImage({
           width={scaledWidth}
         />
       ) : (
-        <div className="pt-6 text-center">Camera is disabled.</div>
+        <div className="pt-6 text-center">
+          {t("cameraDisabled", "Camera is disabled.")}
+        </div>
       )}
       {!hasLoaded && enabled ? (
         <div

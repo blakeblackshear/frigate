@@ -594,7 +594,7 @@ export default function EnrichmentsSettingsView({
               variant="select"
               disabled={!changedValue || isLoading}
               className="flex flex-1"
-              aria-label="Save"
+              aria-label={t("button.save", { ns: "common" })}
               onClick={saveToConfig}
             >
               {isLoading ? (

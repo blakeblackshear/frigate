@@ -212,7 +212,7 @@ module.exports = {
     plugin(function ({ addUtilities }) {
       addUtilities({
         ".smart-capitalize": {
-          ':root[lang="ru"] &, :root[lang="ar"] &, :root[lang="he"] &, :root[lang="zh"] &, :root[lang="ja"] &, :root[lang="ko"] &, :root[lang="hi"] &, :root[lang="th"] &':
+          ':root[lang="fr"] &, :root[lang="ru"] &, :root[lang="ar"] &, :root[lang="he"] &, :root[lang="zh"] &, :root[lang="ja"] &, :root[lang="ko"] &, :root[lang="hi"] &, :root[lang="th"] &':
             {
               textTransform: "none",
             },

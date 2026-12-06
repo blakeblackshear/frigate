@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { getTranslatedLabel } from "@/utils/i18n";
 import { useState, useEffect, useMemo, useRef } from "react";
 import useSWR from "swr";
 import { useApiHost } from "@/api";
@@ -26,7 +28,15 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
+const ranges = [
+  { value: "1h", hours: 1 },
+  { value: "6h", hours: 6 },
+  { value: "12h", hours: 12 },
+  { value: "1d", hours: 24 },
+];
+
 export default function ObjectPathPlotter() {
+  const { t } = useTranslation(["views/playground"]);
   const apiHost = useApiHost();
   const [timeRange, setTimeRange] = useState("1d");
   const { data: config } = useSWR<FrigateConfig>("config");
@@ -144,11 +154,17 @@ export default function ObjectPathPlotter() {
     <Card className="p-4">
       <CardContent>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Tracked Object Paths</h2>
+          <h2 className="text-2xl font-bold">
+            {t("pathPlotter.title", "Tracked Object Paths")}
+          </h2>
           <div className="flex space-x-2">
             <Select value={selectedCamera} onValueChange={setSelectedCamera}>
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Select camera" />
+                <SelectValue
+                  placeholder={t("cameraManagement.selectCamera", {
+                    ns: "views/settings",
+                  })}
+                />
               </SelectTrigger>
               <SelectContent>
                 {cameraNames.map((cameraName) => (
@@ -160,13 +176,23 @@ export default function ObjectPathPlotter() {
             </Select>
             <Select value={timeRange} onValueChange={setTimeRange}>
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Select time range" />
+                <SelectValue
+                  placeholder={t(
+                    "pathPlotter.selectTimeRange",
+                    "Select a time range",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="1h">Last 1 hour</SelectItem>
-                <SelectItem value="6h">Last 6 hours</SelectItem>
-                <SelectItem value="12h">Last 12 hours</SelectItem>
-                <SelectItem value="1d">Last 24 hours</SelectItem>
+                {ranges.map(({ value, hours }) => (
+                  <SelectItem key={value} value={value}>
+                    {t("pathPlotter.lastHours", {
+                      count: hours,
+                      defaultValue_one: "Last {{count}} hour",
+                      defaultValue_other: "Last {{count}} hours",
+                    })}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -175,7 +201,10 @@ export default function ObjectPathPlotter() {
           <img
             ref={imgRef}
             src="/placeholder.svg"
-            alt={`Latest from ${selectedCamera}`}
+            alt={t("pathPlotter.cameraSnapshot", {
+              camera: selectedCamera,
+              defaultValue: "Latest snapshot from {{camera}}",
+            })}
             className="h-auto w-full"
           />
           {imgRef.current && imageLoaded && (
@@ -202,7 +231,9 @@ export default function ObjectPathPlotter() {
         </div>
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-xl font-semibold">Legend</h3>
+            <h3 className="text-xl font-semibold">
+              {t("pathPlotter.legend", "Legend")}
+            </h3>
             {selectedEvent && (
               <Button
                 variant="outline"
@@ -210,7 +241,8 @@ export default function ObjectPathPlotter() {
                 onClick={clearSelectedEvent}
                 className="flex items-center"
               >
-                <LuX className="mr-1" /> Clear Selection
+                <LuX className="mr-1" />{" "}
+                {t("pathPlotter.clearSelection", "Clear Selection")}
               </Button>
             )}
           </div>
@@ -231,7 +263,7 @@ export default function ObjectPathPlotter() {
                 />
                 <span className="text-sm">
                   <strong className="mr-1 smart-capitalize">
-                    {event.label}
+                    {getTranslatedLabel(event.label)}
                   </strong>
                   {formatUnixTimestampToDateTime(event.start_time, {
                     timezone: config?.ui.timezone,

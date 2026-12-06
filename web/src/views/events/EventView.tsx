@@ -306,11 +306,11 @@ export default function EventView({
           const errorMessage =
             error.response?.data?.message ||
             error.response?.data?.detail ||
-            "Unknown error";
+            t("error.unknown", { ns: "common", defaultValue: "Unknown error" });
           toast.error(
             t("export.toast.error.failed", {
               ns: "components/dialog",
-              message: errorMessage,
+              error: errorMessage,
             }),
             {
               position: "top-center",

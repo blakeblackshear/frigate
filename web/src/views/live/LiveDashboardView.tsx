@@ -424,7 +424,7 @@ export default function LiveDashboardView({
                     ? "bg-blue-900 bg-opacity-60 focus:bg-blue-900 focus:bg-opacity-60"
                     : "bg-secondary"
                 }
-                aria-label="Use mobile grid layout"
+                aria-label={t("mobileLayout.grid", "Use mobile grid layout")}
                 size="sm"
                 onClick={() => setMobileLayout("grid")}
               >
@@ -438,7 +438,7 @@ export default function LiveDashboardView({
                     ? "bg-blue-900 bg-opacity-60 focus:bg-blue-900 focus:bg-opacity-60"
                     : "bg-secondary"
                 }
-                aria-label="Use mobile list layout"
+                aria-label={t("mobileLayout.list", "Use mobile list layout")}
                 size="sm"
                 onClick={() => setMobileLayout("list")}
               >
@@ -456,7 +456,9 @@ export default function LiveDashboardView({
                     ? "bg-selected text-primary"
                     : "bg-secondary text-secondary-foreground",
                 )}
-                aria-label="Enter layout editing mode"
+                aria-label={
+                  isEditMode ? t("editLayout.exitEdit") : t("editLayout.label")
+                }
                 size="sm"
                 onClick={() =>
                   setIsEditMode((prevIsEditMode) => !prevIsEditMode)

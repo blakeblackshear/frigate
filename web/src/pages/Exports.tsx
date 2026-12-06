@@ -636,7 +636,7 @@ function Exports() {
               {t("button.cancel", { ns: "common" })}
             </AlertDialogCancel>
             <Button
-              aria-label="Delete Export"
+              aria-label={t("deleteExport.label")}
               variant="destructive"
               onClick={() => onHandleDelete()}
             >

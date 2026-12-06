@@ -19,8 +19,6 @@ import { useRestart } from "@/api/ws";
 import { useResizeObserver } from "@/hooks/resize-observer";
 import { FrigateConfig } from "@/types/frigateConfig";
 
-type SaveOptions = "saveonly" | "restart";
-
 type ApiErrorResponse = {
   message?: string;
   detail?: string;
@@ -51,41 +49,40 @@ function ConfigEditor() {
   const { send: sendRestart } = useRestart();
   const initialValidationRef = useRef(false);
 
-  const onHandleSaveConfig = useCallback(
-    async (save_option: SaveOptions): Promise<void> => {
-      if (!editorRef.current) {
-        return;
+  const onHandleSaveConfig = useCallback(async (): Promise<void> => {
+    if (!editorRef.current) {
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        "config/save?save_option=saveonly",
+        editorRef.current.getValue(),
+        {
+          headers: { "Content-Type": "text/plain" },
+        },
+      );
+
+      if (response.status === 200) {
+        setError("");
+        setHasChanges(false);
+        toast.success(t("toast.success.saved", "Config successfully saved."), {
+          position: "top-center",
+        });
       }
+    } catch (error) {
+      toast.error(t("toast.error.savingError"), { position: "top-center" });
 
-      try {
-        const response = await axios.post(
-          `config/save?save_option=${save_option}`,
-          editorRef.current.getValue(),
-          {
-            headers: { "Content-Type": "text/plain" },
-          },
-        );
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      const errorMessage =
+        axiosError.response?.data?.message ||
+        axiosError.response?.data?.detail ||
+        "Unknown error";
 
-        if (response.status === 200) {
-          setError("");
-          setHasChanges(false);
-          toast.success(response.data.message, { position: "top-center" });
-        }
-      } catch (error) {
-        toast.error(t("toast.error.savingError"), { position: "top-center" });
-
-        const axiosError = error as AxiosError<ApiErrorResponse>;
-        const errorMessage =
-          axiosError.response?.data?.message ||
-          axiosError.response?.data?.detail ||
-          "Unknown error";
-
-        setError(errorMessage);
-        throw new Error(errorMessage, { cause: error });
-      }
-    },
-    [editorRef, t],
-  );
+      setError(errorMessage);
+      throw new Error(errorMessage, { cause: error });
+    }
+  }, [editorRef, t]);
 
   const handleCopyConfig = useCallback(async () => {
     if (!editorRef.current) {
@@ -100,7 +97,7 @@ function ConfigEditor() {
 
   const handleSaveAndRestart = useCallback(async () => {
     try {
-      await onHandleSaveConfig("saveonly");
+      await onHandleSaveConfig();
       setRestartDialogOpen(true);
     } catch {
       // If save fails, error is already set in onHandleSaveConfig, no dialog opens
@@ -155,7 +152,7 @@ function ConfigEditor() {
       editorRef.current?.addCommand(
         monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
         () => {
-          onHandleSaveConfig("saveonly");
+          onHandleSaveConfig();
         },
       );
     } else if (editorRef.current) {
@@ -304,7 +301,7 @@ function ConfigEditor() {
               size="sm"
               className="flex items-center gap-2"
               aria-label={t("saveOnly")}
-              onClick={() => onHandleSaveConfig("saveonly")}
+              onClick={onHandleSaveConfig}
             >
               <LuSave className="text-secondary-foreground" />
               <span className="hidden md:block">{t("saveOnly")}</span>

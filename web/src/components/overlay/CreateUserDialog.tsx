@@ -361,7 +361,9 @@ export default function CreateUserDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="h-10">
-                        <SelectValue placeholder="Select a role" />
+                        <SelectValue
+                          placeholder={t("users.dialog.changeRole.select")}
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

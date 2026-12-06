@@ -259,6 +259,7 @@ function highlightJson(value: unknown): string {
 }
 
 function CopyJsonButton({ payload }: { payload: unknown }) {
+  const { t } = useTranslation(["views/system"]);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(
@@ -280,7 +281,7 @@ function CopyJsonButton({ payload }: { payload: unknown }) {
     <button
       onClick={handleCopy}
       className="rounded p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-      aria-label="Copy JSON"
+      aria-label={t("logs.websocket.expanded.copyJson", "Copy JSON")}
     >
       {copied ? (
         <LuCheck className="size-3.5 text-green-500" />

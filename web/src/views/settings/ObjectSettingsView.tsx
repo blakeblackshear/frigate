@@ -238,7 +238,9 @@ export default function ObjectSettingsView({
                               <PopoverTrigger asChild>
                                 <div className="cursor-pointer p-0">
                                   <LuInfo className="size-4" />
-                                  <span className="sr-only">Info</span>
+                                  <span className="sr-only">
+                                    {t("button.info", { ns: "common" })}
+                                  </span>
                                 </div>
                               </PopoverTrigger>
                               <PopoverContent className="w-80 text-sm">

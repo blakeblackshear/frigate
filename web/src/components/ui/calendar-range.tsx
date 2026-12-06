@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { JSX } from "react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "./button";
@@ -14,7 +15,6 @@ import { Switch } from "./switch";
 import { cn } from "@/lib/utils";
 import { LuCheck } from "react-icons/lu";
 import { TZDate } from "react-day-picker";
-import { t } from "i18next";
 
 export interface DateRangePickerProps {
   /** Click handler for applying the updates from DateRangePicker. */
@@ -62,23 +62,17 @@ interface DateRange {
   to: Date | undefined;
 }
 
-interface Preset {
-  name: string;
-  label: string;
-}
-
-// Define presets
-const PRESETS: Preset[] = [
-  { name: "today", label: t("time.today", { ns: "common" }) },
-  { name: "yesterday", label: t("time.yesterday", { ns: "common" }) },
-  { name: "last7", label: t("time.last7", { ns: "common" }) },
-  { name: "last14", label: t("time.last14", { ns: "common" }) },
-  { name: "last30", label: t("time.last30", { ns: "common" }) },
-  { name: "thisWeek", label: t("time.thisWeek", { ns: "common" }) },
-  { name: "lastWeek", label: t("time.lastWeek", { ns: "common" }) },
-  { name: "thisMonth", label: t("time.thisMonth", { ns: "common" }) },
-  { name: "lastMonth", label: t("time.lastMonth", { ns: "common" }) },
-];
+const PRESETS = [
+  "today",
+  "yesterday",
+  "last7",
+  "last14",
+  "last30",
+  "thisWeek",
+  "lastWeek",
+  "thisMonth",
+  "lastMonth",
+] as const;
 
 /** The DateRangePicker component allows a user to select a range of dates */
 export function DateRangePicker({
@@ -96,6 +90,7 @@ export function DateRangePicker({
   showCompare = true,
   weekStartsOn = 0,
 }: DateRangePickerProps) {
+  const { t } = useTranslation(["common", "components/filter"]);
   const [isOpen, setIsOpen] = useState(false);
 
   const [range, setRange] = useState<DateRange>({
@@ -150,7 +145,7 @@ export function DateRangePicker({
   }, []);
 
   const getPresetRange = (presetName: string): DateRange => {
-    const preset = PRESETS.find(({ name }) => name === presetName);
+    const preset = PRESETS.find((name) => name === presetName);
     if (!preset) throw new Error(`Unknown date range preset: ${presetName}`);
     const from = new TZDate(new Date(), timezone);
     const to = new TZDate(new Date(), timezone);
@@ -158,7 +153,7 @@ export function DateRangePicker({
     const daysFromWeekStart = (dayOfWeek - weekStartsOn + 7) % 7;
     const first = from.getDate() - daysFromWeekStart;
 
-    switch (preset.name) {
+    switch (preset) {
       case "today":
         from.setHours(0, 0, 0, 0);
         to.setHours(23, 59, 59, 999);
@@ -238,7 +233,7 @@ export function DateRangePicker({
 
   const checkPreset = (): void => {
     for (const preset of PRESETS) {
-      const presetRange = getPresetRange(preset.name);
+      const presetRange = getPresetRange(preset);
 
       const normalizedRangeFrom = new TZDate(range.from, timezone);
       normalizedRangeFrom.setHours(0, 0, 0, 0);
@@ -258,7 +253,7 @@ export function DateRangePicker({
         normalizedRangeFrom.getTime() === normalizedPresetFrom.getTime() &&
         normalizedRangeTo.getTime() === normalizedPresetTo.getTime()
       ) {
-        setSelectedPreset(preset.name);
+        setSelectedPreset(preset);
         return;
       }
     }
@@ -387,7 +382,9 @@ export function DateRangePicker({
                     }}
                     id="compare-mode"
                   />
-                  <Label htmlFor="compare-mode">Compare</Label>
+                  <Label htmlFor="compare-mode">
+                    {t("button.compare", "Compare")}
+                  </Label>
                 </div>
               )}
             </div>
@@ -407,8 +404,8 @@ export function DateRangePicker({
                 </SelectTrigger>
                 <SelectContent>
                   {PRESETS.map((preset) => (
-                    <SelectItem key={preset.name} value={preset.name}>
-                      {preset.label}
+                    <SelectItem key={preset} value={preset}>
+                      {t(`time.${preset}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -441,10 +438,10 @@ export function DateRangePicker({
             <div className="flex w-full flex-col items-end gap-1 pb-6 pl-6 pr-2">
               {PRESETS.map((preset) => (
                 <PresetButton
-                  key={preset.name}
-                  preset={preset.name}
-                  label={preset.label}
-                  isSelected={selectedPreset === preset.name}
+                  key={preset}
+                  preset={preset}
+                  label={t(`time.${preset}`)}
+                  isSelected={selectedPreset === preset}
                 />
               ))}
             </div>

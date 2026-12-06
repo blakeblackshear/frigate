@@ -247,7 +247,7 @@ export default function Step2StateArea({
                     type="button"
                     variant="secondary"
                     className="size-6 rounded-md bg-secondary-foreground p-1 text-background"
-                    aria-label="Add camera"
+                    aria-label={t("wizard.step2.addCamera", "Add camera")}
                   >
                     <LuPlus />
                   </Button>

@@ -170,7 +170,8 @@
       "cameras": "Cameras",
       "selectCamera": "Select Camera",
       "noCameras": "Click + to add cameras",
-      "selectCameraPrompt": "Select a camera from the list to define its monitoring area"
+      "selectCameraPrompt": "Select a camera from the list to define its monitoring area",
+      "addCamera": "Add camera"
     },
     "step3": {
       "selectImagesPrompt": "Select all images with: {{className}}",

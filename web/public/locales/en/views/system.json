@@ -139,7 +139,8 @@
       "count_one": "{{count}} message",
       "count_other": "{{count}} messages",
       "expanded": {
-        "payload": "Payload"
+        "payload": "Payload",
+        "copyJson": "Copy JSON"
       }
     },
     "download": {
@@ -162,6 +163,16 @@
         "fetchingLogsFailed": "Error fetching logs: {{errorMessage}}",
         "whileStreamingLogs": "Error while streaming logs: {{errorMessage}}"
       }
+    },
+    "details": {
+      "title": "Log Details",
+      "description": "View the severity, timestamp, source, and message for this log entry.",
+      "helpfulLinks": "Helpful Links",
+      "storageCleanup": "Frigate Automatic Storage Cleanup",
+      "hwaccelSetup": "Set Up Hardware Acceleration",
+      "hwaccelVerify": "Verify Hardware Acceleration Setup",
+      "coralHelp": "Troubleshoot Coral",
+      "shmSize": "Calculate Correct SHM Size"
     }
   },
   "general": {

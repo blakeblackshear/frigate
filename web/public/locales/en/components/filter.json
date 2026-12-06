@@ -27,7 +27,11 @@
     "all": {
       "title": "All Dates",
       "short": "Dates"
-    }
+    },
+    "previousMonth": "Go to the previous month",
+    "nextMonth": "Go to the next month",
+    "today": "Today, {{date}}",
+    "selectedDay": "{{date}}, selected"
   },
   "more": "More Filters",
   "reset": {

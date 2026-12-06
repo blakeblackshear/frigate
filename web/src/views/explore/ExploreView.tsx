@@ -24,6 +24,8 @@ import { useTranslation } from "react-i18next";
 import { getTranslatedLabel } from "@/utils/i18n";
 import { LuSearchX } from "react-icons/lu";
 
+type ExploreResult = SearchResult & { event_count?: number };
+
 type ExploreViewProps = {
   setSearchDetail: (search: SearchResult | undefined) => void;
   setSimilaritySearch: (search: SearchResult) => void;
@@ -49,7 +51,7 @@ export default function ExploreView({
     mutate,
     isLoading,
     isValidating,
-  } = useSWR<SearchResult[]>(
+  } = useSWR<ExploreResult[]>(
     [
       "events/explore",
       {
@@ -63,7 +65,7 @@ export default function ExploreView({
 
   const eventsByLabel = useMemo(() => {
     if (!events) return {};
-    return events.reduce<Record<string, SearchResult[]>>((acc, event) => {
+    return events.reduce<Record<string, ExploreResult[]>>((acc, event) => {
       const label = event.label || "Unknown";
       if (!acc[label]) {
         acc[label] = [];
@@ -118,7 +120,7 @@ export default function ExploreView({
 type ThumbnailRowType = {
   label: string;
   labelType: EventType;
-  searchResults?: SearchResult[];
+  searchResults: ExploreResult[];
   isValidating: boolean;
   setSearchDetail: (search: SearchResult | undefined) => void;
   mutate: () => void;
@@ -138,6 +140,7 @@ function ThumbnailRow({
 }: ThumbnailRowType) {
   const { t } = useTranslation(["views/explore"]);
   const navigate = useNavigate();
+  const count = searchResults[0]?.event_count;
 
   const handleSearch = (label: string) => {
     const similaritySearchParams = new URLSearchParams({
@@ -150,12 +153,9 @@ function ThumbnailRow({
     <div className="rounded-lg bg-background_alt p-2 md:px-4">
       <div className="flex flex-row items-center text-lg smart-capitalize">
         {getTranslatedLabel(label, labelType)}
-        {searchResults && (
+        {typeof count === "number" && (
           <span className="ml-3 text-sm text-secondary-foreground">
-            {t("trackedObjectsCount", {
-              // @ts-expect-error we know this is correct
-              count: searchResults[0].event_count,
-            })}
+            {t("trackedObjectsCount", { count })}
           </span>
         )}
         {isValidating && <ActivityIndicator className="ml-2 size-4" />}

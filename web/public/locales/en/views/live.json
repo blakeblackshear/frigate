@@ -245,5 +245,9 @@
       "description": "This camera group has no assigned or enabled cameras.",
       "buttonText": "Manage Groups"
     }
+  },
+  "mobileLayout": {
+    "grid": "Use mobile grid layout",
+    "list": "Use mobile list layout"
   }
 }

@@ -427,7 +427,12 @@ export default function ObjectMaskEditPane({
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select an object type" />
+                          <SelectValue
+                            placeholder={t(
+                              "masksAndZones.selectObjectType",
+                              "Select an object type",
+                            )}
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>

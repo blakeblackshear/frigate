@@ -67,7 +67,8 @@
     "converting": "Converting image…",
     "dropActive": "Drop the image here…",
     "dropInstructions": "Drag and drop or paste an image here, or click to select",
-    "maxSize": "Max size: {{size}}MB"
+    "maxSize": "Max size: {{size}}MB",
+    "preview": "Preview"
   },
   "nofaces": "No faces available",
   "trainFaceAs": "Train Face as:",

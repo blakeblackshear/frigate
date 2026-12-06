@@ -234,7 +234,7 @@ export default function ImageEntry({
                     <div className="relative h-40 w-full">
                       <img
                         src={preview}
-                        alt="Preview"
+                        alt={t("imageEntry.preview", "Preview")}
                         className="h-full w-full rounded-lg border object-contain"
                       />
                       {converting && (
