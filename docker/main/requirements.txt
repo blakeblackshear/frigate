@@ -1,1 +1,1 @@
-scikit-build == 0.19.*
+scikit-build == 1.0.*
