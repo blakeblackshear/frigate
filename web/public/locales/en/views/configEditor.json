@@ -9,7 +9,8 @@
   "confirm": "Exit without saving?",
   "toast": {
     "success": {
-      "copyToClipboard": "Config copied to clipboard."
+      "copyToClipboard": "Config copied to clipboard.",
+      "saved": "Config successfully saved."
     },
     "error": {
       "savingError": "Error saving config"

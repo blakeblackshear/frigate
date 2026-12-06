@@ -310,7 +310,7 @@ export default function EventView({
           toast.error(
             t("export.toast.error.failed", {
               ns: "components/dialog",
-              message: errorMessage,
+              error: errorMessage,
             }),
             {
               position: "top-center",
