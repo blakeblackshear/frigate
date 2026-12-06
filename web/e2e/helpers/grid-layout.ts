@@ -49,6 +49,7 @@ function findWrittenKey(
     (suffix) =>
       new Promise<string | undefined>((resolve) => {
         const open = indexedDB.open("keyval-store");
+        open.onupgradeneeded = () => open.result.createObjectStore("keyval");
         open.onsuccess = () => {
           const store = open.result
             .transaction("keyval", "readonly")
@@ -130,6 +131,7 @@ export function readLayout(
     (target) =>
       new Promise((resolve) => {
         const open = indexedDB.open("keyval-store");
+        open.onupgradeneeded = () => open.result.createObjectStore("keyval");
         open.onsuccess = () => {
           const tx = open.result.transaction("keyval", "readonly");
           const request = tx.objectStore("keyval").get(target);
