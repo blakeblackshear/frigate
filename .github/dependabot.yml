@@ -143,12 +143,11 @@ updates:
     open-pull-requests-limit: 5
     allow:
       - dependency-name: "@docusaurus/*"
+    # No security group here. A grouped security job applies allow and drops
+    # every fix outside @docusaurus/*.
     groups:
       docusaurus:
         patterns: ["@docusaurus/*"]
-      docs-security:
-        applies-to: security-updates
-        patterns: ["*"]
     ignore:
       # A Docusaurus major needs the openapi plugin and theme moved in the
       # same commit
