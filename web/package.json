@@ -57,7 +57,7 @@
     "copy-to-clipboard": "^4.0.2",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.0",
     "heic-to": "^1.6.7",
     "hls.js": "^1.7.4",
     "i18next": "^27.2.11",
