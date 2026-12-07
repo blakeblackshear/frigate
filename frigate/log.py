@@ -125,7 +125,7 @@ class LogPipe(threading.Thread):
         self.level = level
         self.deque: deque[str] = deque(maxlen=100)
         self.fdRead, self.fdWrite = os.pipe()
-        self.pipeReader = os.fdopen(self.fdRead)
+        self.pipeReader = os.fdopen(self.fdRead, errors="replace")
         self.start()
 
     def cleanup_log(self, log: str) -> str:
@@ -226,7 +226,7 @@ def __redirect_fd_to_queue(queue: Queue[str]) -> Generator[None, None, None]:
     def reader() -> None:
         """Read from pipe and put lines in queue until stop_event is set."""
         try:
-            with os.fdopen(read_fd, "r") as pipe:
+            with os.fdopen(read_fd, "r", errors="replace") as pipe:
                 while not stop_event.is_set():
                     line = pipe.readline()
                     if not line:  # EOF
