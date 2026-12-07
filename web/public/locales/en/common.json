@@ -104,7 +104,8 @@
     "ID": "ID",
     "none": "None",
     "all": "All",
-    "other": "Other"
+    "other": "Other",
+    "notAvailable": "N/A"
   },
   "list": {
     "two": "{{0}} and {{1}}",

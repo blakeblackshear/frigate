@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import WebRtcPlayer from "./WebRTCPlayer";
 import { BirdseyeConfig } from "@/types/frigateConfig";
 import ActivityIndicator from "../indicators/activity-indicator";
@@ -27,6 +28,7 @@ export default function BirdseyeLivePlayer({
   playerRef,
   onClick,
 }: LivePlayerProps) {
+  const { t } = useTranslation(["components/player"]);
   let player;
   if (liveMode == "webrtc") {
     player = <WebRtcPlayer className="size-full" camera="birdseye" pip={pip} />;
@@ -36,7 +38,7 @@ export default function BirdseyeLivePlayer({
     } else {
       player = (
         <div className="w-5xl text-center text-sm">
-          iOS 17.1 or greater is required for this live stream type.
+          {t("livePlayerRequiredIOSVersion")}
         </div>
       );
     }

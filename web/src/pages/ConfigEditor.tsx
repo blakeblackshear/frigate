@@ -69,7 +69,7 @@ function ConfigEditor() {
         if (response.status === 200) {
           setError("");
           setHasChanges(false);
-          toast.success(response.data.message, { position: "top-center" });
+          toast.success(t("toast.success.saved"), { position: "top-center" });
         }
       } catch (error) {
         toast.error(t("toast.error.savingError"), { position: "top-center" });
