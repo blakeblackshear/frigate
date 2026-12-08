@@ -110,9 +110,9 @@ def create_fastapi_app(
         plugins=(plugins.ForwardedForPlugin(),),
     )
 
-    # Middleware to connect to DB before and close connection after request
-    # https://github.com/fastapi/full-stack-fastapi-template/issues/224#issuecomment-737423886
-    # https://fastapi.tiangolo.com/tutorial/middleware/#before-and-after-the-response
+    # No per-request connect/close here: this runs on the event loop, and
+    # sync handlers query from FastAPI's thread pool with their own
+    # per-thread connections.
     @app.middleware("http")
     async def frigate_middleware(request: Request, call_next):
         # Before request
@@ -122,15 +122,7 @@ def create_fastapi_app(
                 status_code=401,
             )
 
-        if database.is_closed():
-            database.connect()
-
-        response = await call_next(request)
-
-        # After request https://stackoverflow.com/a/75487519
-        if not database.is_closed():
-            database.close()
-        return response
+        return await call_next(request)
 
     # Rate limiter (used for login endpoint)
     if frigate_config.auth.failed_login_rate_limit is None:
