@@ -58,7 +58,8 @@
       "newCaseNamePlaceholder": "Назва новай справы",
       "newCaseDescriptionPlaceholder": "Апісанне справы",
       "label": "Справа",
-      "placeholder": "Выберыце справу"
+      "placeholder": "Выберыце справу",
+      "nameRequired": "Патрэбна назва справы"
     },
     "select": "Выбраць",
     "export": "Экспарт",
@@ -90,7 +91,9 @@
       "queueingButton": "Экспарты ставяцца ў чаргу…",
       "exportButton_one": "Экспартаваць {{count}} камеру",
       "exportButton_few": "Экспартаваць {{count}} камеры",
-      "exportButton_many": "Экспартаваць {{count}} камер"
+      "exportButton_many": "Экспартаваць {{count}} камер",
+      "noCamerasSelected": "Выберыце хоць бы адну камеру",
+      "caseNameDefault": "Экспарт з некалькіх камер - {{date}}"
     },
     "multi": {
       "title_one": "Экспартаваць {{count}} разгляд",
