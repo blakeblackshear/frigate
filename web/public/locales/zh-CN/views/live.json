@@ -169,7 +169,8 @@
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
-        "jsmpeg": "JSMpeg"
+        "jsmpeg": "JSMpeg",
+        "debug": "调试"
       },
       "tips": {
         "mse": "推荐的默认选项，兼容性好，播放流畅",

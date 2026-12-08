@@ -98,7 +98,8 @@
     "ID": "ID",
     "none": "无",
     "all": "所有",
-    "other": "其他"
+    "other": "其他",
+    "notAvailable": "无"
   },
   "pagination": {
     "label": "分页",
@@ -220,7 +221,8 @@
       "hr": "克罗地亚语 (Hrvatski)",
       "bs": "波斯尼亚语（Bosanski）",
       "zhHant": "繁体中文 (Traditional Chinese)",
-      "be": "白俄罗斯语（Беларуская）"
+      "be": "白俄罗斯语（Беларуская）",
+      "srLatn": "塞尔维亚语 (Serbian, Latin)"
     },
     "appearance": "外观",
     "darkMode": {
@@ -350,5 +352,9 @@
       "toggleTheme": "切换浅色或深色模式"
     },
     "hint": "按 {{key}} 或 / 打开，按回车运行"
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ 正在被限制请求，请在 {{duration}} 后重试。",
+    "retryLater": "Frigate+ 正在被限制请求，请稍后再试。"
   }
 }
