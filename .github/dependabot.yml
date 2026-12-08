@@ -52,6 +52,9 @@ updates:
       # TensorFlow 2.21 needs protobuf 6.31 or newer.
       - dependency-name: "tensorflow"
         versions: [">=2.20"]
+      # Built against the NumPy 2 C API; segfaults under numpy 1.26
+      - dependency-name: "tensorflow-cpu"
+        versions: [">=2.22"]
       # Needs Python 3.12 and numpy 2
       - dependency-name: "librosa"
         versions: [">=1.0"]
