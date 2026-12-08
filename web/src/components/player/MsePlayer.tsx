@@ -910,6 +910,9 @@ function MSEPlayer({
             // too many mse errors, try jsmpeg
             handleError("startup", `Max error count ${errorCount} exceeded.`);
           } else {
+            // onDisconnect flags the close as intentional, which would
+            // stop this reconnect
+            intentionalDisconnectRef.current = false;
             reconnect(5000);
           }
         }
