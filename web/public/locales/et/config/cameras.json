@@ -18,6 +18,11 @@
         },
         "filters": {
             "label": "Audio filtrid"
+        },
+        "description": "Helipõhise sündmuse tuvastuse seadistused selle kaamera jaoks.",
+        "enabled": {
+            "label": "Lülita helipõhine tuvastus sisse",
+            "description": "Lülita helipõhine sündmusetuvastuse selle kaamera jaoks sisse/välja."
         }
     },
     "birdseye": {
