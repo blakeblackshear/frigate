@@ -81,7 +81,8 @@
       "placeholder": "케이스 선택",
       "newCaseOption": "새 케이스 생성",
       "newCaseNamePlaceholder": "새 케이스 이름",
-      "newCaseDescriptionPlaceholder": "케이스 설명"
+      "newCaseDescriptionPlaceholder": "케이스 설명",
+      "nameRequired": "케이스 이름은 필수 항목입니다"
     },
     "queueing": "내보내기 대기열 추가 중...",
     "tabs": {
@@ -106,7 +107,9 @@
       "nameLabel": "내보내기 이름",
       "namePlaceholder": "내보내기에 사용할 기본 이름 (선택 사항)",
       "queueingButton": "내보내기 대기열 추가 중...",
-      "exportButton_other": "카메라 {{count}}대 내보내기"
+      "exportButton_other": "카메라 {{count}}대 내보내기",
+      "noCamerasSelected": "적어도 하나의 카메라를 선택하세요",
+      "caseNameDefault": "다중 카메라 내보내기 - {{date}}"
     },
     "multi": {
       "title_other": "다시보기 {{count}}건 내보내기",

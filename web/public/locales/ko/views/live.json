@@ -173,7 +173,8 @@
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
-        "jsmpeg": "JSMpeg"
+        "jsmpeg": "JSMpeg",
+        "debug": "디버그"
       },
       "tips": {
         "mse": "권장 기본값, 폭넓은 호환성 및 부드러운 재생",
@@ -188,6 +189,9 @@
         "checking": "WebRTC 사용 가능 여부 확인 중…",
         "notConfiguredOptional": "선택 사항: 이 설정 없이도 라이브 뷰는 정상 작동합니다. WebRTC는 주로 양방향 대화 기능에 필요합니다."
       }
+    },
+    "metadata": {
+      "loading": "스트림 메타데이터 가져오는 중…"
     }
   },
   "cameraSettings": {

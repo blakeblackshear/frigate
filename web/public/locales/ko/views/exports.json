@@ -29,7 +29,12 @@
     "editName": "이름 수정",
     "deleteExport": "내보내기 삭제",
     "assignToCase": "케이스에 추가",
-    "removeFromCase": "케이스에서 지우기"
+    "removeFromCase": "케이스에서 지우기",
+    "caseOptions": "케이스 옵션",
+    "shareCase": "케이스 공유",
+    "downloadCase": "케이스 다운로드",
+    "editCase": "케이스 편집",
+    "deleteCase": "케이스 삭제"
   },
   "caseDialog": {
     "title": "케이스에 추가",

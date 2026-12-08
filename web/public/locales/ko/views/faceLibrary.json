@@ -60,11 +60,13 @@
   },
   "imageEntry": {
     "validation": {
-      "selectImage": "이미지 파일을 선택해 주세요."
+      "selectImage": "이미지 파일을 선택해 주세요.",
+      "heicConversionFailed": "이 HEIC이미지를 변환할 수 없습니다. JPEG로 내보내기해 보세요."
     },
     "dropActive": "여기에 이미지를 놓으세요…",
     "dropInstructions": "이미지를 여기로 드래그 앤 드롭하거나 붙여넣기, 또는 클릭하여 선택하세요",
-    "maxSize": "최대 크기: {{size}}MB"
+    "maxSize": "최대 크기: {{size}}MB",
+    "converting": "이미지 변환…"
   },
   "nofaces": "사용 가능한 얼굴 없음",
   "trainFaceAs": "다음으로 얼굴 학습:",
