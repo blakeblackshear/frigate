@@ -69,8 +69,6 @@ function MSEPlayer({
   const bufferTimes = useRef<number[]>([]);
   const bufferIndex = useRef(0);
 
-  const [wsState, setWsState] = useState<number>(WebSocket.CLOSED);
-  const [connectTS, setConnectTS] = useState<number>(0);
   const [bufferTimeout, setBufferTimeout] = useState<NodeJS.Timeout>();
   const [errorCount, setErrorCount] = useState<number>(0);
   const totalBytesLoaded = useRef(0);
@@ -166,25 +164,55 @@ function MSEPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onConnect = useCallback(() => {
-    if (!videoRef.current?.isConnected || !wsURL || wsRef.current) {
-      return false;
+  const reconnect = useCallback((connect: () => void, delay: number) => {
+    if (intentionalDisconnectRef.current) {
+      return;
     }
 
-    intentionalDisconnectRef.current = false;
-    setWsState(WebSocket.CONNECTING);
+    wsRef.current = null;
+    reconnectTIDRef.current = window.setTimeout(() => {
+      reconnectTIDRef.current = null;
+      connect();
+    }, delay);
+  }, []);
 
-    setConnectTS(Date.now());
+  const onConnect = useCallback(
+    function connect() {
+      if (!videoRef.current?.isConnected || !wsURL || wsRef.current) {
+        return;
+      }
 
-    wsRef.current = new WebSocket(wsURL);
-    wsRef.current.binaryType = "arraybuffer";
-    wsRef.current.addEventListener("open", onOpen);
-    // Capture current onClose identity so removeEventListener can find it later
-    onCloseRef.current = onClose;
-    wsRef.current.addEventListener("close", onClose);
-    // we know that these deps are correct
+      intentionalDisconnectRef.current = false;
+      const connectTime = Date.now();
+      const socket = new WebSocket(wsURL);
+      wsRef.current = socket;
+      socket.binaryType = "arraybuffer";
+      socket.addEventListener("open", onOpen);
+
+      const onClose = () => {
+        if (wsRef.current !== socket) {
+          return;
+        }
+
+        if (mseTimeoutRef.current !== null) {
+          clearTimeout(mseTimeoutRef.current);
+          mseTimeoutRef.current = null;
+        }
+
+        const delay = Math.max(
+          RECONNECT_TIMEOUT - (Date.now() - connectTime),
+          0,
+        );
+        reconnect(connect, delay);
+      };
+
+      onCloseRef.current = onClose;
+      socket.addEventListener("close", onClose);
+    },
+    // onOpen is stable and only reads refs for connection state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsURL]);
+    [reconnect, wsURL],
+  );
 
   const onDisconnect = useCallback(() => {
     if (bufferTimeout) {
@@ -212,11 +240,8 @@ function MSEPlayer({
       const currentReadyState = ws.readyState;
 
       intentionalDisconnectRef.current = true;
-      setWsState(WebSocket.CLOSED);
 
-      // Remove event listeners to prevent them firing during close.
-      // Use onCloseRef to remove the exact function that was attached in onConnect,
-      // since onClose may have been recreated by React since then.
+      // Remove the listeners attached to this socket before closing it.
       try {
         ws.removeEventListener("open", onOpen);
         if (onCloseRef.current) {
@@ -256,8 +281,6 @@ function MSEPlayer({
       return;
     }
 
-    setWsState(WebSocket.OPEN);
-
     wsRef.current?.addEventListener("message", (ev) => {
       if (typeof ev.data === "string") {
         const msg = JSON.parse(ev.data);
@@ -286,38 +309,6 @@ function MSEPlayer({
     // onMse is defined below and stable
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const reconnect = (timeout?: number) => {
-    // Don't reconnect if intentional disconnect was flagged
-    if (intentionalDisconnectRef.current) {
-      return;
-    }
-
-    setWsState(WebSocket.CONNECTING);
-    wsRef.current = null;
-
-    const delay =
-      timeout ?? Math.max(RECONNECT_TIMEOUT - (Date.now() - connectTS), 0);
-
-    reconnectTIDRef.current = window.setTimeout(() => {
-      reconnectTIDRef.current = null;
-      onConnect();
-    }, delay);
-  };
-
-  const onClose = useCallback(() => {
-    // Don't reconnect if this was an intentional disconnect
-    if (intentionalDisconnectRef.current) {
-      // Reset the flag so future connects are allowed
-      intentionalDisconnectRef.current = false;
-      return;
-    }
-
-    if (wsState === WebSocket.CLOSED) return;
-    reconnect();
-    // reconnect is defined below and stable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsState]);
 
   const sendWithTimeout = (value: object, timeout: number) => {
     return new Promise<void>((resolve, reject) => {
@@ -656,11 +647,13 @@ function MSEPlayer({
         bufferTime == 0
           ? (fallbackTimeout ?? 3) * 2 * 1000
           : (fallbackTimeout ?? 3) * 1000;
+      const socket = wsRef.current;
       setBufferTimeout(
         setTimeout(() => {
           if (
             document.visibilityState === "visible" &&
-            wsRef.current != null &&
+            socket !== null &&
+            wsRef.current === socket &&
             videoRef.current
           ) {
             onDisconnect();
@@ -910,7 +903,7 @@ function MSEPlayer({
             // too many mse errors, try jsmpeg
             handleError("startup", `Max error count ${errorCount} exceeded.`);
           } else {
-            reconnect(5000);
+            reconnect(onConnect, 5000);
           }
         }
       }}
