@@ -1591,7 +1591,6 @@
       "preset": "Preset",
       "manual": "Argumen manual",
       "inherit": "Warisi dari pengaturan kamera",
-      "none": "Tidak ada",
       "useGlobalSetting": "Warisi dari pengaturan global",
       "selectPreset": "Pilih preset",
       "manualPlaceholder": "Masukkan argumen FFmpeg",
