@@ -1590,7 +1590,6 @@
       "preset": "Öntanımlı",
       "manual": "Manuel parametreler",
       "inherit": "Kamera ayarından al",
-      "none": "Yok",
       "sameAsRecord": "Kayıt çıktı parametreleriyle aynı",
       "useGlobalSetting": "Genel ayardan al",
       "selectPreset": "Öntanımlıyı seçin",
@@ -1622,7 +1621,12 @@
         "preset-record-ubiquiti": "Kayıt - Ubiquiti Kameraları",
         "preset-apple-silicon-h264": "Apple Silicon (H.264)",
         "preset-apple-silicon-h265": "Apple Silicon (H.265)"
-      }
+      },
+      "default": "Varsayılan",
+      "auto": "Otomatik",
+      "autoDescription": "Frigate, Nvidia veya VAAPI donanımlarını algılar. Kaydedildikten sonra, bu alanda algılanan ön tanımlı ayar (veya bulunmazsa \"Devre Dışı\") gösterilir. Diğer donanımlar öntanımlı ayar gerektirir.",
+      "disabled": "Devre Dışı",
+      "sameAsFfmpeg": "FFmpeg donanım hızlandırmasıyla aynı"
     },
     "cameraInputs": {
       "itemTitle": "{{index}}. Yayın",
