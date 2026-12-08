@@ -1542,7 +1542,6 @@
       "inherit": "Moștenește de la setările camerei",
       "selectPreset": "Selectează presetarea",
       "manualPlaceholder": "Introdu argumentele FFmpeg",
-      "none": "Niciunul",
       "useGlobalSetting": "Moștenește din setarea globală",
       "presetLabels": {
         "preset-rpi-64-h264": "Raspberry Pi (H.264)",
@@ -1572,7 +1571,12 @@
         "preset-apple-silicon-h264": "Apple Silicon (H.264)",
         "preset-apple-silicon-h265": "Apple Silicon (H.265)"
       },
-      "sameAsRecord": "La fel ca argumentele de ieșire pentru înregistrare"
+      "sameAsRecord": "La fel ca argumentele de ieșire pentru înregistrare",
+      "auto": "Auto",
+      "default": "Implicit",
+      "disabled": "Dezactivat",
+      "autoDescription": "Frigate detectează hardware Nvidia sau VAAPI. După salvare, acest câmp afișează presetarea detectată sau Dezactivat dacă nu este găsit niciunul. Alt hardware necesită o presetare.",
+      "sameAsFfmpeg": "La fel ca accelerarea hardware FFmpeg"
     },
     "cameraInputs": {
       "itemTitle": "Stream-ul {{index}}",
