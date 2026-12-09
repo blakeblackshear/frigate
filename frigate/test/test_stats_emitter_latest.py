@@ -1,6 +1,7 @@
 """Tests for the latest stats served before the first collection."""
 
 import threading
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -15,6 +16,8 @@ class TestLatestStats(unittest.TestCase):
         self.emitter.hardware_stats = MagicMock()
         self.emitter.stats_history = []
         self.emitter.snapshot_lock = threading.Lock()
+        self.emitter._startup_snapshot = {}
+        self.emitter._startup_snapshot_at = 0.0
 
     def test_startup_snapshot_is_not_reused(self):
         with patch.object(
@@ -47,3 +50,28 @@ class TestLatestStats(unittest.TestCase):
             )
 
         self.assertEqual(self.emitter.stats_history, [])
+
+    def test_waiting_requests_share_one_snapshot(self):
+        results = []
+        requests = [
+            threading.Thread(
+                target=lambda: results.append(self.emitter.get_latest_stats())
+            )
+            for _ in range(5)
+        ]
+
+        with patch.object(
+            emitter, "stats_snapshot", return_value={"camera_fps": 5.0}
+        ) as snapshot:
+            # every request queues on the lock before the first snapshot
+            with self.emitter.snapshot_lock:
+                for request in requests:
+                    request.start()
+
+                time.sleep(0.2)
+
+            for request in requests:
+                request.join()
+
+        snapshot.assert_called_once()
+        self.assertEqual(results, [{"camera_fps": 5.0}] * 5)
