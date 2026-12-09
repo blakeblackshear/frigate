@@ -673,6 +673,70 @@ DMA-BUF must be available on the host kernel. On Debian/Ubuntu this is provided 
 
 Finally, configure [hardware object detection](/configuration/object_detectors#axelera-metis) to complete the setup.
 
+### Qualcomm
+
+Hardware accelerated object detection is supported on the following Qualcomm SoCs:
+
+| Board                             | SoC     | CDI Config File        |
+| --------------------------------- | ------- | ---------------------- |
+| IQ-9075 EVK                       | IQ9100  | `cdi-hw-acc-9100.json` |
+| RB3 Gen 2 Vision Kit / Rubik Pi 3 | QCS6490 | `cdi-hw-acc-6490.json` |
+
+The QNN delegate and the Hexagon "skel" files it loads onto the NPU have to match the board's DSP firmware, so they are not part of the Frigate image and are not downloaded at startup. Instead, they are taken from the host and passed into the container with a [CDI (Container Device Interface)](https://docs.docker.com/build/building/cdi/) descriptor, together with the NPU device nodes.
+
+#### Installation
+
+- **QNN runtime on the host**: The QNN runtime libraries (including `libQnnTFLiteDelegate.so` and `libQnnHtp.so`), the Hexagon skel files, and the NPU device node (`/dev/fastrpc-cdsp`) must be present on the host. Both officially-supported images for these boards provide them:
+  - **Qualcomm Linux BSP** — ships them under the layout the bundled CDI descriptors target (`/usr/lib`, `/usr/lib/rfsa/adsp`).
+  - **Ubuntu for RB3 Gen 2 / Rubik Pi 3** — install the `qairt-libs` and `qairt-tools` packages from the Qualcomm IoT PPA. These board-select the Hexagon skels into a different directory (`/usr/lib/dsp/cdsp`), and `/usr/lib/rfsa/adsp` may contain self-referential symlink loops; `install_cdi.py` detects this and rewrites the affected mounts to the real files automatically (see below).
+- **Docker with CDI**: CDI is enabled by default in Docker 28 and later; Docker 25 to 27 need `"features": {"cdi": true}` in `daemon.json`.
+
+Then install the CDI descriptor for your board:
+
+1. Download or copy the CDI setup files from the [Frigate repository](https://github.com/blakeblackshear/frigate/tree/dev/docker/qualcomm/cdi).
+
+2. Install the CDI configuration for your board:
+
+   ```bash
+   # IQ9100 / IQ-9075 EVK
+   sudo python3 install_cdi.py --file cdi-hw-acc-9100.json
+
+   # QCS6490 / RB3 Gen 2 Vision Kit / Rubik Pi 3
+   sudo python3 install_cdi.py --file cdi-hw-acc-6490.json
+   ```
+
+   This writes a CDI descriptor to `/etc/cdi/cdi-hw-acc.json`. For any mount whose default (BSP) path is absent or a broken symlink, the script first tries to resolve the file from the QAIRT layout (e.g. `/usr/lib/dsp/cdsp`) and rewrites the mount to the real file; paths it cannot resolve anywhere are skipped with a warning. If a **critical** QNN/HTP library is missing it prints a prominent warning — and, with `--strict`, exits non-zero — so a misconfigured host fails at install time instead of silently falling back to CPU at runtime.
+
+3. Verify the descriptor was written and that it contains the QNN delegate and Hexagon skel mounts (their absence means the QNN runtime is not installed on the host):
+
+   ```bash
+   ls -l /etc/cdi/cdi-hw-acc.json
+   grep -oE 'libQnn(TFLiteDelegate|HtpV[0-9]+Skel|System)\.so' /etc/cdi/cdi-hw-acc.json | sort -u
+   ```
+
+#### Setup
+
+To set up Frigate, follow the default installation instructions using the standard arm64 image, for example: `ghcr.io/blakeblackshear/frigate:stable-standard-arm64`
+
+Grant Docker access to your Qualcomm hardware by passing the CDI device in your `docker-compose.yml` file:
+
+```yaml
+devices:
+  - qualcomm.com/device=cdi-hw-acc
+```
+
+If you are using `docker run`, add `--device qualcomm.com/device=cdi-hw-acc` to your command.
+
+:::tip
+
+Unlike other hardware integrations that pass individual `/dev/` device nodes, the Qualcomm CDI approach bundles all required device nodes, library bind mounts, and environment variables into a single `qualcomm.com/device=cdi-hw-acc` device.
+
+:::
+
+#### Configuration
+
+Finally, configure [hardware object detection](/configuration/object_detectors#qualcomm) to complete the setup.
+
 ## Docker
 
 Running through Docker with Docker Compose is the recommended install method.

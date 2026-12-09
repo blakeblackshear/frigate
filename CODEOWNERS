@@ -6,3 +6,5 @@
 /docker/rocm/ @harakas
 /docker/hailo8l/ @spanner3003
 /docker/deepx/ @sixfab
+/docker/qualcomm/ @ramalamadingdong
+/frigate/detectors/plugins/qualcomm_tfl.py @ramalamadingdong
