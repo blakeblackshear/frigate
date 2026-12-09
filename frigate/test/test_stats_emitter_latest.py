@@ -1,11 +1,25 @@
 """Tests for the latest stats served before the first collection."""
 
 import threading
-import time
 import unittest
 from unittest.mock import MagicMock, patch
 
 from frigate.stats import emitter
+
+
+class SignalingLock:
+    """A lock that signals every attempt to take it."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.attempts = threading.Semaphore(0)
+
+    def __enter__(self):
+        self.attempts.release()
+        self.lock.acquire()
+
+    def __exit__(self, *exc):
+        self.lock.release()
 
 
 class TestLatestStats(unittest.TestCase):
@@ -60,15 +74,19 @@ class TestLatestStats(unittest.TestCase):
             for _ in range(5)
         ]
 
+        lock = SignalingLock()
+        self.emitter.snapshot_lock = lock
+
         with patch.object(
             emitter, "stats_snapshot", return_value={"camera_fps": 5.0}
         ) as snapshot:
-            # every request queues on the lock before the first snapshot
-            with self.emitter.snapshot_lock:
+            with lock.lock:
                 for request in requests:
                     request.start()
 
-                time.sleep(0.2)
+                # every request queues on the lock before the first snapshot
+                for _ in requests:
+                    lock.attempts.acquire()
 
             for request in requests:
                 request.join()
