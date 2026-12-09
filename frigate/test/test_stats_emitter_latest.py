@@ -34,3 +34,16 @@ class TestLatestStats(unittest.TestCase):
             self.assertEqual(self.emitter.get_latest_stats(), {"camera_fps": 5.0})
 
         snapshot.assert_not_called()
+
+    def test_history_before_first_collection_is_a_fresh_snapshot(self):
+        with patch.object(
+            emitter,
+            "stats_snapshot",
+            return_value={"service": {"last_updated": 1, "uptime": 2}},
+        ):
+            self.assertEqual(
+                self.emitter.get_stats_history(["service.last_updated"]),
+                [{"service": {"last_updated": 1}}],
+            )
+
+        self.assertEqual(self.emitter.stats_history, [])

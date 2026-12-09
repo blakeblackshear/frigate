@@ -142,8 +142,12 @@ class StatsEmitter(threading.Thread):
         - Dict-of-dicts: "cameras.camera_fps" returns each camera entry filtered
           to only include "camera_fps"
         """
+        # before the first collection, a fresh snapshot gives the System views
+        # a first entry to append live updates to
+        history = self.stats_history or [self.get_latest_stats()]
+
         if not keys:
-            return self.stats_history
+            return history
 
         # Pre-parse keys into top-level keys and dot-notation fields
         top_level_keys: list[str] = []
@@ -158,7 +162,7 @@ class StatsEmitter(threading.Thread):
 
         selected_stats: list[dict[str, Any]] = []
 
-        for s in self.stats_history:
+        for s in history:
             selected: dict[str, Any] = {}
 
             for k in top_level_keys:
