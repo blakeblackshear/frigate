@@ -13,6 +13,10 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Event } from "@/types/event";
 import { resolveZoneName } from "@/hooks/use-zone-friendly-name";
+import {
+  transformDetectBox,
+  transformDetectPoint,
+} from "@/utils/detectTransform";
 import { getPrimaryModel } from "@/utils/modelUtil";
 
 // Use a small tolerance (10ms) for browsers with seek precision by-design issues
@@ -60,6 +64,8 @@ export default function ObjectTrackOverlay({
   const { annotationOffset, selectedObjectIds } = useDetailStream();
 
   const effectiveCurrentTime = currentTime - annotationOffset / 1000;
+  const annotationRotation =
+    config?.cameras?.[camera]?.detect?.annotation_rotation ?? 0;
 
   const {
     pathStroke,
@@ -216,13 +222,22 @@ export default function ObjectTrackOverlay({
         // get saved path points from event
         const savedPathPoints: PathPoint[] =
           eventData?.data?.path_data?.map(
-            ([coords, timestamp]: [number[], number]) => ({
-              x: coords[0],
-              y: coords[1],
-              timestamp,
-              lifecycle_item: undefined,
-              objectId,
-            }),
+            ([coords, timestamp]: [number[], number]) => {
+              const [tx, ty] = transformDetectPoint(
+                coords[0],
+                coords[1],
+                annotationRotation,
+                videoWidth,
+                videoHeight,
+              );
+              return {
+                x: tx,
+                y: ty,
+                timestamp,
+                lifecycle_item: undefined,
+                objectId,
+              };
+            },
           ) || [];
 
         // timeline points for this object
@@ -233,9 +248,16 @@ export default function ObjectTrackOverlay({
             )
             .map((event: TrackingDetailsSequence) => {
               const [left, top, width, height] = event.data.box!;
+              const [tx, ty] = transformDetectPoint(
+                left + width / 2, // Center x
+                top + height, // Bottom y
+                annotationRotation,
+                videoWidth,
+                videoHeight,
+              );
               return {
-                x: left + width / 2, // Center x
-                y: top + height, // Bottom y
+                x: tx,
+                y: ty,
                 timestamp: event.timestamp,
                 lifecycle_item: event,
                 objectId,
@@ -286,8 +308,24 @@ export default function ObjectTrackOverlay({
               Math.abs(event.timestamp - effectiveCurrentTime) <= TOLERANCE,
           );
 
-        const currentBox = nearbyTimelineEvent?.data?.box;
-        const currentAttributeBox = nearbyTimelineEvent?.data?.attribute_box;
+        const rawBox = nearbyTimelineEvent?.data?.box;
+        const currentBox = rawBox
+          ? transformDetectBox(
+              rawBox,
+              annotationRotation,
+              videoWidth,
+              videoHeight,
+            )
+          : undefined;
+        const rawAttributeBox = nearbyTimelineEvent?.data?.attribute_box;
+        const currentAttributeBox = rawAttributeBox
+          ? transformDetectBox(
+              rawAttributeBox,
+              annotationRotation,
+              videoWidth,
+              videoHeight,
+            )
+          : undefined;
 
         return {
           objectId,
@@ -310,6 +348,9 @@ export default function ObjectTrackOverlay({
     config,
     camera,
     annotationOffset,
+    annotationRotation,
+    videoWidth,
+    videoHeight,
   ]);
 
   // Collect all zones across all objects
@@ -372,18 +413,20 @@ export default function ObjectTrackOverlay({
   const zonePolygons = useMemo(() => {
     return allZones.map((zone) => {
       // Convert zone coordinates from normalized (0-1) to pixel coordinates
-      const points = zone.coordinates
-        .split(",")
-        .map(Number.parseFloat)
-        .reduce((acc: string[], value, index) => {
-          const isXCoordinate = index % 2 === 0;
-          const coordinate = isXCoordinate
-            ? value * videoWidth
-            : value * videoHeight;
-          acc.push(coordinate.toString());
-          return acc;
-        }, [])
-        .join(",");
+      const nums = zone.coordinates.split(",").map(Number.parseFloat);
+      const pts: string[] = [];
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        const [tx, ty] = transformDetectPoint(
+          nums[i],
+          nums[i + 1],
+          annotationRotation,
+          videoWidth,
+          videoHeight,
+          false,
+        );
+        pts.push((tx * videoWidth).toString(), (ty * videoHeight).toString());
+      }
+      const points = pts.join(",");
 
       return {
         key: zone.name,
@@ -392,7 +435,7 @@ export default function ObjectTrackOverlay({
         stroke: zone.color,
       };
     });
-  }, [allZones, videoWidth, videoHeight]);
+  }, [allZones, annotationRotation, videoWidth, videoHeight]);
 
   if (objectsData.length === 0 || !config) {
     return null;

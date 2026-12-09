@@ -73,6 +73,7 @@ export interface CameraConfig {
   };
   detect: {
     annotation_offset: number;
+    annotation_rotation: number;
     enabled: boolean;
     fps: number;
     height: number;
@@ -500,6 +501,7 @@ export interface FrigateConfig {
 
   detect: {
     annotation_offset: number;
+    annotation_rotation: number;
     enabled: boolean;
     fps: number;
     height: number | null;

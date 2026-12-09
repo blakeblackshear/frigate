@@ -94,6 +94,13 @@ class DetectConfig(FrigateBaseModel):
         title="Annotation offset",
         description="Milliseconds to shift detect annotations to better align timeline bounding boxes with recordings; can be positive or negative.",
     )
+    annotation_rotation: float = Field(
+        default=0.0,
+        ge=-360.0,
+        le=360.0,
+        title="Annotation rotation",
+        description="Degrees of rotation applied to the detect stream (matching ffmpeg rotate filter, e.g., -70) when the record stream remains unrotated, so overlays align with recordings.",
+    )
 
     @model_validator(mode="after")
     def validate_dimensions(self) -> "DetectConfig":
