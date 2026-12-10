@@ -103,6 +103,28 @@ class TestTFLiteYoloPostProcess(unittest.TestCase):
         self.assertAlmostEqual(float(dets[0, 4]), 12.0 / 320.0, places=4)
         self.assertAlmostEqual(float(dets[0, 5]), 12.0 / 320.0, places=4)
 
+    def test_four_class_dfl_both_output_orders(self):
+        scores = np.full((1, 2100, 4), -100, dtype=np.int8)
+        boxes = np.full((1, 2100, 64), -100, dtype=np.int8)
+        scores[0, 0, 3] = 20
+        for side in range(4):
+            boxes[0, 0, side * 16 + 1] = 100
+
+        # Order 1: boxes (64) first, scores (4) second
+        # Order 2: scores (4) first, boxes (64) second
+        for first, second in ((boxes, scores), (scores, boxes)):
+            model = TFLiteDetectionModel(
+                _FakeInterpreter(first, second), self._make_model_config(), "edgetpu"
+            )
+            self.assertTrue(model.boxes_are_dfl)
+            dets = model.detect_raw(np.zeros((1, 320, 320, 3), dtype=np.uint8))
+            self.assertEqual(int(dets[0, 0]), 3)
+            self.assertAlmostEqual(
+                float(dets[0, 1]), 1.0 / (1.0 + np.exp(-2.0)), places=4
+            )
+            self.assertAlmostEqual(float(dets[0, 4]), 12.0 / 320.0, places=4)
+            self.assertAlmostEqual(float(dets[0, 5]), 12.0 / 320.0, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

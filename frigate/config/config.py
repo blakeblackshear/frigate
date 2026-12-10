@@ -837,7 +837,7 @@ class FrigateConfig(FrigateBaseModel):
                 model_config["path"] = "/cpu_model.tflite"
             elif detector == "edgetpu":
                 model_config["path"] = "/edgetpu_yolov9s_model.tflite"
-                model_config.setdefault("model_type", ModelTypeEnum.yologeneric)
+                model_config["model_type"] = ModelTypeEnum.yologeneric
                 model_config.setdefault(
                     "labelmap_path", "/edgetpu_yolov9s_labelmap.txt"
                 )

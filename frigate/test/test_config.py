@@ -138,6 +138,21 @@ class TestConfig(unittest.TestCase):
             == "/edgetpu_yolov9s_labelmap.txt"
         )
 
+        edgetpu_ui_default = FrigateConfig(
+            **(
+                deep_merge(
+                    {"models": [{"devices": ["edgetpu:pci:0"], "model_type": "ssd"}]},
+                    self.minimal,
+                )
+            )
+        )
+        assert edgetpu_ui_default.primary_model.path == "/edgetpu_yolov9s_model.tflite"
+        assert edgetpu_ui_default.primary_model.model_type.value == "yolo-generic"
+        assert (
+            edgetpu_ui_default.primary_model.labelmap_path
+            == "/edgetpu_yolov9s_labelmap.txt"
+        )
+
         edgetpu_mobiledet = FrigateConfig(
             **(
                 deep_merge(
@@ -154,7 +169,7 @@ class TestConfig(unittest.TestCase):
             )
         )
         assert edgetpu_mobiledet.primary_model.model_type.value == "ssd"
-        assert edgetpu_mobiledet.primary_model.labelmap_path == "/labelmap.txt"
+        assert edgetpu_mobiledet.primary_model.labelmap_path is None
 
     @patch("frigate.detectors.detector_config.load_labels")
     def test_camera_picks_model_by_scene(self, mock_labels):

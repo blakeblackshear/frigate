@@ -185,7 +185,7 @@ models:
     # Required: Object detection model architecture, used by detectors that support more
     # than one model type (openvino, onnx, rknn, memryx, axengine, synaptics, and others)
     # Valid values are ssd, yolox, yolonas, yolo-generic, rfdetr, dfine (default: shown below)
-    model_type: ssd
+    model_type: yolo-generic
     # Required: Label name modifications. These are merged into the standard labelmap.
     labelmap:
       2: vehicle

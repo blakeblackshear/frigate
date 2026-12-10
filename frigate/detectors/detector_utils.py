@@ -97,14 +97,25 @@ class TFLiteDetectionModel:
             # This may guess wrong if the number of classes is exactly 4 or 64.
             output_boxes_index = None
             output_classes_index = None
+            # Prefer a 64-channel DFL box tensor when present so 4-class
+            # custom YOLO models are not misidentified as 4-channel boxes.
             for i, x in enumerate(self.tensor_output_details):
-                # the nominal index seems to start at 1 instead of 0
-                if len(x["shape"]) == 3 and x["shape"][2] in (4, 64):
+                if len(x["shape"]) == 3 and x["shape"][2] == 64:
                     output_boxes_index = i
-                elif len(x["shape"]) == 3 and x["shape"][2] > 1:
+                    break
+            if output_boxes_index is None:
+                for i, x in enumerate(self.tensor_output_details):
+                    if len(x["shape"]) == 3 and x["shape"][2] == 4:
+                        output_boxes_index = i
+                        break
+            for i, x in enumerate(self.tensor_output_details):
+                if i == output_boxes_index:
+                    continue
+                if len(x["shape"]) == 3 and x["shape"][2] > 1:
                     # require the number of classes to be more than 1
                     # to differentiate from (not used) max score tensor
                     output_classes_index = i
+                    break
             if output_boxes_index is None or output_classes_index is None:
                 logger.warning("Unrecognized model output, unexpected tensor shapes.")
                 output_classes_index = (
