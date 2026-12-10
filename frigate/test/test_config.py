@@ -122,12 +122,39 @@ class TestConfig(unittest.TestCase):
 
         for devices, expected in (
             (["cpu"], "/cpu_model.tflite"),
-            (["edgetpu:pci:0"], "/edgetpu_model.tflite"),
+            (["edgetpu:pci:0"], "/edgetpu_yolov9s_model.tflite"),
             (["openvino:CPU"], "/openvino-model/ssdlite_mobilenet_v2.xml"),
         ):
             config = {"models": [{"devices": devices}]}
             frigate_config = FrigateConfig(**(deep_merge(config, self.minimal)))
             assert frigate_config.primary_model.path == expected
+
+        edgetpu_default = FrigateConfig(
+            **(deep_merge({"models": [{"devices": ["edgetpu:pci:0"]}]}, self.minimal))
+        )
+        assert edgetpu_default.primary_model.model_type.value == "yolo-generic"
+        assert (
+            edgetpu_default.primary_model.labelmap_path
+            == "/edgetpu_yolov9s_labelmap.txt"
+        )
+
+        edgetpu_mobiledet = FrigateConfig(
+            **(
+                deep_merge(
+                    {
+                        "models": [
+                            {
+                                "devices": ["edgetpu:pci:0"],
+                                "path": "/edgetpu_model.tflite",
+                            }
+                        ]
+                    },
+                    self.minimal,
+                )
+            )
+        )
+        assert edgetpu_mobiledet.primary_model.model_type.value == "ssd"
+        assert edgetpu_mobiledet.primary_model.labelmap_path == "/labelmap.txt"
 
     @patch("frigate.detectors.detector_config.load_labels")
     def test_camera_picks_model_by_scene(self, mock_labels):

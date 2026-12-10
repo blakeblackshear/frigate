@@ -146,8 +146,9 @@ jobs:
           docker exec frigate rm /tmp/cache/.write-probe
           # models are baked in as root and archive members can carry root-only modes
           docker exec frigate /command/s6-setuidgid frigate sh -c '
-            for f in /cpu_model.tflite /edgetpu_model.tflite /cpu_audio_model.tflite \
-                     /labelmap.txt /audio-labelmap.txt /openvino-model/*; do
+            for f in /cpu_model.tflite /edgetpu_model.tflite /edgetpu_yolov9s_model.tflite \
+                     /cpu_audio_model.tflite /labelmap.txt /edgetpu_yolov9s_labelmap.txt \
+                     /audio-labelmap.txt /openvino-model/*; do
               [ -e "$f" ] || continue
               test -r "$f" || { echo "$f is not readable by the runtime user"; exit 1; }
             done'

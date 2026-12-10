@@ -88,17 +88,18 @@ class TFLiteDetectionModel:
             )  # for decoding bounding box DFL information
 
             # Determine YOLO tensor indices and quantization scales for
-            # boxes and class_scores the tensor ordering and names are
+            # boxes and class_scores. The tensor ordering and names are
             # not reliable, so use tensor shape to detect which tensor
             # holds boxes or class scores.
-            # The tensors have shapes (B, N, C)
-            # where N is the number of candidates (=2100 for 320x320)
-            # this may guess wrong if the number of classes is exactly 64
+            # The tensors have shapes (B, N, C) where N is the number of
+            # candidates (=2100 for 320x320). Box tensors have C=64 (DFL)
+            # or C=4 (direct ltrb distances).
+            # This may guess wrong if the number of classes is exactly 4 or 64.
             output_boxes_index = None
             output_classes_index = None
             for i, x in enumerate(self.tensor_output_details):
                 # the nominal index seems to start at 1 instead of 0
-                if len(x["shape"]) == 3 and x["shape"][2] == 64:
+                if len(x["shape"]) == 3 and x["shape"][2] in (4, 64):
                     output_boxes_index = i
                 elif len(x["shape"]) == 3 and x["shape"][2] > 1:
                     # require the number of classes to be more than 1
@@ -115,6 +116,7 @@ class TFLiteDetectionModel:
 
             scores_details = self.tensor_output_details[output_classes_index]
             boxes_details = self.tensor_output_details[output_boxes_index]
+            self.boxes_are_dfl = boxes_details["shape"][2] == 64
 
             # post processing works on the raw quantized values, which a float
             # model doesn't have
@@ -148,6 +150,12 @@ class TFLiteDetectionModel:
                 raise ValueError(
                     f"Invalid count of output tensors in SSD model. Found {len(self.tensor_output_details)}, expecting 4. YOLO models need a model_type of yolo-generic."
                 )
+
+        logger.info(
+            "Model found: %s, LabelMap found: %s",
+            model_config.path,
+            model_config.labelmap_path,
+        )
 
     def _generate_anchors_and_strides(self):
         # for decoding the bounding box DFL information into xy coordinates
@@ -245,18 +253,21 @@ class TFLiteDetectionModel:
             boxes_output_quantized_filtered.astype(np.float32) - self.boxes_zero_point
         ) * self.boxes_scale
 
-        # 2. Decode DFL to distances (ltrb)
-        dfl_distributions = boxes_output_filtered.reshape(
-            -1, 4, self.reg_max
-        )  # (N, 4, 16)
+        # 2. Decode box distances (ltrb): 64-channel DFL or 4-channel direct distances
+        if self.boxes_are_dfl:
+            dfl_distributions = boxes_output_filtered.reshape(
+                -1, 4, self.reg_max
+            )  # (N, 4, 16)
 
-        # Softmax over the 16 bins
-        dfl_max = np.max(dfl_distributions, axis=2, keepdims=True)
-        dfl_exp = np.exp(dfl_distributions - dfl_max)
-        dfl_probs = dfl_exp / np.sum(dfl_exp, axis=2, keepdims=True)  # (N, 4, 16)
+            # Softmax over the 16 bins
+            dfl_max = np.max(dfl_distributions, axis=2, keepdims=True)
+            dfl_exp = np.exp(dfl_distributions - dfl_max)
+            dfl_probs = dfl_exp / np.sum(dfl_exp, axis=2, keepdims=True)  # (N, 4, 16)
 
-        # Weighted sum: (N, 4, 16) * (16,) -> (N, 4)
-        distances = np.einsum("pcr,r->pc", dfl_probs, self.project)
+            # Weighted sum: (N, 4, 16) * (16,) -> (N, 4)
+            distances = np.einsum("pcr,r->pc", dfl_probs, self.project)
+        else:
+            distances = np.maximum(boxes_output_filtered, 0.0)  # (N, 4)
 
         # Calculate box corners in pixel coordinates
         anchors_filtered = self.anchors[mask]
