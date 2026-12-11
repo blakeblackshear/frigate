@@ -43,8 +43,6 @@
   "selected_one": "{{count}} ausgewählt",
   "selected_other": "{{count}} ausgewählt",
   "detected": "erkannt",
-  "suspiciousActivity": "Verdächtige Aktivität",
-  "threateningActivity": "Bedrohliche Aktivität",
   "zoomIn": "Hereinzoomen",
   "zoomOut": "Herauszoomen",
   "detail": {
@@ -93,5 +91,6 @@
     "crop": "Auf Filterbereich zuschneiden",
     "cropAria": "Vorschauen auf die gefilterten Bereiche zuschneiden ein- oder ausschalten",
     "cropDesc": "Zeigt eine vergrößerte Vorschau der ausgewählten Filterbereiche an, statt das vollständige Bild zu zeigen."
-  }
+  },
+  "subOnlyQuality": "In diesem Zeitraum sind nur Aufnahmen in niedriger Qualität verfügbar"
 }
