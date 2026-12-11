@@ -5,7 +5,8 @@
       "savingError": "Yapılandırma kaydedilirken hata oluştu"
     },
     "success": {
-      "copyToClipboard": "Yapılandırma panoya kopyalandı."
+      "copyToClipboard": "Yapılandırma panoya kopyalandı.",
+      "saved": "Yapılandırma başarıyla kaydedildi."
     }
   },
   "copyConfig": "Yapılandırmayı Kopyala",

@@ -1462,7 +1462,6 @@
       "preset": "預設",
       "manual": "手動引數",
       "inherit": "繼承攝影機設定",
-      "none": "無",
       "useGlobalSetting": "繼承全域設定",
       "selectPreset": "選擇預設",
       "manualPlaceholder": "輸入 FFmpeg 引數",

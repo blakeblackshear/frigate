@@ -21,7 +21,12 @@
     "editName": "Рэдагаваць назву",
     "deleteExport": "Выдаліць экспарт",
     "assignToCase": "Дадаць у справу",
-    "removeFromCase": "Прыбраць са справы"
+    "removeFromCase": "Прыбраць са справы",
+    "caseOptions": "Параметры справы",
+    "shareCase": "Падзяліцца справай",
+    "downloadCase": "Спампаваць справу",
+    "editCase": "Рэдагаваць справу",
+    "deleteCase": "Выдаліць справу"
   },
   "toolbar": {
     "newCase": "Новая справа",

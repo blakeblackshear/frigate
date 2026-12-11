@@ -1493,7 +1493,6 @@
       "preset": "پیش‌تنظیم",
       "manual": "آرگومان‌های دستی",
       "inherit": "ارث‌بری از تنظیمات دوربین",
-      "none": "هیچ‌کدام",
       "useGlobalSetting": "ارث‌بری از تنظیمات سراسری",
       "selectPreset": "انتخاب پیش‌تنظیم",
       "manualPlaceholder": "وارد کردن آرگومان‌های FFmpeg",

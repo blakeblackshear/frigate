@@ -1538,12 +1538,12 @@
       "description": "Estas configurações se aplicam apenas a esta câmera e substituem as configurações globais.",
       "noCameras": "Nenhuma câmera disponível"
     },
-    "advancedSettingsCount_one": "Configurações avançadas ({{count}})",
-    "advancedSettingsCount_many": "",
-    "advancedSettingsCount_other": "",
+    "advancedSettingsCount_one": "Configuração avançada ({{count}})",
+    "advancedSettingsCount_many": "Configurações avançadas ({{count}})",
+    "advancedSettingsCount_other": "Configurações avançadas ({{count}})",
     "advancedCount_one": "Avançado ({{count}})",
-    "advancedCount_many": "",
-    "advancedCount_other": "",
+    "advancedCount_many": "Avançados ({{count}})",
+    "advancedCount_other": "Avançados ({{count}})",
     "showAdvanced": "Mostrar configurações avançadas",
     "tabs": {
       "sharedDefaults": "Padrões compartilhados",
@@ -1579,7 +1579,6 @@
       "inherit": "Herdar da configuração da câmera",
       "selectPreset": "Selecionar predefinição",
       "manualPlaceholder": "Digite os argumentos do FFmpeg",
-      "none": "Nenhum",
       "useGlobalSetting": "Herdar da configuração global",
       "presetLabels": {
         "preset-rpi-64-h264": "Raspberry Pi (H.264)",
@@ -1609,7 +1608,12 @@
         "preset-apple-silicon-h264": "Apple Silicon (H.264)",
         "preset-apple-silicon-h265": "Apple Silicon (H.265)"
       },
-      "sameAsRecord": "Igual aos argumentos de saída da gravação"
+      "sameAsRecord": "Igual aos argumentos de saída da gravação",
+      "default": "Padrão",
+      "auto": "Automático",
+      "autoDescription": "O Frigate detecta hardware Nvidia ou VAAPI. Após salvar, este campo exibe a predefinição detectada ou \"Desativado\" (Disabled), caso nada seja encontrado. Outros tipos de hardware exigem uma predefinição.",
+      "disabled": "Desabilitado",
+      "sameAsFfmpeg": "O mesmo que a aceleração por hardware do FFmpeg"
     },
     "cameraInputs": {
       "itemTitle": "Stream {{index}}",
@@ -1768,7 +1772,8 @@
       "autoOrderTips": "Meça a taxa de bits de cada fluxo e ordene, começando pelo maior",
       "measuring": "Medindo…",
       "rate": "{{kbps}} kbps",
-      "rateFailed": "Não foi possível medir"
+      "rateFailed": "Não foi possível medir",
+      "rateSet": "{{kbps}} kbps (configurado)"
     },
     "ptzPresets": {
       "placeholder": "Selecione ou digite uma predefinição...",
@@ -1995,7 +2000,8 @@
       "resolutionHigh": "Esta resolução de detecção é maior que a recomendada e pode aumentar o uso de recursos sem melhorar a precisão da detecção. Para a maioria das câmeras, recomenda-se uma resolução de detecção igual ou inferior a 1080p.",
       "globalResolutionMultipleCameras": "Há uma resolução de detecção global definida enquanto várias câmeras estão configuradas. A menos que todas as câmeras tenham a mesma resolução e proporção, a largura e a altura de detecção devem ser definidas por câmera para corresponder à proporção nativa de cada uma.",
       "sceneWithoutModel": "Nenhum modelo de detecção está configurado para esta cena; portanto, esta câmera utiliza o modelo padrão. Adicione um modelo para esta cena a fim de definir um modelo específico para a câmera.",
-      "runtimeDisabled": "A detecção de objetos está habilitada na sua configuração, mas está desligada no momento para esta câmera. Snapshots, itens de revisão e enriquecimentos, como reconhecimento facial, reconhecimento de placas de veículos e IA generativa, não funcionarão até que ela seja ligada novamente na visualização ao vivo da câmera ou até que o perfil ativo deixe de desabilitá-la."
+      "runtimeDisabled": "A detecção de objetos está habilitada na sua configuração, mas está desligada no momento para esta câmera. Snapshots, itens de revisão e enriquecimentos, como reconhecimento facial, reconhecimento de placas de veículos e IA generativa, não funcionarão até que ela seja ligada novamente na visualização ao vivo da câmera ou até que o perfil ativo deixe de desabilitá-la.",
+      "resolutionNotProbed": "O Frigate não conseguiu detectar a resolução do fluxo de detecção desta câmera; por isso, está utilizando o padrão 1280x720, que pode não corresponder à câmera em questão. Defina a largura e a altura de detecção de modo que correspondam ao fluxo."
     },
     "faceRecognition": {
       "globalDisabled": "O enriquecimento de reconhecimento facial deve estar habilitado para que os recursos de reconhecimento facial funcionem nesta câmera.",
@@ -2144,6 +2150,7 @@
     "error": "Não foi possível gerar a prévia"
   },
   "notificationTtl": {
-    "reliable": "Confiável"
+    "reliable": "Confiável",
+    "immediate": "Imediatamente"
   }
 }

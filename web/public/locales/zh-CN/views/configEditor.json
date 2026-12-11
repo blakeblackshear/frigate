@@ -6,7 +6,8 @@
   "saveOnly": "只保存",
   "toast": {
     "success": {
-      "copyToClipboard": "配置已复制到剪贴板。"
+      "copyToClipboard": "配置已复制到剪贴板。",
+      "saved": "配置已保存。"
     },
     "error": {
       "savingError": "保存配置时出错"
