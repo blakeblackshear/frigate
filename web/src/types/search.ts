@@ -37,7 +37,6 @@ export type SearchResult = {
   score: number;
   label: string;
   sub_label?: string;
-  thumb_path?: string;
   plus_id?: string;
   has_snapshot: boolean;
   has_clip: boolean;

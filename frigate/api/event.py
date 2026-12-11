@@ -16,7 +16,7 @@ import numpy as np
 from fastapi import APIRouter, Request
 from fastapi.params import Depends
 from fastapi.responses import JSONResponse
-from peewee import JOIN, DoesNotExist, fn, operator
+from peewee import DoesNotExist, fn, operator
 from playhouse.shortcuts import model_to_dict
 
 from frigate.api.auth import (
@@ -58,7 +58,7 @@ from frigate.comms.event_metadata_updater import EventMetadataTypeEnum
 from frigate.config.classification import ObjectClassificationType
 from frigate.const import CLIPS_DIR
 from frigate.embeddings import EmbeddingsContext
-from frigate.models import Event, ReviewSegment, Timeline, Trigger
+from frigate.models import Event, Timeline, Trigger
 from frigate.plus import PlusRateLimitError
 from frigate.track.object_processing import TrackedObject
 from frigate.util.file import get_event_thumbnail_bytes, load_event_snapshot_image
@@ -594,7 +594,6 @@ def events_search(
         Event.top_score,
         Event.data,
         Event.plus_id,
-        ReviewSegment.thumb_path,
     ]
 
     if include_thumbnails:
@@ -822,11 +821,7 @@ def events_search(
         return JSONResponse(content=[])
 
     # Fetch events in a single query
-    events_query = Event.select(*selected_columns).join(
-        ReviewSegment,
-        JOIN.LEFT_OUTER,
-        on=(fn.json_extract(ReviewSegment.data, "$.detections").contains(Event.id)),
-    )
+    events_query = Event.select(*selected_columns)
 
     # Apply filters, if any
     if event_filters:
@@ -952,7 +947,6 @@ def events_summary(
                 Event.camera,
                 Event.label,
                 Event.sub_label,
-                Event.data,
                 fn.strftime(
                     "%Y-%m-%d",
                     fn.datetime(
@@ -975,7 +969,6 @@ def events_summary(
                 Event.camera,
                 Event.label,
                 Event.sub_label,
-                Event.data,
                 (Event.start_time + period_offset).cast("int") / (3600 * 24),
                 Event.zones,
             )
@@ -987,7 +980,6 @@ def events_summary(
                 g.camera,
                 g.label,
                 g.sub_label,
-                json.dumps(g.data, sort_keys=True) if g.data is not None else None,
                 g.day,
                 json.dumps(g.zones, sort_keys=True) if g.zones is not None else None,
             )
@@ -999,7 +991,6 @@ def events_summary(
                     "camera": g.camera,
                     "label": g.label,
                     "sub_label": g.sub_label,
-                    "data": g.data,
                     "day": g.day,
                     "zones": g.zones,
                     "count": int(g.count or 0),
