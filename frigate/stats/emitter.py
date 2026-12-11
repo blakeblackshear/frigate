@@ -105,6 +105,12 @@ class StatsEmitter(threading.Thread):
         self.stop_event = stop_event
         self.hardware_stats = HardwareStats(config)
         self.stats_history: list[dict[str, Any]] = []
+        # API requests can snapshot while run() does, and hardware stats share
+        # one zmq socket
+        self.snapshot_lock = threading.Lock()
+        # the last snapshot taken before the first collection, and when it ended
+        self._startup_snapshot: dict[str, Any] = {}
+        self._startup_snapshot_at = 0.0
         self.skipped_detections = EpisodeTracker(SKIPPED_DETECTIONS_PCT)
         self.dropped_frames = EpisodeTracker(DROPPED_FRAMES_PCT)
         self.ffmpeg_cpu = EpisodeTracker(FFMPEG_HIGH_CPU_PCT)
@@ -119,14 +125,26 @@ class StatsEmitter(threading.Thread):
 
     def get_latest_stats(self) -> dict[str, Any]:
         """Get latest stats."""
-        if len(self.stats_history) > 0:
+        if self.stats_history:
             return self.stats_history[-1]
-        else:
-            stats = stats_snapshot(
+
+        requested_at = time.monotonic()
+
+        with self.snapshot_lock:
+            if self.stats_history:
+                return self.stats_history[-1]
+
+            # requests that waited on the lock share the snapshot taken meanwhile
+            if self._startup_snapshot_at > requested_at:
+                return self._startup_snapshot
+
+            # not stored in the history: cameras are still starting, so it would
+            # report 0 fps until the first collection in run()
+            self._startup_snapshot = stats_snapshot(
                 self.config, self.stats_tracking, self.hardware_stats
             )
-            self.stats_history.append(stats)
-            return stats
+            self._startup_snapshot_at = time.monotonic()
+            return self._startup_snapshot
 
     def get_stats_history(self, keys: list[str] | None = None) -> list[dict[str, Any]]:
         """Get stats history.
@@ -138,8 +156,12 @@ class StatsEmitter(threading.Thread):
         - Dict-of-dicts: "cameras.camera_fps" returns each camera entry filtered
           to only include "camera_fps"
         """
+        # before the first collection, a fresh snapshot gives the System views
+        # a first entry to append live updates to
+        history = self.stats_history or [self.get_latest_stats()]
+
         if not keys:
-            return self.stats_history
+            return history
 
         # Pre-parse keys into top-level keys and dot-notation fields
         top_level_keys: list[str] = []
@@ -154,7 +176,7 @@ class StatsEmitter(threading.Thread):
 
         selected_stats: list[dict[str, Any]] = []
 
-        for s in self.stats_history:
+        for s in history:
             selected: dict[str, Any] = {}
 
             for k in top_level_keys:
@@ -321,9 +343,10 @@ class StatsEmitter(threading.Thread):
                 last_version_check = time.time()
 
             logger.debug("Starting stats collection")
-            stats = stats_snapshot(
-                self.config, self.stats_tracking, self.hardware_stats
-            )
+            with self.snapshot_lock:
+                stats = stats_snapshot(
+                    self.config, self.stats_tracking, self.hardware_stats
+                )
             self.stats_history.append(stats)
             self.stats_history = self.stats_history[-MAX_STATS_POINTS:]
             self._update_notices(stats, time.time())
