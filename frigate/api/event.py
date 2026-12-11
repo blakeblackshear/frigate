@@ -8,6 +8,8 @@ import logging
 import os
 import random
 import string
+import threading
+import time
 from functools import reduce
 from pathlib import Path
 from urllib.parse import unquote
@@ -895,10 +897,52 @@ def events_search(
     return JSONResponse(content=processed_events)
 
 
+# Cache for /events/summary responses. Every cache miss performs a full
+# grouped scan over the entire requested event history (GROUP BY includes
+# Event.data and Event.zones, so result cardinality grows unbounded over
+# time). Mobile/API clients that poll this endpoint on a short interval,
+# combined with client-side retries on timeout, can stack many concurrent
+# scans in the main process; each scan materializes every group as a named
+# tuple in Python, burning a full core and gigabytes of transient memory per
+# minute on large event databases. A short TTL collapses those stampedes.
+_events_summary_cache: dict[str, tuple[float, list[dict]]] = {}
+_events_summary_cache_lock = threading.Lock()
+_EVENTS_SUMMARY_CACHE_TTL = float(
+    os.environ.get("FRIGATE_EVENTS_SUMMARY_CACHE_TTL", "60")
+)
+_MAX_EVENTS_SUMMARY_CACHE_ENTRIES = 128
+
+
 @router.get("/events/summary", dependencies=[Depends(allow_any_authenticated())])
 def events_summary(
     params: EventsSummaryQueryParams = Depends(),
     allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+):
+    cache_key = json.dumps(
+        [params.model_dump(), sorted(allowed_cameras)], default=str, sort_keys=True
+    )
+    now = time.monotonic()
+    with _events_summary_cache_lock:
+        cached = _events_summary_cache.get(cache_key)
+        if cached is not None and cached[0] > now:
+            return JSONResponse(content=cached[1])
+        content = _compute_events_summary(params, allowed_cameras)
+        _events_summary_cache[cache_key] = (
+            now + _EVENTS_SUMMARY_CACHE_TTL,
+            content,
+        )
+        if len(_events_summary_cache) > _MAX_EVENTS_SUMMARY_CACHE_ENTRIES:
+            _events_summary_cache = {
+                k: v
+                for k, v in _events_summary_cache.items()
+                if v[0] > now
+            }
+        return JSONResponse(content=content)
+
+
+def _compute_events_summary(
+    params: EventsSummaryQueryParams,
+    allowed_cameras: list[str],
 ):
     tz_name = params.timezone
     has_clip = params.has_clip
@@ -999,7 +1043,7 @@ def events_summary(
                     "count": int(g.count or 0),
                 }
 
-    return JSONResponse(content=sorted(grouped.values(), key=lambda x: x["day"]))
+    return sorted(grouped.values(), key=lambda x: x["day"])
 
 
 @router.get(
