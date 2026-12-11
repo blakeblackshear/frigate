@@ -20,7 +20,7 @@ from ruamel.yaml import YAML
 
 from frigate.const import REGEX_JSON
 from frigate.detectors import ModelConfig
-from frigate.detectors.detector_config import DEFAULT_SCENE
+from frigate.detectors.detector_config import DEFAULT_SCENE, ModelTypeEnum
 from frigate.detectors.device import DeviceParseError, DeviceSpec, parse_device
 from frigate.plus import PlusApi
 from frigate.util.builtin import (
@@ -836,7 +836,11 @@ class FrigateConfig(FrigateBaseModel):
             if detector == "cpu" or detector.endswith("_tfl"):
                 model_config["path"] = "/cpu_model.tflite"
             elif detector == "edgetpu":
-                model_config["path"] = "/edgetpu_model.tflite"
+                model_config["path"] = "/edgetpu_yolov9s_model.tflite"
+                model_config["model_type"] = ModelTypeEnum.yologeneric
+                model_config.setdefault(
+                    "labelmap_path", "/edgetpu_yolov9s_labelmap.txt"
+                )
             elif detector == "openvino":
                 for default_key, default_value in DEFAULT_MODEL.items():
                     model_config.setdefault(default_key, default_value)

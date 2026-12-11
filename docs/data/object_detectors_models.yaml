@@ -1,41 +1,34 @@
 edgeTPU:
   title: EdgeTPU
   models:
-    - key: mobiledet
-      label: Mobiledet
+    - key: yolov9
+      label: YOLOv9
       recommended: true
-      download: A TensorFlow Lite model is provided in the container at `/edgetpu_model.tflite` and is used by this detector type by default. To provide your own model, bind mount the file into the container and provide the path with a model's `path`.
+      download: A YOLOv9s TensorFlow Lite model is provided in the container at `/edgetpu_yolov9s_model.tflite` (with an 18-class surveillance & wildlife labelmap at `/edgetpu_yolov9s_labelmap.txt`) and is used by this detector type by default. To provide your own model, bind mount the file into the container and provide the path with a model's `path`.
       ui: Navigate to **Settings > System > Detection models** and select **Coral EdgeTPU (USB)** from the **Hardware** dropdown.
       yaml: |-
         models:
           - devices:
               - edgetpu:usb
-    - key: yolov9
-      label: YOLOv9
+    - key: mobiledet
+      label: Mobiledet
       recommended: false
-      download: "[Download the model](https://github.com/dbro/frigate-detector-edgetpu-yolo9/releases/download/v1.0/yolov9-s-relu6-best_320_int8_edgetpu.tflite), bind mount the file into the container, and provide the path with a model's `path`. Note that the linked model requires a 17-label [labelmap file](https://raw.githubusercontent.com/dbro/frigate-detector-edgetpu-yolo9/refs/heads/main/labels-coco17.txt) that includes only 17 COCO classes."
+      download: The legacy SSD MobileDet model (80 COCO classes) is still bundled in the container at `/edgetpu_model.tflite` with `/labelmap.txt` for users who prefer not to switch to the default YOLOv9s model.
       ui: |-
         Navigate to **Settings > System > Detection models** and select **Coral EdgeTPU (USB)** from the **Hardware** dropdown. Then, on the same model, open the **Custom Model** tab and configure the model settings:
 
-        | Field                                    | Value                                                             |
-        | ---------------------------------------- | ----------------------------------------------------------------- |
-        | **Custom object detector model path**    | `/config/model_cache/yolov9-s-relu6-best_320_int8_edgetpu.tflite` |
-        | **Label map for custom object detector** | `/config/labels-coco17.txt`                                       |
-        | **Object detection model input width**   | `320` (should match the imgsize of the model)                     |
-        | **Object detection model input height**  | `320` (should match the imgsize of the model)                     |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                                   |
-        | **Model Input Tensor Shape**             | `nhwc` (Frigate's default value)                                  |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                                   |
-        | **Object Detection Model Type**          | `yolo-generic`                                                    |
+        | Field                                    | Value                   |
+        | ---------------------------------------- | ----------------------- |
+        | **Custom object detector model path**    | `/edgetpu_model.tflite` |
+        | **Label map for custom object detector** | `/labelmap.txt`         |
+        | **Object Detection Model Type**          | `ssd`                   |
       yaml: |-
         models:
           - devices:
               - edgetpu:usb
-            model_type: yolo-generic
-            width: 320 # <--- should match the imgsize of the model, typically 320
-            height: 320 # <--- should match the imgsize of the model, typically 320
-            path: /config/model_cache/yolov9-s-relu6-best_320_int8_edgetpu.tflite
-            labelmap_path: /config/labels-coco17.txt
+            model_type: ssd
+            path: /edgetpu_model.tflite
+            labelmap_path: /labelmap.txt
 hailo:
   title: Hailo
   models:
