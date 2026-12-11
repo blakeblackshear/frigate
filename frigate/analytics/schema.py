@@ -90,6 +90,7 @@ class HardwareKey(StrEnum):
     axengine = "axengine"
     axelera = "axelera"
     synaptics = "synaptics"
+    qualcomm = "qualcomm"
     cpu = "cpu"
     other = "other"
 
