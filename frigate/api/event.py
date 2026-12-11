@@ -952,7 +952,6 @@ def events_summary(
                 Event.camera,
                 Event.label,
                 Event.sub_label,
-                Event.data,
                 fn.strftime(
                     "%Y-%m-%d",
                     fn.datetime(
@@ -975,7 +974,6 @@ def events_summary(
                 Event.camera,
                 Event.label,
                 Event.sub_label,
-                Event.data,
                 (Event.start_time + period_offset).cast("int") / (3600 * 24),
                 Event.zones,
             )
@@ -987,7 +985,6 @@ def events_summary(
                 g.camera,
                 g.label,
                 g.sub_label,
-                json.dumps(g.data, sort_keys=True) if g.data is not None else None,
                 g.day,
                 json.dumps(g.zones, sort_keys=True) if g.zones is not None else None,
             )
@@ -999,7 +996,6 @@ def events_summary(
                     "camera": g.camera,
                     "label": g.label,
                     "sub_label": g.sub_label,
-                    "data": g.data,
                     "day": g.day,
                     "zones": g.zones,
                     "count": int(g.count or 0),
