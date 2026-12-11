@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from .base import FrigateBaseModel
 
@@ -104,6 +104,53 @@ class AudioTranscriptionConfig(FrigateBaseModel):
     )
 
 
+class BirdGeomodelConfig(FrigateBaseModel):
+    """Geographic species distribution filter based on the BirdNET geomodel.
+
+    The geomodel predicts which species are likely to occur at a given
+    latitude and week of year, so bird classifications of species that are
+    implausible at the configured location can be rejected.
+    """
+
+    enabled: bool = Field(
+        default=False,
+        title="Enable geomodel filter",
+        description="Filter bird classifications using the BirdNET geomodel so species that are unlikely at the configured location and week do not get applied as sub labels.",
+    )
+    latitude: float | None = Field(
+        default=None,
+        title="Latitude",
+        description="Latitude of the camera location in decimal degrees (-90 to 90).",
+        ge=-90.0,
+        le=90.0,
+    )
+    longitude: float | None = Field(
+        default=None,
+        title="Longitude",
+        description="Longitude of the camera location in decimal degrees (-180 to 180).",
+        ge=-180.0,
+        le=180.0,
+    )
+    threshold: float = Field(
+        default=0.03,
+        title="Minimum geomodel score",
+        description="Minimum probability the geomodel assigns to a species at this location and week for a classification of that species to be accepted. Species unknown to the geomodel always pass.",
+        gt=0.0,
+        le=1.0,
+    )
+
+    @model_validator(mode="after")
+    def validate_coordinates(self) -> "BirdGeomodelConfig":
+        # an enabled filter without coordinates would pass every species, so
+        # reject the incomplete setup at validation time
+        if self.enabled and (self.latitude is None or self.longitude is None):
+            raise ValueError(
+                "Bird geomodel filter requires latitude and longitude when enabled"
+            )
+
+        return self
+
+
 class BirdClassificationConfig(FrigateBaseModel):
     enabled: bool = Field(
         default=False,
@@ -116,6 +163,11 @@ class BirdClassificationConfig(FrigateBaseModel):
         description="Minimum classification score required to accept a bird classification.",
         gt=0.0,
         le=1.0,
+    )
+    geomodel: BirdGeomodelConfig = Field(
+        default_factory=BirdGeomodelConfig,
+        title="Geographic filter",
+        description="Filter bird classifications with the BirdNET geomodel species distribution model.",
     )
 
 
