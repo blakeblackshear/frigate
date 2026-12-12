@@ -151,7 +151,12 @@ Frigate supports both the USB and M.2 versions of the Google Coral.
 - The USB version is compatible with the widest variety of hardware and does not require a driver on the host machine. However, it does lack the automatic throttling features of the other versions.
 - The PCIe and M.2 versions require installation of a driver on the host. https://github.com/jnicolson/gasket-builder should be used.
 
-A single Coral can handle many cameras using the default model and will be sufficient for the majority of users. You can calculate the maximum performance of your Coral based on the inference speed reported by Frigate. With an inference speed of 10, your Coral will top out at `1000/10=100`, or 100 frames per second. If your detection fps is regularly getting close to that, you should first consider tuning motion masks. If those are already properly configured, a second Coral may be needed.
+A single Coral can handle many cameras using the default model and will be sufficient for the majority of users. You can calculate the maximum performance of your Coral based on the inference speed reported by Frigate. For example, with an inference speed of 10 ms, your Coral will top out at `1000/10=100`, or 100 frames per second. If your detection fps is regularly getting close to that, you should first consider tuning motion masks. If those are already properly configured, a second Coral may be needed.
+
+| Name                    | PCIe / M.2 Inference Time | USB 3.0 Inference Time |
+| ----------------------- | ------------------------- | ---------------------- |
+| yolov9-s (320, default) | ~ 6 ms                    |                        |
+| ssd mobiledet (320)     | ~ 7 ms                    | ~ 8 - 10 ms            |
 
 ### OpenVINO - Intel
 
