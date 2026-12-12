@@ -1,4 +1,5 @@
 import logging
+import time
 
 import cv2
 import numpy as np
@@ -185,9 +186,16 @@ class ImprovedMotionDetector(MotionDetector):
         # created**, which could hide a legitimate object if the camera is actively
         # auto‑tracking. the alternative is to allow motion and accept a small
         # recording that can be reviewed in the timeline. disabled by default (None).
+        now = time.monotonic()
         if (
             self.config.skip_motion_threshold is not None
             and pct_motion > self.config.skip_motion_threshold
+        ):
+            self.skip_motion_until = now + self.config.skip_motion_cooldown
+
+        if self.config.skip_motion_threshold is not None and (
+            pct_motion > self.config.skip_motion_threshold
+            or now < self.skip_motion_until
         ):
             # recalibrate so we transition to the new background. the frame
             # still has to be blended in here, otherwise the background stays
@@ -265,6 +273,8 @@ class ImprovedMotionDetector(MotionDetector):
             interpolation=cv2.INTER_AREA,
         )
         self.mask = np.where(resized_mask == [0])
+
+        self.skip_motion_until = 0.0
 
         # Reset motion detection state when mask changes
         # so motion detection can quickly recalibrate with the new mask
