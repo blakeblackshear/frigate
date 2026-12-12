@@ -35,6 +35,13 @@ class MotionConfig(FrigateBaseModel):
         ge=0.0,
         le=1.0,
     )
+    skip_motion_cooldown: float = Field(
+        default=0.0,
+        title="Skip motion cooldown",
+        description="Seconds to suppress motion after skip_motion_threshold is exceeded. Each scene change restarts the cooldown. Background calibration continues during this period. Requires skip_motion_threshold; zero disables the cooldown.",
+        ge=0.0,
+        allow_inf_nan=False,
+    )
     improve_contrast: bool = Field(
         default=True,
         title="Improve contrast",
