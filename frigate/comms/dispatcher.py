@@ -221,6 +221,11 @@ class Dispatcher:
             False,
         )
         publish("birdseye_layout", json.dumps(self.birdseye_layout.copy()), False)
+        publish(
+            "birdseye/state",
+            "ON" if self.birdseye_layout else "OFF",
+            True,
+        )
 
         if self.notice_registry is not None:
             publish("notices", json.dumps(self.notice_registry.active()), False)
@@ -409,9 +414,14 @@ class Dispatcher:
             )
 
         def handle_update_birdseye_layout() -> None:
-            if payload:
+            if payload is not None:
                 self.birdseye_layout = payload
                 self.publish("birdseye_layout", json.dumps(self.birdseye_layout))
+                self.publish(
+                    "birdseye/state",
+                    "ON" if self.birdseye_layout else "OFF",
+                    retain=True,
+                )
 
         def handle_birdseye_layout() -> None:
             self.publish("birdseye_layout", json.dumps(self.birdseye_layout.copy()))
