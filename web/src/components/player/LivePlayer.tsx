@@ -173,6 +173,7 @@ export default function LivePlayer({
 
   // camera live state
 
+  const [recovering, setRecovering] = useState(false);
   const [startupFailed, setStartupFailed] = useState(false);
   const [liveReady, setLiveReady] = useState(false);
 
@@ -242,6 +243,7 @@ export default function LivePlayer({
 
   useEffect(() => {
     setLiveReady(false);
+    setRecovering(false);
     setStartupFailed(false);
   }, [preferredLiveMode, streamName, cameraEnabled]);
 
@@ -249,6 +251,7 @@ export default function LivePlayer({
   const prevStreamNameRef = useRef(streamName);
 
   const resetPlayer = () => {
+    setRecovering(false);
     setStartupFailed(false);
     setLiveReady(false);
     setKey((prevKey) => prevKey + 1);
@@ -270,6 +273,7 @@ export default function LivePlayer({
   }, [showStillWithoutActivity, autoLive]);
 
   const playerIsPlaying = useCallback(() => {
+    setRecovering(false);
     setLiveReady(true);
   }, []);
 
@@ -347,6 +351,17 @@ export default function LivePlayer({
       player = (
         <MSEPlayer
           key={"mse_" + key}
+          gridRecovery={
+            showRetryOnFailure
+              ? undefined
+              : {
+                  cameraName: cameraConfig.name,
+                  onRetry: () => {
+                    setLiveReady(false);
+                    setRecovering(true);
+                  },
+                }
+          }
           onRetryExhausted={
             showRetryOnFailure
               ? () => {
@@ -408,9 +423,8 @@ export default function LivePlayer({
       <div
         className={cn(
           "absolute inset-0 w-full",
-          showStillWithoutActivity &&
+          (recovering || (showStillWithoutActivity && !isReEnabling)) &&
             !liveReady &&
-            !isReEnabling &&
             cameraEnabled
             ? "visible"
             : "invisible",
@@ -485,6 +499,7 @@ export default function LivePlayer({
       )}
 
       {!startupFailed &&
+        !recovering &&
         !onLoadingChangeRef.current &&
         cameraEnabled &&
         !offline &&
