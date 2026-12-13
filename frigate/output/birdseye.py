@@ -858,6 +858,7 @@ class Birdseye:
         self.frame_manager = SharedMemoryFrameManager()
         self.stop_event = stop_event
         self.requestor = InterProcessRequestor()
+        self.birdseye_state: bool | None = None
         self.review_subscriber = ReviewDataSubscriber("")
         self.review_severity: dict[str, str] = {}
         self.idle_fps: float = self.config.birdseye.idle_heartbeat_fps
@@ -948,6 +949,14 @@ class Birdseye:
             if frame_layout_changed:
                 coordinates = self.birdseye_manager.get_camera_coordinates()
                 self.requestor.send_data(UPDATE_BIRDSEYE_LAYOUT, coordinates)
+
+                state = bool(self.birdseye_manager.camera_layout)
+                if state != self.birdseye_state:
+                    self.birdseye_state = state
+                    self.requestor.send_data(
+                        "publish_mqtt",
+                        ("birdseye/state", "ON" if state else "OFF", True),
+                    )
         if self._idle_interval:
             now = time.monotonic()
             is_idle = len(self.birdseye_manager.camera_layout) == 0
