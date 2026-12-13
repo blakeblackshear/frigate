@@ -7,6 +7,7 @@
   },
   "noPreviewFoundFor": "Не найдено предпросмотра для {{cameraName}}",
   "livePlayerRequiredIOSVersion": "iOS 17.1 или выше требуется для этого типа стрима.",
+  "streamStartFailed": "Не удалось открыть поток камеры.",
   "streamOffline": {
     "title": "Поток оффлайн",
     "desc": "С потока <code>detect</code> камеры {{cameraName}} не получено кадров, проверьте логи ошибок"

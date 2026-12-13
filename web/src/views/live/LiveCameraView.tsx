@@ -166,10 +166,11 @@ export default function LiveCameraView({
 
   // supported features
 
+  const [firstStream, secondStream] = Object.values(camera.live.streams);
   const [streamName, setStreamName, streamNameLoaded] =
     useUserPersistence<string>(
       `${camera.name}-stream`,
-      Object.values(camera.live.streams)[1],
+      secondStream ?? firstStream,
     );
 
   const isRestreamed = useMemo(
@@ -793,6 +794,7 @@ export default function LiveCameraView({
                       "size-full [--frigate-mse-grid-rotated:1] [--frigate-mse-grid-rotation:rotate(90deg)]",
                   )}
                   windowVisible
+                  showRetryOnFailure
                   showStillWithoutActivity={false}
                   showMotionDot={false}
                   alwaysShowCameraName={false}
