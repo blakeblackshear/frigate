@@ -13,7 +13,7 @@
         "description": "开启"
     },
     "audio": {
-        "label": "音频事件",
+        "label": "音频检测",
         "description": "此摄像头的音频事件检测设置。",
         "enabled": {
             "label": "开启音频检测",
@@ -33,15 +33,19 @@
         },
         "listen": {
             "label": "监听类型",
-            "description": "要检测的音频事件类型列表（例如：bark、fire_alarm、scream、speech、yell）。"
+            "description": "要检测的音频事件类型列表（例如：bark、fire_alarm、speech、yell）。"
         },
         "filters": {
             "label": "音频过滤器",
-            "description": "按音频类型的过滤器设置，如用于减少误报的置信度阈值。"
+            "description": "按音频类型的过滤器设置，如用于减少误报的置信度阈值。",
+            "threshold": {
+                "label": "最低音频置信度",
+                "description": "设置音频事件所需的最低置信度阈值。"
+            }
         },
         "enabled_in_config": {
             "label": "原始音频状态",
-            "description": "指示原始静态配置文件中是否启用了音频检测。"
+            "description": "指示原始静态配置文件中是否开启了音频检测。"
         }
     },
     "audio_transcription": {
@@ -68,7 +72,7 @@
         },
         "mode": {
             "label": "追踪模式",
-            "description": "在鸟瞰视图中包含摄像头的模式：'objects'（目标）、'motion'（动作）或 'continuous'（持续）。"
+            "description": "在鸟瞰视图中包含摄像头的模式有：“基于目标”、“基于画面变动”或“连续”。"
         },
         "order": {
             "label": "排序位置",
@@ -79,8 +83,8 @@
         "label": "目标检测",
         "description": "用于运行目标检测、初始化追踪器的检测模块设置。",
         "enabled": {
-            "label": "开启检测",
-            "description": "开启或关闭该摄像头的目标检测。如需运行目标追踪，必须先开启检测。"
+            "label": "开启目标检测",
+            "description": "开启或关闭该摄像头的目标检测。"
         },
         "height": {
             "label": "检测画面高度",
@@ -127,7 +131,7 @@
             },
             "classifier": {
                 "label": "开启视觉分类器",
-                "description": "使用视觉分类器，即使检测框有轻微抖动，也能准确判断物体是真的静止。"
+                "description": "使用视觉分类器，即使检测框有轻微抖动，也能准确判断物体是否为静止。"
             }
         },
         "annotation_offset": {
@@ -148,11 +152,11 @@
         }
     },
     "ffmpeg": {
-        "label": "FFmpeg",
-        "description": "FFmpeg 编解码相关设置，包含可执行文件路径、命令行参数、硬件加速选项，以及按不同功能划分的输出参数。",
+        "label": "视频流（FFmpeg）",
+        "description": "摄像头视频流和 FFmpeg 编解码相关设置，包含可执行文件路径、命令行参数、硬件加速，以及按不同功能划分的输出参数。",
         "path": {
             "label": "FFmpeg 路径",
-            "description": "要使用的 FFmpeg 可执行文件路径，或版本别名（如 \"5.0\" 或 \"7.0\"）。"
+            "description": "要使用的 FFmpeg 可执行文件路径，或版本别名（如 \"7.0\" 或 \"8.0\"）。"
         },
         "global_args": {
             "label": "FFmpeg 全局参数",
@@ -268,20 +272,20 @@
         "description": "为此摄像头启用和控制通知的设置。"
     },
     "live": {
-        "label": "实时回放",
+        "label": "实时监控观看",
         "streams": {
             "label": "实时监控流名称",
             "description": "配置的流名称到用于实时监控播放的 restream/go2rtc 名称的映射。"
         },
         "height": {
             "label": "实时监控高度",
-            "description": "在 Web UI 中渲染 jsmpeg 实时监控流的高度（像素）；必须小于等于检测流高度。"
+            "description": "在网页页面中渲染 jsmpeg 实时监控流的高度（像素）；必须小于等于检测流高度。"
         },
         "quality": {
             "label": "实时监控质量",
             "description": "jsmpeg 流的编码质量（1 最高，31 最低）。"
         },
-        "description": "用于控制实时流选择、分辨率和质量的 Web UI 设置。"
+        "description": "用于控制实时流选择、分辨率和质量的网页页面设置。"
     },
     "motion": {
         "label": "画面变动检测",
@@ -299,7 +303,7 @@
         },
         "skip_motion_threshold": {
             "label": "跳过画面变动阈值",
-            "description": "如果单帧中图像变化超过此比例，检测器将返回无画面变动框并立即重新校准。这可以节省 CPU 并减少闪电、风暴等情况下的误报，但可能会错过真实事件，如 PTZ 摄像头自动追踪目标。权衡的是丢弃几兆字节的录像与查看几个短片之间的取舍。范围 0.0 到 1.0。"
+            "description": "如果单帧中画面变化超过此比例，检测器将判定为无画面变动并立即重新校准。这可以节省 CPU 并减少闪电、风暴等情况下的误报，但也可能会错过真正的事件，如 PTZ 摄像头自动追踪目标。你需要权衡取舍：是否牺牲少量录制片段，换取更少无效视频与更低的误检。保持为空即可关闭该功能。"
         },
         "improve_contrast": {
             "label": "改善对比度",
@@ -310,12 +314,12 @@
             "description": "画面变动轮廓被计入所需的最小轮廓区域（像素）。"
         },
         "delta_alpha": {
-            "label": "Delta alpha",
-            "description": "用于画面变动计算的帧差异中使用的 alpha 混合因子。"
+            "label": "变化量权重",
+            "description": "该值用于调节帧间差异计算时的混合比例，影响运动检测的灵敏度。"
         },
         "frame_alpha": {
-            "label": "画面 alpha 通道",
-            "description": "画面变动预处理时混合画面所使用的 alpha 值。"
+            "label": "背景更新速度",
+            "description": "该值在运动检测前对画面进行预处理，控制帧混合程度，影响后续检测的输入质量。"
         },
         "frame_height": {
             "label": "画面高度",
@@ -388,51 +392,51 @@
             "label": "原始遮罩"
         },
         "genai": {
-            "label": "GenAI 目标配置",
-            "description": "用于描述追踪目标和发送帧进行生成的 GenAI 选项。",
+            "label": "生成式 AI 目标配置",
+            "description": "用于发送画面给生成式 AI 进行生成和描述追踪目标的选项。",
             "enabled": {
-                "label": "开启 GenAI",
-                "description": "默认启用 GenAI 生成追踪目标的描述。"
+                "label": "开启生成式 AI",
+                "description": "默认开启生成式 AI 生成追踪目标的描述。"
             },
             "use_snapshot": {
                 "label": "使用快照",
-                "description": "使用目标快照而不是缩略图进行 GenAI 描述生成。"
+                "description": "使用目标快照而不是缩略图给生成式 AI 进行描述生成。"
             },
             "prompt": {
                 "label": "字幕提示",
-                "description": "使用 GenAI 生成描述时使用的默认提示模板。"
+                "description": "使用生成式 AI 生成描述时使用的默认提示模板。"
             },
             "object_prompts": {
                 "label": "目标提示",
-                "description": "用于自定义特定标签的 GenAI 输出的按目标提示。"
+                "description": "按目标设置提示词，让生成式 AI 对不同标签的输出进行定制。"
             },
             "objects": {
-                "label": "GenAI 目标",
-                "description": "默认发送给 GenAI 的目标标签列表。"
+                "label": "生成式 AI 目标",
+                "description": "默认发送给生成式 AI 的目标标签列表。"
             },
             "required_zones": {
                 "label": "必需区域",
-                "description": "目标必须进入才能符合 GenAI 描述生成条件的区域。"
+                "description": "目标必须进入这些区域，才会触发生成式 AI 描述生成。"
             },
             "debug_save_thumbnails": {
                 "label": "保存缩略图",
-                "description": "保存发送给 GenAI 的缩略图用于调试和核查。"
+                "description": "保存发送给生成式 AI 的缩略图用于调试和核查。"
             },
             "send_triggers": {
-                "label": "GenAI 触发器",
-                "description": "定义何时应将帧发送给 GenAI（结束时、更新后等）。",
+                "label": "生成式 AI 触发器",
+                "description": "定义画面帧应在何时发送给生成式 AI（如检测结束时、更新后等）。",
                 "tracked_object_end": {
                     "label": "结束时发送",
-                    "description": "当追踪目标结束时向 GenAI 发送请求。"
+                    "description": "目标追踪结束时向生成式 AI 发送请求。"
                 },
                 "after_significant_updates": {
-                    "label": "早期 GenAI 触发器",
-                    "description": "在追踪目标进行指定次数的重大更新后向 GenAI 发送请求。"
+                    "label": "生成式 AI 提前触发",
+                    "description": "在追踪目标发生指定次数的重要变化后，向生成式 AI 发送请求。"
                 }
             },
             "enabled_in_config": {
-                "label": "原始 GenAI 状态",
-                "description": "指示原始静态配置中是否启用了 GenAI。"
+                "label": "原配置生成式 AI 状态",
+                "description": "表示在原始静态配置中是否已启用生成式 AI。"
             }
         }
     },
@@ -448,15 +452,15 @@
         },
         "continuous": {
             "label": "持续保留",
-            "description": "无论是否有追踪目标或动作，保留录像的天数。如果只想保留警报和检测的录像，请设置为 0。",
+            "description": "无论是否有追踪目标或画面变动，保留录像的天数。如果只想保留警报和检测的录制，请设置为 0。",
             "days": {
                 "label": "保留天数",
                 "description": "保留录像的天数。"
             }
         },
         "motion": {
-            "label": "动作保留",
-            "description": "无论是否有追踪目标，由动作触发的录像保留天数。如果只想保留警报和检测的录像，请设置为 0。",
+            "label": "画面变动录制保留",
+            "description": "无论是否有追踪目标，只要画面变动触发保存的录制保留天数。如果只想保留警报和检测的录制，请设置为 0。",
             "days": {
                 "label": "保留天数",
                 "description": "保留录像的天数。"
@@ -482,7 +486,7 @@
                 },
                 "mode": {
                     "label": "保留模式",
-                    "description": "保留模式：all（保存所有片段）、motion（保存有动作的片段）或 active_objects（保存有活动目标的片段）。"
+                    "description": "保留模式：全部（保存所有片段）、画面变动（保存有画面变动的片段）或 活动目标（保存有活动目标的片段）。"
                 }
             }
         },
@@ -506,7 +510,7 @@
                 },
                 "mode": {
                     "label": "保留模式",
-                    "description": "保留模式：all（保存所有片段）、motion（保存有动作的片段）或 active_objects（保存有活动目标的片段）。"
+                    "description": "保留模式：全部（保存所有片段）、画面变动（保存有画面变动的片段）或 活动目标（保存有活动目标的片段）。"
                 }
             }
         },
@@ -516,14 +520,21 @@
             "hwaccel_args": {
                 "label": "导出硬件加速参数",
                 "description": "用于导出/转码操作的硬件加速参数。"
+            },
+            "max_concurrent": {
+                "label": "最大并发导出数",
+                "description": "同时可处理的最大导出任务数量。"
+            },
+            "chapters": {
+                "label": "导出的录制中嵌入元数据"
             }
         },
         "preview": {
             "label": "预览配置",
-            "description": "控制 UI 中显示的录像预览质量的设置。",
+            "description": "控制界面中显示的录像预览质量的设置。",
             "quality": {
                 "label": "预览质量",
-                "description": "预览质量级别（very_low、low、medium、high、very_high）。"
+                "description": "预览质量级别（非常低、低、中等、高、非常高）。"
             }
         },
         "enabled_in_config": {
@@ -560,7 +571,7 @@
         },
         "detections": {
             "label": "检测配置",
-            "description": "创建检测事件（非警报）以及保留多长时间的设置。",
+            "description": "用于设置哪些追踪目标会生成检测记录（非警报类），以及检测记录的保留方式。",
             "enabled": {
                 "label": "开启检测",
                 "description": "开启或关闭此摄像头的检测事件。"
@@ -583,46 +594,46 @@
             }
         },
         "genai": {
-            "label": "GenAI 配置",
+            "label": "生成式 AI 配置",
             "description": "控制使用生成式 AI 为核查项生成描述和摘要。",
             "enabled": {
-                "label": "开启 GenAI 描述",
-                "description": "为核查项启用或禁用 GenAI 生成的描述和摘要。"
+                "label": "开启生成式 AI 描述",
+                "description": "为核查项开启或关闭使用生成式 AI 生成描述和摘要。"
             },
             "alerts": {
-                "label": "为警报开启 GenAI",
-                "description": "使用 GenAI 为警报项生成描述。"
+                "label": "为警报开启生成式 AI",
+                "description": "使用生成式 AI 为警报项生成描述。"
             },
             "detections": {
-                "label": "为检测开启 GenAI",
-                "description": "使用 GenAI 为检测项生成描述。"
+                "label": "为检测开启生成式 AI",
+                "description": "使用生成式 AI 为检测项生成描述。"
             },
             "image_source": {
                 "label": "核查图像来源",
-                "description": "发送给 GenAI 的图像来源（'preview' 或 'recordings'）；'recordings' 使用更高质量的帧但消耗更多 token。"
+                "description": "发送给生成式 AI 的画面来源（“预览” 或 “录制”）；“录制”将使用更高质量的画面帧，但会消耗更多的 token。"
             },
             "additional_concerns": {
                 "label": "额外关注事项",
-                "description": "GenAI 在评估此摄像头活动时应考虑的额外关注事项或备注列表。"
+                "description": "生成式 AI 在分析此摄像头的监控行为时，需要额外注意的事项或说明列表。"
             },
             "debug_save_thumbnails": {
                 "label": "保存缩略图",
-                "description": "保存发送给 GenAI 提供商的缩略图用于调试和核查。"
+                "description": "保存发送给生成式 AI 提供商的缩略图用于调试和核查。"
             },
             "enabled_in_config": {
-                "label": "原始 GenAI 状态",
-                "description": "追踪原始静态配置中是否启用了 GenAI 核查。"
+                "label": "原配置生成式 AI 状态",
+                "description": "记录在静态配置中最初是否已启用生成式 AI 核查功能。"
             },
             "preferred_language": {
                 "label": "首选语言",
-                "description": "向 GenAI 提供商请求生成响应的首选语言。"
+                "description": "向生成式 AI 提供商请求生成响应的首选语言。"
             },
             "activity_context_prompt": {
                 "label": "活动上下文提示",
-                "description": "描述什么是和什么不是可疑活动的自定义提示，为 GenAI 摘要提供上下文。"
+                "description": "自定义提示词，用于说明可疑行为与非可疑行为的界定，为生成式 AI 生成摘要提供上下文依据。"
             }
         },
-        "description": "控制此摄像头的警报、检测和 GenAI 核查摘要的设置，用于 UI 和存储。"
+        "description": "控制此摄像头的警报、检测和生成式 AI 核查总结的设置，这些设置会被界面与存储功能使用。"
     },
     "snapshots": {
         "label": "快照",
@@ -636,15 +647,15 @@
         },
         "timestamp": {
             "label": "时间戳叠加",
-            "description": "在保存的快照上叠加时间戳。"
+            "description": "在 API 生成的快照上叠加时间戳。"
         },
         "bounding_box": {
             "label": "边界框叠加",
-            "description": "在保存的快照上绘制追踪目标的边界框。"
+            "description": "在 API 生成的快照上绘制追踪目标的边界框。"
         },
         "crop": {
             "label": "裁剪快照",
-            "description": "将保存的快照裁剪到检测到的目标边界框。"
+            "description": "在 API 生成的快照裁剪到检测到的目标边界框。"
         },
         "required_zones": {
             "label": "必需区域",
@@ -652,11 +663,11 @@
         },
         "height": {
             "label": "快照高度",
-            "description": "将保存的快照调整到的目标高度（像素）；留空则保持原始大小。"
+            "description": "将 API 生成的快照调整到的目标高度（像素）；留空则保持原始大小。"
         },
         "retain": {
             "label": "快照保留",
-            "description": "保存快照的保留设置，包括默认天数和按目标覆盖。",
+            "description": "快照的保留设置，包括默认天数和按目标覆盖。",
             "default": {
                 "label": "默认保留",
                 "description": "保留快照的默认天数。"
@@ -671,10 +682,10 @@
             }
         },
         "quality": {
-            "label": "JPEG 质量",
-            "description": "保存快照的 JPEG 编码质量（0-100）。"
+            "label": "快照质量",
+            "description": "保存快照的编码质量（0-100）。"
         },
-        "description": "此摄像头保存的追踪目标 JPEG 快照设置。"
+        "description": "此摄像头的追踪目标 API 快照设置。"
     },
     "timestamp_style": {
         "label": "时间戳样式",
@@ -710,7 +721,7 @@
             "label": "时间戳效果",
             "description": "时间戳文本的视觉效果（none、solid、shadow）。"
         },
-        "description": "应用于录像和快照的实时监控流中时间戳的样式选项。"
+        "description": "快照与调试视图的时间戳样式设置。"
     },
     "semantic_search": {
         "label": "语义搜索",
@@ -719,7 +730,7 @@
             "description": "摄像头特定语义搜索触发器的操作和匹配条件。",
             "friendly_name": {
                 "label": "友好名称",
-                "description": "在 UI 中为此触发器显示的可选友好名称。"
+                "description": "可选友好名称，用于在界面上为触发器显示此名称。"
             },
             "enabled": {
                 "label": "开启此触发器",
@@ -748,8 +759,8 @@
         "label": "车牌识别",
         "description": "车牌识别设置，包括检测阈值、格式化和已知车牌。",
         "enabled": {
-            "label": "开启 LPR",
-            "description": "在此摄像头上启用或禁用 LPR。"
+            "label": "开启车牌识别",
+            "description": "在此摄像头上启用或禁用车牌识别。"
         },
         "min_area": {
             "label": "最小车牌区域",
@@ -834,18 +845,26 @@
         "ignore_time_mismatch": {
             "label": "忽略时间不匹配",
             "description": "忽略 ONVIF 通信中摄像头和 Frigate 服务器之间的时间同步差异。"
+        },
+        "profile": {
+            "label": "ONVIF 配置文件",
+            "description": "用于 PTZ 控制的指定 ONVIF 媒体配置，将通过 Token 或名称匹配。如果未手动指定，将自动选择第一个包含有效 PTZ 配置的媒体配置。"
         }
     },
     "ui": {
-        "label": "摄像头 UI",
-        "description": "此摄像头在 UI 中的显示顺序和可见性。顺序影响默认仪表板。如需更精细的控制，请使用摄像头组。",
+        "label": "摄像头页面",
+        "description": "此摄像头在页面中的显示顺序和可见性。显示顺序仅影响默认仪表板。如需更精细的控制，请使用“摄像头组”。",
         "order": {
             "label": "UI 顺序",
-            "description": "用于在 UI 中排序摄像头的数值顺序（默认仪表板和列表）；数值越大出现越晚。"
+            "description": "用于在页面中排序摄像头的顺序（只会影响默认仪表板和列表）；数值越大则在越后面。"
         },
         "dashboard": {
-            "label": "在 UI 中显示",
-            "description": "切换此摄像头在 Frigate UI 的所有位置是否可见。禁用此项将需要手动编辑配置才能在 UI 中再次查看此摄像头。"
+            "label": "在实时监控面板中显示",
+            "description": "切换此摄像头是否在默认的“所有摄像头”实时监控仪表盘上可见。该摄像头在页面的其他位置（例如摄像头分组和设置页）仍然可见。"
+        },
+        "review": {
+            "label": "在核查中显示",
+            "description": "切换该摄像头是否在核查页面可见（包含核查页、摄像头筛选栏、画面变动核查与历史视图）。"
         }
     },
     "best_image_timeout": {
@@ -858,14 +877,14 @@
     },
     "webui_url": {
         "label": "摄像头 URL",
-        "description": "从系统页面直接访问摄像头的 URL"
+        "description": "从系统页面直接访问摄像头管理后台的 URL"
     },
     "zones": {
         "label": "区域",
         "description": "区域允许您定义帧的特定区域，以便确定目标是否在特定区域内。",
         "friendly_name": {
             "label": "区域名称",
-            "description": "区域的友好名称，显示在 Frigate UI 中。如果未设置，将使用区域名称的格式化版本。"
+            "description": "区域的友好名称，显示在 Frigate 页面中。如果未设置，将使用区域名称的格式化版本。"
         },
         "enabled": {
             "label": "开启",
@@ -937,5 +956,9 @@
     "enabled_in_config": {
         "label": "原始摄像头状态",
         "description": "保持摄像头的原始状态跟踪。"
+    },
+    "profiles": {
+        "label": "配置模板",
+        "description": "可在运行时切换指定命名的配置模板，支持局部覆盖参数。"
     }
 }

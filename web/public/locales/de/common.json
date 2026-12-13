@@ -42,7 +42,7 @@
     "untilRestart": "Bis zum Neustart",
     "justNow": "Gerade",
     "pm": "nachmittags",
-    "mo": "{{time}} Mon",
+    "mo": "{{time}} Mon.",
     "formattedTimestamp": {
       "12hour": "d. MMM, hh:mm:ss aaa",
       "24hour": "dd. MMM, hh:mm:ss aaa"
@@ -134,7 +134,8 @@
     "resetToDefault": "Auf Werkseinstellungen zurücksetzten",
     "saveAll": "Alle speichern",
     "savingAll": "Alle werden gespeichert…",
-    "undoAll": "Alle rückgängig"
+    "undoAll": "Alle rückgängig",
+    "retry": "Wiederholen"
   },
   "label": {
     "back": "Zurück",
@@ -191,7 +192,10 @@
       "bg": "Български (bulgarisch)",
       "gl": "Galego (Galicisch)",
       "id": "Bahasa Indonesia (Indonesisch)",
-      "hr": "Hrvatski (Kroatisch)"
+      "hr": "Hrvatski (Kroatisch)",
+      "bs": "Bosanski (Bosnisch)",
+      "zhHant": "Traditional Chinese",
+      "be": "Беларуская (Belarussisch)"
     },
     "appearance": "Erscheinung",
     "theme": {
@@ -248,7 +252,9 @@
     "export": "Exportieren",
     "classification": "Klassifizierung",
     "actions": "Aktion",
-    "chat": "Chat"
+    "chat": "Chat",
+    "profiles": "Profile",
+    "features": "Funktionen"
   },
   "unit": {
     "speed": {
@@ -275,7 +281,8 @@
         "title": "Speichern der Konfigurationsänderungen gescheitert: {{errorMessage}}",
         "noMessage": "Speichern der Konfigurationsänderungen gescheitert"
       },
-      "title": "Speichern"
+      "title": "Speichern",
+      "success": "Die Konfigurationsänderungen wurden erfolgreich gespeichert."
     }
   },
   "role": {
@@ -319,5 +326,10 @@
     "two": "{{0}} und {{1}}",
     "many": "{{items}}, und {{last}}",
     "separatorWithSpace": ", "
+  },
+  "no_items": "Keine Artikel",
+  "validation_errors": "Validierungsfehler",
+  "credentialField": {
+    "savedPlaceholder": "Gespeichert – leer lassen, um den aktuellen Stand beizubehalten"
   }
 }
