@@ -128,12 +128,17 @@
     }
   },
   "storage": {
+    "unavailable": "Не удалось загрузить статистику хранилища.",
     "title": "Хранилище",
     "overview": "Обзор",
     "recordings": {
       "title": "Записи",
       "tips": "Это значение показывает, сколько места в хранилище занимают записи из базы данных Frigate. Frigate не учитывает другие файлы на диске.",
-      "earliestRecording": "Первая запись:"
+      "earliestRecording": "Первая запись:",
+      "roots": "Каталоги записей",
+      "rootSummary": "Занято {{used}} МиБ • Свободно {{free}} МиБ • Использовано {{usage_percent}}%",
+      "rootCameras": "Камер с записями: {{cameras}}",
+      "recordingsTracked": "Объём записей Frigate: {{recordings_size}} МиБ"
     },
     "cameraStorage": {
       "title": "Хранилище камеры",

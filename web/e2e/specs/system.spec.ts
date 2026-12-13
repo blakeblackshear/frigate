@@ -6,6 +6,7 @@
  * RestartDialog cancel flow.
  */
 
+import { BASE_STATS } from "../fixtures/mock-data/stats";
 import { test, expect } from "../fixtures/frigate-test";
 import {
   expectBodyInteractive,
@@ -73,6 +74,64 @@ test.describe("System — tabs @medium", () => {
     );
     await expect(frigateApp.page.getByText("0.15.0-test")).toBeVisible();
     await expect(frigateApp.page.getByText(/Last refreshed/)).toBeVisible();
+  });
+
+  test("storage retries unavailable statistics and skips the archive calendar", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    let calendarRequests = 0;
+    let ready = false;
+    await page.route("**/api/recordings/summary**", (route) => {
+      calendarRequests++;
+      return route.fulfill({ json: {} });
+    });
+    await page.route("**/api/stats", (route) =>
+      route.fulfill({
+        json: {
+          ...BASE_STATS,
+          service: {
+            ...BASE_STATS.service,
+            storage: {
+              ...BASE_STATS.service.storage,
+              "/dev/shm": { total: 2000, used: 10, free: 1990 },
+            },
+          },
+        },
+      }),
+    );
+    const camera = { usage: 100, bandwidth: 5, usage_percent: 10 };
+    await page.route("**/api/recordings/storage", (route) =>
+      route.fulfill({
+        json: ready
+          ? {
+              cameras: { front_door: camera },
+              earliest_recording: 1704067200,
+              recording_roots: [
+                {
+                  path: "/mnt/archive",
+                  total: 1000,
+                  used: 200,
+                  free: 800,
+                  usage_percent: 20,
+                  recordings_size: 100,
+                  cameras: ["front_door"],
+                  camera_usages: { front_door: camera },
+                  is_default: false,
+                },
+              ],
+            }
+          : {},
+      }),
+    );
+    await frigateApp.goto("/system#storage");
+    const retry = page.getByRole("button", { name: "Retry", exact: true });
+    await expect(retry).toBeVisible();
+    ready = true;
+    await retry.click();
+    await expect(page.getByText("/mnt/archive", { exact: true })).toBeVisible();
+    await expect(page.getByText("Cameras with recordings: 1")).toBeVisible();
+    expect(calendarRequests).toBe(0);
   });
 
   test("storage tab renders content after switching", async ({

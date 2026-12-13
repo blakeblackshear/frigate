@@ -1,4 +1,4 @@
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from frigate.models import Recordings
 from frigate.stats.emitter import StatsEmitter
@@ -17,6 +17,41 @@ class TestHttpRecordingsStorage(BaseTestHttp):
         app = super().create_app(stats)
         app.storage_maintainer = StorageMaintainer(app.frigate_config, Mock())
         return app
+
+    def test_storage_scan_shared_and_refreshed_after_expiry(self):
+        app = self._build_app()
+        storage = app.storage_maintainer
+        for index in range(3):
+            Recordings.create(
+                id=str(index),
+                camera="front_door",
+                path=f"/media/frigate/recordings/2026-11-10/08/front_door/{index}.mp4",
+                start_time=100 + 10 * index,
+                end_time=110 + 10 * index,
+                duration=10,
+                segment_size=5,
+            )
+        with (
+            patch.object(storage, "_scan_usage", wraps=storage._scan_usage) as scan,
+            patch.object(
+                storage, "_get_recordings_root_from_path",
+                wraps=storage._get_recordings_root_from_path,
+            ) as resolve,
+        ):
+            cameras, roots, earliest = storage.recording_usage()
+            self.assertEqual(earliest, 100)
+            self.assertEqual(cameras["front_door"]["usage"], 15)
+            resolve.assert_called_once()
+            roots.clear()
+            Recordings.delete().where(Recordings.id == "0").execute()
+            _, cached, _ = storage.recording_usage()
+            self.assertEqual(cached["/media/frigate/recordings"]["recordings_size"], 15)
+            scan.assert_called_once()
+            storage._usage_expires = 0
+            cameras, _, earliest = storage.recording_usage()
+            self.assertEqual(cameras["front_door"]["usage"], 10)
+            self.assertEqual(earliest, 110)
+            self.assertEqual(scan.call_count, 2)
 
     def test_recordings_storage_default_only(self):
         app = self._build_app()
@@ -214,6 +249,9 @@ class TestHttpRecordingsStorage(BaseTestHttp):
             payload = client.get("/recordings/storage").json()
 
         roots = {root["path"]: root for root in payload["recording_roots"]}
+
+        assert payload["earliest_recording"] == 100
+        assert payload["cameras"]["front_door"]["usage"] == 200
 
         # Usage attribution is derived from Recordings.path, not current camera config.
         assert roots["/media/frigate/recordings"]["recordings_size"] == 120

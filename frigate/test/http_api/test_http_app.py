@@ -32,9 +32,9 @@ class TestHttpApp(BaseTestHttp):
         stats.get_latest_stats.return_value = self.test_stats
         app = super().create_app(stats)
         app.storage_maintainer = Mock()
-        app.storage_maintainer.calculate_camera_usages.return_value = {
-            "front_door": {"usage": 2.0},
-        }
+        app.storage_maintainer.recording_usage.return_value = (
+            {"front_door": {"usage": 2.0}}, {}, None
+        )
 
         with AuthTestClient(app) as client:
             response = client.get(

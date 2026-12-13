@@ -123,6 +123,7 @@
     }
   },
   "storage": {
+    "unavailable": "Storage statistics are unavailable.",
     "title": "Storage",
     "overview": "Overview",
     "recordings": {
@@ -131,7 +132,7 @@
       "earliestRecording": "Earliest recording available:",
       "roots": "Recording Roots",
       "rootSummary": "Disk used: {{used}} MiB \u2022 Free: {{free}} MiB \u2022 Usage: {{usage_percent}}%",
-      "rootCameras": "Cameras: {{cameras}}",
+      "rootCameras": "Cameras with recordings: {{cameras}}",
       "recordingsTracked": "Frigate recordings tracked: {{recordings_size}} MiB"
     },
     "shm": {

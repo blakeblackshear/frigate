@@ -4,6 +4,9 @@ import logging
 import re
 import shutil
 import threading
+import time
+from collections import defaultdict
+from functools import lru_cache
 from multiprocessing.synchronize import Event as MpEvent
 from pathlib import Path
 
@@ -22,6 +25,10 @@ bandwidth_equation = Recordings.segment_size / (
 MAX_CALCULATED_BANDWIDTH = 10000  # 10Gb/hr
 
 
+USAGE_CACHE_SECONDS = 60
+UsageTotals = dict[tuple[str, str], float]
+
+
 class StorageMaintainer(threading.Thread):
     """Maintain frigates recording storage."""
 
@@ -30,6 +37,10 @@ class StorageMaintainer(threading.Thread):
         self.config = config
         self.stop_event = stop_event
         self.camera_storage_stats: dict[str, dict] = {}
+        self._usage_lock = threading.Lock()
+        self._usage_cache: tuple[UsageTotals, float | None] | None = None
+        self._usage_expires = 0.0
+        self._usage_paths: dict[str, str] = {}
 
     def calculate_camera_bandwidth(self) -> None:
         """Calculate an average MB/hr for each camera."""
@@ -78,65 +89,61 @@ class StorageMaintainer(threading.Thread):
                 self.camera_storage_stats[camera]["bandwidth"] = bandwidth
                 logger.debug(f"{camera} has a bandwidth of {bandwidth} MiB/hr.")
 
-    def calculate_camera_usages(self) -> dict[str, dict]:
-        """Calculate the storage usage of each camera."""
-        usages: dict[str, dict] = {}
+    def _scan_usage(self, paths: dict[str, str]) -> tuple[UsageTotals, float | None]:
+        """Stream the archive once, keeping only totals and recent directory mappings."""
+        roots = sorted(set(paths.values()), key=len, reverse=True)
 
-        for camera in self.config.cameras.keys():
-            # Skip replay cameras
-            if camera.startswith(REPLAY_CAMERA_PREFIX):
-                continue
+        @lru_cache(maxsize=4096)
+        def directory_root(directory: str, camera: str) -> str:
+            # The filename is irrelevant. Keep the final component for the
+            # fallback layout parser, even for cameras moved to another disk.
+            return self._get_recordings_root_from_path(f"{directory}/_", camera, roots)
 
-            camera_storage = (
-                Recordings.select(fn.SUM(Recordings.segment_size))
-                .where(Recordings.camera == camera, Recordings.segment_size != 0)
-                .scalar()
-            )
-
-            camera_key = (
-                getattr(self.config.cameras[camera], "friendly_name", None) or camera
-            )
-            usages[camera_key] = {
-                "usage": camera_storage,
-                "bandwidth": self.camera_storage_stats.get(camera, {}).get(
-                    "bandwidth", 0
-                ),
-            }
-
-        return usages
-
-    def calculate_camera_usages_by_root(self) -> dict[str, dict]:
-        """Calculate camera storage usage grouped by recordings root."""
-        root_usages: dict[str, dict] = {}
-
-        root_camera_stats = (
-            Recordings.select(
-                Recordings.camera,
-                Recordings.path,
-                fn.SUM(Recordings.segment_size).alias("usage"),
-            )
-            .where(Recordings.segment_size != 0)
-            .group_by(Recordings.camera, Recordings.path)
-            .namedtuples()
-            .iterator()
+        totals: UsageTotals = defaultdict(float)
+        earliest = None
+        # A path is unique per segment. GROUP BY camera, path would sort the
+        # entire archive without reducing the number of rows returned.
+        query = Recordings.select(
+            Recordings.camera,
+            Recordings.path,
+            Recordings.segment_size,
+            Recordings.start_time,
         )
+        cursor = Recordings._meta.database.execute(query)
+        try:
+            for camera, path, size, start in cursor:
+                if camera in paths and (earliest is None or start < earliest):
+                    earliest = start
+                if size and not camera.startswith(REPLAY_CAMERA_PREFIX):
+                    root = directory_root(path.rpartition("/")[0], camera)
+                    totals[root, camera] += size
+        finally:
+            cursor.close()
+        return totals, earliest
 
-        for stat in root_camera_stats:
-            camera = stat.camera
+    def recording_usage(self) -> tuple[dict[str, dict], dict[str, dict], float | None]:
+        """Share a short-lived scan between requests without caching mutable responses."""
+        paths = {
+            name: camera.path
+            for name, camera in self.config.cameras.items()
+            if not name.startswith(REPLAY_CAMERA_PREFIX)
+        }
+        with self._usage_lock:
+            if (
+                self._usage_cache is None
+                or self._usage_paths != paths
+                or time.monotonic() >= self._usage_expires
+            ):
+                self._usage_cache = self._scan_usage(paths)
+                self._usage_paths = paths
+                self._usage_expires = time.monotonic() + USAGE_CACHE_SECONDS
+            totals, earliest = self._usage_cache
 
-            # Skip replay cameras
-            if camera.startswith(REPLAY_CAMERA_PREFIX):
-                continue
-
-            root_path = self._get_recordings_root_from_path(stat.path, camera)
-            if not root_path:
-                continue
-
-            camera_usage = stat.usage or 0
+        root_usages: dict[str, dict] = {}
+        camera_totals: dict[str, float] = defaultdict(float)
+        for (root_path, camera), camera_usage in totals.items():
+            camera_totals[camera] += camera_usage
             camera_config = self.config.cameras.get(camera)
-            camera_friendly_name = (
-                getattr(camera_config, "friendly_name", None) if camera_config else None
-            )
 
             if root_path not in root_usages:
                 root_usages[root_path] = {
@@ -150,37 +157,39 @@ class StorageMaintainer(threading.Thread):
 
             root_usages[root_path]["recordings_size"] += camera_usage
 
-            if camera not in root_usages[root_path]["camera_usages"]:
-                root_usages[root_path]["cameras"].append(camera)
-                root_usages[root_path]["camera_usages"][camera] = {
-                    "usage": 0,
-                    "bandwidth": self.camera_storage_stats.get(camera, {}).get(
-                        "bandwidth", 0
-                    ),
-                    "friendly_name": camera_friendly_name,
-                }
-
-            root_usages[root_path]["camera_usages"][camera]["usage"] += camera_usage
+            root_usages[root_path]["cameras"].append(camera)
+            root_usages[root_path]["camera_usages"][camera] = {
+                "usage": camera_usage,
+                "bandwidth": self.camera_storage_stats.get(camera, {}).get(
+                    "bandwidth", 0
+                ),
+                "friendly_name": getattr(camera_config, "friendly_name", None),
+            }
 
         for root_path, root in root_usages.items():
             root["cameras"] = sorted(root["cameras"])
             root["configured_cameras"] = sorted(
-                [
-                    camera
-                    for camera in self.config.cameras.keys()
-                    if self.config.get_camera_recordings_path(camera) == root_path
-                ]
+                name for name, path in paths.items() if path == root_path
             )
 
-        return root_usages
+        usages = {
+            (getattr(self.config.cameras[name], "friendly_name", None) or name): {
+                "usage": camera_totals.get(name),
+                "bandwidth": self.camera_storage_stats.get(name, {}).get("bandwidth", 0),
+            }
+            for name in paths
+        }
+        return usages, root_usages, earliest
 
-    def _get_recordings_root_from_path(self, recording_path: str, camera: str) -> str:
-        # Prefer configured recording roots when available.
-        for configured_root in sorted(
-            self.config.get_recordings_paths(), key=len, reverse=True
-        ):
+    def _get_recordings_root_from_path(
+        self, recording_path: str, camera: str, roots: list[str] | None = None
+    ) -> str:
+        # Prefer the most specific configured root.
+        if roots is None:
+            roots = sorted(self.config.get_recordings_paths(), key=len, reverse=True)
+        for configured_root in roots:
             if recording_path == configured_root or recording_path.startswith(
-                f"{configured_root}/"
+                configured_root.rstrip("/") + "/"
             ):
                 return configured_root.rstrip("/") or "/"
 

@@ -62,9 +62,12 @@ describe("RecordingsRoots", () => {
     expect(html).toContain("ext4 • /media/frigate");
     expect(html).toContain("xfs • /mnt");
     expect(html).not.toContain("Non-default root");
-    expect(html).toContain("Disk used: 700 MiB • Free: 300 MiB • Usage: 70.00%");
+    expect(html).toContain(
+      "Disk used: 700 MiB • Free: 300 MiB • Usage: 70.00%",
+    );
     expect(html).toContain("Frigate recordings tracked: 600 MiB");
-    expect(html).toContain("Cameras: back yard, garage");
+    expect(html).toContain("Cameras: 2");
+    expect(html).toContain("back yard");
     expect(html).toContain("garage");
   });
 });

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { CombinedStorageGraph } from "@/components/graph/CombinedStorageGraph";
 import { StorageGraph } from "@/components/graph/StorageGraph";
 import {
@@ -19,9 +20,7 @@ import {
   useTimeFormat,
   useTimezone,
 } from "@/hooks/use-date-utils";
-import { RecordingsSummary } from "@/types/review";
 import { useTranslation } from "react-i18next";
-import { TZDate } from "react-day-picker";
 import { Link } from "react-router-dom";
 import { useDocDomain } from "@/hooks/use-doc-domain";
 import { LuExternalLink } from "react-icons/lu";
@@ -38,6 +37,7 @@ type CameraStorage = {
 };
 
 type RecordingsStorageResponse = CameraStorage & {
+  earliest_recording?: number | null;
   cameras?: CameraStorage;
   recording_roots?: RecordingRootStorage[];
   __recording_roots?: RecordingRootStorage[];
@@ -50,10 +50,22 @@ type StorageMetricsProps = {
 export default function StorageMetrics({
   setLastUpdated,
 }: StorageMetricsProps) {
-  const { data: recordingsStorage } =
-    useSWR<RecordingsStorageResponse>("recordings/storage");
-  const { data: stats } = useSWR<FrigateStats>("stats");
-  const { data: config } = useSWR<FrigateConfig>("config", {
+  const {
+    data: recordingsStorage,
+    error: storageError,
+    mutate: reloadStorage,
+    isValidating,
+  } = useSWR<RecordingsStorageResponse>("recordings/storage");
+  const {
+    data: stats,
+    error: statsError,
+    mutate: reloadStats,
+  } = useSWR<FrigateStats>("stats");
+  const {
+    data: config,
+    error: configError,
+    mutate: reloadConfig,
+  } = useSWR<FrigateConfig>("config", {
     revalidateOnFocus: false,
   });
   const { t } = useTranslation(["views/system"]);
@@ -116,21 +128,7 @@ export default function StorageMetrics({
     }
   }, [totalStorage, setLastUpdated]);
 
-  // recordings summary
-
-  const { data: recordingsSummary } = useSWR<RecordingsSummary>([
-    "recordings/summary",
-    {
-      timezone: timezone,
-    },
-  ]);
-
-  const earliestDate = useMemo(() => {
-    const keys = Object.keys(recordingsSummary || {});
-    return keys.length
-      ? new TZDate(keys[0] + "T00:00:00", timezone).getTime() / 1000
-      : null;
-  }, [recordingsSummary, timezone]);
+  const earliestDate = recordingsStorage?.earliest_recording;
 
   const timeFormat = useTimeFormat(config);
   const format = useMemo(() => {
@@ -173,6 +171,32 @@ export default function StorageMetrics({
       lifetime: Math.round((shmFrameCount / maxCameraFps) * 10) / 10,
     };
   }, [stats, config]);
+
+  if (
+    (!recordingsStorage && storageError) ||
+    (!stats && statsError) ||
+    (!config && configError) ||
+    (recordingsStorage && stats && !totalStorage)
+  ) {
+    return (
+      <div
+        role="alert"
+        className="flex size-full flex-col items-center justify-center gap-3"
+      >
+        {t("storage.unavailable")}
+        <Button
+          disabled={isValidating}
+          onClick={() => {
+            if (!config) void reloadConfig();
+            if (!stats) void reloadStats();
+            void reloadStorage();
+          }}
+        >
+          {t("button.retry", { ns: "common" })}
+        </Button>
+      </div>
+    );
+  }
 
   if (!cameraStorage || !stats || !totalStorage || !config) {
     return (
@@ -217,7 +241,7 @@ export default function StorageMetrics({
             used={overviewRecordingStorage.used}
             total={overviewRecordingStorage.total}
           />
-          {earliestDate && (
+          {earliestDate != null && (
             <div className="mt-2 text-xs text-primary-variant">
               <span className="font-medium">
                 {t("storage.recordings.earliestRecording")}
