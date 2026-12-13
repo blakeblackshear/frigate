@@ -120,6 +120,40 @@ test.describe("Live Single Camera — desktop controls @critical", () => {
     await expect(live.historyButton).toBeVisible();
   });
 
+  test("grid snapshot is rotated on return while the live stream is pending", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.api.install({
+      config: {
+        cameras: { front_door: { ui: { rotate: true } } },
+        go2rtc: { streams: { front_door: ["rtsp://camera/front_door"] } },
+      },
+    });
+    await page.routeWebSocket("**/live/mse/api/ws?src=front_door", () => {});
+    await page.route("**/api/front_door/latest.webp**", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"/>',
+      }),
+    );
+    await frigateApp.goto("/");
+    const card = new LivePage(page, true).cameraCard("front_door").first();
+    await card.click();
+    await page.getByTestId("live-camera-view").click({ button: "right" });
+    const snapshot = card.locator("img").first();
+    await expect(snapshot).toBeVisible();
+    await expect(card.locator("video")).toBeHidden();
+    const { displayed, original } = await snapshot.evaluate((image) => {
+      const { width, height } = image.getBoundingClientRect();
+      return {
+        displayed: [Math.round(width), Math.round(height)],
+        original: [image.clientWidth, image.clientHeight],
+      };
+    });
+    expect(displayed).toEqual([original[1], original[0]]);
+  });
+
   test("right-clicking History returns to the live camera before the grid", async ({
     frigateApp,
   }) => {

@@ -1008,8 +1008,6 @@ export default function DraggableGridLayout({
                   cameraRef={cameraRef}
                   className={cn(
                     "draggable-live-grid-mse-cover size-full bg-black [--frigate-mse-object-fit:fill]",
-                    camera.ui?.rotate &&
-                      "draggable-live-grid-rotated [--frigate-mse-grid-rotated:1] [--frigate-mse-grid-rotation:rotate(90deg)]",
                     isEditMode &&
                       showCircles &&
                       "outline-2 outline-muted-foreground hover:cursor-grab hover:outline-4 active:cursor-grabbing",
