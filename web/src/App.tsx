@@ -38,19 +38,25 @@ const Replay = lazy(() => import("@/pages/Replay"));
 const SetupWizard = lazy(() => import("@/pages/SetupWizard"));
 
 function App() {
-  const { data: config } = useSWR<FrigateConfig>("config", {
-    revalidateOnFocus: false,
-  });
-
   return (
     <Providers>
       <BrowserRouter basename={window.baseUrl} useTransitions={false}>
         <Wrapper>
-          {config?.safe_mode ? <SafeAppView /> : <DefaultAppView />}
+          <AppView />
         </Wrapper>
       </BrowserRouter>
     </Providers>
   );
+}
+
+// a config hook above ApiProvider has no fetcher, and SWR can pick it to
+// refetch after a save, which then never reaches the server
+function AppView() {
+  const { data: config } = useSWR<FrigateConfig>("config", {
+    revalidateOnFocus: false,
+  });
+
+  return config?.safe_mode ? <SafeAppView /> : <DefaultAppView />;
 }
 
 function DefaultAppView() {
