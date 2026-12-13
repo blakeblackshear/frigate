@@ -62,9 +62,7 @@ export function RecordingsRoots({ roots }: { roots: RecordingRootStorage[] }) {
           </div>
           <div className="mt-2 text-xs text-muted-foreground">
             {t("storage.recordings.rootCameras", {
-              cameras:
-                root.cameras.join(", ").replaceAll("_", " ") ||
-                t("none", { ns: "common" }),
+              cameras: root.cameras.length,
             })}
           </div>
           <div className="mt-2 space-y-1">

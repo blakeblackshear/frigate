@@ -120,6 +120,25 @@ test.describe("Live Single Camera — desktop controls @critical", () => {
     await expect(live.historyButton).toBeVisible();
   });
 
+  test("right-clicking History returns to the live camera before the grid", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.goto("/");
+    const live = new LivePage(page, true);
+    await live.cameraCard("front_door").first().click();
+    await live.historyButton.click();
+    const archive = page.getByTestId("recording-main-player");
+    await expect(archive).toBeVisible();
+    await archive.click({ button: "right" });
+    await expect(page).toHaveURL(/#front_door/);
+    const camera = page.getByTestId("live-camera-view");
+    await expect(camera).toBeVisible();
+    await camera.click({ button: "right" });
+    await expect(live.cameraCard("front_door").first()).toBeVisible();
+    await expect(camera).toBeHidden();
+  });
+
   test("right-clicking the single-camera view navigates back", async ({
     frigateApp,
   }) => {

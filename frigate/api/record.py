@@ -76,9 +76,8 @@ def get_recordings_storage_usage(request: Request):
     if total_mb == 0:
         return JSONResponse({})
 
-    camera_usages: dict[str, dict] = request.app.storage_maintainer.calculate_camera_usages()
-    root_camera_usages: dict[str, dict] = (
-        request.app.storage_maintainer.calculate_camera_usages_by_root()
+    camera_usages, root_camera_usages, earliest = (
+        request.app.storage_maintainer.recording_usage()
     )
 
     for camera_name in camera_usages.keys():
@@ -140,6 +139,7 @@ def get_recordings_storage_usage(request: Request):
     response = {
         "cameras": camera_usages,
         "recording_roots": recording_roots,
+        "earliest_recording": earliest,
     }
 
     # Backward compatibility for legacy consumers expecting top-level camera keys.

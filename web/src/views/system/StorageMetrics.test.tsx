@@ -53,6 +53,7 @@ vi.mock("swr", () => ({
     if (key === "recordings/storage") {
       return {
         data: {
+          earliest_recording: 1704067200,
           cameras: {
             front_door: { bandwidth: 1, usage: 120, usage_percent: 60 },
             back_yard: { bandwidth: 1, usage: 80, usage_percent: 40 },
@@ -103,10 +104,6 @@ vi.mock("swr", () => ({
 
     if (key === "config") {
       return { data: { ui: { time_format: "24hour" } } };
-    }
-
-    if (Array.isArray(key) && key[0] === "recordings/summary") {
-      return { data: { "2024-01-01": true } };
     }
 
     return { data: undefined };
@@ -173,5 +170,6 @@ describe("StorageMetrics", () => {
     // Recordings graph should use deduped aggregate root totals (400/1000),
     // not camera usage sum (200) or default root stat values from stats.
     expect(html).toContain("STORAGE_GRAPH:400/1000");
+    expect(html).toContain("formatted-date");
   });
 });
