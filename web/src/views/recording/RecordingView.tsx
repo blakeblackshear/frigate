@@ -870,6 +870,19 @@ export function RecordingView({
             >
               <div
                 key={mainCamera}
+                data-testid="recording-main-player"
+                onContextMenu={(event) => {
+                  if (
+                    !isDesktop ||
+                    event.button !== 2 ||
+                    event.defaultPrevented ||
+                    !event.currentTarget.contains(event.target as Node)
+                  ) {
+                    return;
+                  }
+                  event.preventDefault();
+                  handleBack();
+                }}
                 className={cn(
                   "relative flex max-h-full min-h-0 min-w-0 max-w-full items-center justify-center",
                   isDesktop
