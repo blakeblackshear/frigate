@@ -47,7 +47,7 @@ onnxruntime == 1.32.*
 # Embeddings
 transformers == 5.26.*
 # Generative AI
-google-genai == 3.7.*
+google-genai == 3.9.*
 ollama == 0.6.*
 openai == 3.66.*
 # push notifications
