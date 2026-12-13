@@ -145,6 +145,8 @@ RUN wget -q https://github.com/openvinotoolkit/open_model_zoo/raw/master/data/da
 # Get Audio Model and labels
 RUN wget -qO - https://www.kaggle.com/api/v1/models/google/yamnet/tfLite/classification-tflite/1/download | tar xvz && mv 1.tflite cpu_audio_model.tflite
 COPY audio-labelmap.txt .
+# Bird species labels for translated sub labels
+COPY bird-labelmap-de.txt .
 
 RUN chmod -R a+rX /rootfs
 

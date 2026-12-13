@@ -6,6 +6,7 @@ from .base import FrigateBaseModel
 
 __all__ = [
     "AudioTranscriptionModelEnum",
+    "BirdNameLanguageEnum",
     "CameraFaceRecognitionConfig",
     "CameraLicensePlateRecognitionConfig",
     "CameraAudioTranscriptionConfig",
@@ -23,6 +24,11 @@ class SemanticSearchModelEnum(str, Enum):
 
 class AudioTranscriptionModelEnum(str, Enum):
     whisper = "whisper"
+
+
+class BirdNameLanguageEnum(str, Enum):
+    en = "en"
+    de = "de"
 
 
 class EnrichmentsDeviceEnum(str, Enum):
@@ -168,6 +174,11 @@ class BirdClassificationConfig(FrigateBaseModel):
         default_factory=BirdGeomodelConfig,
         title="Geographic filter",
         description="Filter bird classifications with the BirdNET geomodel species distribution model.",
+    )
+    name_language: BirdNameLanguageEnum = Field(
+        default=BirdNameLanguageEnum.en,
+        title="Sub label language",
+        description="Language of the species name published as sub label. German names come from the bundled German labelmap, species without a translation keep their English name.",
     )
 
 

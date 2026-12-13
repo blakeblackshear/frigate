@@ -12,7 +12,7 @@ from frigate.comms.event_metadata_updater import (
     EventMetadataPublisher,
     EventMetadataTypeEnum,
 )
-from frigate.config import FrigateConfig
+from frigate.config import BirdNameLanguageEnum, FrigateConfig
 from frigate.const import MODEL_CACHE_DIR
 from frigate.log import suppress_stderr_during
 from frigate.util.image import calculate_region
@@ -26,6 +26,10 @@ except ModuleNotFoundError:
     from ai_edge_litert.interpreter import Interpreter
 
 logger = logging.getLogger(__name__)
+
+# German species names from the iNaturalist label map, copied into the
+# container image next to the audio label map at build time
+BIRD_LABELMAP_DE_PATH = "/bird-labelmap-de.txt"
 
 # Geomodel files from the BirdNET project (https://github.com/birdnet-team/geomodel).
 # Maps (lat, lon, week) to per-species occurrence probabilities for the BirdNET
@@ -180,6 +184,9 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
                 i += 1
                 line = f.readline()
 
+        self.english_labelmap = dict(self.labelmap)
+        self.__apply_name_language()
+
         geomodel_config = self.config.classification.bird.geomodel
 
         if not geomodel_config.enabled:
@@ -209,6 +216,54 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
             logger.exception(
                 "Failed to load bird geomodel, the geographic filter stays inactive"
             )
+
+    def __apply_name_language(self) -> None:
+        """Switch the published sub label names to the configured language.
+
+        English stays the default and uses the classifier label map as
+        before, so existing sub label values are unchanged. The German
+        label map is index aligned to the classifier labels and keeps the
+        English name for species without a German translation.
+        """
+        self.labelmap = dict(self.english_labelmap)
+
+        if self.config.classification.bird.name_language != BirdNameLanguageEnum.de:
+            return
+
+        if not os.path.exists(BIRD_LABELMAP_DE_PATH):
+            logger.warning(
+                "German bird labelmap is not available in this environment, bird sub labels stay in English"
+            )
+            return
+
+        with open(BIRD_LABELMAP_DE_PATH) as f:
+            line = f.readline()
+            i = 0
+            while line:
+                start = line.find("(")
+                end = line.find(")")
+
+                if start != -1 and end > start:
+                    german = line[start + 1 : end].strip()
+
+                    # an empty translation marks a species without a German
+                    # name, so keep the English label for it
+                    if german:
+                        self.labelmap[i] = german
+
+                i += 1
+                line = f.readline()
+
+        translated = sum(
+            1
+            for i, english in self.english_labelmap.items()
+            if self.labelmap.get(i, english) != english
+        )
+        logger.info(
+            "Publishing bird sub labels in German, %s of %s species translated",
+            translated,
+            len(self.scientific_labels),
+        )
 
     def __build_geomodel(self) -> None:
         """Load the geomodel and map the classifier labels onto its species."""
@@ -400,8 +455,12 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         if topic != self.CONFIG_UPDATE_TOPIC:
             return
 
+        previous_name_language = self.config.classification.bird.name_language
         self.config.classification = payload
         logger.debug("Bird classification config updated dynamically")
+
+        if payload.bird.name_language != previous_name_language:
+            self.__apply_name_language()
 
         geomodel_config = payload.bird.geomodel
 

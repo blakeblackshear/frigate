@@ -11,7 +11,10 @@ from unittest import mock
 import numpy as np
 
 import frigate.data_processing.real_time.bird as bird_module
-from frigate.config.classification import BirdGeomodelConfig
+from frigate.config.classification import (
+    BirdGeomodelConfig,
+    BirdNameLanguageEnum,
+)
 from frigate.data_processing.real_time.bird import (
     BirdRealTimeProcessor,
     geomodel_week,
@@ -206,12 +209,16 @@ class _FakeInterpreter:
 
 
 def make_processor(
-    enabled: bool, session: _FakeGeomodelSession | None, threshold: float = 0.03
+    enabled: bool,
+    session: _FakeGeomodelSession | None,
+    threshold: float = 0.03,
+    name_language: BirdNameLanguageEnum = BirdNameLanguageEnum.en,
 ) -> Any:
     """Build a BirdRealTimeProcessor without touching models on disk."""
     proc = BirdRealTimeProcessor.__new__(BirdRealTimeProcessor)
     proc.labelmap = {42: "Test Bird"}
     proc.scientific_labels = {42: "Turdus merula"}
+    proc.english_labelmap = dict(proc.labelmap)
     proc.tensor_input_details = [{"index": 0}]
     proc.tensor_output_details = [{"index": 0}]
     proc.detected_birds = {}
@@ -229,6 +236,7 @@ def make_processor(
     config.classification = SimpleNamespace()
     config.classification.bird = SimpleNamespace(
         threshold=0.9,
+        name_language=name_language,
         geomodel=SimpleNamespace(
             enabled=enabled,
             latitude=50.83,
@@ -238,6 +246,120 @@ def make_processor(
     )
     proc.config = config
     return proc
+
+
+class TestBirdLabelLanguage(unittest.TestCase):
+    def _write_labelmap(self, path: str, index_42_line: str = "Turdus merula (Amsel)"):
+        # the label map is index aligned to the classifier labels, so the
+        # fixture needs 42 filler rows before the species under test
+        with open(path, "w") as f:
+            for _ in range(42):
+                f.write("Filler (Filler)\n")
+            f.write(f"{index_42_line}\n")
+            f.write("background\n")
+
+    def test_english_is_the_default(self):
+        proc = make_processor(enabled=False, session=None)
+        self.assertEqual(
+            proc.config.classification.bird.name_language, BirdNameLanguageEnum.en
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(
+                bird_module, "BIRD_LABELMAP_DE_PATH", os.path.join(tmp, "none.txt")
+            ):
+                proc._BirdRealTimeProcessor__apply_name_language()
+
+        self.assertEqual(proc.labelmap[42], "Test Bird")
+
+    def test_german_labelmap_is_applied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bird-labelmap-de.txt")
+            self._write_labelmap(path)
+            proc = make_processor(
+                enabled=False,
+                session=None,
+                name_language=BirdNameLanguageEnum.de,
+            )
+
+            with mock.patch.object(bird_module, "BIRD_LABELMAP_DE_PATH", path):
+                proc._BirdRealTimeProcessor__apply_name_language()
+
+        self.assertEqual(proc.labelmap[42], "Amsel")
+
+    def test_species_without_translation_keep_english_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bird-labelmap-de.txt")
+            # an empty translation marks a species without a German name
+            self._write_labelmap(path, index_42_line="Turdus merula ()")
+            proc = make_processor(
+                enabled=False,
+                session=None,
+                name_language=BirdNameLanguageEnum.de,
+            )
+
+            with mock.patch.object(bird_module, "BIRD_LABELMAP_DE_PATH", path):
+                proc._BirdRealTimeProcessor__apply_name_language()
+
+        # a line without a German name falls back to the English label
+        self.assertEqual(proc.labelmap[42], "Test Bird")
+
+    def test_missing_labelmap_file_keeps_english(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = make_processor(
+                enabled=False,
+                session=None,
+                name_language=BirdNameLanguageEnum.de,
+            )
+
+            with mock.patch.object(
+                bird_module, "BIRD_LABELMAP_DE_PATH", os.path.join(tmp, "none.txt")
+            ):
+                proc._BirdRealTimeProcessor__apply_name_language()
+
+        self.assertEqual(proc.labelmap[42], "Test Bird")
+
+    def test_runtime_language_switch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bird-labelmap-de.txt")
+            self._write_labelmap(path)
+            proc = make_processor(enabled=False, session=None)
+
+            with mock.patch.object(bird_module, "BIRD_LABELMAP_DE_PATH", path):
+                proc.config.classification.bird.name_language = BirdNameLanguageEnum.de
+                proc._BirdRealTimeProcessor__apply_name_language()
+
+            self.assertEqual(proc.labelmap[42], "Amsel")
+
+            proc.config.classification.bird.name_language = BirdNameLanguageEnum.en
+            proc._BirdRealTimeProcessor__apply_name_language()
+            self.assertEqual(proc.labelmap[42], "Test Bird")
+
+    def test_update_config_applies_language_change(self):
+        proc = make_processor(
+            enabled=False,
+            session=None,
+            name_language=BirdNameLanguageEnum.en,
+        )
+        payload = SimpleNamespace(
+            bird=SimpleNamespace(
+                name_language=BirdNameLanguageEnum.de,
+                geomodel=SimpleNamespace(enabled=False),
+            )
+        )
+        applied = []
+
+        with mock.patch.object(
+            BirdRealTimeProcessor,
+            "_BirdRealTimeProcessor__apply_name_language",
+            lambda self: applied.append(True),
+        ):
+            proc.update_config("config/classification", payload)
+
+        self.assertEqual(len(applied), 1)
+        self.assertEqual(
+            proc.config.classification.bird.name_language, BirdNameLanguageEnum.de
+        )
 
 
 class TestBirdGeomodelFilterDecisions(unittest.TestCase):
@@ -348,9 +470,10 @@ class TestBirdProcessorRuntimeConfig(unittest.TestCase):
     def _payload(self, enabled: bool) -> Any:
         return SimpleNamespace(
             bird=SimpleNamespace(
+                name_language=BirdNameLanguageEnum.en,
                 geomodel=SimpleNamespace(
                     enabled=enabled, latitude=50.83, longitude=12.92, threshold=0.03
-                )
+                ),
             )
         )
 

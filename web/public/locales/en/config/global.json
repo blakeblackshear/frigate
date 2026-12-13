@@ -1215,6 +1215,10 @@
           "label": "Minimum geomodel score",
           "description": "Minimum probability the geomodel assigns to a species at this location and week for a classification of that species to be accepted. Species unknown to the geomodel always pass."
         }
+      },
+      "name_language": {
+        "label": "Sub label language",
+        "description": "Language of the species name published as sub label. German names come from the bundled German labelmap, species without a translation keep their English name."
       }
     },
     "custom": {
