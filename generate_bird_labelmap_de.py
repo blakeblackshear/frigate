@@ -35,14 +35,19 @@ BACKGROUND_LINE = "background"
 
 
 def fetch_classifier_labels() -> list[str]:
+    r = requests.get(LABELS_URL, timeout=30)
+    r.raise_for_status()
+
     labels = []
-    for line in requests.get(LABELS_URL, timeout=30).text.splitlines():
+    for line in r.text.splitlines():
         line = line.strip()
 
         if not line:
             continue
 
-        # lines look like "Scientific name (Common name)", final background
+        # lines look like "Scientific name (Common name)", final background;
+        # common names may contain further parentheses, so parse on the
+        # first " (" separator consistently
         start, end = line.find(" ("), line.find(")")
 
         if start != -1 and end > start:
@@ -51,6 +56,14 @@ def fetch_classifier_labels() -> list[str]:
             labels.append(f"{scientific} ({english})")
         else:
             labels.append(line)  # the "background" line
+
+    taxonomy = [line for line in labels if line != BACKGROUND_LINE]
+
+    # a truncated or error page must never overwrite a good label map
+    if len(taxonomy) < 900 or not all(" (" in line for line in taxonomy):
+        raise RuntimeError(
+            f"classifier label list is incomplete: {len(taxonomy)} taxa parsed"
+        )
 
     return labels
 
@@ -99,9 +112,7 @@ def main() -> None:
 
     # the label file uses trinomials for some subspecies, but the taxon
     # matching handles both binomial and trinomial queries
-    scientific_names = [
-        line.split(" (")[0] for line in taxonomy_lines
-    ]
+    scientific_names = [line.split(" (")[0] for line in taxonomy_lines]
 
     for i, scientific in enumerate(scientific_names):
         if scientific in cache:
@@ -136,7 +147,10 @@ def main() -> None:
 
     lines = []
     for taxonomy_line in taxonomy_lines:
-        scientific = taxonomy_line.rsplit(" (", 1)[0]
+        # parse on the first " (" like the collection phase so scientific
+        # names stay stable even when the English name contains parentheses
+        start = taxonomy_line.find(" (")
+        scientific = taxonomy_line[:start].strip()
         german = cache.get(scientific)
 
         # an empty translation keeps the English label at runtime

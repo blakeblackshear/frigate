@@ -2,7 +2,9 @@
 
 import datetime
 import os
+import sys
 import tempfile
+import types
 import unittest
 from types import SimpleNamespace
 from typing import Any
@@ -530,6 +532,67 @@ class TestBirdProcessorRuntimeConfig(unittest.TestCase):
                 proc.update_config("config/classification", self._payload(False))
 
             self.assertEqual(built, [])
+
+    def test_language_change_before_classifier_is_ready_is_ignored(self):
+        # while the initial model download is still running the classifier
+        # label map does not exist yet, a language change must not crash
+        # the enrichment loop
+        with tempfile.TemporaryDirectory() as tmp:
+            bird_module.MODEL_CACHE_DIR = tmp
+            proc = make_processor(enabled=False, session=None)
+            # simulate the pre-build state without an english label map
+            del proc.english_labelmap
+
+            proc.update_config(
+                "config/classification",
+                SimpleNamespace(
+                    bird=SimpleNamespace(
+                        name_language=BirdNameLanguageEnum.de,
+                        geomodel=SimpleNamespace(enabled=False),
+                    )
+                ),
+            )
+
+            self.assertEqual(
+                proc.config.classification.bird.name_language, BirdNameLanguageEnum.de
+            )
+
+
+class TestBirdGeomodelLabelLanguage(unittest.TestCase):
+    def test_mapping_uses_english_names_regardless_of_language(self):
+        """The display language must not break the taxonomy fallback."""
+        tmpdir = tempfile.mkdtemp()
+        bird_module.MODEL_CACHE_DIR = tmpdir
+        bird_dir = os.path.join(tmpdir, "bird")
+        os.makedirs(bird_dir)
+
+        # geomodel knows this species only under its English common name
+        with open(os.path.join(bird_dir, "geomodel_labels.txt"), "w") as f:
+            f.write("BN00001\tParus major\tCooper's Hawk\n")
+
+        class _FakeSession:
+            def __init__(self, *_, **__):
+                pass
+
+        fake_onnxruntime = types.ModuleType("onnxruntime")
+        fake_onnxruntime.InferenceSession = _FakeSession
+
+        proc = make_processor(enabled=False, session=None)
+        proc.scientific_labels = {42: "Accipiter cooperii"}
+        proc.english_labelmap = {42: "Cooper's Hawk"}
+        # the label map is German, the scientific name is not in the model
+        proc.labelmap = {42: "Sperberhawk"}
+
+        with (
+            mock.patch.object(bird_module, "MODEL_CACHE_DIR", tmpdir),
+            mock.patch.dict(sys.modules, {"onnxruntime": fake_onnxruntime}),
+        ):
+            proc._BirdRealTimeProcessor__build_geomodel()
+
+        self.assertEqual(proc.species_to_geomodel, {42: 0})
+
+        # cleanup for subsequent tests that reuse the module cache dir
+        bird_module.MODEL_CACHE_DIR = "/tmp/geomodel-inspect"
 
 
 if __name__ == "__main__":

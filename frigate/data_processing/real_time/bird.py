@@ -288,8 +288,13 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
                         normalize_scientific_name(columns[2]), geomodel_id
                     )
 
+        # the mapping must always match on the English common names, the
+        # display language of the label map does not change the taxonomy
         mapping = map_classifier_to_geomodel(
-            self.scientific_labels, self.labelmap, species_index, common_index
+            self.scientific_labels,
+            self.english_labelmap,
+            species_index,
+            common_index,
         )
 
         self.geomodel_species_index = species_index
@@ -459,7 +464,12 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         self.config.classification = payload
         logger.debug("Bird classification config updated dynamically")
 
-        if payload.bird.name_language != previous_name_language:
+        if payload.bird.name_language != previous_name_language and hasattr(
+            self, "english_labelmap"
+        ):
+            # changing the language before the classifier finished loading
+            # would crash the enrichment loop; the language is applied
+            # after the build instead
             self.__apply_name_language()
 
         geomodel_config = payload.bird.geomodel
