@@ -37,6 +37,9 @@ export default defineConfig({
       },
     },
   },
+  esbuild: {
+    keepNames: true,
+  },
   build: {
     rollupOptions: {
       input: {
@@ -58,6 +61,7 @@ export default defineConfig({
     },
   },
   test: {
+    include: ["src/**/*.{test,spec}.{js,jsx,ts,tsx}"],
     environment: "jsdom",
     alias: {
       "testing-library": path.resolve(

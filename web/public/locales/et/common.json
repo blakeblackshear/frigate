@@ -140,7 +140,10 @@
       "gl": "Galego (galeegi keel)",
       "id": "Bahasa Indonesia (indoneesia keel)",
       "ur": "اردو (urdu keel)",
-      "hr": "Hrvatski (horvaadi keel)"
+      "hr": "Hrvatski (horvaadi keel)",
+      "bs": "Bosanski (bosnia keel)",
+      "zhHant": "繁體中文 (hiina keel traditsiooniliste hieroglüüfidega)",
+      "be": "Беларуская (valgevene keel)"
     },
     "system": "Süsteem",
     "systemMetrics": "Süsteemi meetrika",
@@ -180,7 +183,9 @@
     "faceLibrary": "Näoteek",
     "classification": "Klassifikatsioon",
     "chat": "Vestlus",
-    "actions": "Tegevused"
+    "actions": "Tegevused",
+    "profiles": "Profiilid",
+    "features": "Funktsionaalsused"
   },
   "unit": {
     "speed": {
@@ -247,7 +252,8 @@
     "resetToGlobal": "Lähtesta üldiseks väärtusteks",
     "savingAll": "Salvestan kõiki…",
     "undoAll": "Pööra kõik tegevused tagasi",
-    "applying": "Võtan kasutusele…"
+    "applying": "Võtan kasutusele…",
+    "retry": "Proovi uuesti"
   },
   "label": {
     "back": "Mine tagasi",
@@ -274,7 +280,8 @@
       "error": {
         "title": "Seadistuste muudatuste salvestamine ei õnnestunud: {{errorMessage}}",
         "noMessage": "Seadistuste muudatuste salvestamine ei õnnestunud"
-      }
+      },
+      "success": "Seadistuste muudatuste salvestamine õnnestus."
     }
   },
   "role": {
@@ -309,5 +316,10 @@
   "readTheDocumentation": "Loe dokumentatsiooni ja juhendit",
   "information": {
     "pixels": "{{area}} px"
+  },
+  "no_items": "Objekte pole",
+  "validation_errors": "Valideerimise vead",
+  "credentialField": {
+    "savedPlaceholder": "Salvestatud - senise kasutamiseks jäta tühjaks"
   }
 }

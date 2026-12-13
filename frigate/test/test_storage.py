@@ -3,7 +3,7 @@ import logging
 import os
 import tempfile
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from peewee import DoesNotExist
 from peewee_migrate import Router
@@ -11,7 +11,7 @@ from playhouse.sqlite_ext import SqliteExtDatabase
 from playhouse.sqliteq import SqliteQueueDatabase
 
 from frigate.config import FrigateConfig
-from frigate.models import Event, Recordings
+from frigate.models import Event, Previews, Recordings
 from frigate.storage import StorageMaintainer
 from frigate.test.const import TEST_DB, TEST_DB_CLEANUPS
 
@@ -25,7 +25,7 @@ class TestHttp(unittest.TestCase):
         router.run()
         migrate_db.close()
         self.db = SqliteQueueDatabase(TEST_DB)
-        models = [Event, Recordings]
+        models = [Event, Previews, Recordings]
         self.db.bind(models)
         self.test_dir = tempfile.mkdtemp()
 
@@ -77,6 +77,7 @@ class TestHttp(unittest.TestCase):
         }
 
     def tearDown(self):
+        self.db.stop()
         if not self.db.is_closed():
             self.db.close()
 
@@ -141,6 +142,7 @@ class TestHttp(unittest.TestCase):
 
     def test_storage_cleanup(self):
         """Ensure that all recordings are cleaned up when necessary."""
+        self.minimal_config["cameras"]["front_door"]["path"] = self.test_dir
         config = FrigateConfig(**self.minimal_config)
         storage = StorageMaintainer(config, MagicMock())
 
@@ -201,16 +203,11 @@ class TestHttp(unittest.TestCase):
 
         storage.calculate_camera_bandwidth()
         storage.reduce_storage_consumption(config.get_camera_recordings_path("front_door"))
-        with self.assertRaises(DoesNotExist):
-            assert Recordings.get(Recordings.id == rec_k_id)
-            assert Recordings.get(Recordings.id == rec_k2_id)
-            assert Recordings.get(Recordings.id == rec_k3_id)
-            Recordings.get(Recordings.id == rec_d_id)
-            Recordings.get(Recordings.id == rec_d2_id)
-            Recordings.get(Recordings.id == rec_d3_id)
+        self.assertEqual(Recordings.select().count(), 0)
 
     def test_storage_cleanup_keeps_retained(self):
         """Ensure that all recordings are cleaned up when necessary."""
+        self.minimal_config["cameras"]["front_door"]["path"] = self.test_dir
         config = FrigateConfig(**self.minimal_config)
         storage = StorageMaintainer(config, MagicMock())
 
@@ -266,7 +263,7 @@ class TestHttp(unittest.TestCase):
         config = FrigateConfig(
             **{
                 "mqtt": {"host": "mqtt"},
-                "record": {"enabled": True, "path": "/media/frigate/recordings"},
+                "record": {"enabled": True},
                 "cameras": {
                     "cam2_sub": {
                         "ffmpeg": {
@@ -364,7 +361,14 @@ class TestHttp(unittest.TestCase):
             "back_door": {"bandwidth": 0, "needs_refresh": False},
         }
 
+        with patch("frigate.storage.shutil.disk_usage") as disk_usage:
+            disk_usage.return_value.free = 1024
+            self.assertTrue(storage.check_storage_needs_cleanup(root_a))
+            self.assertFalse(storage.check_storage_needs_cleanup(root_b))
+
         storage.reduce_storage_consumption(root_a)
+        self.assertFalse(os.path.exists(os.path.join(root_a, f"{delete_a}.tmp")))
+        self.assertTrue(os.path.exists(os.path.join(root_b, f"{keep_b}.tmp")))
 
         with self.assertRaises(DoesNotExist):
             Recordings.get(Recordings.id == delete_a)

@@ -30,6 +30,7 @@ export const supportedLanguageKeys = [
   "sv",
   "zh-CN",
   "yue-Hant",
+  "ko",
   "ja",
   "vi",
   "th",
@@ -44,6 +45,7 @@ export const supportedLanguageKeys = [
   "sl",
   "lt",
   "uk",
+  "be",
   "cs",
   "hu",
 ];

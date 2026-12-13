@@ -21,6 +21,7 @@ vi.mock("@/components/storage/RecordingsRoots", () => ({
 
 vi.mock("@/hooks/use-date-utils", () => ({
   useTimezone: () => "utc",
+  useTimeFormat: () => "24hour",
   useFormattedTimestamp: () => "formatted-date",
 }));
 

@@ -225,9 +225,8 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
     """Tests for require_go2rtc_stream_access — the auth dependency on
     GET /go2rtc/streams/{stream_name}.
 
-    go2rtc is not running in unit tests, so an authorized request returns
-    500 (the proxy call fails), while an unauthorized request returns 401/403
-    before the proxy is ever reached.
+    Stub the local go2rtc service so successful requests must return 200
+    and denied requests must stop before contacting the service.
     """
 
     def _make_app(self, config_override: dict | None = None):
@@ -266,11 +265,21 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
         self, app, stream_name: str, role: str = "admin", user: str = "test"
     ):
         """Issue GET /go2rtc/streams/{stream_name} with the given role."""
-        with AuthTestClient(app) as client:
-            return client.get(
+        with (
+            AuthTestClient(app) as client,
+            patch("frigate.api.camera.requests.get") as get_stream,
+        ):
+            get_stream.return_value.ok = True
+            get_stream.return_value.json.return_value = {"producers": []}
+            response = client.get(
                 f"/go2rtc/streams/{stream_name}",
                 headers={"remote-user": user, "remote-role": role},
             )
+            if response.status_code in (401, 403):
+                get_stream.assert_not_called()
+            else:
+                get_stream.assert_called_once()
+            return response
 
     # ------------------------------------------------------------------
     # Tests
@@ -279,15 +288,14 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
     def test_admin_can_access_any_stream(self):
         """Admin role bypasses camera restrictions."""
         app = self._make_app(_MULTI_CAMERA_CONFIG)
-        # front_door stream — go2rtc is not running so expect 500, not 401/403
         resp = self._get_stream(app, "front_door", role="admin")
-        assert resp.status_code not in (401, 403), (
+        assert resp.status_code == 200, (
             f"Admin should not be blocked; got {resp.status_code}"
         )
 
         # back_door stream
         resp = self._get_stream(app, "back_door", role="admin")
-        assert resp.status_code not in (401, 403)
+        assert resp.status_code == 200
 
     def test_missing_auth_headers_returns_401(self):
         """Requests without auth headers must be rejected with 401."""
@@ -326,7 +334,7 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
         # "myuser" role is not listed in roles_dict — should be allowed everywhere
         for stream in ("front_door", "back_door"):
             resp = self._get_stream(app, stream, role="myuser")
-            assert resp.status_code not in (401, 403), (
+            assert resp.status_code == 200, (
                 f"Unconfigured role should not be blocked on '{stream}'; "
                 f"got {resp.status_code}"
             )
@@ -335,7 +343,7 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
         """limited_user role (restricted to front_door) can access front_door stream."""
         app = self._make_app(_MULTI_CAMERA_CONFIG)
         resp = self._get_stream(app, "front_door", role="limited_user")
-        assert resp.status_code not in (401, 403), (
+        assert resp.status_code == 200, (
             f"limited_user should be allowed on front_door; got {resp.status_code}"
         )
 
@@ -353,7 +361,7 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
         app = self._make_app(_MULTI_CAMERA_CONFIG)
         # front_door_main is the alias defined in live.streams for front_door
         resp = self._get_stream(app, "front_door_main", role="limited_user")
-        assert resp.status_code not in (401, 403), (
+        assert resp.status_code == 200, (
             f"limited_user should be allowed on alias front_door_main; "
             f"got {resp.status_code}"
         )
@@ -403,6 +411,77 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
                 forwarded_src = mock_put.call_args.kwargs["params"]["src"]
                 assert forwarded_src == "exec:/tmp/something"
 
+    def test_add_stream_rejects_ffmpeg_argument_injection(self):
+        """PUT /go2rtc/streams must reject ffmpeg: sources whose parameters can
+        inject arbitrary ffmpeg arguments, since go2rtc expands them to exec:"""
+        app = self._make_app(_MULTI_CAMERA_CONFIG)
+        with patch("frigate.api.camera.requests.put") as mock_put:
+            with AuthTestClient(app) as client:
+                for src in (
+                    # shape of the source in GHSA-qjjw-3v66-279f
+                    "ffmpeg:#input='-f''h264''-i''data:placeholder''-c''copy'",
+                    "ffmpeg:#input=-re",
+                    "ffmpeg:front_door#raw=-vn",
+                    "ffmpeg:front_door#video=-vn",
+                    "ffmpeg:front_door#video=out.mp4",
+                    "ffmpeg:front_door#drawtext=x",
+                    "ffmpeg:front_door#width=1x",
+                    "ffmpeg:front_door#audio=/16000",
+                    "ffmpeg:front_door#audio=opus/",
+                    "ffmpeg:front_door#audio=opus/16000/1",
+                    "ffmpeg:'front_door'",
+                    "  ffmpeg:#input=-re",
+                ):
+                    resp = client.put("/go2rtc/streams/injected", params={"src": src})
+                    assert resp.status_code == 400, (
+                        f"Expected 400 for ffmpeg src {src!r}; got {resp.status_code}"
+                    )
+                    assert resp.json().get("success") is False
+            mock_put.assert_not_called()
+
+    def test_add_stream_allows_standard_ffmpeg_sources(self):
+        """ffmpeg: sources built by the UI and shown in the docs must still be
+        forwarded to go2rtc"""
+        app = self._make_app(_MULTI_CAMERA_CONFIG)
+        mock_response = type("R", (), {"ok": True, "status_code": 200, "text": "ok"})()
+        with patch(
+            "frigate.api.camera.requests.put", return_value=mock_response
+        ) as mock_put:
+            with AuthTestClient(app) as client:
+                for src in (
+                    "ffmpeg:rtsp://10.0.0.1:554/video",
+                    "ffmpeg:rtsp://10.0.0.1:554/video#video=copy#audio=copy",
+                    "ffmpeg:rtsp://10.0.0.1:554/video#video=h264#hardware",
+                    "ffmpeg:front_door#audio=opus",
+                    "ffmpeg:front_door#video=h264#hardware=vaapi",
+                    "ffmpeg:front_door#video=h264#width=1280#rotate=-90",
+                    # documented HomeKit source
+                    "ffmpeg:front_door#video=h264#width=1280#height=720#audio=opus/16000",
+                    "ffmpeg:http://10.0.0.1/flv?port=1935&app=bcs#video=copy",
+                ):
+                    resp = client.put("/go2rtc/streams/legit", params={"src": src})
+                    assert resp.status_code == 200, (
+                        f"Expected 200 for ffmpeg src {src!r}; got {resp.status_code}"
+                    )
+                    forwarded_src = mock_put.call_args.kwargs["params"]["src"]
+                    assert forwarded_src == src
+
+    def test_add_stream_allows_ffmpeg_injection_when_override_set(self):
+        """GO2RTC_ALLOW_ARBITRARY_EXEC also lifts the ffmpeg: parameter check"""
+        app = self._make_app(_MULTI_CAMERA_CONFIG)
+        mock_response = type("R", (), {"ok": True, "status_code": 200, "text": "ok"})()
+        with patch.dict(os.environ, {"GO2RTC_ALLOW_ARBITRARY_EXEC": "true"}):
+            with patch(
+                "frigate.api.camera.requests.put", return_value=mock_response
+            ) as mock_put:
+                with AuthTestClient(app) as client:
+                    resp = client.put(
+                        "/go2rtc/streams/legit",
+                        params={"src": "ffmpeg:front_door#raw=-vn"},
+                    )
+                assert resp.status_code == 200
+                mock_put.assert_called_once()
+
     def test_stream_alias_blocked_when_owning_camera_disallowed(self):
         """limited_user cannot access a stream alias that belongs to a camera they
         are not allowed to see."""
@@ -440,3 +519,68 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
             f"limited_user should be denied on alias back_door_main; "
             f"got {resp.status_code}"
         )
+
+
+class TestReviewSummaryAccess(BaseTestHttp):
+    """Tests for POST /review/summarize/start/{start_ts}/end/{end_ts}.
+
+    The summary correlates each flagged event with overlapping activity on
+    other cameras, so it is gated on full camera access rather than scoped to
+    the caller's cameras. These tests pin that decision so the dependency is
+    not loosened without first scoping the query.
+
+    GenAI is not configured in unit tests, so an authorized request returns 400
+    while an unauthorized one is rejected with 403 before the handler runs.
+    """
+
+    def setUp(self):
+        super().setUp([Event, ReviewSegment, Recordings])
+        self.minimal_config = _MULTI_CAMERA_CONFIG
+        self.app = super().create_app()
+
+    def tearDown(self):
+        self.app.dependency_overrides.clear()
+        super().tearDown()
+
+    def _summarize(self, allowed_cameras: list[str]):
+        async def mock_cameras(request: Request):
+            return allowed_cameras
+
+        self.app.dependency_overrides[get_allowed_cameras_for_filter] = mock_cameras
+        with AuthTestClient(self.app) as client:
+            return client.post("/review/summarize/start/0/end/9999999999")
+
+    def _assert_allowed(self, resp):
+        assert resp.status_code not in (401, 403), (
+            f"Caller should not be blocked; got {resp.status_code}"
+        )
+
+    def test_partial_camera_access_blocked(self):
+        assert self._summarize(["front_door"]).status_code == 403
+
+    def test_no_camera_access_blocked(self):
+        assert self._summarize([]).status_code == 403
+
+    def test_full_camera_access_allowed(self):
+        # Covers admin and viewer, which always resolve to every camera, and a
+        # custom role whose list happens to name them all.
+        self._assert_allowed(self._summarize(["front_door", "back_door"]))
+
+    def _summarize_as_role(self, role: str):
+        """Summarize using the real role to allowed-cameras resolution."""
+        self.app.dependency_overrides.pop(get_allowed_cameras_for_filter, None)
+        with AuthTestClient(self.app) as client:
+            return client.post(
+                "/review/summarize/start/0/end/9999999999",
+                headers={"remote-user": "test", "remote-role": role},
+            )
+
+    def test_viewer_role_allowed(self):
+        # viewer is never camera restricted, so it resolves to every camera.
+        self._assert_allowed(self._summarize_as_role("viewer"))
+
+    def test_admin_role_allowed(self):
+        self._assert_allowed(self._summarize_as_role("admin"))
+
+    def test_restricted_role_blocked(self):
+        assert self._summarize_as_role("limited_user").status_code == 403
