@@ -16,6 +16,7 @@ import {
 } from "../helpers/overlay-interaction";
 import { adminProfile } from "../fixtures/mock-data/profile";
 
+const VAHTA_CAMERAS = ["front_door", "garage", "backyard"];
 const PTZ_CAMERA = "front_door";
 const PRESET_NAMES = ["home", "driveway", "front_porch"];
 
@@ -25,7 +26,13 @@ test.describe("Live Dashboard @critical", () => {
   }) => {
     test.skip(frigateApp.isMobile, "Desktop shell has the navigation sidebar");
     await frigateApp.installDefaults({
-      profile: adminProfile({ role: "night_vahta" }),
+      config: {
+        auth: { roles: { night_vahta: VAHTA_CAMERAS } },
+      },
+      profile: adminProfile({
+        role: "night_vahta",
+        allowed_cameras: VAHTA_CAMERAS,
+      }),
     });
     await frigateApp.goto("/");
 
@@ -195,7 +202,13 @@ test.describe("Live Context Menu (desktop) @critical", () => {
     frigateApp,
   }) => {
     await frigateApp.installDefaults({
-      profile: adminProfile({ role: "night_vahta" }),
+      config: {
+        auth: { roles: { night_vahta: VAHTA_CAMERAS } },
+      },
+      profile: adminProfile({
+        role: "night_vahta",
+        allowed_cameras: VAHTA_CAMERAS,
+      }),
     });
     await frigateApp.goto("/");
     const live = new LivePage(frigateApp.page, true);

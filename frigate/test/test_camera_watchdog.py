@@ -4,6 +4,7 @@ import subprocess as sp
 import unittest
 from unittest.mock import MagicMock, call, patch
 
+from frigate.config.camera.ffmpeg import CameraRoleEnum
 from frigate.video.ffmpeg import CameraWatchdog
 
 
@@ -54,3 +55,26 @@ class TestCameraWatchdogStop(unittest.TestCase):
         stop_ffmpeg.assert_called_once_with(process, watchdog.logger)
         process.terminate.assert_not_called()
         self.assertIsNone(watchdog.ffmpeg_detect_process)
+
+
+class TestCameraWatchdogStatus(unittest.TestCase):
+    def test_recovery_published_immediately_after_record_restart(self):
+        watchdog = CameraWatchdog.__new__(CameraWatchdog)
+        watchdog.config = MagicMock()
+        watchdog.config.name = "entrance"
+        watchdog.requestor = MagicMock()
+        watchdog.sleeptime = 60
+        watchdog._last_record_status = "online"
+        watchdog._last_record_status_update_time = 100
+
+        watchdog._send_roles_offline([CameraRoleEnum.record], 101)
+        watchdog._send_record_status("online", 102)
+        watchdog._send_record_status("online", 103)
+
+        self.assertEqual(
+            watchdog.requestor.send_data.call_args_list,
+            [
+                call("entrance/status/record", "offline"),
+                call("entrance/status/record", "online"),
+            ],
+        )
