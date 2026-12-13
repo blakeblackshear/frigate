@@ -157,3 +157,110 @@ it("ignores stale sourceopen events and cancels retries on grid suspension", () 
   expect(sockets).toHaveLength(2);
   expect(failed).not.toHaveBeenCalled();
 });
+
+function startGridStream() {
+  const onRetry = vi.fn();
+  act(() =>
+    root.render(
+      <MSEPlayer
+        camera="sub"
+        gridRecovery={{ cameraName: "front", onRetry }}
+      />,
+    ),
+  );
+  const video = container.querySelector("video")!;
+  Object.defineProperty(video, "readyState", { value: 2 });
+  act(() => {
+    sockets[0].open();
+    video.dispatchEvent(new Event("loadeddata"));
+  });
+  return { video, onRetry };
+}
+
+it("recovers a silent grid stream even when no progress or socket error fires", () => {
+  const { onRetry } = startGridStream();
+  advance(5999);
+  expect(onRetry).not.toHaveBeenCalled();
+  advance(1);
+  expect(onRetry).toHaveBeenCalledOnce();
+  expect(sockets[0].close).toHaveBeenCalledOnce();
+  advance(500);
+  expect(sockets).toHaveLength(2);
+  act(() => sockets[1].close());
+  advance(999);
+  expect(sockets).toHaveLength(2);
+  advance(1);
+  expect(sockets).toHaveLength(3);
+});
+
+it("detects stalled video frames even when playback time advances", () => {
+  const { video, onRetry } = startGridStream();
+  let frames = 1;
+  Object.defineProperty(video, "getVideoPlaybackQuality", {
+    value: () => ({ totalVideoFrames: frames, droppedVideoFrames: 0 }),
+  });
+  for (let i = 0; i < 5; i++) {
+    video.currentTime += 3;
+    frames++;
+    advance(3000);
+  }
+  expect(onRetry).not.toHaveBeenCalled();
+  for (let i = 0; i < 2; i++) {
+    video.currentTime += 3;
+    advance(3000);
+  }
+  expect(onRetry).toHaveBeenCalledOnce();
+});
+
+it("cancels grid recovery while the browser tab is hidden", () => {
+  startGridStream();
+  const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  advance(60000);
+  expect(sockets[0].close).toHaveBeenCalledOnce();
+  expect(sockets).toHaveLength(1);
+  hidden.mockReturnValue(false);
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(sockets).toHaveLength(2);
+});
+
+it("keeps retrying a disconnected grid camera with a ten second cap", () => {
+  const { onRetry } = startGridStream();
+  for (const delay of [500, 1000, 2000, 5000, 10000, 10000]) {
+    const count = sockets.length;
+    act(() => sockets[count - 1].close());
+    advance(delay - 1);
+    expect(sockets).toHaveLength(count);
+    advance(1);
+    expect(sockets).toHaveLength(count + 1);
+  }
+  expect(onRetry).toHaveBeenCalledTimes(6);
+});
+
+it("allows a covered tile to receive data without painting until uncovered", () => {
+  const { video, onRetry } = startGridStream();
+  video.style.visibility = "hidden";
+  sockets[0].dispatchEvent(
+    new MessageEvent("message", {
+      data: JSON.stringify({ type: "mse", value: "video/mp4" }),
+    }),
+  );
+  const tick = () => {
+    sockets[0].dispatchEvent(
+      new MessageEvent("message", { data: new ArrayBuffer(8) }),
+    );
+    advance(3000);
+  };
+  tick();
+  tick();
+  tick();
+  expect(onRetry).not.toHaveBeenCalled();
+  video.style.visibility = "visible";
+  tick();
+  tick();
+  expect(onRetry).toHaveBeenCalledOnce();
+});

@@ -20,6 +20,14 @@ import { isIOS, isSafari } from "react-device-detect";
 const CONNECT_TIMEOUT_MS = 5000;
 const FIRST_FRAME_TIMEOUT_MS = 8000;
 const RETRY_DELAYS_MS = [500, 1000, 2000];
+const GRID_RETRY_DELAYS_MS = [...RETRY_DELAYS_MS, 5000];
+
+function presentedFrames(video: HTMLVideoElement) {
+  const quality = video.getVideoPlaybackQuality?.();
+  return quality?.totalVideoFrames
+    ? quality.totalVideoFrames - quality.droppedVideoFrames
+    : undefined;
+}
 
 const CODECS: string[] = [
   "avc1.640029", // H.264 high 4.1 (Chromecast 1st and 2nd Gen)
@@ -44,6 +52,7 @@ type MSEPlayerProps = {
   setStats?: (stats: PlayerStatsType) => void;
   onPlaying?: () => void;
   setFullResolution?: React.Dispatch<SetStateAction<VideoResolutionType>>;
+  gridRecovery?: { cameraName: string; onRetry: () => void };
   onRetryExhausted?: () => void;
   onError?: (error: LivePlayerError) => void;
 };
@@ -61,8 +70,10 @@ function MSEPlayer({
   onPlaying,
   setFullResolution,
   onError,
+  gridRecovery,
   onRetryExhausted,
 }: MSEPlayerProps) {
+  const isGrid = !!gridRecovery;
   const BUFFERING_COOLDOWN_TIMEOUT: number = 5000;
 
   const visibilityCheck: boolean = !pip;
@@ -159,10 +170,7 @@ function MSEPlayer({
     bufferIndex.current = 0;
     setIsPlaying(false);
 
-    // A dashboard can tear down several MSE players at once when opening a
-    // camera. Explicitly release each decoder and object URL instead of
-    // waiting for garbage collection, otherwise the new single-camera player
-    // can be starved of media resources while the old grid players linger.
+    // Release the decoder before another connection claims its resources.
     if (video) {
       video.pause();
 
@@ -278,7 +286,11 @@ function MSEPlayer({
         }
       } catch (e) {
         // Safari sometimes throws this error
-        if (e instanceof DOMException && e.name === "InvalidStateError") {
+        if (
+          !isGrid &&
+          e instanceof DOMException &&
+          e.name === "InvalidStateError"
+        ) {
           if (wsRef.current) {
             onDisconnect();
           }
@@ -319,6 +331,10 @@ function MSEPlayer({
 
         if (sb?.updating || bufLen > 0) {
           const b = new Uint8Array(data);
+          if (bufLen + b.byteLength > buf.length) {
+            retry("MSE append queue overflow");
+            return;
+          }
           buf.set(b, bufLen);
           bufLen += b.byteLength;
           // console.debug("VideoRTC.buffer", b.byteLength, bufLen);
@@ -396,8 +412,14 @@ function MSEPlayer({
 
     const bufferThreshold = calculateAdaptiveBufferThreshold();
 
+    // The grid checks buffer and frame progress independently of progress events.
+    if (isGrid && bufferTime > 10) return;
     // if we have more than 10 seconds of buffer, something's wrong so error out
-    if (playbackEnabled && (bufferThreshold > 10 || bufferTime > 10)) {
+    if (
+      !isGrid &&
+      playbackEnabled &&
+      (bufferThreshold > 10 || bufferTime > 10)
+    ) {
       onDisconnect();
       handleError(
         "stalled",
@@ -429,7 +451,7 @@ function MSEPlayer({
       }
     }
 
-    if (onError != undefined) {
+    if (!isGrid && onError != undefined) {
       if (videoRef.current?.paused) {
         return;
       }
@@ -454,6 +476,7 @@ function MSEPlayer({
       }, timeoutDuration);
     }
   }, [
+    isGrid,
     isPlaying,
     onDisconnect,
     onError,
@@ -464,6 +487,8 @@ function MSEPlayer({
 
   // Updating callbacks and saved preferences must not restart a healthy stream.
   const handlers = {
+    gridRecovery,
+    fallbackTimeout,
     onOpen,
     onPlaying,
     handleLoadedMetadata,
@@ -480,6 +505,62 @@ function MSEPlayer({
     if (!video || !playbackEnabled) return;
     let retries = 0;
 
+    const monitorGridPlayback = (
+      ws: WebSocket,
+      signal: AbortSignal,
+      retry: (reason: string) => void,
+    ) => {
+      const interval = Math.max(
+        3000,
+        (latest.current.fallbackTimeout ?? 3) * 1000,
+      );
+      let previousBytes = totalBytesLoaded.current;
+      let previousTime = video.currentTime;
+      let previousFrames = presentedFrames(video);
+      let stalled = 0;
+      let healthy = 0;
+      const monitor = window.setInterval(() => {
+        if (wsRef.current !== ws || document.hidden) return;
+        const bytes = totalBytesLoaded.current;
+        const frames = presentedFrames(video);
+        const receiving = bytes !== previousBytes;
+        const advancing = video.currentTime !== previousTime;
+        const rendering = frames === undefined || frames !== previousFrames;
+        previousBytes = bytes;
+        previousTime = video.currentTime;
+        previousFrames = frames;
+
+        // Browsers may suppress painting behind the detail view.
+        if (
+          receiving &&
+          (!advancing || !rendering) &&
+          window.getComputedStyle(video).visibility === "hidden"
+        ) {
+          stalled = 0;
+          return;
+        }
+        if (getBufferedTime(video) > 10) {
+          retry("Playback buffer exceeded 10s");
+        } else if (advancing && rendering) {
+          stalled = 0;
+          // One decoded frame is not enough to reset a flapping stream.
+          if (++healthy >= 2) retries = 0;
+        } else {
+          healthy = 0;
+          if (++stalled >= 2) {
+            retry(
+              !receiving
+                ? "No incoming media or playback progress"
+                : !advancing
+                  ? "Media arriving but playback time stalled"
+                  : "Playback advancing without new video frames",
+            );
+          }
+        }
+      }, interval);
+      signal.addEventListener("abort", () => window.clearInterval(monitor));
+    };
+
     const connect = () => {
       if (!video.isConnected || wsRef.current) return;
       window.clearTimeout(retryTimer.current);
@@ -492,6 +573,25 @@ function MSEPlayer({
 
       const retry = (reason: string) => {
         if (wsRef.current !== ws) return;
+        const grid = latest.current.gridRecovery;
+        if (grid) {
+          const delay = GRID_RETRY_DELAYS_MS[retries] ?? 10000;
+          retries++;
+          // eslint-disable-next-line no-console
+          console.warn(
+            `[MSE] ${grid.cameraName} (${camera}): ${reason}; retry in ${delay}ms`,
+            {
+              readyState: video.readyState,
+              bufferedSeconds: getBufferedTime(video),
+              currentTime: video.currentTime,
+              codec: mseCodecRef.current,
+            },
+          );
+          onDisconnect();
+          grid.onRetry();
+          retryTimer.current = window.setTimeout(connect, delay);
+          return;
+        }
         onDisconnect();
         const delay = RETRY_DELAYS_MS[retries];
         // eslint-disable-next-line no-console
@@ -506,7 +606,6 @@ function MSEPlayer({
           if (latest.current.onRetryExhausted) {
             latest.current.onRetryExhausted();
           } else {
-            // Some grid layouts keep MSE mounted instead of switching mode.
             latest.current.handleError("startup", reason);
             retryTimer.current = window.setTimeout(connect, 10000);
           }
@@ -546,7 +645,11 @@ function MSEPlayer({
               )
                 return;
               window.clearTimeout(startupTimer.current);
-              retries = 0;
+              if (isGrid) {
+                monitorGridPlayback(ws, signal, retry);
+              } else {
+                retries = 0;
+              }
               latest.current.handleLoadedMetadata();
               latest.current.onPlaying?.();
               setIsPlaying(true);
@@ -563,6 +666,7 @@ function MSEPlayer({
         () => {
           if (!video.error || wsRef.current !== ws) return;
           if (
+            !isGrid &&
             video.error.code === MediaError.MEDIA_ERR_DECODE &&
             (isSafari || isIOS)
           ) {
@@ -594,6 +698,7 @@ function MSEPlayer({
   }, [
     camera,
     wsURL,
+    isGrid,
     playbackEnabled,
     visibilityCheck,
     playInBackground,
