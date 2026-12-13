@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import WebRtcPlayer from "./WebRTCPlayer";
 import { CameraConfig } from "@/types/frigateConfig";
 import AutoUpdatingCameraImage from "../camera/AutoUpdatingCameraImage";
@@ -44,6 +45,7 @@ type LivePlayerProps = {
   volume?: number;
   playInBackground: boolean;
   suspendPlayback?: boolean;
+  showRetryOnFailure?: boolean;
   micEnabled?: boolean; // only webrtc supports mic
   iOSCompatFullScreen?: boolean;
   pip?: boolean;
@@ -73,6 +75,7 @@ export default function LivePlayer({
   volume,
   playInBackground = false,
   suspendPlayback = false,
+  showRetryOnFailure = false,
   micEnabled = false,
   iOSCompatFullScreen = false,
   pip,
@@ -170,6 +173,7 @@ export default function LivePlayer({
 
   // camera live state
 
+  const [startupFailed, setStartupFailed] = useState(false);
   const [liveReady, setLiveReady] = useState(false);
 
   const liveReadyRef = useRef(liveReady);
@@ -238,12 +242,14 @@ export default function LivePlayer({
 
   useEffect(() => {
     setLiveReady(false);
-  }, [preferredLiveMode]);
+    setStartupFailed(false);
+  }, [preferredLiveMode, streamName, cameraEnabled]);
 
   const [key, setKey] = useState(0);
   const prevStreamNameRef = useRef(streamName);
 
   const resetPlayer = () => {
+    setStartupFailed(false);
     setLiveReady(false);
     setKey((prevKey) => prevKey + 1);
   };
@@ -303,7 +309,13 @@ export default function LivePlayer({
       !liveReady
     );
     onLoadingChangeRef.current?.(loading);
-  }, [cameraEnabled, offline, showStillWithoutActivity, isReEnabling, liveReady]);
+  }, [
+    cameraEnabled,
+    offline,
+    showStillWithoutActivity,
+    isReEnabling,
+    liveReady,
+  ]);
 
   if (!cameraConfig) {
     return <ActivityIndicator />;
@@ -335,6 +347,14 @@ export default function LivePlayer({
       player = (
         <MSEPlayer
           key={"mse_" + key}
+          onRetryExhausted={
+            showRetryOnFailure
+              ? () => {
+                  setLiveReady(false);
+                  setStartupFailed(true);
+                }
+              : undefined
+          }
           className={`size-full ${liveReady ? "" : "hidden"}`}
           camera={streamName}
           playbackEnabled={!suspendPlayback && (cameraActive || liveReady)}
@@ -411,12 +431,21 @@ export default function LivePlayer({
     >
       {cameraEnabled &&
         ((showStillWithoutActivity && !liveReady) || liveReady) && (
-          <ImageShadowOverlay
-            upperClassName=""
-            lowerClassName=""
-          />
+          <ImageShadowOverlay upperClassName="" lowerClassName="" />
         )}
-      {player}
+      {startupFailed ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center gap-3 p-4 text-center"
+        >
+          {t("streamStartFailed")}
+          <Button onClick={resetPlayer}>
+            {t("button.retry", { ns: "common" })}
+          </Button>
+        </div>
+      ) : (
+        player
+      )}
 
       <div
         className={cn(
@@ -439,7 +468,8 @@ export default function LivePlayer({
         />
       </div>
 
-      {!onLoadingChangeRef.current &&
+      {!startupFailed &&
+        !onLoadingChangeRef.current &&
         cameraEnabled &&
         !offline &&
         (!showStillWithoutActivity || isReEnabling) &&

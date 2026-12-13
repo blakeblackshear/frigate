@@ -10,11 +10,27 @@ import {
   SetStateAction,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { isIOS, isSafari } from "react-device-detect";
+
+const CONNECT_TIMEOUT_MS = 5000;
+const FIRST_FRAME_TIMEOUT_MS = 8000;
+const RETRY_DELAYS_MS = [500, 1000, 2000];
+
+const CODECS: string[] = [
+  "avc1.640029", // H.264 high 4.1 (Chromecast 1st and 2nd Gen)
+  "avc1.64002A", // H.264 high 4.2 (Chromecast 3rd Gen)
+  "avc1.640033", // H.264 high 5.1 (Chromecast with Google TV)
+  "hvc1.1.6.L153.B0", // H.265 main 5.1 (Chromecast Ultra)
+  "mp4a.40.2", // AAC LC
+  "mp4a.40.5", // AAC HE
+  "flac", // FLAC (PCM compatible)
+  "opus", // OPUS Chrome, Firefox
+];
 
 type MSEPlayerProps = {
   camera: string;
@@ -28,6 +44,7 @@ type MSEPlayerProps = {
   setStats?: (stats: PlayerStatsType) => void;
   onPlaying?: () => void;
   setFullResolution?: React.Dispatch<SetStateAction<VideoResolutionType>>;
+  onRetryExhausted?: () => void;
   onError?: (error: LivePlayerError) => void;
 };
 
@@ -44,20 +61,9 @@ function MSEPlayer({
   onPlaying,
   setFullResolution,
   onError,
+  onRetryExhausted,
 }: MSEPlayerProps) {
-  const RECONNECT_TIMEOUT: number = 10000;
   const BUFFERING_COOLDOWN_TIMEOUT: number = 5000;
-
-  const CODECS: string[] = [
-    "avc1.640029", // H.264 high 4.1 (Chromecast 1st and 2nd Gen)
-    "avc1.64002A", // H.264 high 4.2 (Chromecast 3rd Gen)
-    "avc1.640033", // H.264 high 5.1 (Chromecast with Google TV)
-    "hvc1.1.6.L153.B0", // H.265 main 5.1 (Chromecast Ultra)
-    "mp4a.40.2", // AAC LC
-    "mp4a.40.5", // AAC HE
-    "flac", // FLAC (PCM compatible)
-    "opus", // OPUS Chrome, Firefox
-  ];
 
   const visibilityCheck: boolean = !pip;
   const [isPlaying, setIsPlaying] = useState(false);
@@ -67,10 +73,10 @@ function MSEPlayer({
   const bufferTimes = useRef<number[]>([]);
   const bufferIndex = useRef(0);
 
-  const [wsState, setWsState] = useState<number>(WebSocket.CLOSED);
-  const [connectTS, setConnectTS] = useState<number>(0);
-  const [bufferTimeout, setBufferTimeout] = useState<NodeJS.Timeout>();
-  const [errorCount, setErrorCount] = useState<number>(0);
+  const stallTimer = useRef<number | undefined>(undefined);
+  const startupTimer = useRef<number | undefined>(undefined);
+  const retryTimer = useRef<number | undefined>(undefined);
+  const listeners = useRef<AbortController | null>(null);
   const totalBytesLoaded = useRef(0);
 
   const [fallbackTimeout] = useUserPersistence<number>(
@@ -83,18 +89,12 @@ function MSEPlayer({
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [isRotatedGrid, setIsRotatedGrid] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTIDRef = useRef<number | null>(null);
-  const intentionalDisconnectRef = useRef<boolean>(false);
-  const onCloseRef = useRef<(() => void) | null>(null);
   const ondataRef = useRef<((data: ArrayBufferLike) => void) | null>(null);
   const onmessageRef = useRef<{
     [key: string]: (msg: { value: string; type: string }) => void;
   }>({});
   const msRef = useRef<MediaSource | null>(null);
   const mseCodecRef = useRef<string | null>(null);
-  const mseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mseResponseReceivedRef = useRef<boolean>(false);
-
   const wsURL = useMemo(() => {
     return `${baseUrl.replace(/^http/, "ws")}live/mse/api/ws?src=${camera}`;
   }, [camera]);
@@ -116,8 +116,6 @@ function MSEPlayer({
       }
       onError?.(error);
     },
-    // we know that these deps are correct
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [camera, onError],
   );
 
@@ -143,67 +141,31 @@ function MSEPlayer({
     }
   };
 
-  const send = useCallback(
-    (value: object) => {
-      if (wsRef.current) wsRef.current.send(JSON.stringify(value));
-    },
-    [wsRef],
-  );
-
   const codecs = useCallback((isSupported: (type: string) => boolean) => {
     return CODECS.filter((codec) =>
       isSupported(`video/mp4; codecs="${codec}"`),
     ).join();
-
-    // we know that these deps are correct
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onConnect = useCallback(() => {
-    if (!videoRef.current?.isConnected || !wsURL || wsRef.current) {
-      return false;
-    }
+  const onDisconnect = useCallback((video = videoRef.current) => {
+    // Invalidate the owner before close/load can dispatch any more events.
+    const ws = wsRef.current;
+    wsRef.current = null;
+    listeners.current?.abort();
+    listeners.current = null;
+    window.clearTimeout(startupTimer.current);
+    window.clearTimeout(retryTimer.current);
+    window.clearTimeout(stallTimer.current);
+    ws?.close();
 
-    intentionalDisconnectRef.current = false;
-    setWsState(WebSocket.CONNECTING);
-
-    setConnectTS(Date.now());
-
-    wsRef.current = new WebSocket(wsURL);
-    wsRef.current.binaryType = "arraybuffer";
-    wsRef.current.addEventListener("open", onOpen);
-    // Capture current onClose identity so removeEventListener can find it later
-    onCloseRef.current = onClose;
-    wsRef.current.addEventListener("close", onClose);
-    // we know that these deps are correct
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsURL]);
-
-  const onDisconnect = useCallback(() => {
-    if (bufferTimeout) {
-      clearTimeout(bufferTimeout);
-      setBufferTimeout(undefined);
-    }
-
-    // Clear any pending MSE timeout
-    if (mseTimeoutRef.current !== null) {
-      clearTimeout(mseTimeoutRef.current);
-      mseTimeoutRef.current = null;
-    }
-
-    // Clear any pending reconnect attempts
-    if (reconnectTIDRef.current !== null) {
-      clearTimeout(reconnectTIDRef.current);
-      reconnectTIDRef.current = null;
-    }
-
+    bufferTimes.current = [];
+    bufferIndex.current = 0;
     setIsPlaying(false);
 
     // A dashboard can tear down several MSE players at once when opening a
     // camera. Explicitly release each decoder and object URL instead of
     // waiting for garbage collection, otherwise the new single-camera player
     // can be starved of media resources while the old grid players linger.
-    const video = videoRef.current;
     if (video) {
       video.pause();
 
@@ -220,41 +182,7 @@ function MSEPlayer({
     mseCodecRef.current = null;
     ondataRef.current = null;
     onmessageRef.current = {};
-
-    if (wsRef.current) {
-      const ws = wsRef.current;
-      wsRef.current = null;
-      const currentReadyState = ws.readyState;
-
-      intentionalDisconnectRef.current = true;
-      setWsState(WebSocket.CLOSED);
-
-      // Remove event listeners to prevent them firing during close.
-      // Use onCloseRef to remove the exact function that was attached in onConnect,
-      // since onClose may have been recreated by React since then.
-      try {
-        ws.removeEventListener("open", onOpen);
-        if (onCloseRef.current) {
-          ws.removeEventListener("close", onCloseRef.current);
-          onCloseRef.current = null;
-        }
-      } catch {
-        // Ignore errors removing listeners
-      }
-
-      // Close the socket in any non-CLOSED state, including CONNECTING.
-      // A CONNECTING socket that is not closed will complete its handshake
-      // and remain open, leaking a browser connection.
-      if (currentReadyState !== WebSocket.CLOSED) {
-        try {
-          ws.close();
-        } catch {
-          // Ignore close errors
-        }
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bufferTimeout]);
+  }, []);
 
   const handlePause = useCallback(() => {
     // don't let the user pause the live stream
@@ -263,32 +191,29 @@ function MSEPlayer({
     }
   }, [isPlaying, playbackEnabled]);
 
-  const onOpen = useCallback(() => {
-    // If we were marked for intentional disconnect while connecting, close immediately
-    if (intentionalDisconnectRef.current) {
-      wsRef.current?.close();
-      wsRef.current = null;
-      return;
-    }
-
-    setWsState(WebSocket.OPEN);
-
-    wsRef.current?.addEventListener("message", (ev) => {
-      if (typeof ev.data === "string") {
-        const msg = JSON.parse(ev.data);
-        for (const mode in onmessageRef.current) {
-          onmessageRef.current[mode](msg);
+  const onOpen = (
+    ws: WebSocket,
+    signal: AbortSignal,
+    retry: (reason: string) => void,
+  ) => {
+    ws.addEventListener(
+      "message",
+      (ev) => {
+        if (wsRef.current !== ws) return;
+        if (typeof ev.data === "string") {
+          const msg = JSON.parse(ev.data);
+          for (const mode in onmessageRef.current) {
+            onmessageRef.current[mode](msg);
+          }
+        } else {
+          ondataRef.current?.(ev.data);
         }
-      } else {
-        ondataRef.current?.(ev.data);
-      }
-    });
+      },
+      { signal },
+    );
 
     ondataRef.current = null;
     onmessageRef.current = {};
-
-    // Reset the MSE response flag for this new connection
-    mseResponseReceivedRef.current = false;
 
     // Create a fresh MediaSource for this connection to avoid stale sourceopen events
     // from previous connections interfering with this one
@@ -297,174 +222,53 @@ function MSEPlayer({
     // @ts-expect-error for typing
     msRef.current = new MediaSourceConstructor();
 
-    onMse();
-    // onMse is defined below and stable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const reconnect = (timeout?: number) => {
-    // Don't reconnect if intentional disconnect was flagged
-    if (intentionalDisconnectRef.current) {
-      return;
-    }
-
-    setWsState(WebSocket.CONNECTING);
-    wsRef.current = null;
-
-    const delay =
-      timeout ?? Math.max(RECONNECT_TIMEOUT - (Date.now() - connectTS), 0);
-
-    reconnectTIDRef.current = window.setTimeout(() => {
-      reconnectTIDRef.current = null;
-      onConnect();
-    }, delay);
+    onMse(ws, signal, retry);
   };
 
-  const onClose = useCallback(() => {
-    // Don't reconnect if this was an intentional disconnect
-    if (intentionalDisconnectRef.current) {
-      // Reset the flag so future connects are allowed
-      intentionalDisconnectRef.current = false;
-      return;
-    }
-
-    if (wsState === WebSocket.CLOSED) return;
-    reconnect();
-    // reconnect is defined below and stable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsState]);
-
-  const sendWithTimeout = (value: object, timeout: number) => {
-    return new Promise<void>((resolve, reject) => {
-      // Don't start timeout if WS isn't connected - this can happen when
-      // sourceopen fires from a previous connection after we've already disconnected
-      if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
-        // Reject so caller knows this didn't work
-        reject(new Error("WebSocket not connected"));
-        return;
-      }
-
-      // If we've already received an MSE response for this connection, don't start another timeout
-      if (mseResponseReceivedRef.current) {
-        resolve();
-        return;
-      }
-
-      // Clear any existing MSE timeout from a previous attempt
-      if (mseTimeoutRef.current !== null) {
-        clearTimeout(mseTimeoutRef.current);
-        mseTimeoutRef.current = null;
-      }
-
-      const timeoutId = setTimeout(() => {
-        // Only reject if we haven't received a response yet
-        if (!mseResponseReceivedRef.current) {
-          mseTimeoutRef.current = null;
-          reject(new Error("Timeout waiting for response"));
-        }
-      }, timeout);
-
-      mseTimeoutRef.current = timeoutId;
-
-      // Override the onmessageRef handler for mse type to resolve the promise on response
-      const originalHandler = onmessageRef.current["mse"];
-      onmessageRef.current["mse"] = (msg) => {
-        if (msg.type === "mse") {
-          // Mark that we've received the response
-          mseResponseReceivedRef.current = true;
-
-          // Clear the timeout (use ref to clear the current one, not closure)
-          if (mseTimeoutRef.current !== null) {
-            clearTimeout(mseTimeoutRef.current);
-            mseTimeoutRef.current = null;
-          }
-
-          // Call original handler in try-catch so errors don't prevent promise resolution
-          if (originalHandler) {
-            try {
-              originalHandler(msg);
-            } catch (e) {
-              // Don't reject - we got the response, just let the error bubble
-            }
-          }
-
-          resolve();
-        }
-      };
-
-      send(value);
-    });
-  };
-
-  const onMse = () => {
-    if ("ManagedMediaSource" in window) {
-      // safari
-      const MediaSource = window.ManagedMediaSource;
-
-      msRef.current?.addEventListener(
-        "sourceopen",
-        () => {
-          sendWithTimeout(
-            {
-              type: "mse",
-              // @ts-expect-error for typing
-              value: codecs(MediaSource.isTypeSupported),
-            },
-            (fallbackTimeout ?? 3) * 1000,
-          ).catch(() => {
-            if (wsRef.current) {
-              onDisconnect();
-            }
-            if (isIOS || isSafari) {
-              handleError("mse-decode", "Safari cannot open MediaSource.");
-            } else {
-              handleError("startup", "Error opening MediaSource.");
-            }
-          });
-        },
-        { once: true },
-      );
-
-      if (videoRef.current) {
-        videoRef.current.disableRemotePlayback = true;
-        videoRef.current.srcObject = msRef.current;
-      }
+  const onMse = (
+    ws: WebSocket,
+    signal: AbortSignal,
+    retry: (reason: string) => void,
+  ) => {
+    const source = msRef.current;
+    const video = videoRef.current;
+    if (!source || !video) return;
+    const managed = "ManagedMediaSource" in window;
+    const MediaSourceType = source.constructor as typeof MediaSource;
+    let negotiationTimer: number | undefined;
+    signal.addEventListener("abort", () =>
+      window.clearTimeout(negotiationTimer),
+    );
+    source.addEventListener(
+      "sourceopen",
+      () => {
+        if (wsRef.current !== ws) return;
+        if (!managed) URL.revokeObjectURL(video.src);
+        negotiationTimer = window.setTimeout(
+          () => retry("MSE negotiation timed out"),
+          (fallbackTimeout ?? 3) * 1000,
+        );
+        ws.send(
+          JSON.stringify({
+            type: "mse",
+            value: codecs(MediaSourceType.isTypeSupported),
+          }),
+        );
+      },
+      { once: true, signal },
+    );
+    if (managed) {
+      video.disableRemotePlayback = true;
+      video.srcObject = source;
     } else {
-      // non safari
-      msRef.current?.addEventListener(
-        "sourceopen",
-        () => {
-          URL.revokeObjectURL(videoRef.current?.src || "");
-          sendWithTimeout(
-            {
-              type: "mse",
-              value: codecs(MediaSource.isTypeSupported),
-            },
-            (fallbackTimeout ?? 3) * 1000,
-          ).catch(() => {
-            // Only report errors if we actually had a connection that failed
-            // If WS wasn't connected, this is a stale sourceopen event from a previous connection
-            if (wsRef.current) {
-              onDisconnect();
-              if (isIOS || isSafari) {
-                handleError("mse-decode", "Safari cannot open MediaSource.");
-              } else {
-                handleError("startup", "Error opening MediaSource.");
-              }
-            }
-          });
-        },
-        { once: true },
-      );
-      if (videoRef.current && msRef.current) {
-        videoRef.current.src = URL.createObjectURL(msRef.current);
-        videoRef.current.srcObject = null;
-      }
+      video.src = URL.createObjectURL(source);
+      video.srcObject = null;
     }
     play();
 
     onmessageRef.current["mse"] = (msg) => {
       if (msg.type !== "mse") return;
+      window.clearTimeout(negotiationTimer);
 
       // Store the codec value for error logging
       mseCodecRef.current = msg.value;
@@ -484,12 +288,13 @@ function MSEPlayer({
           handleError("mse-decode", "Safari reported InvalidStateError.");
           return;
         } else {
-          throw e; // Re-throw if it's not the error we're handling
+          retry("Cannot create MSE source buffer");
+          return;
         }
       }
 
       sb?.addEventListener("updateend", () => {
-        if (sb.updating) return;
+        if (wsRef.current !== ws || sb.updating) return;
 
         try {
           if (bufLen > 0) {
@@ -576,6 +381,8 @@ function MSEPlayer({
   };
 
   const onProgress = useCallback(() => {
+    const ws = wsRef.current;
+    if (!ws || !isPlaying) return;
     const bufferTime = getBufferedTime(videoRef.current);
 
     if (
@@ -592,26 +399,14 @@ function MSEPlayer({
 
     const bufferThreshold = calculateAdaptiveBufferThreshold();
 
-    // if we have > 3 seconds of buffered data and we're still not playing,
-    // something might be wrong - maybe codec issue, no audio, etc
-    // so mark the player as playing so that error handlers will fire
-    if (!isPlaying && playbackEnabled && bufferTime > 1) {
-      setIsPlaying(true);
-      lastJumpTimeRef.current = Date.now();
-      onPlaying?.();
-    }
-
     // if we have more than 10 seconds of buffer, something's wrong so error out
-    if (
-      isPlaying &&
-      playbackEnabled &&
-      (bufferThreshold > 10 || bufferTime > 10)
-    ) {
+    if (playbackEnabled && (bufferThreshold > 10 || bufferTime > 10)) {
       onDisconnect();
       handleError(
         "stalled",
         "Buffer time (10 seconds) exceeded, browser may not be playing media correctly.",
       );
+      return;
     }
 
     const playbackRate = calculateAdaptivePlaybackRate(
@@ -622,7 +417,7 @@ function MSEPlayer({
     // if we're above our rolling average threshold or have > 3 seconds of
     // buffered data and we're playing, we may have drifted from actual live
     // time
-    if (videoRef.current && isPlaying && playbackEnabled) {
+    if (videoRef.current && playbackEnabled) {
       if (
         bufferTime > 0.4 &&
         Date.now() - lastJumpTimeRef.current > BUFFERING_COOLDOWN_TIMEOUT
@@ -642,89 +437,169 @@ function MSEPlayer({
         return;
       }
 
-      if (bufferTimeout) {
-        clearTimeout(bufferTimeout);
-        setBufferTimeout(undefined);
-      }
-
+      window.clearTimeout(stallTimer.current);
       const timeoutDuration =
         bufferTime == 0
           ? (fallbackTimeout ?? 3) * 2 * 1000
           : (fallbackTimeout ?? 3) * 1000;
-      setBufferTimeout(
-        setTimeout(() => {
-          if (
-            document.visibilityState === "visible" &&
-            wsRef.current != null &&
-            videoRef.current
-          ) {
-            onDisconnect();
-            handleError(
-              "stalled",
-              `Media playback has stalled after ${timeoutDuration / 1000} seconds due to insufficient buffering or a network interruption.`,
-            );
-          }
-        }, timeoutDuration),
-      );
+      stallTimer.current = window.setTimeout(() => {
+        if (
+          document.visibilityState === "visible" &&
+          wsRef.current === ws &&
+          videoRef.current
+        ) {
+          onDisconnect();
+          handleError(
+            "stalled",
+            `Media playback has stalled after ${timeoutDuration / 1000} seconds due to insufficient buffering or a network interruption.`,
+          );
+        }
+      }, timeoutDuration);
     }
   }, [
-    bufferTimeout,
     isPlaying,
     onDisconnect,
-    handleError,
     onError,
-    onPlaying,
+    handleError,
     playbackEnabled,
     fallbackTimeout,
   ]);
 
-  useEffect(() => {
-    if (!playbackEnabled) {
-      return;
-    }
-
-    onConnect();
-
-    return () => {
-      onDisconnect();
-    };
-    // we know that these deps are correct
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playbackEnabled]);
-
-  // check visibility
+  // Updating callbacks and saved preferences must not restart a healthy stream.
+  const handlers = {
+    onOpen,
+    onPlaying,
+    handleLoadedMetadata,
+    handleError,
+    onRetryExhausted,
+  };
+  const latest = useRef(handlers);
+  useLayoutEffect(() => {
+    latest.current = handlers;
+  });
 
   useEffect(() => {
-    if (!playbackEnabled || !visibilityCheck) {
-      return;
-    }
+    const video = videoRef.current;
+    if (!video || !playbackEnabled) return;
+    let retries = 0;
 
-    if (!("hidden" in document)) {
-      return;
-    }
+    const connect = () => {
+      if (!video.isConnected || wsRef.current) return;
+      window.clearTimeout(retryTimer.current);
+      const ws = new WebSocket(wsURL);
+      wsRef.current = ws;
+      ws.binaryType = "arraybuffer";
+      const controller = new AbortController();
+      listeners.current = controller;
+      const { signal } = controller;
 
-    const listener = () => {
-      if (document.hidden) {
+      const retry = (reason: string) => {
+        if (wsRef.current !== ws) return;
         onDisconnect();
-      } else if (videoRef.current?.isConnected) {
-        onConnect();
-      }
+        const delay = RETRY_DELAYS_MS[retries];
+        // eslint-disable-next-line no-console
+        console.debug(
+          camera,
+          reason,
+          delay === undefined
+            ? "MSE retries exhausted"
+            : `MSE retry in ${delay}ms`,
+        );
+        if (delay === undefined) {
+          if (latest.current.onRetryExhausted) {
+            latest.current.onRetryExhausted();
+          } else {
+            // Some grid layouts keep MSE mounted instead of switching mode.
+            latest.current.handleError("startup", reason);
+            retryTimer.current = window.setTimeout(connect, 10000);
+          }
+          return;
+        }
+        retries++;
+        retryTimer.current = window.setTimeout(connect, delay);
+      };
+
+      startupTimer.current = window.setTimeout(
+        () => retry("WebSocket connection timed out"),
+        CONNECT_TIMEOUT_MS,
+      );
+      ws.addEventListener(
+        "close",
+        (event) => retry(`WebSocket closed (${event.code})`),
+        { signal },
+      );
+      ws.addEventListener("error", () => retry("WebSocket connection failed"), {
+        signal,
+      });
+      ws.addEventListener(
+        "open",
+        () => {
+          if (wsRef.current !== ws) return;
+          window.clearTimeout(startupTimer.current);
+          startupTimer.current = window.setTimeout(
+            () => retry("No first frame"),
+            FIRST_FRAME_TIMEOUT_MS,
+          );
+          video.addEventListener(
+            "loadeddata",
+            () => {
+              if (
+                wsRef.current !== ws ||
+                video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA
+              )
+                return;
+              window.clearTimeout(startupTimer.current);
+              retries = 0;
+              latest.current.handleLoadedMetadata();
+              latest.current.onPlaying?.();
+              setIsPlaying(true);
+              lastJumpTimeRef.current = Date.now();
+            },
+            { signal, once: true },
+          );
+          latest.current.onOpen(ws, signal, retry);
+        },
+        { signal, once: true },
+      );
+      video.addEventListener(
+        "error",
+        () => {
+          if (!video.error || wsRef.current !== ws) return;
+          if (
+            video.error.code === MediaError.MEDIA_ERR_DECODE &&
+            (isSafari || isIOS)
+          ) {
+            onDisconnect();
+            latest.current.handleError(
+              "mse-decode",
+              "Safari reported decoding errors.",
+            );
+          } else {
+            retry(`Media error ${video.error.code}`);
+          }
+        },
+        { signal },
+      );
     };
 
-    if (!playInBackground) {
-      document.addEventListener("visibilitychange", listener);
-    }
-
+    const watchVisibility = visibilityCheck && !playInBackground;
+    const syncVisibility = () => {
+      if (watchVisibility && document.hidden) onDisconnect();
+      else connect();
+    };
+    syncVisibility();
+    if (watchVisibility)
+      document.addEventListener("visibilitychange", syncVisibility);
     return () => {
-      if (!playInBackground) {
-        document.removeEventListener("visibilitychange", listener);
-      }
+      document.removeEventListener("visibilitychange", syncVisibility);
+      onDisconnect(video);
     };
   }, [
+    camera,
+    wsURL,
     playbackEnabled,
     visibilityCheck,
     playInBackground,
-    onConnect,
     onDisconnect,
   ]);
 
@@ -747,23 +622,6 @@ function MSEPlayer({
 
     videoRef.current.volume = volume;
   }, [volume, videoRef]);
-
-  // ensure we disconnect for slower connections
-
-  useEffect(() => {
-    if (wsRef.current?.readyState === WebSocket.OPEN && !playbackEnabled) {
-      if (bufferTimeout) {
-        clearTimeout(bufferTimeout);
-        setBufferTimeout(undefined);
-      }
-
-      setTimeout(() => {
-        if (!playbackEnabled) onDisconnect();
-      }, 10000);
-    }
-    // we know that these deps are correct
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playbackEnabled]);
 
   // stats
 
@@ -887,52 +745,9 @@ function MSEPlayer({
       }}
       playsInline
       preload="auto"
-      onLoadedData={() => {
-        handleLoadedMetadata?.();
-        onPlaying?.();
-        setIsPlaying(true);
-        lastJumpTimeRef.current = Date.now();
-      }}
       muted={!audioEnabled}
       onPause={handlePause}
       onProgress={onProgress}
-      onError={(e) => {
-        if (
-          // @ts-expect-error code does exist
-          e.target.error.code == MediaError.MEDIA_ERR_NETWORK
-        ) {
-          if (wsRef.current) {
-            onDisconnect();
-          }
-          handleError("startup", "Browser reported a network error.");
-        }
-
-        if (
-          // @ts-expect-error code does exist
-          e.target.error.code == MediaError.MEDIA_ERR_DECODE &&
-          (isSafari || isIOS)
-        ) {
-          if (wsRef.current) {
-            onDisconnect();
-          }
-          handleError("mse-decode", "Safari reported decoding errors.");
-        }
-
-        setErrorCount((prevCount) => prevCount + 1);
-
-        if (wsRef.current) {
-          onDisconnect();
-          if (errorCount >= 3) {
-            // too many mse errors, try jsmpeg
-            handleError("startup", `Max error count ${errorCount} exceeded.`);
-          } else {
-            // onDisconnect flags the close as intentional, which would
-            // stop this reconnect
-            intentionalDisconnectRef.current = false;
-            reconnect(5000);
-          }
-        }
-      }}
     />
   );
 

@@ -164,7 +164,7 @@ export function detectCameraAudioFeatures(
   metadata: LiveStreamMetadata | null | undefined,
   requireSecureContext: boolean = true,
 ): CameraAudioFeatures {
-  if (!metadata) {
+  if (!Array.isArray(metadata?.producers)) {
     return {
       twoWayAudio: false,
       audioOutput: false,

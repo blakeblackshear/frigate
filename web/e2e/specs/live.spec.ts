@@ -69,6 +69,29 @@ test.describe("Live Dashboard @critical", () => {
     await expect(frigateApp.page).toHaveURL(/#front_door/);
   });
 
+  test("a camera with one stream can retry after repeated MSE startup failures", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.api.install({
+      config: {
+        go2rtc: { streams: { front_door: ["rtsp://camera/front_door"] } },
+      },
+    });
+    let attempts = 0;
+    await page.routeWebSocket("**/live/mse/api/ws?src=front_door", (socket) => {
+      attempts++;
+      socket.onMessage(() => socket.close());
+    });
+    await frigateApp.goto("/#front_door");
+    const retry = page.getByRole("button", { name: "Retry", exact: true });
+    await expect(retry).toBeVisible({ timeout: 15000 });
+    expect(attempts).toBe(4);
+    await retry.click();
+    await expect.poll(() => attempts).toBeGreaterThan(4);
+    await expect(retry).toBeHidden();
+  });
+
   test("birdseye route renders without crash", async ({ frigateApp }) => {
     await frigateApp.goto("/#birdseye");
     await expect(frigateApp.page.locator("body")).toBeVisible();
