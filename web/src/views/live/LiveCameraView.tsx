@@ -790,8 +790,7 @@ export default function LiveCameraView({
                   key={camera.name}
                   className={cn(
                     fullscreen ? "*:rounded-none" : "",
-                    camera.ui?.rotate &&
-                      "size-full [--frigate-mse-grid-rotated:1] [--frigate-mse-grid-rotation:rotate(90deg)]",
+                    camera.ui?.rotate && "size-full",
                   )}
                   windowVisible
                   showRetryOnFailure

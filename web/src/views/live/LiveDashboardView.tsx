@@ -527,8 +527,9 @@ export default function LiveDashboardView({
                 )}
                 {cameras.map((camera) => {
                   let grow;
-                  const aspectRatio =
-                    camera.detect.width / camera.detect.height;
+                  const aspectRatio = camera.ui?.rotate
+                    ? camera.detect.height / camera.detect.width
+                    : camera.detect.width / camera.detect.height;
                   if (aspectRatio > 2) {
                     grow = `${mobileLayout == "grid" && "col-span-2"} aspect-wide`;
                   } else if (aspectRatio < 1) {

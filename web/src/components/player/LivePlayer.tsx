@@ -402,6 +402,43 @@ export default function LivePlayer({
     player = <ActivityIndicator />;
   }
 
+  let media = (
+    <>
+      {player}
+      <div
+        className={cn(
+          "absolute inset-0 w-full",
+          showStillWithoutActivity &&
+            !liveReady &&
+            !isReEnabling &&
+            cameraEnabled
+            ? "visible"
+            : "invisible",
+        )}
+      >
+        <AutoUpdatingCameraImage
+          className="pointer-events-none size-full"
+          cameraClasses="relative size-full flex justify-center"
+          camera={cameraConfig.name}
+          showFps={false}
+          reloadInterval={stillReloadInterval}
+          periodicCache
+        />
+      </div>
+    </>
+  );
+
+  if (cameraConfig.ui?.rotate) {
+    // Swap the tile dimensions before rotating both the snapshot and live video.
+    media = (
+      <div className="absolute inset-0 overflow-hidden [container-type:size]">
+        <div className="absolute left-1/2 top-1/2 h-[100cqw] w-[100cqh] -translate-x-1/2 -translate-y-1/2 rotate-90">
+          {media}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={(node) => {
@@ -444,29 +481,8 @@ export default function LivePlayer({
           </Button>
         </div>
       ) : (
-        player
+        media
       )}
-
-      <div
-        className={cn(
-          "absolute inset-0 w-full",
-          showStillWithoutActivity &&
-            !liveReady &&
-            !isReEnabling &&
-            cameraEnabled
-            ? "visible"
-            : "invisible",
-        )}
-      >
-        <AutoUpdatingCameraImage
-          className="pointer-events-none size-full"
-          cameraClasses="relative size-full flex justify-center"
-          camera={cameraConfig.name}
-          showFps={false}
-          reloadInterval={stillReloadInterval}
-          periodicCache
-        />
-      </div>
 
       {!startupFailed &&
         !onLoadingChangeRef.current &&
