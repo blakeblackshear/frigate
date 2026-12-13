@@ -92,9 +92,12 @@ test.describe("telemetry settings: saving analytics @medium", () => {
     await expect(toggle).toHaveAttribute("aria-checked", "false");
 
     await toggle.click();
+    const unsaved = page.getByText("You have unsaved changes");
+    await expect(unsaved).toBeVisible();
     await page.getByRole("button", { name: "Save", exact: true }).click();
 
     await expect(page.getByText("Settings saved successfully")).toBeVisible();
+    await expect(unsaved).toBeHidden();
     await expect(toggle).toHaveAttribute("aria-checked", "true");
   });
 });
