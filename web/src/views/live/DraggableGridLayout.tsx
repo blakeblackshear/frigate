@@ -74,7 +74,7 @@ type DraggableGridLayoutProps = {
   containerRef: React.RefObject<HTMLDivElement | null>;
   includeBirdseye: boolean;
   onSelectCamera: (camera: string) => void;
-  suspendPlayback: boolean;
+  covered: boolean;
   windowVisible: boolean;
   visibleCameras: string[];
   isEditMode: boolean;
@@ -99,7 +99,7 @@ export default function DraggableGridLayout({
   cameraRef,
   includeBirdseye,
   onSelectCamera,
-  suspendPlayback,
+  covered,
   windowVisible,
   visibleCameras,
   isEditMode,
@@ -617,6 +617,7 @@ export default function DraggableGridLayout({
 
   useKeyboardListener(["S", "E", "F"], (key, modifiers) => {
     if (
+      covered ||
       !isVahtaRole ||
       !modifiers.down ||
       modifiers.repeat ||
@@ -1020,7 +1021,7 @@ export default function DraggableGridLayout({
                     preferredLiveModes[camera.name] ?? "mse"
                   }
                   playInBackground={false}
-                  suspendPlayback={suspendPlayback}
+                  suspendPlayback={!windowVisible}
                   showStats={false}
                   onStatsUpdate={
                     statsStates[camera.name]
@@ -1053,7 +1054,7 @@ export default function DraggableGridLayout({
                   onResetLiveMode={() =>
                     resetPreferredLiveMode(camera.name)
                   }
-                  playAudio={audioStates[camera.name]}
+                  playAudio={!covered && audioStates[camera.name]}
                   volume={volumeStates[camera.name]}
                 />
               </div>

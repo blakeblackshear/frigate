@@ -8,7 +8,7 @@ import LiveCameraView from "@/views/live/LiveCameraView";
 import LiveDashboardView from "@/views/live/LiveDashboardView";
 import { useTranslation } from "react-i18next";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import { useAllowedCameras } from "@/hooks/use-allowed-cameras";
 import { useHasFullCameraAccess } from "@/hooks/use-has-full-camera-access";
@@ -25,31 +25,11 @@ function Live() {
   // selection
 
   const [selectedCameraName, setSelectedCameraName] = useHashState();
-  const [pendingCameraName, setPendingCameraName] = useState<string>();
+  const [keepGrid, setKeepGrid] = useState(false);
   const [cameraGroup, setCameraGroup, loaded] = useUserPersistedOverlayState(
     "cameraGroup",
     "default" as string,
   );
-
-  const selectDashboardCamera = useCallback((cameraName: string) => {
-    setPendingCameraName(cameraName);
-  }, []);
-
-  useEffect(() => {
-    if (!pendingCameraName) {
-      return;
-    }
-
-    // Large dashboards can have enough active decoders to delay creation of
-    // the detail player. Give the grid one event-loop turn to disconnect its
-    // streams before mounting the selected camera.
-    const timer = window.setTimeout(() => {
-      setSelectedCameraName(pendingCameraName);
-      setPendingCameraName(undefined);
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, [pendingCameraName, setSelectedCameraName]);
 
   useSearchEffect("group", (cameraGroup) => {
     if (config && cameraGroup && loaded) {
@@ -225,18 +205,38 @@ function Live() {
     return undefined;
   }, [config, selectedCameraName, allowedCameras]);
 
+  const showBirdseye =
+    selectedCameraName === "birdseye" &&
+    hasFullCameraAccess &&
+    config?.birdseye?.enabled;
+  // A direct camera link should only start the requested stream.
+  const showGrid =
+    !selectedCamera && !showBirdseye && (!selectedCameraName || !!config);
+
   return (
     <div
       data-testid="live-page"
       className={cn(
-        "size-full",
+        "relative size-full",
         isVahtaRole && "fixed inset-0 z-50 bg-background",
       )}
       ref={mainRef}
     >
-      {selectedCameraName === "birdseye" &&
-      hasFullCameraAccess &&
-      config?.birdseye?.enabled ? (
+      {(showGrid || (keepGrid && selectedCamera)) && (
+        <LiveDashboardView
+          cameras={cameras}
+          cameraGroup={cameraGroup ?? "default"}
+          includeBirdseye={includesBirdseye}
+          onSelectCamera={(name) => {
+            setKeepGrid(name !== "birdseye");
+            setSelectedCameraName(name);
+          }}
+          covered={!!selectedCamera}
+          fullscreen={fullscreen}
+          toggleFullscreen={toggleFullscreen}
+        />
+      )}
+      {showBirdseye ? (
         <LiveBirdseyeView
           supportsFullscreen={supportsFullScreen}
           fullscreen={fullscreen}
@@ -252,17 +252,7 @@ function Live() {
           fullscreen={fullscreen}
           toggleFullscreen={toggleFullscreen}
         />
-      ) : (
-        <LiveDashboardView
-          cameras={cameras}
-          cameraGroup={cameraGroup ?? "default"}
-          includeBirdseye={includesBirdseye}
-          onSelectCamera={selectDashboardCamera}
-          suspendPlayback={pendingCameraName != undefined}
-          fullscreen={fullscreen}
-          toggleFullscreen={toggleFullscreen}
-        />
-      )}
+      ) : null}
     </div>
   );
 }

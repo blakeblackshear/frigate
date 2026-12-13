@@ -63,7 +63,7 @@ type LiveDashboardViewProps = {
   cameraGroup: string;
   includeBirdseye: boolean;
   onSelectCamera: (camera: string) => void;
-  suspendPlayback: boolean;
+  covered: boolean;
   fullscreen: boolean;
   toggleFullscreen: () => void;
 };
@@ -72,7 +72,7 @@ export default function LiveDashboardView({
   cameraGroup,
   includeBirdseye,
   onSelectCamera,
-  suspendPlayback,
+  covered,
   fullscreen,
   toggleFullscreen,
 }: LiveDashboardViewProps) {
@@ -184,7 +184,7 @@ export default function LiveDashboardView({
     }
   }, [containerRef, containerHeight]);
 
-  const [windowVisible, setWindowVisible] = useState(true);
+  const [windowVisible, setWindowVisible] = useState(() => !document.hidden);
   const visibilityListener = useCallback(() => {
     setWindowVisible(document.visibilityState == "visible");
   }, []);
@@ -402,7 +402,12 @@ export default function LiveDashboardView({
 
   return (
     <div
-      className="scrollbar-container size-full select-none overflow-y-auto px-1 pt-2 md:p-2"
+      inert={covered}
+      className={cn(
+        "scrollbar-container size-full select-none overflow-y-auto px-1 pt-2 md:p-2",
+        // Keep the scroll position and IntersectionObserver geometry intact.
+        covered && "invisible absolute inset-0 opacity-0",
+      )}
       ref={containerRef}
     >
       {isMobile && (
@@ -618,7 +623,7 @@ export default function LiveDashboardView({
                         alwaysShowCameraName={displayCameraNames}
                         useWebGL={useWebGL}
                         playInBackground={false}
-                        suspendPlayback={suspendPlayback}
+                        suspendPlayback={!windowVisible}
                         showStats={statsStates[camera.name] ?? false}
                         streamName={streamName}
                         onClick={() => onSelectCamera(camera.name)}
@@ -626,7 +631,7 @@ export default function LiveDashboardView({
                         onResetLiveMode={() =>
                           resetPreferredLiveMode(camera.name)
                         }
-                        playAudio={audioStates[camera.name] ?? false}
+                        playAudio={!covered && !!audioStates[camera.name]}
                         volume={volumeStates[camera.name]}
                       />
                     </LiveContextMenu>
@@ -673,7 +678,7 @@ export default function LiveDashboardView({
               cameraRef={cameraRef}
               includeBirdseye={includeBirdseye}
               onSelectCamera={onSelectCamera}
-              suspendPlayback={suspendPlayback}
+              covered={covered}
               windowVisible={windowVisible}
               visibleCameras={visibleCameras}
               isEditMode={isEditMode}

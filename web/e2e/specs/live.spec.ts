@@ -120,6 +120,67 @@ test.describe("Live Single Camera — desktop controls @critical", () => {
     await expect(live.historyButton).toBeVisible();
   });
 
+  test("grid keeps its MSE connection behind a camera but pauses in a hidden tab", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.api.install({
+      config: {
+        go2rtc: {
+          streams: { sub: ["rtsp://camera/sub"], main: ["rtsp://camera/main"] },
+        },
+        cameras: {
+          front_door: {
+            live: { streams: { front_door: "sub", detail: "main" } },
+          },
+        },
+      },
+    });
+    const opened = { sub: 0, main: 0 };
+    const closed = { sub: 0, main: 0 };
+    for (const name of ["sub", "main"] as const) {
+      await page.routeWebSocket(`**/live/mse/api/ws?src=${name}`, (socket) => {
+        opened[name]++;
+        socket.onClose(() => {
+          closed[name]++;
+        });
+      });
+    }
+    const setHidden = (hidden: boolean) =>
+      page.evaluate((hidden) => {
+        Object.defineProperties(document, {
+          hidden: { configurable: true, value: hidden },
+          visibilityState: {
+            configurable: true,
+            value: hidden ? "hidden" : "visible",
+          },
+        });
+        document.dispatchEvent(
+          new Event("visibilitychange", { bubbles: true }),
+        );
+      }, hidden);
+
+    await frigateApp.goto("/");
+    const card = new LivePage(page, true).cameraCard("front_door").first();
+    const detail = page.getByTestId("live-camera-view");
+    await expect.poll(() => opened.sub).toBe(1);
+    await card.click();
+    await expect.poll(() => opened.main).toBe(1);
+    await expect(card).toBeHidden();
+    await detail.click({ button: "right" });
+    await expect(card).toBeVisible();
+    await expect.poll(() => closed.main).toBe(1);
+    expect(closed.sub).toBe(0);
+    expect(opened.sub).toBe(1);
+
+    await card.click();
+    await expect.poll(() => opened.main).toBe(2);
+    await setHidden(true);
+    await expect.poll(() => closed).toEqual({ sub: 1, main: 2 });
+    await setHidden(false);
+    await expect.poll(() => opened).toEqual({ sub: 2, main: 3 });
+  });
+
   test("grid snapshot is rotated on return while the live stream is pending", async ({
     frigateApp,
   }) => {
