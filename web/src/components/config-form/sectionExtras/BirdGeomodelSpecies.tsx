@@ -64,9 +64,11 @@ export default function BirdGeomodelSpecies() {
             ) : (
               <LuChevronRight className="size-4" />
             )}
-            {t("enrichments.birdClassification.geomodelSpecies.count", {
-              count: data?.species.length ?? 0,
-            })}
+            {data?.species
+              ? t("enrichments.birdClassification.geomodelSpecies.count", {
+                  count: data.species.length,
+                })
+              : t("enrichments.birdClassification.geomodelSpecies.title")}
           </span>
           <LuRefreshCw
             className="size-4 text-muted-foreground"
