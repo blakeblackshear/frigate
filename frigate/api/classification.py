@@ -123,6 +123,7 @@ def _geomodel_species_labels(labels_path: str) -> list[tuple[str, str]]:
     downloading.""",
 )
 def get_geomodel_species(request: Request):
+    """Return the geomodel species that currently pass at the saved location."""
     config: FrigateConfig = request.app.frigate_config
     geomodel_config = config.classification.bird.geomodel
 

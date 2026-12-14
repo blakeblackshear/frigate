@@ -27,6 +27,22 @@ export const getTranslatedLabel = (
   return t(key, { ns });
 };
 
+// bird classification publishes scientific species names as sub labels;
+// translations resolve through sub_label keys in the objects namespace and
+// unknown or untranslated values fall back to the stored name
+export const getTranslatedSubLabel = (subLabel: string | undefined) => {
+  if (!subLabel) return "";
+
+  const key = `sub_label.${subLabel
+    .trim()
+    .replace(/[-'\s]+/g, "_")
+    .toLowerCase()}`;
+
+  return i18n.exists(key, { ns: "objects" })
+    ? i18n.t(key, { ns: "objects" })
+    : subLabel;
+};
+
 i18n
   .use(initReactI18next)
   .use(HttpBackend)

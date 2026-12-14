@@ -1,18 +1,18 @@
+import { useEffect, useRef } from "react";
 import useSWR from "swr";
-import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import { LuRefreshCw } from "react-icons/lu";
 import ActivityIndicator from "@/components/indicators/activity-indicator";
 import { Button } from "@/components/ui/button";
 import Heading from "@/components/ui/heading";
+import { FrigateConfig } from "@/types/frigateConfig";
+import { getTranslatedSubLabel } from "@/utils/i18n";
 
 type GeomodelSpeciesResponse = {
   species: { name: string; common_name: string; score: number }[];
   week: number;
   threshold: number;
 };
-
-type GeomodelSpeciesEntry = GeomodelSpeciesResponse["species"][number];
 
 export default function BirdGeomodelSpecies() {
   const { t } = useTranslation(["views/settings"]);
@@ -25,19 +25,29 @@ export default function BirdGeomodelSpecies() {
     },
   );
 
-  // bird species keys live in the objects namespace; a translation is only
-  // used when it actually resolves for the active language chain, so the
-  // display falls back to the English common name instead of the key
-  const speciesName = (entry: GeomodelSpeciesEntry) => {
-    const key = `sub_label.${entry.name
-      .trim()
-      .replace(/[-'\s]+/g, "_")
-      .toLowerCase()}`;
+  // the endpoint serves the saved configuration, so refetch whenever the
+  // saved geomodel settings change
+  const { data: config } = useSWR<FrigateConfig>("config", {
+    revalidateOnFocus: false,
+  });
+  const savedGeomodel = config?.classification?.bird?.geomodel;
+  const savedGeomodelKey = savedGeomodel
+    ? `${savedGeomodel.enabled}-${savedGeomodel.latitude}-${savedGeomodel.longitude}-${savedGeomodel.threshold}`
+    : "disabled";
 
-    return i18next.exists(key, { ns: "objects" })
-      ? i18next.t(key, { ns: "objects" })
-      : entry.common_name;
-  };
+  const lastGeomodelKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (lastGeomodelKey.current === savedGeomodelKey) return;
+
+    lastGeomodelKey.current = savedGeomodelKey;
+    mutate();
+  }, [savedGeomodelKey, mutate]);
+
+  // species name display resolves translations through the objects
+  // namespace and falls back to the English common name
+  const speciesName = (entry: GeomodelSpeciesResponse["species"][number]) =>
+    getTranslatedSubLabel(entry.name) || entry.common_name;
 
   // the endpoint returns an error while the filter is disabled, the location
   // is not configured, or the geomodel files are still downloading
@@ -69,7 +79,12 @@ export default function BirdGeomodelSpecies() {
           className="size-4 self-start hover:bg-secondary-foreground/40"
           onClick={() => mutate()}
         >
-          <LuRefreshCw className="size-4" aria-label="refresh" />
+          <LuRefreshCw
+            className="size-4"
+            aria-label={t(
+              "enrichments.birdClassification.geomodelSpecies.refresh",
+            )}
+          />
         </Button>
       </div>
       <div className="text-sm text-muted-foreground">
@@ -95,12 +110,7 @@ export default function BirdGeomodelSpecies() {
                 key={entry.name}
                 title={`${entry.name} (${Math.round(entry.score * 100)}%)`}
               >
-                <td className="py-0.5 pr-2">
-                  {speciesName(entry)}{" "}
-                  <span className="text-xs italic text-muted-foreground">
-                    {entry.name}
-                  </span>
-                </td>
+                <td className="py-0.5 pr-2">{speciesName(entry)}</td>
                 <td className="py-0.5 text-right tabular-nums">
                   {Math.round(entry.score * 100)}%
                 </td>

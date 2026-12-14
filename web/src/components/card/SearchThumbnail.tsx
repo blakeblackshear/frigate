@@ -12,7 +12,7 @@ import { SearchResult } from "@/types/search";
 import { cn } from "@/lib/utils";
 import { TooltipPortal } from "@radix-ui/react-tooltip";
 import useContextMenu from "@/hooks/use-contextmenu";
-import { getTranslatedLabel } from "@/utils/i18n";
+import { getTranslatedLabel, getTranslatedSubLabel } from "@/utils/i18n";
 import { isAttributeOfLabel } from "@/utils/modelUtil";
 
 type SearchThumbnailProps = {
@@ -152,7 +152,9 @@ export default function SearchThumbnail({
                     (item) => item !== undefined && !item.includes("-verified"),
                   )
                   .map((text) =>
-                    getTranslatedLabel(text, searchResult.data.type),
+                    text === searchResult.sub_label
+                      ? getTranslatedSubLabel(text)
+                      : getTranslatedLabel(text, searchResult.data.type),
                   )
                   .sort()
                   .join(", ")
