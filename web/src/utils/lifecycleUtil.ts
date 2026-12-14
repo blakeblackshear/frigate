@@ -1,7 +1,7 @@
 import { TrackingDetailsSequence } from "@/types/timeline";
 import { t } from "i18next";
 import { getTranslatedLabel, getTranslatedSubLabel } from "./i18n";
-import { capitalizeFirstLetter, formatList } from "./stringUtil";
+import { formatList } from "./stringUtil";
 
 export function getLifecycleItemDescription(
   lifecycleItem: TrackingDetailsSequence,
