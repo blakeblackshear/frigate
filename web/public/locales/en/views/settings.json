@@ -268,7 +268,9 @@
         "title": "Available bird species",
         "desc": "Species the BirdNET geomodel currently considers plausible at the configured location and week. These are the bird species that can currently receive a sub label.",
         "count": "{{count}} species",
-        "unavailable": "The species list is available once the bird classification and the geomodel filter are enabled with a location and the geomodel files are downloaded."
+        "unavailable": "The species list is available once the bird classification and the geomodel filter are enabled with a location and the geomodel files are downloaded.",
+        "name": "Name",
+        "score": "Score (threshold {{threshold}})"
       }
     },
     "semanticSearch": {

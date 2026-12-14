@@ -4,13 +4,14 @@ import { LuRefreshCw } from "react-icons/lu";
 import ActivityIndicator from "@/components/indicators/activity-indicator";
 import { Button } from "@/components/ui/button";
 import Heading from "@/components/ui/heading";
-import { cn } from "@/lib/utils";
 
 type GeomodelSpeciesResponse = {
   species: { name: string; common_name: string; score: number }[];
   week: number;
   threshold: number;
 };
+
+type GeomodelSpeciesEntry = GeomodelSpeciesResponse["species"][number];
 
 export default function BirdGeomodelSpecies() {
   const { t } = useTranslation(["views/settings"]);
@@ -22,6 +23,15 @@ export default function BirdGeomodelSpecies() {
       refreshInterval: 0,
     },
   );
+
+  // bird species keys live in the objects namespace; species that do not
+  // have a translation fall back to the English common name, and unknown
+  // values fall back to the stored scientific name
+  const speciesName = (entry: GeomodelSpeciesEntry) =>
+    t(
+      `sub_label.${entry.name.trim().replace(/[-'\s]+/g, "_").toLowerCase()}`,
+      { ns: "objects", defaultValue: entry.common_name },
+    );
 
   // the endpoint returns an error while the filter is disabled, the location
   // is not configured, or the geomodel files are still downloading
@@ -59,26 +69,43 @@ export default function BirdGeomodelSpecies() {
       <div className="text-sm text-muted-foreground">
         {t("enrichments.birdClassification.geomodelSpecies.desc")}
       </div>
-      <div
-        className={cn(
-          "flex flex-wrap gap-1.5 rounded-lg border border-secondary-foreground/10 bg-secondary/30 p-2.5",
-          data.species.length === 0 && "text-muted-foreground",
-        )}
-      >
-        {data.species.length ? (
-          data.species.map((entry) => (
-            <span
-              key={entry.name}
-              title={`${entry.name} (${Math.round(entry.score * 100)}%)`}
-              className="rounded-full bg-secondary-foreground/10 px-2 py-0.5 text-xs"
-            >
-              {entry.common_name}
-            </span>
-          ))
-        ) : (
-          <span className="text-xs">
+      <div className="rounded-lg border border-secondary-foreground/10 bg-secondary/30 p-2.5">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-xs text-muted-foreground">
+              <th className="pb-1 text-left font-medium">
+                {t("enrichments.birdClassification.geomodelSpecies.name")}
+              </th>
+              <th className="pb-1 text-right font-medium">
+                {t("enrichments.birdClassification.geomodelSpecies.score", {
+                  threshold: data.threshold,
+                })}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.species.map((entry) => (
+              <tr
+                key={entry.name}
+                title={`${entry.name} (${Math.round(entry.score * 100)}%)`}
+              >
+                <td className="py-0.5 pr-2">
+                  {speciesName(entry)}{" "}
+                  <span className="text-xs italic text-muted-foreground">
+                    {entry.name}
+                  </span>
+                </td>
+                <td className="py-0.5 text-right tabular-nums">
+                  {Math.round(entry.score * 100)}%
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {data.species.length === 0 && (
+          <div className="text-muted-foreground">
             {t("enrichments.birdClassification.geomodelSpecies.unavailable")}
-          </span>
+          </div>
         )}
       </div>
     </div>
