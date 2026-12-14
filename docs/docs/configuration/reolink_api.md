@@ -3,7 +3,7 @@ id: reolink_api
 title: Reolink camera settings via the local API
 ---
 
-Frigate recommends **Interframe Space 1x** and **On, fluency first** for Reolink cameras (see [Reolink cameras](camera_specific.md#reolink-cameras)). Many models don't show these in the app or web UI. This page shows how to read and set them through the camera's local HTTP API.
+Frigate recommends **Interframe Space 1x** and **On, fluency first** for Reolink cameras (see [Reolink cameras](camera_specific.md#reolink-cameras)). Many models don't show Interframe Space in the app or web UI. This page shows how to read and set it through the camera's local HTTP API; it does not cover fluency first.
 
 If your camera's app or web UI has an **Interframe Space** option, just set it to 1x there. Otherwise, the local HTTP API has it on the models tested below: `GetEnc` / `SetEnc` include a `gop` field for the main and sub streams.
 
@@ -46,12 +46,15 @@ The reply should contain `"rspCode": 200`.
 ```
 curl -sk "https://$CAM/api.cgi?token=$TOKEN" -d '[{"cmd":"GetEnc","action":0,"param":{"channel":0}}]' \
   | jq '.[0].value.Enc | {main_gop:.mainStream.gop, sub_gop:.subStream.gop}'
-curl -sk "https://$CAM/api.cgi?token=$TOKEN" -d '[{"cmd":"Logout","param":{}}]' >/dev/null; unset PASS TOKEN
 ```
-Or check from the stream itself; keyframes (`K`) should now be about 1 s apart:
+Optionally check from the stream itself; keyframes (`K`) should now be about 1 s apart. If your password contains special characters (such as `@`, `:`, `/` or `#`), URL-encode them in the RTSP URL:
 ```
 ffprobe -v error -rtsp_transport tcp -select_streams v:0 -show_entries packet=pts_time,flags -of csv=p=0 \
-  -read_intervals %+6 "rtsp://USER:PASS@$CAM:554/Preview_01_main" | grep K
+  -read_intervals %+6 "rtsp://$USER:$PASS@$CAM:554/Preview_01_main" | grep K
+```
+Then log out and clear the password and token:
+```
+curl -sk "https://$CAM/api.cgi?token=$TOKEN" -d '[{"cmd":"Logout","param":{}}]' >/dev/null; unset PASS TOKEN
 ```
 
 **Undo:** log in again (step 1; step 4 logged you out), then write the saved backup back without re-reading the camera:
