@@ -141,6 +141,7 @@ class BirdGeomodelConfig(FrigateBaseModel):
 
     @model_validator(mode="after")
     def validate_coordinates(self) -> "BirdGeomodelConfig":
+        """Require both coordinates when the geographic filter is enabled."""
         # an enabled filter without coordinates would pass every species, so
         # reject the incomplete setup at validation time
         if self.enabled and (self.latitude is None or self.longitude is None):

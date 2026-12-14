@@ -51,11 +51,17 @@ export default function ImagePicker({
 
   const images = useMemo(() => {
     if (!events) return [];
+    const query = searchTerm.toLowerCase();
     return events.filter(
       (event) =>
-        (event.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (event.label.toLowerCase().includes(query) ||
           (event.sub_label &&
-            event.sub_label.toLowerCase().includes(searchTerm.toLowerCase())) ||
+            (event.sub_label.toLowerCase().includes(query) ||
+              // bird species display as the local common name, so match that
+              // name too; the sub label value itself stays unchanged
+              getTranslatedSubLabel(event.sub_label)
+                .toLowerCase()
+                .includes(query))) ||
           searchTerm === "") &&
         event.camera === camera,
     );
