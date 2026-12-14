@@ -163,7 +163,7 @@ Recommended settings are:
 - `On, fluency first` this sets the camera to CBR (constant bit rate)
 - `Interframe Space 1x` this sets the iframe interval to the same as the frame rate
 
-If these settings are not available in the camera GUI, follow [THIS GUIDE](reolink_api.md) to set them via API with the terminal or agent.
+If your camera's UI doesn't offer Interframe Space, see [setting it via the local API](reolink_api.md)
 
 
 #### Setup via the Add Camera Wizard
