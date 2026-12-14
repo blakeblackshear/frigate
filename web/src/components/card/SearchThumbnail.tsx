@@ -86,7 +86,7 @@ export default function SearchThumbnail({
       return "";
     }
 
-    return `(${searchResult.sub_label})`;
+    return `(${getTranslatedSubLabel(searchResult.sub_label)})`;
   }, [config, hasRecognizedPlate, searchResult]);
 
   return (
