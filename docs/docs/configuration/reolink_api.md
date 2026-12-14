@@ -9,6 +9,8 @@ If your camera's app or web UI has an **Interframe Space** option, just set it t
 
 On these models `gop` is the keyframe interval in **seconds** (`gop: 1` = "Interframe Space 1x"): `1` = one I-frame per second, `2` = every 2 s, and so on. Factory default on the RLC-511 is gop 2 on the main stream and gop 4 on the sub stream, so the sub stream (the one most NVRs and Frigate detect on) gets a keyframe only every 4 s. That makes NVR scrubbing, stream start-up and the first second of motion clips worse in Frigate / Blue Iris / Scrypted. Setting it to 1 fixes that for a small bitrate cost.
 
+Other models or firmware may count `gop` in **frames** instead of seconds; there `1` would make every frame a keyframe. If the range in step 2 goes well above 4 (e.g. up to 100), treat it as frames and set it to your frame rate.
+
 Tested on a Video Doorbell PoE (D340P), Duo 3 PoE, RLC-811A and RLC-511 (late-2025 firmware). Check your model's allowed range in step 2 before changing anything.
 
 **You need:** `curl` and `jq`, and the camera's HTTP or HTTPS port enabled in its network/port settings. If HTTPS is refused, change `https` to `http` below.
