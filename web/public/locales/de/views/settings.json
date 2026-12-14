@@ -734,7 +734,16 @@
   "enrichments": {
     "birdClassification": {
       "title": "Vogelerkennung",
-      "desc": "Die Vogelerkennung identifiziert Vögelarten mithilfe eines quantisierten Tensorflowmodells. Wenn eine Vogelart erkannt wird, wird ihr Name als sub_label hinzugefügt. Diese Informationen sind in der Benutzeroberfläche, in Filtern und in Benachrichtigungen enthalten."
+      "desc": "Die Vogelerkennung identifiziert Vögelarten mithilfe eines quantisierten Tensorflowmodells. Wenn eine Vogelart erkannt wird, wird ihr Name als sub_label hinzugefügt. Diese Informationen sind in der Benutzeroberfläche, in Filtern und in Benachrichtigungen enthalten.",
+      "geomodelSpecies": {
+        "title": "Verfügbare Vogelarten",
+        "count": "Verfügbare Vogelarten ({{count}})",
+        "desc": "Arten, die das BirdNET-Geomodel an der konfigurierten Position und Woche für plausibel hält. Die Liste enthält auch Arten, die der Vogel-Klassifizierer nicht erkennen kann. Klassifizierer-Arten, die dem Geomodel nicht zugeordnet werden können, passieren den Filter ebenfalls, ohne hier zu erscheinen.",
+        "unavailable": "Die Artenliste ist verfügbar, sobald die Vogel-Klassifizierung und der Geomodel-Filter mit einer Position aktiviert sind und die Geomodel-Dateien geladen wurden.",
+        "name": "Art",
+        "score": "Score (Schwelle {{threshold}})",
+        "refresh": "Artenliste aktualisieren"
+      }
     },
     "title": "Verfeinerungseinstellungen",
     "unsavedChanges": "Ungesicherte geänderte Verbesserungseinstellungen",
