@@ -90,6 +90,7 @@ const sidebars: SidebarsConfig = {
           "configuration/restream",
           "configuration/autotracking",
           "configuration/camera_specific",
+          "configuration/reolink_api",
         ],
       },
       {
