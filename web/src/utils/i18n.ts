@@ -27,6 +27,27 @@ export const getTranslatedLabel = (
   return t(key, { ns });
 };
 
+const normalizeLabelKey = (s: string) =>
+  s
+    .trim()
+    .replace(/[-'\s]+/g, "_")
+    .replace(/__+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase();
+
+// bird classification publishes scientific species names as sub labels;
+// they are looked up in the objects namespace so the UI can display the
+// translated common name, while unknown values (custom model sub labels
+// or species without a translation) fall back to the stored name
+export const getTranslatedSubLabel = (subLabel: string | undefined) => {
+  if (!subLabel) return "";
+
+  return t(`sub_label.${normalizeLabelKey(subLabel)}`, {
+    ns: "objects",
+    defaultValue: subLabel,
+  });
+};
+
 i18n
   .use(initReactI18next)
   .use(HttpBackend)

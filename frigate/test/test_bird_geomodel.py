@@ -297,7 +297,8 @@ class TestBirdProcessorProcessFrame(unittest.TestCase):
         self.assertEqual(len(published), 1)
         obj_id, label, score = published[0]
         self.assertEqual(obj_id, "obj-1")
-        self.assertEqual(label, "Test Bird")
+        # the sub label is the language neutral scientific name
+        self.assertEqual(label, proc.scientific_labels[42])
         # the processor normalizes raw interpreter outputs before publishing
         expected = round(
             _FakeInterpreter(42).probs[42] / _FakeInterpreter(42).probs.sum(), 2

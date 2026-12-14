@@ -165,17 +165,18 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         i = 0
 
         # label lines are "Scientific name (Common name)", except the final
-        # "background" line; the common name is what gets published as the
-        # sub label while the scientific name feeds the geomodel mapping
+        # "background" line; the scientific name is language neutral and
+        # gets published as the sub label (the web UI translates it via
+        # i18n keys) while the common name feeds the geomodel mapping
         with open(os.path.join(MODEL_CACHE_DIR, "bird/birdmap.txt")) as f:
             line = f.readline()
             while line:
                 start = line.find("(")
                 end = line.find(")")
-                self.labelmap[i] = line[start + 1 : end]
 
                 if start != -1:
                     self.scientific_labels[i] = line[:start].strip()
+                    self.labelmap[i] = line[start + 1 : end]
 
                 i += 1
                 line = f.readline()
@@ -388,7 +389,11 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
             return
 
         self.sub_label_publisher.publish(
-            (obj_data["id"], self.labelmap[best_id], score),
+            (
+                obj_data["id"],
+                self.scientific_labels.get(best_id, self.labelmap[best_id]),
+                score,
+            ),
             EventMetadataTypeEnum.sub_label.value,
         )
         self.detected_birds[obj_data["id"]] = score

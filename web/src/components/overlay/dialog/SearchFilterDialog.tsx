@@ -11,6 +11,7 @@ import {
   SearchSource,
 } from "@/types/search";
 import { FrigateConfig } from "@/types/frigateConfig";
+import { getTranslatedSubLabel } from "@/utils/i18n";
 import {
   Popover,
   PopoverContent,
@@ -519,7 +520,7 @@ export function SubFilterContent({
         {sortedSubLabels.map((item) => (
           <FilterSwitch
             key={item}
-            label={item.replaceAll("_", " ")}
+            label={getTranslatedSubLabel(item)}
             isChecked={subLabels?.includes(item) ?? false}
             onCheckedChange={(isChecked) => {
               if (isChecked) {
