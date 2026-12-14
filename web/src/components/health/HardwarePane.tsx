@@ -222,7 +222,7 @@ function HardwareHeading() {
 
 export default function HardwarePane() {
   const { t } = useTranslation(["views/system"]);
-  const { rows, statsLoaded } = useHardwareHealth();
+  const rows = useHardwareHealth();
 
   return (
     <div className="flex flex-col gap-4">
@@ -249,9 +249,7 @@ export default function HardwarePane() {
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               <StreamsGroup />
               <Card title={t("health.hardware.cameraConnections")}>
-                {!statsLoaded ? (
-                  <Skeleton className="h-10 w-full" />
-                ) : rows.cameras.length === 0 ? (
+                {rows.cameras.length === 0 ? (
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <FaCircleCheck className="size-4 text-success" />
                     {t("health.hardware.allCamerasExcellent")}

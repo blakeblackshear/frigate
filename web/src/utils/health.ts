@@ -123,7 +123,7 @@ type DetectionArgs = {
   models: DetectionModelConfig[];
   hardware: DetectionHardware[] | undefined;
   probeFailed: boolean;
-  stats: FrigateStats | undefined;
+  stats: FrigateStats;
   startup: boolean;
   t: TFunction;
 };
@@ -179,7 +179,7 @@ export function detectionRows({
       // rules below still decide the row
     }
 
-    if (startup || !stats) {
+    if (startup) {
       return {
         id,
         state: "unknown",
@@ -306,9 +306,9 @@ const FAMILY_VENDORS: Record<HwaccelFamilyKey, GpuVendor[]> = {
 
 function decoderUsage(
   family: HwaccelFamilyKey,
-  stats: FrigateStats | undefined,
+  stats: FrigateStats,
 ): string | undefined {
-  if (!stats?.gpu_usages) {
+  if (!stats.gpu_usages) {
     return undefined;
   }
 
@@ -327,7 +327,7 @@ type HwaccelArgs = {
   config: FrigateConfig;
   hwaccel: HwaccelRecommendation | undefined;
   hwaccelFailed: boolean;
-  stats: FrigateStats | undefined;
+  stats: FrigateStats;
   t: TFunction;
 };
 
@@ -542,11 +542,11 @@ const SPEED_KEYS: Record<EnrichmentSpec["id"], SpeedKey[]> = {
 
 /** Whether an enrichment's inference is past the warning line its chart draws. */
 function inferenceIsSlow(
-  stats: FrigateStats | undefined,
+  stats: FrigateStats,
   id: EnrichmentSpec["id"],
 ): boolean {
   return SPEED_KEYS[id].some(
-    (key) => (stats?.embeddings?.[key] ?? 0) > EmbeddingThreshold.warning,
+    (key) => (stats.embeddings?.[key] ?? 0) > EmbeddingThreshold.warning,
   );
 }
 
@@ -600,7 +600,7 @@ type EnrichmentArgs = {
   config: FrigateConfig;
   hardware: DetectionHardware[] | undefined;
   probeFailed: boolean;
-  stats: FrigateStats | undefined;
+  stats: FrigateStats;
   startup: boolean;
   t: TFunction;
 };
@@ -670,7 +670,7 @@ export function enrichmentRows({
       const present = acceleratorPresent(hardware, keys);
       const runtime = startup
         ? undefined
-        : stats?.embeddings?.devices?.[spec.id];
+        : stats.embeddings?.devices?.[spec.id];
       const runtimeIsCpu = !!runtime && runtime.toUpperCase().includes("CPU");
 
       // a model that reports an accelerator is proof enough, whatever the
@@ -705,10 +705,9 @@ export function enrichmentRows({
           id,
           state: "unknown",
           label,
-          message:
-            startup || !stats
-              ? t("health.hardware.justStarted", { ns: "views/system" })
-              : t("health.hardware.modelNotRunYet", { ns: "views/system" }),
+          message: startup
+            ? t("health.hardware.justStarted", { ns: "views/system" })
+            : t("health.hardware.modelNotRunYet", { ns: "views/system" }),
         };
       }
 
@@ -761,12 +760,8 @@ export type CameraConnectionCell = {
 /** enabled, non-replay cameras whose latest connection is not excellent */
 export function cameraConnectionCells(
   config: FrigateConfig,
-  stats: FrigateStats | undefined,
+  stats: FrigateStats,
 ): CameraConnectionCell[] {
-  if (!stats) {
-    return [];
-  }
-
   return activeCameras(config)
     .map((camera): CameraConnectionCell | undefined => {
       const cam = stats.cameras[camera.name];
@@ -799,6 +794,6 @@ export function activeCameras(config: FrigateConfig): CameraConfig[] {
     .sort((a, b) => a.ui.order - b.ui.order);
 }
 
-export function isStartupWindow(stats: FrigateStats | undefined): boolean {
-  return !!stats && stats.service.uptime < STARTUP_WINDOW_S;
+export function isStartupWindow(stats: FrigateStats): boolean {
+  return stats.service.uptime < STARTUP_WINDOW_S;
 }
