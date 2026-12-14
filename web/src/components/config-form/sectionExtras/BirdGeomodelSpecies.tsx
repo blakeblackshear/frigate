@@ -1,4 +1,5 @@
 import useSWR from "swr";
+import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 import { LuRefreshCw } from "react-icons/lu";
 import ActivityIndicator from "@/components/indicators/activity-indicator";
@@ -24,14 +25,19 @@ export default function BirdGeomodelSpecies() {
     },
   );
 
-  // bird species keys live in the objects namespace; species that do not
-  // have a translation fall back to the English common name, and unknown
-  // values fall back to the stored scientific name
-  const speciesName = (entry: GeomodelSpeciesEntry) =>
-    t(
-      `sub_label.${entry.name.trim().replace(/[-'\s]+/g, "_").toLowerCase()}`,
-      { ns: "objects", defaultValue: entry.common_name },
-    );
+  // bird species keys live in the objects namespace; a translation is only
+  // used when it actually resolves for the active language chain, so the
+  // display falls back to the English common name instead of the key
+  const speciesName = (entry: GeomodelSpeciesEntry) => {
+    const key = `sub_label.${entry.name
+      .trim()
+      .replace(/[-'\s]+/g, "_")
+      .toLowerCase()}`;
+
+    return i18next.exists(key, { ns: "objects" })
+      ? i18next.t(key, { ns: "objects" })
+      : entry.common_name;
+  };
 
   // the endpoint returns an error while the filter is disabled, the location
   // is not configured, or the geomodel files are still downloading
