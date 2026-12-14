@@ -1422,7 +1422,12 @@ async def logs(
         return download_logs(service_location)
 
     if stream:
-        return StreamingResponse(stream_logs(service_location), media_type="text/plain")
+        # unbuffered so nginx gzip flushes each chunk instead of holding a full block
+        return StreamingResponse(
+            stream_logs(service_location),
+            media_type="text/plain",
+            headers={"X-Accel-Buffering": "no"},
+        )
 
     # For full logs initially
     try:
