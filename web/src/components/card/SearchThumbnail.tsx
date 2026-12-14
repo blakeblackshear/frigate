@@ -12,7 +12,7 @@ import { SearchResult } from "@/types/search";
 import { cn } from "@/lib/utils";
 import { TooltipPortal } from "@radix-ui/react-tooltip";
 import useContextMenu from "@/hooks/use-contextmenu";
-import { getTranslatedLabel, getTranslatedSubLabel } from "@/utils/i18n";
+import { getTranslatedLabel } from "@/utils/i18n";
 import { isAttributeOfLabel } from "@/utils/modelUtil";
 
 type SearchThumbnailProps = {
@@ -61,7 +61,7 @@ export default function SearchThumbnail({
     if (
       isAttributeOfLabel(config, searchResult.label, searchResult.sub_label)
     ) {
-      return getTranslatedSubLabel(searchResult.sub_label);
+      return searchResult.sub_label;
     }
 
     return `${searchResult.label}-verified`;
@@ -86,7 +86,7 @@ export default function SearchThumbnail({
       return "";
     }
 
-    return `(${getTranslatedSubLabel(searchResult.sub_label)})`;
+    return `(${searchResult.sub_label})`;
   }, [config, hasRecognizedPlate, searchResult]);
 
   return (
@@ -147,13 +147,12 @@ export default function SearchThumbnail({
             </div>
             <TooltipPortal>
               <TooltipContent className="smart-capitalize">
-                {[
-                  searchResult.sub_label
-                    ? getTranslatedSubLabel(searchResult.sub_label)
-                    : getTranslatedLabel(objectLabel, searchResult.data.type),
-                ]
+                {[searchResult.sub_label ?? objectLabel]
                   .filter(
                     (item) => item !== undefined && !item.includes("-verified"),
+                  )
+                  .map((text) =>
+                    getTranslatedLabel(text, searchResult.data.type),
                   )
                   .sort()
                   .join(", ")

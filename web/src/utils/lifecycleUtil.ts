@@ -1,6 +1,6 @@
 import { TrackingDetailsSequence } from "@/types/timeline";
 import { t } from "i18next";
-import { getTranslatedLabel, getTranslatedSubLabel } from "./i18n";
+import { getTranslatedLabel } from "./i18n";
 import { capitalizeFirstLetter, formatList } from "./stringUtil";
 
 export function getLifecycleItemDescription(
@@ -11,7 +11,7 @@ export function getLifecycleItemDescription(
     : lifecycleItem.data.sub_label || lifecycleItem.data.label;
 
   const label = lifecycleItem.data.sub_label
-    ? getTranslatedSubLabel(rawLabel)
+    ? capitalizeFirstLetter(rawLabel)
     : getTranslatedLabel(
         rawLabel,
         lifecycleItem.class_type === "heard" ? "audio" : "object",

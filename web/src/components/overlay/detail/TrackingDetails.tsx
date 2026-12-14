@@ -42,7 +42,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { getLifecycleItemDescription } from "@/utils/lifecycleUtil";
 import { useTranslation } from "react-i18next";
-import { getTranslatedLabel, getTranslatedSubLabel } from "@/utils/i18n";
+import { getTranslatedLabel } from "@/utils/i18n";
 import { resolveZoneName } from "@/hooks/use-zone-friendly-name";
 import { Badge } from "@/components/ui/badge";
 import { HiDotsHorizontal } from "react-icons/hi";
@@ -360,7 +360,7 @@ export function TrackingDetails({
   }, [config, event, fullResolution]);
 
   const label = event.sub_label
-    ? getTranslatedSubLabel(event.sub_label)
+    ? event.sub_label
     : getTranslatedLabel(event.label, event.data.type);
 
   const getZoneColor = useCallback(

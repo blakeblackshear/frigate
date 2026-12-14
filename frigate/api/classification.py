@@ -7,9 +7,11 @@ import os
 import random
 import shutil
 import string
+import threading
 from typing import Any
 
 import cv2
+import numpy as np
 from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.responses import JSONResponse
 from peewee import DoesNotExist
@@ -33,6 +35,7 @@ from frigate.config import FrigateConfig
 from frigate.config.camera import DetectConfig
 from frigate.config.classification import ObjectClassificationType
 from frigate.const import CLIPS_DIR, FACE_DIR, MODEL_CACHE_DIR
+from frigate.data_processing.real_time.bird import geomodel_week
 from frigate.embeddings import EmbeddingsContext
 from frigate.models import Event
 from frigate.util.classification import (
@@ -53,11 +56,133 @@ router = APIRouter(tags=[Tags.classification])
 example_collection_lock = asyncio.Lock()
 
 
+# the bird geomodel is queried from the API process with a lazily created
+# onnxruntime session; predictions are cached per (week, latitude, longitude)
+# because the inference only depends on those three values
+# reentrant: the query helpers acquire it inside the endpoint again
+_geomodel_lock = threading.RLock()
+_geomodel_state: dict[str, Any] = {}
+
+
 def invalid_name_response(value: str) -> JSONResponse:
     """Response for a name that cannot be used as a path component."""
     return JSONResponse(
         content={"success": False, "message": f"Invalid name: {value}"},
         status_code=400,
+    )
+
+
+def _geomodel_query_session(model_path: str):
+    """Lazily create (and recreate on file change) an onnxruntime session."""
+    import onnxruntime
+
+    mtime = os.path.getmtime(model_path)
+
+    with _geomodel_lock:
+        if _geomodel_state.get("mtime") != mtime or "session" not in _geomodel_state:
+            _geomodel_state["session"] = onnxruntime.InferenceSession(
+                model_path,
+                providers=["CPUExecutionProvider"],
+            )
+            _geomodel_state["mtime"] = mtime
+            # file changed, so cached scores from the prior model are stale
+            _geomodel_state.pop("key", None)
+            _geomodel_state.pop("scores", None)
+
+        return _geomodel_state["session"]
+
+
+def _geomodel_species_labels(labels_path: str) -> list[tuple[str, str]]:
+    """Scientific and common names per geomodel output index."""
+    mtime = os.path.getmtime(labels_path)
+
+    with _geomodel_lock:
+        if _geomodel_state.get("labels_mtime") != mtime:
+            species: list[tuple[str, str]] = []
+            with open(labels_path) as f:
+                for line in f:
+                    columns = line.rstrip("\n").split("\t")
+
+                    if len(columns) >= 3:
+                        species.append((columns[1].strip(), columns[2].strip()))
+
+            _geomodel_state["labels_mtime"] = mtime
+            _geomodel_state["species"] = species
+
+        return _geomodel_state["species"]
+
+
+@router.get(
+    "/classification/bird/geomodel",
+    dependencies=[Depends(require_full_camera_access)],
+    summary="Get bird species currently accepted by the geomodel",
+    description="""Lists the bird species the BirdNET geomodel currently considers
+    plausible at the configured latitude and longitude for the current week, sorted
+    by predicted occurrence score. Requires the bird geomodel to be enabled with a
+    configured location; returns an error while the geomodel files are still
+    downloading.""",
+)
+def get_geomodel_species(request: Request):
+    config: FrigateConfig = request.app.frigate_config
+    geomodel_config = config.classification.bird.geomodel
+
+    if not geomodel_config.enabled or (
+        geomodel_config.latitude is None or geomodel_config.longitude is None
+    ):
+        return JSONResponse(
+            status_code=400,
+            content={
+                "success": False,
+                "message": "Bird geomodel is not enabled or has no configured location.",
+            },
+        )
+
+    cache_dir = os.path.join(MODEL_CACHE_DIR, "bird")
+    model_path = os.path.join(cache_dir, "geomodel.onnx")
+    labels_path = os.path.join(cache_dir, "geomodel_labels.txt")
+
+    if not (os.path.exists(model_path) and os.path.exists(labels_path)):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "success": False,
+                "message": "Bird geomodel files are not downloaded yet.",
+            },
+        )
+
+    week = geomodel_week(datetime.datetime.now().date())
+
+    with _geomodel_lock:
+        session = _geomodel_query_session(model_path)
+        cache_key = (week, geomodel_config.latitude, geomodel_config.longitude)
+
+        if _geomodel_state.get("key") != cache_key:
+            model_input = np.array(
+                [[geomodel_config.latitude, geomodel_config.longitude, week]],
+                dtype=np.float32,
+            )
+            scores: np.ndarray = session.run(
+                None, {session.get_inputs()[0].name: model_input}
+            )[0][0]
+            _geomodel_state["key"] = cache_key
+            _geomodel_state["scores"] = scores
+
+        scores = _geomodel_state["scores"]
+
+    threshold = geomodel_config.threshold
+    species = [
+        {
+            "name": name,
+            "common_name": common,
+            "score": round(float(scores[idx]), 4),
+        }
+        for idx, (name, common) in enumerate(_geomodel_species_labels(labels_path))
+        if scores[idx] >= threshold
+    ]
+    species.sort(key=lambda entry: entry["score"], reverse=True)
+
+    return JSONResponse(
+        content={"week": week, "threshold": threshold, "species": species}
     )
 
 

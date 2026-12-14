@@ -7,7 +7,7 @@ import ConfigTabs from "@site/src/components/ConfigTabs";
 import TabItem from "@theme/TabItem";
 import NavPath from "@site/src/components/NavPath";
 
-Bird classification identifies known birds using a quantized Tensorflow model. When a known bird is recognized, its scientific species name (for example `Parus major`) is added as a `sub_label`. This information is included in the UI, filters, as well as in notifications. The web UI displays the translated common name for your language via the bundled `sub_label` translation keys in the `objects` namespace; stored values and API, MQTT, and notification payloads stay language neutral, and species without a translation in your locale fall back to the English name.
+Bird classification identifies known birds using a quantized Tensorflow model. When a known bird is recognized, its scientific species name (for example `Parus major`) is added as a `sub_label`. This information is included in the UI, filters, as well as in notifications. The sub label is language neutral: the scientific name keeps stored values, API and MQTT payloads independent of the UI language.
 
 :::info
 
@@ -100,6 +100,6 @@ The filter is applied at runtime and follows the date, so it tracks the season a
 While the geomodel is enabled but cannot be loaded (for example a failed download), bird sub labels are withheld rather than published unfiltered.
 Both coordinates are required when the filter is enabled.
 
-## Species Names and Languages
+## Geomodel Species
 
-The `sub_label` of bird events is the scientific species name so that stored values do not change with the display language. The web UI translates the name for the selected language using the `sub_label` keys in the [objects namespace](https://docs.i18next.com), which are generated with the `generate_bird_labels.py` script in the repository: English from the classification model's label map, German from the [iNaturalist API](https://api.inaturalist.org) (iNaturalist content, licensed CC-BY(-NC)). Species without a translation in the selected language fall back to English.
+When the [geographic filter](#geographic-filter-geomodel) is enabled, the <NavPath path="Settings > Enrichments > Object classification" /> page lists the species the geomodel currently considers plausible at the configured location and week. The list comes from the `GET /classification/bird/geomodel` API and updates with the saved configuration. Species below the configured threshold are dropped by the filter and not part of the list. Classifier species that cannot be mapped to the geomodel taxonomy always pass the filter without being listed.

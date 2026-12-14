@@ -8,6 +8,7 @@ const classification: SectionConfigOverrides = {
     advancedFields: [],
     uiSchema: {
       bird: {
+        "ui:after": { render: "BirdGeomodelSpecies" },
         geomodel: {
           latitude: {
             // the numeric bounds would otherwise render these as a slider,
