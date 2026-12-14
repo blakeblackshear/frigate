@@ -158,10 +158,13 @@ Reolink has many different camera models with inconsistently supported features 
 
 Frigate works much better with newer Reolink cameras that are setup with the below options:
 
-If available, recommended settings are:
+Recommended settings are:
 
 - `On, fluency first` this sets the camera to CBR (constant bit rate)
 - `Interframe Space 1x` this sets the iframe interval to the same as the frame rate
+
+If these settings are not available in the camera GUI, follow [THIS GUIDE](reolink_api.md) to set them via API with the terminal or agent.
+
 
 #### Setup via the Add Camera Wizard
 
