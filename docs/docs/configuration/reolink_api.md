@@ -1,10 +1,15 @@
-**Reolink keyframe (I-frame) interval: how to check and set it through the local API, even where the app doesn't offer it**
+---
+id: reolink_api
+title: Reolink camera settings via the local API
+---
 
-Some Reolink models/firmware show an **"Interframe Space"** option in the app or web UI (Frigate's docs recommend setting it to 1x), but many don't, and people keep asking how to change it. Every Reolink I've tried has it in the local HTTP API: `GetEnc` / `SetEnc` include a `gop` field for the main and sub streams. If your app has Interframe Space, just set it to 1x there. If not, here's the API route.
+Frigate recommends **Interframe Space 1x** and **On, fluency first** for Reolink cameras (see [Reolink cameras](camera_specific.md#reolink-cameras)). Many models don't show these in the app or web UI. This page shows how to read and set them through the camera's local HTTP API.
 
-On these models `gop` is the keyframe interval in **seconds** (`gop: 1` = "Interframe Space 1x"): `1` = one I-frame per second, `2` = every 2 s, and so on. Factory default on my RLC-511 is gop 2 on the main stream and gop 4 on the sub stream, so the sub stream (the one most NVRs and Frigate detect on) gets a keyframe only every 4 s. That makes NVR scrubbing, stream start-up and the first second of motion clips worse in Frigate / Blue Iris / Scrypted. Setting it to 1 fixes that for a small bitrate cost.
+If your camera's app or web UI has an **Interframe Space** option, just set it to 1x there. Otherwise, the local HTTP API has it on the models tested below: `GetEnc` / `SetEnc` include a `gop` field for the main and sub streams.
 
-Worked on my Video Doorbell PoE (D340P), Duo 3 PoE, RLC-811A and RLC-511 (late-2025 firmware). Check your model's allowed range in step 2 before changing anything.
+On these models `gop` is the keyframe interval in **seconds** (`gop: 1` = "Interframe Space 1x"): `1` = one I-frame per second, `2` = every 2 s, and so on. Factory default on the RLC-511 is gop 2 on the main stream and gop 4 on the sub stream, so the sub stream (the one most NVRs and Frigate detect on) gets a keyframe only every 4 s. That makes NVR scrubbing, stream start-up and the first second of motion clips worse in Frigate / Blue Iris / Scrypted. Setting it to 1 fixes that for a small bitrate cost.
+
+Tested on a Video Doorbell PoE (D340P), Duo 3 PoE, RLC-811A and RLC-511 (late-2025 firmware). Check your model's allowed range in step 2 before changing anything.
 
 **You need:** `curl` and `jq`, and the camera's HTTP or HTTPS port enabled in its network/port settings. If HTTPS is refused, change `https` to `http` below.
 
@@ -47,7 +52,13 @@ ffprobe -v error -rtsp_transport tcp -select_streams v:0 -show_entries packet=pt
   -read_intervals %+6 "rtsp://USER:PASS@$CAM:554/Preview_01_main" | grep K
 ```
 
-**Undo:** repeat step 3 but without the `.gop=1` parts, so it writes back the values from `enc_backup_$CAM.json`.
+**Undo:** log in again (step 1; step 4 logged you out), then write the saved backup back without re-reading the camera:
+```
+jq '[{cmd:"SetEnc",action:0,param:{Enc:(.[0].value.Enc
+      | del(.mainStream.width,.mainStream.height,.subStream.width,.subStream.height))}}]' \
+  enc_backup_$CAM.json | curl -sk "https://$CAM/api.cgi?token=$TOKEN" -d @-
+```
+Don't re-run step 3 to undo: its first line would overwrite the backup with the current settings.
 
 **Bonus: list every image setting your camera supports, including ones not in the app** (log in with step 1 first)
 
@@ -70,7 +81,7 @@ Full capability list (which features the firmware has at all):
 curl -sk "https://$CAM/api.cgi?token=$TOKEN" -d "[{\"cmd\":\"GetAbility\",\"action\":0,\"param\":{\"User\":{\"userName\":\"$USER\"}}}]" | jq '.[0].value'
 ```
 
-To change one setting, back up with the `Get` command (`action` 0), then send the matching `Set` command with the whole object and just that field edited. Example, Dynamic Range Control on (this is how I fixed street-light blowout on a Duo 3 whose app doesn't offer it):
+To change one setting, back up with the `Get` command (`action` 0), then send the matching `Set` command with the whole object and just that field edited. Example, Dynamic Range Control on (for example, to tame street-light blowout on a Duo 3 whose app doesn't offer it):
 ```
 curl -sk "https://$CAM/api.cgi?token=$TOKEN" -d '[{"cmd":"GetIsp","action":0,"param":{"channel":0}}]' > isp_backup_$CAM.json
 jq '[{cmd:"SetIsp",action:0,param:{Isp:(.[0].value.Isp | .backLight="DynamicRangeControl" | .drc=128)}}]' isp_backup_$CAM.json \
