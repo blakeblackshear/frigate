@@ -269,7 +269,7 @@
         "desc": "Species the BirdNET geomodel predicts are plausible at the configured location and week. This list includes species the bird classifier cannot identify. Classifier species that cannot be mapped to the geomodel also pass the filter without appearing here.",
         "count": "{{count}} species",
         "unavailable": "The species list is available once the bird classification and the geomodel filter are enabled with a location and the geomodel files are downloaded.",
-        "name": "Name",
+        "name": "Species",
         "score": "Score (threshold {{threshold}})",
         "refresh": "Refresh species list"
       }

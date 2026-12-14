@@ -33,7 +33,10 @@ export const getTranslatedLabel = (
 // bird classification publishes scientific species names as sub labels;
 // translations resolve through sub_label keys in the objects namespace and
 // unknown or untranslated values fall back to the stored name
-export const getTranslatedSubLabel = (subLabel: string | undefined) => {
+export const getTranslatedSubLabel = (
+  subLabel: string | undefined,
+  fallback?: string,
+) => {
   if (!subLabel) return "";
 
   const key = `sub_label.${subLabel
@@ -43,7 +46,7 @@ export const getTranslatedSubLabel = (subLabel: string | undefined) => {
 
   return i18n.exists(key, { ns: "objects" })
     ? i18n.t(key, { ns: "objects" })
-    : subLabel;
+    : (fallback ?? subLabel);
 };
 
 i18n

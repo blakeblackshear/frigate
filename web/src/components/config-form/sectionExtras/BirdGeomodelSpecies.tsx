@@ -1,10 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { useTranslation } from "react-i18next";
-import { LuRefreshCw } from "react-icons/lu";
+import { LuChevronDown, LuChevronRight, LuRefreshCw } from "react-icons/lu";
 import ActivityIndicator from "@/components/indicators/activity-indicator";
 import { Button } from "@/components/ui/button";
-import Heading from "@/components/ui/heading";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { getTranslatedSubLabel } from "@/utils/i18n";
 
@@ -16,9 +20,11 @@ type GeomodelSpeciesResponse = {
 
 export default function BirdGeomodelSpecies() {
   const { t } = useTranslation(["views/settings"]);
+  const [open, setOpen] = useState(false);
 
+  // only fetch while the list is expanded
   const { data, error, isLoading, mutate } = useSWR<GeomodelSpeciesResponse>(
-    "classification/bird/geomodel",
+    open ? "classification/bird/geomodel" : null,
     {
       revalidateOnFocus: false,
       refreshInterval: 0,
@@ -38,92 +44,100 @@ export default function BirdGeomodelSpecies() {
   const lastGeomodelKey = useRef<string | null>(null);
 
   useEffect(() => {
-    if (lastGeomodelKey.current === savedGeomodelKey) return;
+    if (!open || lastGeomodelKey.current === savedGeomodelKey) return;
 
     lastGeomodelKey.current = savedGeomodelKey;
     mutate();
-  }, [savedGeomodelKey, mutate]);
-
-  // species name display resolves translations through the objects
-  // namespace and falls back to the English common name
-  const speciesName = (entry: GeomodelSpeciesResponse["species"][number]) =>
-    getTranslatedSubLabel(entry.name) || entry.common_name;
-
-  // the endpoint returns an error while the filter is disabled, the location
-  // is not configured, or the geomodel files are still downloading
-  if (isLoading || error || !data) {
-    return (
-      <div className="mt-2">
-        {isLoading ? (
-          <ActivityIndicator />
-        ) : (
-          <div className="text-sm text-muted-foreground">
-            {t("enrichments.birdClassification.geomodelSpecies.unavailable")}
-          </div>
-        )}
-      </div>
-    );
-  }
+  }, [savedGeomodelKey, open, mutate]);
 
   return (
-    <div className="mt-2 flex flex-col gap-1.5">
-      <div className="flex items-center gap-2">
-        <Heading as="h4">
-          {t("enrichments.birdClassification.geomodelSpecies.count", {
-            count: data.species.length,
-          })}
-        </Heading>
+    <Collapsible open={open} onOpenChange={setOpen} className="mt-2">
+      <CollapsibleTrigger asChild>
         <Button
-          size="icon"
-          variant="ghost"
-          className="size-4 self-start hover:bg-secondary-foreground/40"
-          onClick={() => mutate()}
+          variant="outline"
+          size="sm"
+          className="h-auto w-full justify-between gap-2 p-2"
         >
+          <span className="flex items-center gap-1">
+            {open ? (
+              <LuChevronDown className="size-4" />
+            ) : (
+              <LuChevronRight className="size-4" />
+            )}
+            {t("enrichments.birdClassification.geomodelSpecies.count", {
+              count: data?.species.length ?? 0,
+            })}
+          </span>
           <LuRefreshCw
-            className="size-4"
+            className="size-4 text-muted-foreground"
             aria-label={t(
               "enrichments.birdClassification.geomodelSpecies.refresh",
             )}
+            onClick={(e) => {
+              e.stopPropagation();
+              mutate();
+            }}
           />
         </Button>
-      </div>
-      <div className="text-sm text-muted-foreground">
+      </CollapsibleTrigger>
+      <div className="mt-1 text-xs text-muted-foreground">
         {t("enrichments.birdClassification.geomodelSpecies.desc")}
       </div>
-      <div className="rounded-lg border border-secondary-foreground/10 bg-secondary/30 p-2.5">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-xs text-muted-foreground">
-              <th className="pb-1 text-left font-medium">
-                {t("enrichments.birdClassification.geomodelSpecies.name")}
-              </th>
-              <th className="pb-1 text-right font-medium">
-                {t("enrichments.birdClassification.geomodelSpecies.score", {
-                  threshold: data.threshold,
-                })}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.species.map((entry) => (
-              <tr
-                key={entry.name}
-                title={`${entry.name} (${Math.round(entry.score * 100)}%)`}
-              >
-                <td className="py-0.5 pr-2">{speciesName(entry)}</td>
-                <td className="py-0.5 text-right tabular-nums">
-                  {Math.round(entry.score * 100)}%
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {data.species.length === 0 && (
-          <div className="text-muted-foreground">
-            {t("enrichments.birdClassification.geomodelSpecies.unavailable")}
+      <CollapsibleContent className="mt-2 flex flex-col gap-2">
+        {error || !data ? (
+          isLoading ? (
+            <ActivityIndicator />
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              {t("enrichments.birdClassification.geomodelSpecies.unavailable")}
+            </div>
+          )
+        ) : (
+          <div className="rounded-lg border border-secondary-foreground/10 bg-secondary/30 p-2.5">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs text-muted-foreground">
+                  <th className="pb-1 text-left font-medium">
+                    {t("enrichments.birdClassification.geomodelSpecies.name")}
+                  </th>
+                  <th className="pb-1 text-right font-medium">
+                    {t("enrichments.birdClassification.geomodelSpecies.score", {
+                      threshold: data.threshold,
+                    })}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.species.map((entry) => (
+                  <tr
+                    key={entry.name}
+                    title={`${entry.name} (${Math.round(entry.score * 100)}%)`}
+                  >
+                    <td className="py-0.5 pr-2">
+                      {getTranslatedSubLabel(entry.name, entry.common_name)}
+                    </td>
+                    <td className="py-0.5 text-right tabular-nums">
+                      {Math.round(entry.score * 100)}%
+                    </td>
+                  </tr>
+                ))}
+                {data.species.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={2}
+                      className="py-0.5 text-sm text-muted-foreground"
+                    >
+                      {t(
+                        "enrichments.birdClassification.geomodelSpecies.unavailable",
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
         )}
-      </div>
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
