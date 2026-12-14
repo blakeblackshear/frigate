@@ -10,7 +10,10 @@ export const getTranslatedLabel = (
 ) => {
   if (!label) return "";
 
-  if (type === "manual") return label;
+  // manual labels are sub labels; bird classification publishes scientific
+  // species names, which resolve through the sub_label translation keys and
+  // fall back to the stored name for values without a translation
+  if (type === "manual") return getTranslatedSubLabel(label);
 
   const normalize = (s: string) =>
     s
