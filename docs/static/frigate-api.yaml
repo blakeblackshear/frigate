@@ -1076,8 +1076,9 @@ paths:
 
         Lists the bird species the BirdNET geomodel currently considers
             plausible at the configured latitude and longitude for the current week, sorted
-            by predicted occurrence score. Requires the bird geomodel to be enabled with a
-            configured location; returns an error while the geomodel files are still
+            by predicted occurrence score and restricted to species the bird classifier
+            maps onto the geomodel. Requires the bird geomodel to be enabled with a
+            configured location; returns an error while the files are still
             downloading.
       operationId: get_geomodel_species_classification_bird_geomodel_get
       responses:

@@ -35,7 +35,11 @@ from frigate.config import FrigateConfig
 from frigate.config.camera import DetectConfig
 from frigate.config.classification import ObjectClassificationType
 from frigate.const import CLIPS_DIR, FACE_DIR, MODEL_CACHE_DIR
-from frigate.data_processing.real_time.bird import geomodel_week
+from frigate.data_processing.real_time.bird import (
+    geomodel_week,
+    map_classifier_to_geomodel,
+    normalize_scientific_name,
+)
 from frigate.embeddings import EmbeddingsContext
 from frigate.models import Event
 from frigate.util.classification import (
@@ -112,18 +116,73 @@ def _geomodel_species_labels(labels_path: str) -> list[tuple[str, str]]:
         return _geomodel_state["species"]
 
 
+def _geomodel_mapped_species(birdmap_path: str, labels_path: str) -> set[int]:
+    """Geomodel species ids that a bird classifier label maps onto.
+
+    The settings panel should only list species the bird classifier can
+    actually produce, so ids without a classifier match are hidden. The
+    matching follows the classifier's mapping: scientific name, binomial
+    fallback for subspecies entries, and common name fallback.
+    """
+    mtimes = (os.path.getmtime(birdmap_path), os.path.getmtime(labels_path))
+
+    with _geomodel_lock:
+        if _geomodel_state.get("mapped_mtime") == mtimes:
+            return _geomodel_state["mapped_species"]
+
+        species_index: dict[str, int] = {}
+        common_index: dict[str, int] = {}
+
+        with open(labels_path) as f:
+            for line in f:
+                columns = line.rstrip("\n").split("\t")
+
+                if len(columns) < 3:
+                    continue
+
+                next_id = len(species_index)
+                species_index[normalize_scientific_name(columns[1])] = next_id
+                common_index.setdefault(normalize_scientific_name(columns[2]), next_id)
+
+        scientific_labels: dict[int, str] = {}
+        common_labels: dict[int, str] = {}
+
+        with open(birdmap_path) as f:
+            for line in f:
+                line = line.strip()
+                start, end = line.find("("), line.rfind(")")
+
+                if start == -1 or end <= start:
+                    continue
+
+                label_id = len(scientific_labels)
+                scientific_labels[label_id] = line[:start].strip()
+                common_labels[label_id] = line[start + 1 : end].strip()
+
+        mapping = map_classifier_to_geomodel(
+            scientific_labels, common_labels, species_index, common_index
+        )
+        mapped = set(mapping.values())
+
+        _geomodel_state["mapped_mtime"] = mtimes
+        _geomodel_state["mapped_species"] = mapped
+
+        return mapped
+
+
 @router.get(
     "/classification/bird/geomodel",
     dependencies=[Depends(require_full_camera_access)],
     summary="Get bird species currently accepted by the geomodel",
     description="""Lists the bird species the BirdNET geomodel currently considers
     plausible at the configured latitude and longitude for the current week, sorted
-    by predicted occurrence score. Requires the bird geomodel to be enabled with a
-    configured location; returns an error while the geomodel files are still
+    by predicted occurrence score and restricted to species the bird classifier
+    maps onto the geomodel. Requires the bird geomodel to be enabled with a
+    configured location; returns an error while the files are still
     downloading.""",
 )
 def get_geomodel_species(request: Request):
-    """Return the geomodel species that currently pass at the saved location."""
+    """Return the classifier-mapped geomodel species that currently pass the filter."""
     config: FrigateConfig = request.app.frigate_config
     geomodel_config = config.classification.bird.geomodel
 
@@ -141,6 +200,7 @@ def get_geomodel_species(request: Request):
     cache_dir = os.path.join(MODEL_CACHE_DIR, "bird")
     model_path = os.path.join(cache_dir, "geomodel.onnx")
     labels_path = os.path.join(cache_dir, "geomodel_labels.txt")
+    birdmap_path = os.path.join(cache_dir, "birdmap.txt")
 
     if not (os.path.exists(model_path) and os.path.exists(labels_path)):
         return JSONResponse(
@@ -148,6 +208,15 @@ def get_geomodel_species(request: Request):
             content={
                 "success": False,
                 "message": "Bird geomodel files are not downloaded yet.",
+            },
+        )
+
+    if not os.path.exists(birdmap_path):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "success": False,
+                "message": "Bird classification files are not downloaded yet.",
             },
         )
 
@@ -171,6 +240,7 @@ def get_geomodel_species(request: Request):
         scores = _geomodel_state["scores"]
 
     threshold = geomodel_config.threshold
+    mapped = _geomodel_mapped_species(birdmap_path, labels_path)
     species = [
         {
             "name": name,
@@ -178,7 +248,7 @@ def get_geomodel_species(request: Request):
             "score": round(float(scores[idx]), 4),
         }
         for idx, (name, common) in enumerate(_geomodel_species_labels(labels_path))
-        if scores[idx] >= threshold
+        if idx in mapped and scores[idx] >= threshold
     ]
     species.sort(key=lambda entry: entry["score"], reverse=True)
 
