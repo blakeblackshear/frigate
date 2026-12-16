@@ -99,6 +99,83 @@ class TestHttpExport(BaseTestHttp):
         assert refreshed.description == "Updated"
         assert refreshed.updated_at.timestamp() == 2222.0
 
+    def _create_cases_for_camera_scope(self) -> None:
+        for case_id, camera in (
+            ("case_front", "front_door"),
+            ("case_back", "backyard"),
+            ("case_mixed", None),
+            ("case_empty", None),
+        ):
+            ExportCase.create(
+                id=case_id,
+                name=f"name-{case_id}",
+                description=f"desc-{case_id}",
+                created_at=10,
+                updated_at=10,
+            )
+            if camera:
+                Export.create(
+                    id=f"export_{case_id}",
+                    camera=camera,
+                    name="export",
+                    date=100,
+                    video_path=f"/tmp/{case_id}.mp4",
+                    thumb_path="",
+                    in_progress=False,
+                    export_case=case_id,
+                )
+
+        for camera in ("front_door", "backyard"):
+            Export.create(
+                id=f"export_mixed_{camera}",
+                camera=camera,
+                name="export",
+                date=100,
+                video_path=f"/tmp/mixed_{camera}.mp4",
+                thumb_path="",
+                in_progress=False,
+                export_case="case_mixed",
+            )
+
+    def test_get_export_cases_restricted_role_only_sees_allowed_cameras(self):
+        from frigate.api.auth import get_allowed_cameras_for_filter
+
+        self._create_cases_for_camera_scope()
+        self.app.frigate_config.auth.roles["limited_user"] = ["front_door"]
+        # Resolve the role's cameras from config instead of the base mock,
+        # which grants every camera
+        self.app.dependency_overrides.pop(get_allowed_cameras_for_filter)
+        headers = {"remote-user": "limited", "remote-role": "limited_user"}
+
+        with AuthTestClient(self.app) as client:
+            listed = client.get("/cases", headers=headers)
+            hidden = [
+                client.get(f"/cases/{case_id}", headers=headers)
+                for case_id in ("case_back", "case_empty")
+            ]
+            visible = client.get("/cases/case_front", headers=headers)
+
+        assert listed.status_code == 200
+        assert {c["id"] for c in listed.json()} == {"case_front", "case_mixed"}
+        for response in hidden:
+            assert response.status_code == 404
+            assert "name-" not in response.text
+        assert visible.status_code == 200
+        assert visible.json()["name"] == "name-case_front"
+
+    def test_get_export_cases_full_access_roles_see_all_cases(self):
+        self._create_cases_for_camera_scope()
+        expected = {"case_front", "case_back", "case_mixed", "case_empty"}
+
+        for role in ("admin", "viewer"):
+            headers = {"remote-user": role, "remote-role": role}
+            with AuthTestClient(self.app) as client:
+                listed = client.get("/cases", headers=headers)
+                single = client.get("/cases/case_empty", headers=headers)
+
+            assert {c["id"] for c in listed.json()} == expected, role
+            assert single.status_code == 200, role
+
     def test_delete_export_case_delete_exports_cancels_queued_jobs(self):
         case = ExportCase.create(
             id="case_delete_me",
