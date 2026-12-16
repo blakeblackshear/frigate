@@ -96,33 +96,17 @@ def _geomodel_query_session(model_path: str):
         return _geomodel_state["session"]
 
 
-def _geomodel_species_labels(labels_path: str) -> list[tuple[str, str]]:
-    """Scientific and common names per geomodel output index."""
-    mtime = os.path.getmtime(labels_path)
-
-    with _geomodel_lock:
-        if _geomodel_state.get("labels_mtime") != mtime:
-            species: list[tuple[str, str]] = []
-            with open(labels_path) as f:
-                for line in f:
-                    columns = line.rstrip("\n").split("\t")
-
-                    if len(columns) >= 3:
-                        species.append((columns[1].strip(), columns[2].strip()))
-
-            _geomodel_state["labels_mtime"] = mtime
-            _geomodel_state["species"] = species
-
-        return _geomodel_state["species"]
-
-
-def _geomodel_mapped_species(birdmap_path: str, labels_path: str) -> set[int]:
-    """Geomodel species ids that a bird classifier label maps onto.
+def _geomodel_mapped_species(
+    birdmap_path: str, labels_path: str
+) -> dict[int, tuple[str, str]]:
+    """Classifier names per geomodel species id that a label maps onto.
 
     The settings panel should only list species the bird classifier can
     actually produce, so ids without a classifier match are hidden. The
-    matching follows the classifier's mapping: scientific name, binomial
-    fallback for subspecies entries, and common name fallback.
+    served names are the classifier's scientific and common names because
+    those are what events store and what the translation keys cover; the
+    geomodel label file often uses a newer taxonomy (for example
+    Nannus troglodytes instead of Troglodytes troglodytes).
     """
     mtimes = (os.path.getmtime(birdmap_path), os.path.getmtime(labels_path))
 
@@ -137,12 +121,16 @@ def _geomodel_mapped_species(birdmap_path: str, labels_path: str) -> set[int]:
             for line in f:
                 columns = line.rstrip("\n").split("\t")
 
-                if len(columns) < 3:
+                if len(columns) < 2:
                     continue
 
                 next_id = len(species_index)
                 species_index[normalize_scientific_name(columns[1])] = next_id
-                common_index.setdefault(normalize_scientific_name(columns[2]), next_id)
+
+                if len(columns) >= 3:
+                    common_index.setdefault(
+                        normalize_scientific_name(columns[2]), next_id
+                    )
 
         scientific_labels: dict[int, str] = {}
         common_labels: dict[int, str] = {}
@@ -162,7 +150,24 @@ def _geomodel_mapped_species(birdmap_path: str, labels_path: str) -> set[int]:
         mapping = map_classifier_to_geomodel(
             scientific_labels, common_labels, species_index, common_index
         )
-        mapped = set(mapping.values())
+
+        # one entry per geomodel species; prefer the label closest to the
+        # geomodel's scientific name and otherwise the simplest one
+        mapped: dict[int, tuple[str, str]] = {}
+        for label_id in sorted(mapping):
+            geomodel_id = mapping[label_id]
+            candidate = (
+                scientific_labels[label_id],
+                common_labels[label_id],
+            )
+            current = mapped.get(geomodel_id)
+
+            if current is None:
+                mapped[geomodel_id] = candidate
+                continue
+
+            if len(candidate[0].split()) < len(current[0].split()):
+                mapped[geomodel_id] = candidate
 
         _geomodel_state["mapped_mtime"] = mtimes
         _geomodel_state["mapped_species"] = mapped
@@ -243,12 +248,12 @@ def get_geomodel_species(request: Request):
     mapped = _geomodel_mapped_species(birdmap_path, labels_path)
     species = [
         {
-            "name": name,
-            "common_name": common,
-            "score": round(float(scores[idx]), 4),
+            "name": classifier_name,
+            "common_name": classifier_common,
+            "score": round(float(scores[geomodel_id]), 4),
         }
-        for idx, (name, common) in enumerate(_geomodel_species_labels(labels_path))
-        if idx in mapped and scores[idx] >= threshold
+        for geomodel_id, (classifier_name, classifier_common) in sorted(mapped.items())
+        if scores[geomodel_id] >= threshold
     ]
     species.sort(key=lambda entry: entry["score"], reverse=True)
 
