@@ -447,6 +447,10 @@ class CustomCollector:
 
         try:
             for storage_path, storage_stats in stats["service"]["storage"].items():
+                # an unavailable path reports no stats, and must not hide the rest
+                if not storage_stats:
+                    continue
+
                 self.add_metric(
                     storage_free, [storage_path], storage_stats, "free", 1e6
                 )  # MB to bytes

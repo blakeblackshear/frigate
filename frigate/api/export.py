@@ -80,7 +80,7 @@ from frigate.record.export import (
     export_video_path,
     validate_ffmpeg_args,
 )
-from frigate.util.media import recordings_available
+from frigate.util.media import RECORDINGS_UNAVAILABLE_MESSAGE, recordings_available
 from frigate.util.path import sanitize_contained_path
 from frigate.util.recording_coverage import recording_overlap
 from frigate.util.time import get_normalized_tz_name, is_current_hour
@@ -88,8 +88,6 @@ from frigate.util.time import get_normalized_tz_name, is_current_hour
 logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=[Tags.export])
-
-RECORDINGS_UNAVAILABLE_MESSAGE = "Recordings storage is unavailable"
 
 
 def _generate_id(length: int = 12) -> str:

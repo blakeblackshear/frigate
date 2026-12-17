@@ -41,6 +41,9 @@ FFPROBE_PATH = (
 )
 
 
+RECORDINGS_UNAVAILABLE_MESSAGE = "Recordings storage is unavailable"
+
+
 def recordings_available() -> bool:
     """Whether a recording could be written to the recordings directory right now.
 
@@ -925,7 +928,7 @@ def sync_all_media(
     # an unmounted volume looks like every file was deleted, and force skips
     # the threshold that would otherwise catch it
     if not recordings_available():
-        raise RuntimeError("Recordings storage is unavailable")
+        raise RuntimeError(RECORDINGS_UNAVAILABLE_MESSAGE)
 
     # Determine which media types to sync
     sync_all = "all" in media_types

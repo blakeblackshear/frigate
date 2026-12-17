@@ -557,7 +557,7 @@ See the [storage mount layout](/frigate/installation#storage) for how the volume
 
 Frigate still starts when `/media/frigate` is not writable, for example an external drive that is powered off. Live view, detection and go2rtc keep working, while recording, exports, snapshots and thumbnails are skipped. Frigate shows a message in the status bar and reports `recordings_available: false` under `service` in the stats, which is also published to MQTT. Recording resumes on its own, without a restart, once the directory is writable again.
 
-Frigate cannot tell when a missing mount leaves `/media/frigate` as a writable folder in the container's own filesystem. In that case recordings are written there instead.
+Frigate decides this from the directory permissions, so it cannot tell when a missing mount leaves `/media/frigate` as a writable folder in the container's own filesystem (recordings are written there instead), or when a network share is mounted but not responding.
 
 ### The `/tmp/cache` area is separate
 

@@ -11,24 +11,33 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 import numpy as np
 from peewee import SqliteDatabase
 
-from frigate.api.export import RECORDINGS_UNAVAILABLE_MESSAGE, _validate_export_source
+from frigate.api.export import _validate_export_source
 from frigate.app import FrigateApp
 from frigate.camera.state import CameraState
-from frigate.const import BASE_DIR, CONFIG_DIR
+from frigate.comms.recordings_updater import RecordingsDataTypeEnum
+from frigate.const import BASE_DIR, CACHE_DIR, CONFIG_DIR, MODEL_CACHE_DIR
 from frigate.jobs.export import ExportJob, ExportJobManager, reap_stale_exports
 from frigate.models import Export
 from frigate.output.preview import FOLDER_PREVIEW_FRAMES, PreviewRecorder
 from frigate.record.cleanup import RecordingCleanup
 from frigate.record.export import PlaybackSourceEnum, RecordingExporter
-from frigate.record.maintainer import RecordingMaintainer
+from frigate.record.maintainer import RecordingMaintainer, SegmentInfo
 from frigate.review.maintainer import PendingReviewSegment
 from frigate.review.types import SeverityEnum
 from frigate.stats.util import stats_snapshot
 from frigate.storage import StorageMaintainer
+from frigate.test.test_record_sub_maintainer import (
+    _build_chaining_maintainer,
+    _validate_segment,
+)
 from frigate.test.test_tracked_object_zones import CAMERA, _config, _obj_data
 from frigate.track.tracked_object import TrackedObject
 from frigate.types import JobStatusTypesEnum
-from frigate.util.media import recordings_available, sync_all_media
+from frigate.util.media import (
+    RECORDINGS_UNAVAILABLE_MESSAGE,
+    recordings_available,
+    sync_all_media,
+)
 
 # mkdir under /proc fails for every user, so the tests do not depend on the
 # permissions of whoever runs them
@@ -81,7 +90,11 @@ class TestEnsureDirs(unittest.TestCase):
     def test_starts_without_the_media_volume(self):
         mocked = self._ensure_dirs(f"{BASE_DIR}/")
 
-        self.assertIn(CONFIG_DIR, [call.args[0] for call in mocked.call_args_list])
+        created = [call.args[0] for call in mocked.call_args_list]
+
+        # the failed media directories must not stop the ones after them
+        for required in (CONFIG_DIR, CACHE_DIR, MODEL_CACHE_DIR):
+            self.assertIn(required, created)
 
     def test_config_directory_is_still_required(self):
         with self.assertRaises(PermissionError):
@@ -113,27 +126,42 @@ class TestRecordingMaintainerOffline(unittest.TestCase):
         maintainer.drop_segment = MagicMock()
         return maintainer
 
-    def test_segments_are_discarded_while_storage_is_offline(self):
+    def test_segments_are_not_moved_while_storage_is_offline(self):
         maintainer = self._maintainer()
         maintainer.storage_available = False
-        probe = AsyncMock()
+        start = datetime.datetime.now(datetime.UTC)
 
-        with patch("frigate.record.maintainer.get_video_properties", probe):
+        with patch("frigate.record.maintainer.os.makedirs") as makedirs:
             result = asyncio.run(
-                maintainer.validate_and_move_segment(
+                maintainer.move_segment(
                     "cam",
-                    reviews=[],
-                    recording={
-                        "start_time": datetime.datetime.now(datetime.UTC),
-                        "cache_path": "/tmp/cache/cam@20260101000000+0000.mp4",
-                        "stream_type": "main",
-                    },
+                    "main",
+                    start,
+                    start,
+                    10.0,
+                    "/tmp/cache/cam@20260101000000+0000.mp4",
+                    SegmentInfo(0, 0, 0, 0),
                 )
             )
 
         self.assertIsNone(result)
-        probe.assert_not_awaited()
+        makedirs.assert_not_called()
         maintainer.drop_segment.assert_called_once()
+
+    def test_segments_still_count_as_valid_while_storage_is_offline(self):
+        # the camera watchdog restarts ffmpeg when no valid segment is
+        # published for a while, so an outage must not stop them
+        t0 = datetime.datetime(2026, 6, 10, 14, 30, 22, tzinfo=datetime.UTC).timestamp()
+        maintainer = _build_chaining_maintainer(t0)
+        maintainer.storage_available = False
+
+        asyncio.run(_validate_segment(maintainer, t0, 0, 10.0))
+
+        published = [
+            call.args[1]
+            for call in maintainer.recordings_publisher.publish.call_args_list
+        ]
+        self.assertIn(RecordingsDataTypeEnum.valid.value, published)
 
     def test_the_run_loop_checks_the_storage_every_cycle(self):
         maintainer = self._maintainer()

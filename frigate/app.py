@@ -175,8 +175,8 @@ class FrigateApp:
 
         if unavailable:
             logger.error(
-                "Recordings storage is unavailable, recording, exports and "
-                "snapshots are disabled until %s is writable: %s",
+                "Unable to create directories in %s, recording, exports and "
+                "snapshots resume once it is writable: %s",
                 BASE_DIR,
                 ", ".join(unavailable),
             )

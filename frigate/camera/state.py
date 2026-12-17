@@ -633,6 +633,11 @@ class CameraState:
             ".webp", img_frame, [int(cv2.IMWRITE_WEBP_QUALITY), 80]
         )
 
+        # create thumbnail with max height of 175 and save
+        width = int(175 * img_frame.shape[1] / img_frame.shape[0])
+        thumb = cv2.resize(img_frame, dsize=(width, 175), interpolation=cv2.INTER_AREA)
+        thumb_path = os.path.join(THUMB_DIR, self.name)
+
         # the media volume can be offline, which must not stop this thread
         try:
             if ret:
@@ -645,12 +650,6 @@ class CameraState:
                 ) as p:
                     p.write(webp.tobytes())
 
-            # create thumbnail with max height of 175 and save
-            width = int(175 * img_frame.shape[1] / img_frame.shape[0])
-            thumb = cv2.resize(
-                img_frame, dsize=(width, 175), interpolation=cv2.INTER_AREA
-            )
-            thumb_path = os.path.join(THUMB_DIR, self.name)
             os.makedirs(thumb_path, exist_ok=True)
         except OSError as err:
             logger.warning("Unable to save images for event %s: %s", event_id, err)

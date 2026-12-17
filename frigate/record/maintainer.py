@@ -170,7 +170,8 @@ class RecordingMaintainer(threading.Thread):
     # first event loop that contends it, and every cycle runs in a new loop
     probe_semaphore = asyncio.Semaphore(MAX_CONCURRENT_SEGMENT_PROBES)
 
-    # run refreshes this each cycle; segments are discarded while it is false
+    # run refreshes this each cycle; segments are discarded when moving while it
+    # is false, after validating them so the camera watchdog sees them as valid
     storage_available = True
 
     def __init__(self, config: FrigateConfig, stop_event: MpEvent):
@@ -616,11 +617,9 @@ class RecordingMaintainer(threading.Thread):
         start_time: datetime.datetime = recording["start_time"]
         stream_type: str = recording["stream_type"]
 
-        # Just delete files if camera removed, recordings are turned off or the
-        # recordings storage is offline
+        # Just delete files if camera removed or recordings are turned off
         if (
-            not self.storage_available
-            or camera not in self.config.cameras
+            camera not in self.config.cameras
             or not self.config.cameras[camera].record.enabled
             or (
                 stream_type == STREAM_TYPE_SUB
@@ -986,6 +985,10 @@ class RecordingMaintainer(threading.Thread):
         keyframes: list[int] | None = None,
         audio_duration: float | None = None,
     ) -> dict[str, Any] | None:
+        if not self.storage_available:
+            self.drop_segment(cache_path)
+            return None
+
         path_time = segment_path_time(cache_path) or start_time
 
         # directory will be in utc due to path_time being in utc
