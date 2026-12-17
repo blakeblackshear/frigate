@@ -8,6 +8,7 @@
 import { test, expect } from "../fixtures/frigate-test";
 import { systemTab } from "../helpers/system-tabs";
 import { viewerProfile } from "../fixtures/mock-data/profile";
+import { statsFactory } from "../fixtures/mock-data/stats";
 
 const NOW = Math.floor(Date.now() / 1000);
 
@@ -824,6 +825,33 @@ test.describe("System — Health notices sources @medium", () => {
     await expect(
       frigateApp.page.getByText("Recordings storage is unavailable"),
     ).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("storage page says so when the recordings storage is unavailable", async ({
+    frigateApp,
+  }) => {
+    await frigateApp.installDefaults({ config: RESTREAMED });
+
+    // the backend reports no disk totals for a path it cannot read, which a
+    // deep merge over the base stats cannot express
+    const stats = JSON.parse(JSON.stringify(statsFactory()));
+    stats.service.recordings_available = false;
+    stats.service.storage["/media/frigate/recordings"] = {};
+    await frigateApp.page.route("**/api/stats", (route) =>
+      route.fulfill({ json: stats }),
+    );
+    await frigateApp.page.route("**/api/recordings/storage", (route) =>
+      route.fulfill({ json: {} }),
+    );
+    await frigateApp.goto("/system#storage");
+
+    await expect(
+      frigateApp.page
+        .getByText("Recordings storage is unavailable", { exact: true })
+        .first(),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(frigateApp.page.getByText("NaN")).toHaveCount(0);
+    await expect(frigateApp.page.getByText("Invalid number")).toHaveCount(0);
   });
 
   // the fixture's cameras all have a record role with recording off, so

@@ -338,6 +338,22 @@ class TestPipelineWritesOffline(unittest.TestCase):
                 np.zeros((480, 640, 3), np.uint8), "event", "person", {}
             )
 
+    def test_manual_event_images_are_written_once_the_volume_returns(self):
+        # the volume came back empty, so even the clips directory is missing
+        state = CameraState(CAMERA, _config(), MagicMock(), MagicMock())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with (
+                patch("frigate.camera.state.CLIPS_DIR", f"{tmp}/clips"),
+                patch("frigate.camera.state.THUMB_DIR", f"{tmp}/clips/thumbs"),
+            ):
+                state.save_manual_event_image(
+                    np.zeros((480, 640, 3), np.uint8), "event", "person", {}
+                )
+
+            self.assertTrue(os.path.exists(f"{tmp}/clips/{CAMERA}-event-clean.webp"))
+            self.assertTrue(os.path.exists(f"{tmp}/clips/thumbs/{CAMERA}/event.webp"))
+
     def test_preview_recorder_starts_without_the_media_volume(self):
         config = _config()
 

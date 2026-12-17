@@ -640,6 +640,9 @@ class CameraState:
 
         # the media volume can be offline, which must not stop this thread
         try:
+            # first, it also creates the directory the snapshot goes in
+            os.makedirs(thumb_path, exist_ok=True)
+
             if ret:
                 with open(
                     os.path.join(
@@ -649,8 +652,6 @@ class CameraState:
                     "wb",
                 ) as p:
                     p.write(webp.tobytes())
-
-            os.makedirs(thumb_path, exist_ok=True)
         except OSError as err:
             logger.warning("Unable to save images for event %s: %s", event_id, err)
             return

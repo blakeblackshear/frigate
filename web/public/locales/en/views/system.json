@@ -229,7 +229,8 @@
     "recordings": {
       "title": "Recordings",
       "tips": "This value represents the total storage used by the recordings in Frigate's database. Frigate does not track storage usage for all files on your disk.",
-      "earliestRecording": "Earliest recording available:"
+      "earliestRecording": "Earliest recording available:",
+      "unavailable": "Recordings storage is unavailable"
     },
     "shm": {
       "title": "SHM (shared memory) allocation",
