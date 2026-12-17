@@ -302,10 +302,11 @@ class TestNoticeRegistry(RegistryTestCase):
 
     @patch.dict(NOTICE_KINDS, TEST_KINDS)
     def test_a_critical_notice_sorts_above_an_error(self):
+        # the newer notice sorts first on a tie, so it has to be the error
+        self.registry.raise_notice("outage")
         self.registry.raise_notice(
             "model_download_failed", scope="yolo/model.onnx", params={}
         )
-        self.registry.raise_notice("outage")
 
         active = self.registry.active()
 
