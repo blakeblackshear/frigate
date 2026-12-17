@@ -42,6 +42,24 @@ FFPROBE_PATH = f"{PINNED_FFMPEG_DIR}ffprobe"
 REMUX_FFMPEG_PATH = f"{PINNED_FFMPEG_DIR}ffmpeg"
 
 
+RECORDINGS_UNAVAILABLE_MESSAGE = "Recordings storage is unavailable"
+
+
+def recordings_available() -> bool:
+    """Whether a recording could be written to the recordings directory right now.
+
+    A missing directory counts as available when its nearest existing parent is
+    writable, because storing a segment creates it. An unmounted disk, an
+    immutable mount point or a read-only filesystem is not available.
+    """
+    path = RECORD_DIR
+
+    while not os.path.lexists(path):
+        path = os.path.dirname(path)
+
+    return os.access(path, os.W_OK | os.X_OK)
+
+
 def _file_size(path: str) -> int:
     """Return the size of a file in bytes, or 0 if it cannot be read."""
     try:
@@ -143,6 +161,16 @@ def sync_recordings(
                     recordings_to_delete.append(
                         {"id": recording.id, "path": recording.path}
                     )
+
+        # The checks above can take minutes. A volume that went away meanwhile
+        # makes every recording look deleted, and force skips the threshold.
+        if recordings_to_delete and not recordings_available():
+            logger.warning(
+                "Recordings storage became unavailable during the sync, nothing was deleted"
+            )
+            result.error = RECORDINGS_UNAVAILABLE_MESSAGE
+            result.aborted = True
+            return result
 
         result.orphans_found += len(recordings_to_delete)
         result.orphan_db_paths.extend(
@@ -907,6 +935,11 @@ def sync_all_media(
     )
 
     results = MediaSyncResults()
+
+    # an unmounted volume looks like every file was deleted, and force skips
+    # the threshold that would otherwise catch it
+    if not recordings_available():
+        raise RuntimeError(RECORDINGS_UNAVAILABLE_MESSAGE)
 
     # Determine which media types to sync
     sync_all = "all" in media_types

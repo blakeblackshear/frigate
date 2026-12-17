@@ -39,6 +39,10 @@ export default function StorageMetrics({
   const timezone = useTimezone(config);
   const { getLocaleDocUrl } = useDocDomain();
 
+  // the disk totals are missing while the recordings storage is unavailable
+  const recordingsUnavailable =
+    stats?.service.storage["/media/frigate/recordings"]?.total === undefined;
+
   const totalStorage = useMemo(() => {
     if (!cameraStorage || !stats) {
       return undefined;
@@ -158,11 +162,17 @@ export default function StorageMetrics({
               </PopoverContent>
             </Popover>
           </div>
-          <StorageGraph
-            graphId="general-recordings"
-            used={totalStorage.camera}
-            total={totalStorage.total}
-          />
+          {recordingsUnavailable ? (
+            <div className="text-sm text-muted-foreground">
+              {t("storage.recordings.unavailable")}
+            </div>
+          ) : (
+            <StorageGraph
+              graphId="general-recordings"
+              used={totalStorage.camera}
+              total={totalStorage.total}
+            />
+          )}
           {earliestDate && (
             <div className="mt-2 text-xs text-primary-variant">
               <span className="font-medium">
@@ -257,11 +267,17 @@ export default function StorageMetrics({
         {t("storage.cameraStorage.title")}
       </div>
       <div className="mt-4 bg-background_alt p-2.5 md:rounded-2xl">
-        <CombinedStorageGraph
-          graphId={`single-storage`}
-          cameraStorage={cameraStorage}
-          totalStorage={totalStorage}
-        />
+        {recordingsUnavailable ? (
+          <div className="text-sm text-muted-foreground">
+            {t("storage.recordings.unavailable")}
+          </div>
+        ) : (
+          <CombinedStorageGraph
+            graphId={`single-storage`}
+            cameraStorage={cameraStorage}
+            totalStorage={totalStorage}
+          />
+        )}
       </div>
     </div>
   );

@@ -25,6 +25,7 @@ from frigate.record.export import (
     RecordingExporter,
 )
 from frigate.types import JobStatusTypesEnum
+from frigate.util.media import recordings_available
 
 logger = logging.getLogger(__name__)
 
@@ -339,25 +340,25 @@ class ExportJobManager:
         job.start_time = time.time()
         self._broadcast_all_jobs(force=True)
 
-        exporter = RecordingExporter(
-            self.config,
-            job.id,
-            job.camera,
-            job.name,
-            job.image_path,
-            int(job.request_start_time),
-            int(job.request_end_time),
-            PlaybackSourceEnum(job.playback_source),
-            job.export_case_id,
-            job.ffmpeg_input_args,
-            job.ffmpeg_output_args,
-            job.cpu_fallback,
-            job.chapters,
-            job.stream,
-            on_progress=self._make_progress_callback(job),
-        )
-
         try:
+            exporter = RecordingExporter(
+                self.config,
+                job.id,
+                job.camera,
+                job.name,
+                job.image_path,
+                int(job.request_start_time),
+                int(job.request_end_time),
+                PlaybackSourceEnum(job.playback_source),
+                job.export_case_id,
+                job.ffmpeg_input_args,
+                job.ffmpeg_output_args,
+                job.cpu_fallback,
+                job.chapters,
+                job.stream,
+                on_progress=self._make_progress_callback(job),
+            )
+
             exporter.run()
             export = Export.get_or_none(Export.id == job.id)
             if export is None:
@@ -416,6 +417,14 @@ def reap_stale_exports() -> None:
     this in a try/except. A failure on a single row will not stop the rest
     of the sweep, and a failure in the top-level query will log and return.
     """
+    # an offline volume looks like every export file is gone, and the rows
+    # are deleted when no file is found
+    if not recordings_available():
+        logger.warning(
+            "Skipping stale export cleanup because the recordings storage is unavailable"
+        )
+        return
+
     # staged stream runs live on disk, so a killed export leaves them behind
     shutil.rmtree(EXPORT_STAGING_DIR, ignore_errors=True)
 

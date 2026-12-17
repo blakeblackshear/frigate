@@ -18,7 +18,8 @@ from frigate.test.const import TEST_DB, TEST_DB_CLEANUPS, TEST_DB_PRAGMAS
 # values the real catalog picks
 BATCHED = NoticeKind("batched", NoticeSeverity.warning, "system", batch_repeats=True)
 PRUNED = NoticeKind("pruned", NoticeSeverity.info, "system", keep_latest=2)
-TEST_KINDS = {kind.key: kind for kind in (BATCHED, PRUNED)}
+OUTAGE = NoticeKind("outage", NoticeSeverity.critical, "system")
+TEST_KINDS = {kind.key: kind for kind in (BATCHED, PRUNED, OUTAGE)}
 
 
 class TestNoticeKinds(unittest.TestCase):
@@ -52,6 +53,12 @@ class TestNoticeKinds(unittest.TestCase):
         self.assertEqual(kind.link_for({}), "/settings?page=systemTelemetry")
         self.assertFalse(kind.counts_repeats)
         self.assertFalse(kind.reportable)
+
+    def test_the_recordings_outage_is_critical_and_links_to_storage(self):
+        kind = NOTICE_KINDS["recordings_unavailable"]
+
+        self.assertEqual(kind.severity, NoticeSeverity.critical)
+        self.assertEqual(kind.link_for({}), "/system#storage")
 
     def test_update_available_is_not_reported(self):
         self.assertFalse(NOTICE_KINDS["update_available"].reportable)
@@ -292,6 +299,22 @@ class TestNoticeRegistry(RegistryTestCase):
         self.assertEqual(
             ids, ["model_download_failed:yolo/model.onnx", "detector_stuck:ov"]
         )
+
+    @patch.dict(NOTICE_KINDS, TEST_KINDS)
+    def test_a_critical_notice_sorts_above_an_error(self):
+        # the newer notice sorts first on a tie, so it has to be the error
+        self.registry.raise_notice("outage")
+        self.registry.raise_notice(
+            "model_download_failed", scope="yolo/model.onnx", params={}
+        )
+
+        active = self.registry.active()
+
+        self.assertEqual(
+            [n["id"] for n in active],
+            ["outage", "model_download_failed:yolo/model.onnx"],
+        )
+        self.assertEqual(active[0]["severity"], "critical")
 
     def test_listener_exception_does_not_propagate(self):
         self.registry.subscribe(MagicMock(side_effect=RuntimeError("boom")))

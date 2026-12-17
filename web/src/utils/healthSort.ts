@@ -1,9 +1,9 @@
 import type { HealthProblem } from "@/types/health";
 
-const SEVERITY_ORDER = { error: 0, warning: 1, info: 2 } as const;
+const SEVERITY_ORDER = { critical: 0, error: 1, warning: 2, info: 3 } as const;
 const SOURCE_ORDER = { registry: 0, config: 1, stream: 2 } as const;
 
-/** errors first, then warnings, then info; within a severity by source, then scope */
+/** critical first, then errors, warnings and info; within a severity by source, then scope */
 export function sortHealthProblems(problems: HealthProblem[]): HealthProblem[] {
   return [...problems].sort(
     (a, b) =>

@@ -914,9 +914,14 @@ class EmbeddingMaintainer(threading.Thread):
                             ),
                         )
 
-    def _embed_thumbnail(self, event_id: str, thumbnail: bytes) -> None:
+    def _embed_thumbnail(self, event_id: str, thumbnail: bytes | None) -> None:
         """Embed the thumbnail for an event."""
         if not self.config.semantic_search.enabled:
+            return
+
+        # No thumbnail when the media directory could not be written
+        if thumbnail is None:
+            logger.debug("No thumbnail to embed for event %s", event_id)
             return
 
         try:
