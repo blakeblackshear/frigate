@@ -42,7 +42,7 @@ from frigate.const import (
 )
 from frigate.models import Recordings, ReviewSegment
 from frigate.review.types import SeverityEnum
-from frigate.util.media import get_playback_index
+from frigate.util.media import REMUX_FFMPEG_PATH, get_playback_index
 from frigate.util.ownership import chown_to_runtime
 from frigate.util.services import get_video_properties
 
@@ -992,9 +992,11 @@ class RecordingMaintainer(threading.Thread):
             if not os.path.exists(file_path):
                 start_frame = datetime.datetime.now().timestamp()
 
-                # add faststart to kept segments to improve metadata reading
+                # add faststart to kept segments to improve metadata reading,
+                # with the build that probed the cache file so the stored audio
+                # length matches the saved file
                 p = await asyncio.create_subprocess_exec(
-                    self.config.ffmpeg.ffmpeg_path,
+                    REMUX_FFMPEG_PATH,
                     "-hide_banner",
                     "-y",
                     "-i",
