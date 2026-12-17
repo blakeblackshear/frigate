@@ -59,9 +59,10 @@ import set from "lodash/set";
 import type { ConfigSectionData, JsonObject } from "@/types/configForm";
 import { sanitizeSectionData } from "@/utils/configUtil";
 import { isReplayCamera } from "@/utils/cameraUtil";
+import { baseUrl } from "@/api/baseUrl";
 import type { SectionRendererProps } from "./registry";
 
-const NOTIFICATION_SERVICE_WORKER = "/notifications-worker.js";
+const NOTIFICATION_SERVICE_WORKER = `${baseUrl}notifications-worker.js`;
 import {
   SettingsGroupCard,
   SPLIT_ROW_CLASS_NAME,
