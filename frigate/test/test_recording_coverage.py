@@ -551,3 +551,16 @@ class TestParsePlaybackIndex(unittest.TestCase):
         keyframes, audio_duration = parse_playback_index(output)
         assert keyframes == [0, 1000]
         assert audio_duration == 0.064
+
+    def test_packet_with_side_data_counts(self):
+        # ffprobe appends a field for a packet's side data, such as the
+        # skip samples on a lone AAC packet left after audio stops
+        output = "\n".join(
+            [
+                "video,0,0.000000,0.040000,K__",
+                "audio,1,-17.023937,0.064000,K__,",
+            ]
+        )
+        keyframes, audio_duration = parse_playback_index(output)
+        assert keyframes == [0]
+        assert audio_duration == 0.064
