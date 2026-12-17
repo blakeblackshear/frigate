@@ -318,17 +318,9 @@ def post_process_yolox(
 def get_ort_providers(
     force_cpu: bool = False,
     device: str | None = "AUTO",
-    requires_fp16: bool = False,
 ) -> tuple[list[str], list[dict[str, Any]]]:
     if force_cpu:
-        return (
-            ["CPUExecutionProvider"],
-            [
-                {
-                    "enable_cpu_mem_arena": False,
-                }
-            ],
-        )
+        return ["CPUExecutionProvider"], [{}]
 
     providers = []
     options = []
@@ -357,8 +349,8 @@ def get_ort_providers(
                 options.append(
                     {
                         "device_id": device_id,
-                        "trt_fp16_enable": requires_fp16
-                        and os.environ.get("USE_FP16", "True") != "False",
+                        "trt_fp16_enable": os.environ.get("USE_FP16", "False").lower()
+                        == "true",
                         "trt_timing_cache_enable": True,
                         "trt_engine_cache_enable": True,
                         "trt_timing_cache_path": os.path.join(
@@ -390,11 +382,7 @@ def get_ort_providers(
             continue
         elif provider == "CPUExecutionProvider":
             providers.append(provider)
-            options.append(
-                {
-                    "enable_cpu_mem_arena": False,
-                }
-            )
+            options.append({})
         elif provider == "AzureExecutionProvider":
             # Skip Azure provider - not typically available on local hardware
             # and prevents fallback to OpenVINO when it's the first provider

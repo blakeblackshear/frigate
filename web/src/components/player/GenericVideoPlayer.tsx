@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useVideoDimensions } from "@/hooks/use-video-dimensions";
 import HlsVideoPlayer from "./HlsVideoPlayer";
 import ActivityIndicator from "../indicators/activity-indicator";
@@ -21,6 +22,7 @@ export function GenericVideoPlayer({
   onPlaying,
   children,
 }: GenericVideoPlayerProps) {
+  const { t } = useTranslation(["components/player"]);
   const [isLoading, setIsLoading] = useState(true);
   const [sourceExists, setSourceExists] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -108,7 +110,7 @@ export function GenericVideoPlayer({
       <div className="relative flex flex-grow items-center justify-center">
         {!sourceExists ? (
           <div className="flex aspect-video w-full items-center justify-center bg-background_alt text-lg text-primary">
-            Video not available
+            {t("videoUnavailable")}
           </div>
         ) : (
           <>

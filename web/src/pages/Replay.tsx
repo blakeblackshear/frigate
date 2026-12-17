@@ -51,15 +51,7 @@ import { useDocDomain } from "@/hooks/use-doc-domain";
 import DebugDrawingLayer from "@/components/overlay/DebugDrawingLayer";
 import { getPrimaryModel } from "@/utils/modelUtil";
 import { IoMdArrowRoundBack } from "react-icons/io";
-
-type DebugReplayStatus = {
-  active: boolean;
-  replay_camera: string | null;
-  source_camera: string | null;
-  start_time: number | null;
-  end_time: number | null;
-  live_ready: boolean;
-};
+import { DebugReplayStatus } from "@/types/replay";
 
 type DebugReplayJobResults = {
   current_step: "preparing_clip" | "starting_camera" | null;
@@ -109,6 +101,13 @@ const DEBUG_OPTION_I18N_KEY: Record<keyof DebugOptions, string> = {
   regions: "regions",
   paths: "paths",
 };
+
+const DEBUG_OPTION_TIPS_I18N_KEY: Partial<Record<keyof DebugOptions, string>> =
+  {
+    motion: "debug.motion.tips",
+    regions: "debug.regions.tips",
+    paths: "debug.paths.tips",
+  };
 
 export default function Replay() {
   const { t } = useTranslation(["views/replay", "views/settings", "common"]);
@@ -509,9 +508,10 @@ export default function Replay() {
                                       </ul>
                                     </>
                                   ) : (
-                                    <Trans ns="views/settings">
-                                      {`debug.${i18nKey}.tips`}
-                                    </Trans>
+                                    <Trans
+                                      ns="views/settings"
+                                      i18nKey={DEBUG_OPTION_TIPS_I18N_KEY[key]}
+                                    />
                                   )}
                                 </PopoverContent>
                               </Popover>

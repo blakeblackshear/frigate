@@ -73,14 +73,11 @@ _KINDS = (
         "detect_high_cpu", NoticeSeverity.warning, "camera", link="/system#cameras"
     ),
     NoticeKind("shm_too_low", NoticeSeverity.warning, "system", link="/system#storage"),
-    # every camera process raises it when the shared queue backs up, so repeats
-    # wait for the next flush instead of writing once per camera
     NoticeKind(
         "object_processing_behind",
         NoticeSeverity.warning,
         "system",
         link="/system#cameras",
-        batch_repeats=True,
     ),
     # one row per user per burst; the login log lines carry the address
     NoticeKind(
@@ -99,6 +96,16 @@ _KINDS = (
         link="https://github.com/blakeblackshear/frigate/releases/tag/v{version}",
         counts_repeats=False,
         keep_latest=1,
+        reportable=False,
+    ),
+    # raised while analytics is off; the row keeps a dismissal across restarts
+    NoticeKind(
+        "analytics_prompt",
+        NoticeSeverity.info,
+        "system",
+        link="/settings?page=systemTelemetry",
+        counts_repeats=False,
+        reportable=False,
     ),
 )
 

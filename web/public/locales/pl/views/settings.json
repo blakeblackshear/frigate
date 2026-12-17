@@ -492,13 +492,6 @@
           "placeholder": "Wprowadź nazwę użytkownika"
         },
         "password": {
-          "strength": {
-            "strong": "Silne",
-            "title": "Siła hasła: ",
-            "weak": "Słabe",
-            "medium": "Średnie",
-            "veryStrong": "Bardzo silne"
-          },
           "match": "Hasła pasują",
           "confirm": {
             "placeholder": "Potwierdź hasło",
@@ -628,9 +621,7 @@
     "title": "Ustawienia Frigate+",
     "apiKey": {
       "title": "Klucz API Frigate+",
-      "validated": "Klucz API Frigate+ został wykryty i zweryfikowany",
       "plusLink": "Dowiedz się więcej o Frigate+",
-      "notValidated": "Klucz API Frigate+ nie został wykryty lub nie został zweryfikowany",
       "desc": "Klucz API Frigate+ umożliwia integrację z usługą Frigate+."
     },
     "snapshotConfig": {
@@ -1463,8 +1454,12 @@
       "description": "Te ustawienia dotyczą tylko tej kamery i nadpisują ustawienia globalne.",
       "noCameras": "Brak dostępnych kamer"
     },
-    "advancedSettingsCount": "Ustawienia zaawansowane ({{count}})",
-    "advancedCount": "Zaawansowane ({{count}})",
+    "advancedSettingsCount_one": "Ustawienia zaawansowane ({{count}})",
+    "advancedSettingsCount_few": "Ustawienia zaawansowane ({{count}})",
+    "advancedSettingsCount_many": "Ustawienia zaawansowane ({{count}})",
+    "advancedCount_one": "Zaawansowane ({{count}})",
+    "advancedCount_few": "Zaawansowane ({{count}})",
+    "advancedCount_many": "Zaawansowane ({{count}})",
     "showAdvanced": "Pokaż ustawienia zaawansowane",
     "tabs": {
       "sharedDefaults": "Wspólne wartości domyślne",
@@ -1719,7 +1714,7 @@
     "saveAllSuccessRestartRequired_many": "Pomyślnie zapisano {{count}} sekcji. Zrestartuj Frigate, aby zastosować zmiany.",
     "saveAllPartial_one": "Zapisano {{successCount}} z {{totalCount}} sekcji. Niepowodzenie: {{failCount}}.",
     "saveAllPartial_few": "Zapisano {{successCount}} z {{totalCount}} sekcji. Niepowodzenie: {{failCount}}.",
-    "saveAllPartial_many": "Zapisano {{successCount}} z {{totalCount}} sekcji. Niepowodzenie: {{failCount}}.",
+    "saveAllPartial_many": "Zapisane {{successCount}} z {{totalCount}} sekcji. Niepowodzenie: {{failCount}}.",
     "saveAllFailure": "Nie udało się zapisać wszystkich sekcji."
   },
   "profiles": {

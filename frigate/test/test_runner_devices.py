@@ -140,6 +140,57 @@ class TestLoadRegistry(unittest.TestCase):
                     spinning = None
 
                 self.assertEqual(spinning, expected)
+                self.assertEqual(
+                    options.enable_cpu_mem_arena, provider != "CPUExecutionProvider"
+                )
+
+    def test_only_gpu_sessions_enable_cuda_blocking_sync(self):
+        for provider, model_type, expected in [
+            ("CUDAExecutionProvider", "yolo-generic", True),
+            ("CUDAExecutionProvider", "paddleocr", True),
+            ("TensorrtExecutionProvider", "yolo-generic", True),
+            ("CPUExecutionProvider", "yolo-generic", False),
+        ]:
+            with (
+                self.subTest(provider=provider, model_type=model_type),
+                patch.object(
+                    detection_runners, "is_rknn_compatible", return_value=False
+                ),
+                patch.object(
+                    detection_runners, "get_lighter_ane_devices", return_value=[]
+                ),
+                patch.object(
+                    detection_runners, "get_migraphx_devices", return_value=[]
+                ),
+                patch.object(
+                    detection_runners,
+                    "get_ort_providers",
+                    return_value=([provider], [{"device_id": 1}]),
+                ),
+                patch.object(
+                    detection_runners,
+                    "is_openvino_gpu_npu_available",
+                    return_value=False,
+                ),
+                patch.object(detection_runners.ort, "InferenceSession") as session,
+                patch.object(
+                    detection_runners, "enable_cuda_blocking_sync"
+                ) as blocking_sync,
+            ):
+                session.return_value.get_providers.return_value = [provider]
+                manager = MagicMock()
+                manager.attach_mock(blocking_sync, "blocking_sync")
+                manager.attach_mock(session, "session")
+
+                get_optimized_runner(f"/models/{model_type}.onnx", "GPU", model_type)
+
+                if expected:
+                    blocking_sync.assert_called_once_with(1)
+                    # the primary context flags only apply if set before the
+                    # session creates the context
+                    self.assertEqual(manager.mock_calls[0][0], "blocking_sync")
+                else:
+                    blocking_sync.assert_not_called()
 
 
 class TestLoadedDeviceSnapshot(unittest.TestCase):
@@ -319,6 +370,36 @@ class TestLighterANE(unittest.TestCase):
             get_optimized_runner("/models/arcface.onnx", "CPU", "arcface")
 
         ane.assert_not_called()
+
+
+class TestTensorRTProvider(unittest.TestCase):
+    def _trt_options(self, env):
+        with (
+            patch.object(
+                model_util.ort,
+                "get_available_providers",
+                return_value=["TensorrtExecutionProvider", "CPUExecutionProvider"],
+            ),
+            patch.object(model_util.os, "makedirs"),
+            patch.dict(os.environ, env, clear=False),
+        ):
+            if "USE_FP16" not in env:
+                os.environ.pop("USE_FP16", None)
+            providers, options = model_util.get_ort_providers(device="Tensorrt")
+
+        return options[providers.index("TensorrtExecutionProvider")]
+
+    def test_fp16_is_disabled_by_default(self):
+        self.assertFalse(self._trt_options({})["trt_fp16_enable"])
+
+    def test_use_fp16_enables_fp16(self):
+        for value in ("true", "True", "TRUE"):
+            with self.subTest(value=value):
+                options = self._trt_options({"USE_FP16": value})
+                self.assertTrue(options["trt_fp16_enable"])
+
+    def test_use_fp16_false_keeps_fp16_disabled(self):
+        self.assertFalse(self._trt_options({"USE_FP16": "False"})["trt_fp16_enable"])
 
 
 class TestMIGraphX(unittest.TestCase):
@@ -530,4 +611,4 @@ class TestMIGraphX(unittest.TestCase):
             providers, options = model_util.get_ort_providers()
 
         self.assertEqual(providers, ["CPUExecutionProvider"])
-        self.assertEqual(options, [{"enable_cpu_mem_arena": False}])
+        self.assertEqual(options, [{}])

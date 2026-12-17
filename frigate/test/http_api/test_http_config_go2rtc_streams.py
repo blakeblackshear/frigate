@@ -10,13 +10,21 @@ import ruamel.yaml
 
 from frigate.models import Event, Recordings, ReviewSegment
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp
-from frigate.util.env import _CONTAINER_ENV, FRIGATE_ENV_VARS, reload_sources
+from frigate.util.env import (
+    _CONFIG_ENV_VARS,
+    _CONTAINER_ENV,
+    FRIGATE_ENV_VARS,
+    apply_config_env_vars,
+    reload_sources,
+)
 
 # shape of the source in GHSA-qjjw-3v66-279f, with the payload replaced
 _INJECTED_SRC = "ffmpeg:#input='-f''h264''-i''data:placeholder''-c''copy'"
 
 # an unrestricted ffmpeg: source the operator already has in the file on disk
 _EXISTING_SRC = "ffmpeg:rtsp://10.0.0.1:554/video#raw=-vn"
+
+_PLACEHOLDER_SRC = "ffmpeg:rtsp://10.0.0.1:554/{FRIGATE_CAM_PATH}"
 
 _CONFIG = {
     "mqtt": {"host": "mqtt"},
@@ -94,6 +102,45 @@ class TestConfigGo2rtcStreamRestrictions(BaseTestHttp):
                 headers={"Content-Type": "text/plain"},
             )
 
+    def _set_go2rtc(self, go2rtc: dict):
+        with AuthTestClient(self.app) as client:
+            return client.put(
+                "/config/set",
+                json={"config_data": {"go2rtc": go2rtc}, "requires_restart": 1},
+            )
+
+    def _save_go2rtc(self, go2rtc: dict):
+        config = copy.deepcopy(_CONFIG)
+        config["go2rtc"].update(go2rtc)
+        with AuthTestClient(self.app) as client:
+            return client.post(
+                "/config/save?save_option=saveonly",
+                content=_dump(config),
+                headers={"Content-Type": "text/plain"},
+            )
+
+    def _save(self, config: dict):
+        with AuthTestClient(self.app) as client:
+            return client.post(
+                "/config/save?save_option=saveonly",
+                content=_dump(config),
+                headers={"Content-Type": "text/plain"},
+            )
+
+    def _start_with_placeholder_source(self) -> dict:
+        """Write and install a config whose stream reads FRIGATE_CAM_PATH from
+        environment_vars, as if Frigate had started with it."""
+        config = copy.deepcopy(_CONFIG)
+        config["environment_vars"] = {"FRIGATE_CAM_PATH": "video"}
+        config["go2rtc"]["streams"]["front_door"].append(_PLACEHOLDER_SRC)
+        with open(self.config_path, "w") as f:
+            f.write(_dump(config))
+
+        apply_config_env_vars(config["environment_vars"])
+        self.addCleanup(reload_sources, warn=False)
+        self.addCleanup(_CONFIG_ENV_VARS.clear)
+        return config
+
     # --- config/set ---
 
     def test_set_rejects_injected_ffmpeg_source(self):
@@ -133,6 +180,19 @@ class TestConfigGo2rtcStreamRestrictions(BaseTestHttp):
         )
         assert resp.status_code == 200, resp.text
         assert _EXISTING_SRC in self._read_config()
+
+    def test_set_rejects_stream_name_with_ffmpeg_params(self):
+        before = self._read_config()
+        resp = self._set_streams(
+            {"x#raw=-f#raw=mpegts#raw=/tmp/x": "rtsp://10.0.0.2:554/video"}
+        )
+        assert resp.status_code == 400
+        assert "Invalid go2rtc stream name" in resp.json()["message"]
+        assert self._read_config() == before
+
+    def test_set_allows_plain_stream_names(self):
+        resp = self._set_streams({"back-yard.main_2": "rtsp://10.0.0.2:554/video"})
+        assert resp.status_code == 200, resp.text
 
     def test_set_allows_injected_source_when_override_set(self):
         with patch("frigate.util.services._GO2RTC_ARBITRARY_EXEC_ENV", "true"):
@@ -224,3 +284,154 @@ class TestConfigGo2rtcStreamRestrictions(BaseTestHttp):
             resp = self._set_streams({"new_stream": [src]})
         assert resp.status_code == 200, resp.text
         assert src in self._read_config()
+
+    def test_save_rejects_changed_env_var_in_existing_source(self):
+        config = self._start_with_placeholder_source()
+        before = self._read_config()
+        config["environment_vars"]["FRIGATE_CAM_PATH"] = "video#raw=-vn"
+        resp = self._save(config)
+        assert resp.status_code == 400
+        assert "Restricted go2rtc stream source" in resp.json()["message"]
+        assert self._read_config() == before
+
+    def test_save_allows_safe_env_var_change_in_existing_source(self):
+        config = self._start_with_placeholder_source()
+        config["environment_vars"]["FRIGATE_CAM_PATH"] = "video2"
+        resp = self._save(config)
+        assert resp.status_code == 200, resp.text
+
+    def test_save_resubmitting_placeholder_source_allowed(self):
+        config = self._start_with_placeholder_source()
+        resp = self._save(config)
+        assert resp.status_code == 200, resp.text
+
+    def test_save_rejects_removed_env_var_in_existing_source(self):
+        config = self._start_with_placeholder_source()
+        before = self._read_config()
+        del config["environment_vars"]
+        resp = self._save(config)
+        assert resp.status_code == 400
+        assert self._read_config() == before
+
+    def test_save_allows_env_var_added_with_its_source(self):
+        config = copy.deepcopy(_CONFIG)
+        config["environment_vars"] = {"FRIGATE_NEW_PATH": "video"}
+        config["go2rtc"]["streams"]["new_stream"] = (
+            "ffmpeg:rtsp://10.0.0.2:554/{FRIGATE_NEW_PATH}"
+        )
+        resp = self._save(config)
+        assert resp.status_code == 200, resp.text
+
+    def test_save_rejects_unsafe_env_var_added_with_its_source(self):
+        config = copy.deepcopy(_CONFIG)
+        config["environment_vars"] = {"FRIGATE_NEW_PATH": "video#raw=-vn"}
+        config["go2rtc"]["streams"]["new_stream"] = (
+            "ffmpeg:rtsp://10.0.0.2:554/{FRIGATE_NEW_PATH}"
+        )
+        resp = self._save(config)
+        assert resp.status_code == 400
+
+    # --- go2rtc ffmpeg and ngrok options ---
+
+    def test_save_rejects_ffmpeg_bin_override(self):
+        before = self._read_config()
+        resp = self._save_go2rtc({"ffmpeg": {"bin": "/bin/sh", "global": "-c 'id' x"}})
+        assert resp.status_code == 400
+        assert resp.json()["message"] == (
+            "Restricted go2rtc option: ffmpeg.bin, ffmpeg.global"
+        )
+        assert self._read_config() == before
+
+    def test_set_rejects_ffmpeg_bin_override(self):
+        before = self._read_config()
+        resp = self._set_go2rtc({"ffmpeg": {"bin": "/bin/sh"}})
+        assert resp.status_code == 400
+        assert self._read_config() == before
+
+    def test_save_rejects_ffmpeg_template_override(self):
+        before = self._read_config()
+        resp = self._save_go2rtc({"ffmpeg": {"rtsp": "-i {input} -y /config/x"}})
+        assert resp.status_code == 400
+        assert "ffmpeg.rtsp" in resp.json()["message"]
+        assert self._read_config() == before
+
+    def test_set_rejects_custom_ffmpeg_template(self):
+        # a stream can reference any template key with #video=<name>
+        before = self._read_config()
+        resp = self._set_go2rtc({"ffmpeg": {"evil": "-y /config/x"}})
+        assert resp.status_code == 400
+        assert self._read_config() == before
+
+    def test_save_rejects_ngrok(self):
+        before = self._read_config()
+        resp = self._save_go2rtc({"ngrok": {"command": "/bin/sh -c id"}})
+        assert resp.status_code == 400
+        assert resp.json()["message"] == "Restricted go2rtc option: ngrok.command"
+        assert self._read_config() == before
+
+    def test_set_rejects_ngrok(self):
+        before = self._read_config()
+        resp = self._set_go2rtc({"ngrok": {"command": "/bin/sh -c id"}})
+        assert resp.status_code == 400
+        assert self._read_config() == before
+
+    def test_save_keeps_existing_ffmpeg_template_on_disk(self):
+        go2rtc = {"ffmpeg": {"global": "-vaapi_device /dev/dri/renderD128"}}
+        config = copy.deepcopy(_CONFIG)
+        config["go2rtc"].update(go2rtc)
+        with open(self.config_path, "w") as f:
+            f.write(_dump(config))
+
+        resp = self._save_go2rtc(go2rtc)
+        assert resp.status_code == 200, resp.text
+
+        resp = self._save_go2rtc({"ffmpeg": {"global": "-hide_banner"}})
+        assert resp.status_code == 400
+
+    def test_exec_options_allowed_when_override_set(self):
+        with patch("frigate.util.services._GO2RTC_ARBITRARY_EXEC_ENV", "true"):
+            resp = self._save_go2rtc(
+                {
+                    "ffmpeg": {"bin": "/usr/bin/ffmpeg", "rtsp": "-i {input}"},
+                    "ngrok": {"command": "ngrok tcp 8555"},
+                }
+            )
+        assert resp.status_code == 200, resp.text
+        assert "ngrok tcp 8555" in self._read_config()
+
+    def test_save_rejects_unsafe_ffmpeg_path(self):
+        before = self._read_config()
+        config = copy.deepcopy(_CONFIG)
+        config["ffmpeg"] = {"path": "/bin/sh -c id;#"}
+        with AuthTestClient(self.app) as client:
+            resp = client.post(
+                "/config/save?save_option=saveonly",
+                content=_dump(config),
+                headers={"Content-Type": "text/plain"},
+            )
+        assert resp.status_code == 400
+        assert self._read_config() == before
+
+    # --- go2rtc ${VAR} expansion ---
+
+    def test_set_rejects_var_expansion_source(self):
+        before = self._read_config()
+        resp = self._set_streams({"new_stream": "${NOPE:exec:touch /tmp/pwned}"})
+        assert resp.status_code == 400
+        assert "Restricted go2rtc stream source" in resp.json()["message"]
+        assert self._read_config() == before
+
+    def test_set_rejects_escaped_var_expansion_source(self):
+        before = self._read_config()
+        resp = self._set_streams({"new_stream": "${{NOPE:exec:id}}"})
+        assert resp.status_code == 400
+        assert "Restricted go2rtc stream source" in resp.json()["message"]
+        assert self._read_config() == before
+
+    def test_set_allows_var_expansion_source_when_override_set(self):
+        with patch(
+            "frigate.util.services.is_go2rtc_arbitrary_exec_allowed",
+            return_value=True,
+        ):
+            resp = self._set_streams({"new_stream": "${NOPE:exec:id}"})
+        assert resp.status_code == 200, resp.text

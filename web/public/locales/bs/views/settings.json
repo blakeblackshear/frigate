@@ -902,13 +902,6 @@
             "title": "Potvrdite lozinku",
             "placeholder": "Potvrdite lozinku"
           },
-          "strength": {
-            "title": "Jakoća lozinke: ",
-            "weak": "Slaba",
-            "medium": "Srednja",
-            "strong": "Jaka",
-            "veryStrong": "Veoma jaka"
-          },
           "requirements": {
             "title": "Zahtjevi za lozinku:",
             "length": "Bar 12 karaktera"
@@ -1093,8 +1086,6 @@
     },
     "apiKey": {
       "title": "Frigate+ API ključ",
-      "validated": "Frigate+ API ključ je detektovan i validiran",
-      "notValidated": "Frigate+ API ključ nije detektovan ili nije validiran",
       "desc": "Frigate+ API ključ omogućava integraciju sa uslugom Frigate+.",
       "plusLink": "Pročitajte više o Frigate+"
     },
@@ -1321,8 +1312,12 @@
       "description": "Ove postavke se primjenjuju samo na ovu kameru i prekrivaju globalne postavke.",
       "noCameras": "Nema dostupnih kamera"
     },
-    "advancedSettingsCount": "Napredne postavke ({{count}})",
-    "advancedCount": "Napredno ({{count}})",
+    "advancedSettingsCount_one": "Napredne postavke ({{count}})",
+    "advancedSettingsCount_few": "",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Napredno ({{count}})",
+    "advancedCount_few": "",
+    "advancedCount_other": "",
     "showAdvanced": "Prikaži napredne postavke",
     "tabs": {
       "sharedDefaults": "Dijeljene zadane vrijednosti",

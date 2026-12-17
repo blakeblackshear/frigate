@@ -495,13 +495,6 @@
         },
         "password": {
           "title": "Wachtwoord",
-          "strength": {
-            "medium": "Matig",
-            "strong": "Sterk",
-            "veryStrong": "Zeer sterk",
-            "title": "Wachtwoordsterkte: ",
-            "weak": "Zwak"
-          },
           "match": "Wachtwoorden komen overeen",
           "confirm": {
             "title": "Wachtwoord bevestigen",
@@ -625,9 +618,7 @@
     "apiKey": {
       "title": "Frigate+ API-sleutel",
       "plusLink": "Lees meer over Frigate+",
-      "validated": "Frigate+ API-sleutel is gedetecteerd en gevalideerd",
-      "desc": "Met de Frigate+ API-sleutel is integratie met de Frigate+ service mogelijk.",
-      "notValidated": "Frigate+ API-sleutel wordt niet gedetecteerd of niet gevalideerd"
+      "desc": "Met de Frigate+ API-sleutel is integratie met de Frigate+ service mogelijk."
     },
     "snapshotConfig": {
       "title": "Snapshot-configuratie",
@@ -1331,8 +1322,10 @@
       "description": "Deze instellingen gelden alleen voor deze camera en overschrijven de globale instellingen.",
       "noCameras": "Geen camera's beschikbaar"
     },
-    "advancedSettingsCount": "Advanced Instellingen ({{count}})",
-    "advancedCount": "Geavanceerd ({{count}})",
+    "advancedSettingsCount_one": "Advanced Instellingen ({{count}})",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Geavanceerd ({{count}})",
+    "advancedCount_other": "",
     "showAdvanced": "Show Advanced Instellingen",
     "tabs": {
       "sharedDefaults": "Shared Standaards",

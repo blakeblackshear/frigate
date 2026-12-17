@@ -154,6 +154,16 @@ export default function EventMenu({
                 {t("itemMenu.downloadSnapshot.label")}
               </a>
             </DropdownMenuItem>
+            {event.has_clip && (
+              <DropdownMenuItem className="cursor-pointer" asChild>
+                <a
+                  download={`${event.camera}_${event.label}.mp4`}
+                  href={`${apiHost}api/events/${event.id}/clip.mp4?padding=${REVIEW_PADDING}`}
+                >
+                  {t("itemMenu.downloadVideo.label")}
+                </a>
+              </DropdownMenuItem>
+            )}
 
             {isAdmin &&
               event.has_snapshot &&

@@ -1,5 +1,6 @@
 import os
 from enum import Enum
+from typing import Literal
 
 from pydantic import Field, PrivateAttr, model_validator
 
@@ -208,6 +209,12 @@ class CameraConfig(FrigateBaseModel):
 
     _ffmpeg_cmds: list[dict[str, list[str]]] = PrivateAttr()
 
+    # "config" when set by the user, "probed" from the stream at startup, or
+    # "default" when the probe failed and the fallback size is in use
+    _detect_resolution_source: Literal["config", "probed", "default"] = PrivateAttr(
+        default="config"
+    )
+
     def __init__(self, **config):
         # Set zone colors
         if "zones" in config:
@@ -248,6 +255,10 @@ class CameraConfig(FrigateBaseModel):
     @property
     def ffmpeg_cmds(self) -> list[dict[str, list[str]]]:
         return self._ffmpeg_cmds
+
+    @property
+    def detect_resolution_source(self) -> Literal["config", "probed", "default"]:
+        return self._detect_resolution_source
 
     def get_formatted_name(self) -> str:
         """Return the friendly name if set, otherwise return a formatted version of the camera name."""

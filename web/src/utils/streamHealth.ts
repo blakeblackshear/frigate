@@ -58,6 +58,10 @@ export function streamHealth(
     checked += 1;
     const link = `/settings?page=cameraFfmpeg&camera=${encodeURIComponent(name)}`;
     const copiesAudio = recordCopiesAudio(camera);
+    // a set resolution needs no probe, and a failed startup probe has its own row
+    const resolutionCovered =
+      camera.detect_resolution_source === "config" ||
+      camera.detect_resolution_source === "default";
     let flagged = false;
 
     if (check.error) {
@@ -125,7 +129,8 @@ export function streamHealth(
           (issue): issue is StreamIssue & { type: "warning" | "error" } =>
             issue.type !== "good" &&
             !WIZARD_ONLY_RULES.has(issue.rule) &&
-            (issue.rule !== "audio-codec-record" || copiesAudio),
+            (issue.rule !== "audio-codec-record" || copiesAudio) &&
+            (issue.rule !== "resolution-unknown" || !resolutionCovered),
         )
         .forEach((issue) => {
           flagged = true;

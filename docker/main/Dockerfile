@@ -187,10 +187,7 @@ RUN wget -q https://bootstrap.pypa.io/get-pip.py -O get-pip.py \
     && sed -i 's/args.append("setuptools")/args.append("setuptools==77.0.3")/' get-pip.py \
     && python3 get-pip.py "pip"
 
-COPY docker/main/requirements.txt /requirements.txt
 COPY docker/main/requirements-dev.txt /requirements-dev.txt
-
-RUN pip3 install -r /requirements.txt
 
 # Build pysqlite3 from source
 COPY docker/main/build_pysqlite3.sh /build_pysqlite3.sh
@@ -244,6 +241,9 @@ ENV PYTHONWARNINGS="ignore:::numpy.core.getlimits"
 
 # Set HailoRT to disable logging
 ENV HAILORT_LOGGER_PATH=NONE
+
+# Disable ONNX Runtime's usage telemetry to Microsoft
+ENV ORT_DISABLE_TELEMETRY=1
 
 # TensorFlow C++ logging suppression (must be set before import)
 # TF_CPP_MIN_LOG_LEVEL: 0=all, 1=INFO+, 2=WARNING+, 3=ERROR+ (we use 3 for errors only)
@@ -335,10 +335,10 @@ COPY docker/main/fake_frigate_run /etc/s6-overlay/s6-rc.d/frigate/run
 RUN mkdir -p /opt/frigate \
     && ln -svf /workspace/frigate/frigate /opt/frigate/frigate
 
-# Install Node 20
+# Install Node 22
 RUN curl -SLO https://deb.nodesource.com/nsolid_setup_deb.sh && \
     chmod 500 nsolid_setup_deb.sh && \
-    ./nsolid_setup_deb.sh 20 && \
+    ./nsolid_setup_deb.sh 22 && \
     apt-get install nodejs -y \
     && rm -rf /var/lib/apt/lists/* \
     && npm install -g npm@10
@@ -347,6 +347,15 @@ WORKDIR /workspace/frigate
 
 RUN apt-get update \
     && apt-get install make -y \
+    && rm -rf /var/lib/apt/lists/*
+
+# Shared libraries the Playwright Chromium used by the web E2E tests needs.
+# `playwright install-deps` can't be used here because it picks package names
+# from /etc/os-release, which doesn't match the bookworm apt sources.
+RUN apt-get update \
+    && apt-get install -y \
+    libnspr4 libnss3 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 \
+    libxcomposite1 libxdamage1 libxrandr2 libgbm1 libxkbcommon0 libasound2 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN --mount=type=bind,source=./docker/main/requirements-dev.txt,target=/workspace/frigate/requirements-dev.txt \
@@ -359,7 +368,7 @@ CMD ["sleep", "infinity"]
 
 # Frigate web build
 # This should be architecture agnostic, so speed up the build on multiarch by not using QEMU.
-FROM --platform=$BUILDPLATFORM node:20 AS web-build
+FROM --platform=$BUILDPLATFORM node:22 AS web-build
 
 WORKDIR /work
 COPY web/package.json web/package-lock.json ./
@@ -383,6 +392,7 @@ FROM deps AS frigate
 
 WORKDIR /opt/frigate/
 COPY --from=rootfs / /
+ENV FRIGATE_IMAGE_VARIANT=standard
 
 # Pre-compile bytecode so a read-only rootfs doesn't force re-parsing the
 # source tree on every boot (pip-installed packages are already compiled)

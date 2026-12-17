@@ -85,7 +85,7 @@
       "newCaseOption": "Einen neuen Fall erstellen",
       "newCaseNamePlaceholder": "Neuer Fallname",
       "newCaseDescriptionPlaceholder": "Fall Beschreibung",
-      "nonAdminHelp": "Für diese Exporte wird ein neuer Fall angelegt."
+      "nameRequired": "Ein Fallname ist erforderlich"
     },
     "queueing": "Export wird in die Warteschlange gestellt...",
     "tabs": {
@@ -112,7 +112,9 @@
       "selectWithActivity": "Kameras mit verfolgten Objekten",
       "selectGroup": "Gruppe auswählen",
       "noMatchingCameras": "Der Suche entsprechen keine Kameras",
-      "selectedCount": "{{selected}} / {{total}} ausgewählt"
+      "selectedCount": "{{selected}} / {{total}} ausgewählt",
+      "noCamerasSelected": "Wähle mindestens eine Kamera aus",
+      "caseNameDefault": "Export mehrerer Kameras – {{date}}"
     },
     "multi": {
       "title_one": "1 Bewertung exportieren",
@@ -129,6 +131,15 @@
         "partial": "{{successful}} von {{total}} Exporten gestartet. Fehlgeschlagen: {{failedItems}}",
         "failed": "Fehler beim Starten der {{total}} Exporte. Fehler: {{failedItems}}"
       }
+    },
+    "stream": {
+      "label": "Qualität",
+      "auto": "Automatisch",
+      "main": "Original",
+      "sub": "Niedrig",
+      "autoDesc": "Verwendet den Hauptstream und greift auf den Substream in niedrigerer Qualität zurück, wo der Hauptstream nicht verfügbar ist.",
+      "mainDesc": "Exportiert nur den Hauptstream in Originalqualität. Zeiträume, in denen der Hauptstream nicht verfügbar ist, fehlen.",
+      "subDesc": "Exportiert nur den Substream in niedrigerer Qualität. Zeiträume, in denen der Substream nicht verfügbar ist, fehlen."
     }
   },
   "streaming": {
@@ -174,7 +185,8 @@
       "export": "Exportieren",
       "markAsReviewed": "Als geprüft markieren",
       "deleteNow": "Jetzt löschen",
-      "markAsUnreviewed": "Als ungeprüft markieren"
+      "markAsUnreviewed": "Als ungeprüft markieren",
+      "generateDescription": "Beschreibung generieren"
     },
     "shareTimestamp": {
       "label": "Zeitstempel teilen",
@@ -183,6 +195,12 @@
       "custom": "Benutzerdefinierter Zeitstempel",
       "button": "URL des Zeitstempels teilen",
       "shareTitle": "Zeitstempel der Fregattenbewertung: {{camera}}"
+    },
+    "genaiDescription": {
+      "toast": {
+        "success": "Für dieses Überprüfungselement wurde eine GenAI-Beschreibung angefordert.",
+        "error": "Anfordern der Beschreibung fehlgeschlagen: {{error}}"
+      }
     }
   },
   "imagePicker": {

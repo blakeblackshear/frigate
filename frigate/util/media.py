@@ -34,11 +34,12 @@ logger = logging.getLogger(__name__)
 # Safety threshold - abort if more than 50% of files would be deleted
 SAFETY_THRESHOLD = 0.5
 
-FFPROBE_PATH = (
-    f"/usr/lib/ffmpeg/{DEFAULT_FFMPEG_VERSION}/bin/ffprobe"
-    if DEFAULT_FFMPEG_VERSION
-    else "ffprobe"
-)
+# Every image ships 8.0. Older builds stretch an audio packet that follows a
+# gap to cover the gap, both when probing and when remuxing a segment, which
+# overstates the audio length.
+PINNED_FFMPEG_DIR = "/usr/lib/ffmpeg/8.0/bin/" if DEFAULT_FFMPEG_VERSION else ""
+FFPROBE_PATH = f"{PINNED_FFMPEG_DIR}ffprobe"
+REMUX_FFMPEG_PATH = f"{PINNED_FFMPEG_DIR}ffmpeg"
 
 
 def _file_size(path: str) -> int:
@@ -639,7 +640,7 @@ def sync_exports(dry_run: bool = False, force: bool = False) -> SyncResult:
     """Sync export files - delete files not referenced by any export record.
 
     Export videos are stored at: EXPORT_DIR/*.mp4
-    Export thumbnails are stored at: CLIPS_DIR/export/*.jpg
+    Export thumbnails are stored at: CLIPS_DIR/export/*.webp (legacy *.jpg)
     The paths are stored in Export.video_path and Export.thumb_path
     """
     result = SyncResult(media_type="exports")
@@ -667,7 +668,7 @@ def sync_exports(dry_run: bool = False, force: bool = False) -> SyncResult:
         thumb_files: list[str] = []
         if os.path.isdir(export_thumb_dir):
             for file in os.listdir(export_thumb_dir):
-                if file.endswith(".jpg"):
+                if file.endswith((".webp", ".jpg")):
                     file_path = os.path.join(export_thumb_dir, file)
                     thumb_files.append(file_path)
 
@@ -943,10 +944,9 @@ async def get_playback_index(path: str) -> tuple[list[int] | None, float | None]
 
     Runs at record time so playback never needs to probe. The audio length
     is the summed duration of the audio samples. nginx-vod ignores edit
-    lists, so it plays late-starting audio from zero and also counts the
-    AAC priming frame ffprobe drops, which puts this sum at or one frame
-    below its measure. Returns (None, None) if ffprobe fails, so the caller
-    stores NULL and playback falls back to serving whole files.
+    lists, so it plays late-starting audio from zero. Returns (None, None)
+    if ffprobe fails, so the caller stores NULL and playback falls back to
+    serving whole files.
     """
     proc = None
     try:
@@ -987,9 +987,9 @@ def parse_playback_index(output: str) -> tuple[list[int], float]:
     audio: dict[int, float] = {}
     for line in output.strip().splitlines():
         parts = line.strip().split(",")
-        if len(parts) != 5:
+        if len(parts) < 5:
             continue
-        codec_type, index_str, ts_str, dur_str, flags = parts
+        codec_type, index_str, ts_str, dur_str, flags = parts[:5]
         try:
             index = int(index_str)
             if codec_type == "video":

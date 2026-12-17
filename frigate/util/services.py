@@ -30,7 +30,12 @@ from frigate.const import (
     SHM_FRAMES_VAR,
 )
 from frigate.util.builtin import clean_camera_user_pass, escape_special_characters
-from frigate.util.env import UnknownVariableError, substitute_frigate_vars
+from frigate.util.env import (
+    UnknownVariableError,
+    candidate_env_vars,
+    substitute_frigate_vars,
+)
+from frigate.util.live_streams import is_valid_go2rtc_stream_name
 
 logger = logging.getLogger(__name__)
 
@@ -743,12 +748,60 @@ def get_openvino_npu_stats() -> dict[str, str] | None:
         return None
 
 
+ROCKCHIP_DEBUGFS_DIR = "/sys/kernel/debug"
+# debugfs is root-only, so a non-root install binds the driver load files here
+ROCKCHIP_LOAD_DIR = "/rockchip"
+
+_rockchip_load_warning_logged = False
+
+
+def _read_rockchip_load(driver: str) -> str | None:
+    """Read a Rockchip driver's load file.
+
+    The kernel makes debugfs readable only by root, so when Frigate isn't
+    root the file is read from where the compose file binds it instead.
+
+    Args:
+        driver: The driver's debugfs directory, rknpu or rkrga
+
+    Returns:
+        The file's contents, or None if neither location could be read
+    """
+    global _rockchip_load_warning_logged
+
+    denied = False
+    for base in (ROCKCHIP_DEBUGFS_DIR, ROCKCHIP_LOAD_DIR):
+        try:
+            with open(os.path.join(base, driver, "load")) as f:
+                return f.read()
+        except PermissionError:
+            denied = True
+        except OSError:
+            continue
+
+    # a board without one of the drivers binds only the file it has, so
+    # warn only when nothing is bound at all
+    if (
+        denied
+        and not _rockchip_load_warning_logged
+        and not os.path.isdir(ROCKCHIP_LOAD_DIR)
+    ):
+        logger.warning(
+            "Rockchip GPU and NPU usage stats are unavailable because %s is only "
+            "readable by root; bind the load files into the container to enable "
+            "them, see https://docs.frigate.video/frigate/installation#rockchip-platform",
+            ROCKCHIP_DEBUGFS_DIR,
+        )
+        _rockchip_load_warning_logged = True
+
+    return None
+
+
 def get_rockchip_gpu_stats() -> dict[str, str | float] | None:
     """Get GPU stats using rk."""
-    try:
-        with open("/sys/kernel/debug/rkrga/load") as f:
-            content = f.read()
-    except FileNotFoundError:
+    content = _read_rockchip_load("rkrga")
+
+    if content is None:
         return None
 
     load_values = []
@@ -775,18 +828,17 @@ def get_rockchip_gpu_stats() -> dict[str, str | float] | None:
 
 def get_rockchip_npu_stats() -> dict[str, float | str] | None:
     """Get NPU stats using rk."""
-    try:
-        with open("/sys/kernel/debug/rknpu/load") as f:
-            npu_output = f.read()
+    npu_output = _read_rockchip_load("rknpu")
 
-            if "Core0:" in npu_output:
-                # multi core NPU
-                core_loads = re.findall(r"Core\d+:\s*(\d+)%", npu_output)
-            else:
-                # single core NPU
-                core_loads = re.findall(r"NPU load:\s+(\d+)%", npu_output)
-    except FileNotFoundError:
-        core_loads = None
+    if npu_output is None:
+        return None
+
+    if "Core0:" in npu_output:
+        # multi core NPU
+        core_loads = re.findall(r"Core\d+:\s*(\d+)%", npu_output)
+    else:
+        # single core NPU
+        core_loads = re.findall(r"NPU load:\s+(\d+)%", npu_output)
 
     if not core_loads:
         return None
@@ -1101,9 +1153,15 @@ def is_go2rtc_arbitrary_exec_allowed() -> bool:
 
 
 def is_restricted_go2rtc_source(stream_source: str) -> bool:
-    """Check if a stream source is a restricted type (echo, expr, or exec)
-    and the GO2RTC_ALLOW_ARBITRARY_EXEC override is not set."""
-    if not stream_source.strip().startswith(("echo:", "expr:", "exec:")):
+    """Check if a stream source is restricted and the
+    GO2RTC_ALLOW_ARBITRARY_EXEC override is not set.
+
+    Restricted sources are the echo, expr and exec schemes, and any source
+    using go2rtc's `${VAR:default}` expansion, which go2rtc runs over the raw
+    config before parsing and whose default can name an exec source.
+    """
+    source = stream_source.strip()
+    if not source.startswith(("echo:", "expr:", "exec:")) and "${" not in source:
         return False
     return not is_go2rtc_arbitrary_exec_allowed()
 
@@ -1171,46 +1229,65 @@ class Go2rtcStreamIssue(str, Enum):
     restricted = "restricted"
     unknown_variable = "unknown_variable"
     invalid_placeholder = "invalid_placeholder"
+    invalid_name = "invalid_name"
+
+
+def _resolve_running_frigate_vars(source: str) -> str | None:
+    try:
+        return substitute_frigate_vars(source)
+    except ValueError:
+        return None
 
 
 def find_restricted_go2rtc_stream_changes(
-    old_streams: dict[str, Any] | None, new_streams: dict[str, Any] | None
+    old_streams: dict[str, Any] | None,
+    new_streams: dict[str, Any] | None,
+    new_env_vars: object,
 ) -> dict[str, Go2rtcStreamIssue]:
     """Return the go2rtc streams with new sources that must be rejected.
 
-    Used when the config is changed through the API. A source that is already
-    in the saved config for the same stream is left alone, so streams the
-    operator configured on disk keep working; any other source must resolve
-    its {FRIGATE_*} placeholders and pass `is_restricted_go2rtc_api_source`.
+    Used when the config is changed through the API. Every source must resolve
+    its {FRIGATE_*} placeholders against the new config's environment_vars. A
+    source that is already in the saved config for the same stream and
+    resolves to the same value as it does now is left alone, so streams the
+    operator configured on disk keep working; any other source must pass
+    `is_restricted_go2rtc_api_source`. New stream names must pass
+    `is_valid_go2rtc_stream_name`.
     """
     old_streams = old_streams if isinstance(old_streams, dict) else {}
     new_streams = new_streams if isinstance(new_streams, dict) else {}
     issues: dict[str, Go2rtcStreamIssue] = {}
 
     for name, stream in new_streams.items():
+        if name not in old_streams and not is_valid_go2rtc_stream_name(str(name)):
+            issues[name] = Go2rtcStreamIssue.invalid_name
+            continue
+
         existing = _go2rtc_stream_sources(old_streams.get(name))
 
         for source in _go2rtc_stream_sources(stream):
-            if source in existing:
-                continue
-
             if not isinstance(source, str):
                 # the map form is only usable with arbitrary exec enabled
-                if is_go2rtc_arbitrary_exec_allowed():
+                if source in existing or is_go2rtc_arbitrary_exec_allowed():
                     continue
                 issues[name] = Go2rtcStreamIssue.restricted
                 break
 
-            # only sources whose placeholders resolve here are accepted, so the
-            # resolved value checked below is what go2rtc loads at startup
+            # the resolved value checked below is what go2rtc loads at startup
             try:
-                resolved_source = substitute_frigate_vars(source)
+                with candidate_env_vars(new_env_vars):
+                    resolved_source = substitute_frigate_vars(source)
             except UnknownVariableError:
                 issues[name] = Go2rtcStreamIssue.unknown_variable
                 break
             except ValueError:
                 issues[name] = Go2rtcStreamIssue.invalid_placeholder
                 break
+
+            if source in existing and resolved_source == (
+                _resolve_running_frigate_vars(source)
+            ):
+                continue
 
             if is_restricted_go2rtc_api_source(
                 source
@@ -1221,12 +1298,91 @@ def find_restricted_go2rtc_stream_changes(
     return issues
 
 
+# go2rtc runs `ffmpeg.bin` and `ngrok.command`, and every other `ffmpeg` key is a
+# template of ffmpeg arguments that `#video=<name>` and friends can reference.
+# `exec.allow_paths` and `echo.allow_paths` choose the binaries go2rtc may run.
+_GO2RTC_EXEC_SECTIONS = ("ffmpeg", "ngrok", "exec", "echo")
+
+
+def find_restricted_go2rtc_exec_changes(
+    old_go2rtc: dict[str, Any] | None, new_go2rtc: dict[str, Any] | None
+) -> list[str]:
+    """Return the go2rtc exec-related keys added or changed through the API.
+
+    These are only accepted with arbitrary exec enabled. Keys already in the
+    saved config are left alone, the same as stream sources.
+    """
+    if is_go2rtc_arbitrary_exec_allowed():
+        return []
+
+    old_go2rtc = old_go2rtc if isinstance(old_go2rtc, dict) else {}
+    new_go2rtc = new_go2rtc if isinstance(new_go2rtc, dict) else {}
+    changed: list[str] = []
+
+    for section in _GO2RTC_EXEC_SECTIONS:
+        old = old_go2rtc.get(section)
+        new = new_go2rtc.get(section)
+
+        if not isinstance(new, dict):
+            if new is not None and new != old:
+                changed.append(section)
+            continue
+
+        old = old if isinstance(old, dict) else {}
+        changed.extend(
+            f"{section}.{key}" for key, value in new.items() if old.get(key) != value
+        )
+
+    return changed
+
+
+def apply_go2rtc_ffmpeg_config(
+    go2rtc_config: dict[str, Any], ffmpeg_path: str
+) -> list[str]:
+    """Set go2rtc's ffmpeg binary and exec allowlist for startup.
+
+    Unless arbitrary exec is enabled, `ffmpeg.bin` is forced to Frigate's ffmpeg,
+    `ngrok` is disabled, and go2rtc may only run Frigate's ffmpeg from `exec:` and
+    `echo:` sources. Templates in the saved config are kept.
+
+    Returns:
+        The keys that were overridden or removed
+    """
+    allowed = is_go2rtc_arbitrary_exec_allowed()
+    restricted: list[str] = []
+
+    ffmpeg = go2rtc_config.get("ffmpeg")
+    if not isinstance(ffmpeg, dict):
+        ffmpeg = go2rtc_config["ffmpeg"] = {}
+
+    if ffmpeg.get("bin") is None:
+        ffmpeg["bin"] = ffmpeg_path
+    elif ffmpeg["bin"] != ffmpeg_path and not allowed:
+        restricted.append("ffmpeg.bin")
+        ffmpeg["bin"] = ffmpeg_path
+
+    # go2rtc merges its config files and this one loads last, so setting these
+    # keys also overrides the HomeKit file and anything saved through its API
+    if not allowed:
+        forced = {
+            "ngrok": {"command": ""},
+            "exec": {"allow_paths": [ffmpeg_path]},
+            "echo": {"allow_paths": [ffmpeg_path]},
+        }
+        for key, value in forced.items():
+            if key in go2rtc_config and go2rtc_config[key] != value:
+                restricted.append(key)
+            go2rtc_config[key] = value
+
+    return restricted
+
+
 def ffprobe_stream(ffmpeg, path: str, detailed: bool = False) -> sp.CompletedProcess:
     """Run ffprobe on stream."""
     clean_path = escape_special_characters(path)
 
     # Base entries that are always included
-    stream_entries = "codec_long_name,width,height,bit_rate,duration,display_aspect_ratio,avg_frame_rate"
+    stream_entries = "codec_type,codec_long_name,width,height,bit_rate,duration,display_aspect_ratio,avg_frame_rate"
 
     # Additional detailed entries
     if detailed:

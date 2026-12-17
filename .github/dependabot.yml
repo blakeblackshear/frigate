@@ -52,9 +52,15 @@ updates:
       # TensorFlow 2.21 needs protobuf 6.31 or newer.
       - dependency-name: "tensorflow"
         versions: [">=2.20"]
+      # Built against the NumPy 2 C API; segfaults under numpy 1.26
+      - dependency-name: "tensorflow-cpu"
+        versions: [">=2.22"]
       # Needs Python 3.12 and numpy 2
       - dependency-name: "librosa"
         versions: [">=1.0"]
+      # pandas 3.1 requires numpy 2
+      - dependency-name: "pandas"
+        versions: [">=3.1"]
       # Needs Python 3.12
       - dependency-name: "scipy"
         versions: [">=1.18"]
@@ -130,12 +136,6 @@ updates:
       # monaco-worker-manager releases its PR 4
       - dependency-name: "monaco-editor"
         versions: [">=0.54.0"]
-      # Later versions need Node 22 and extract false keys
-      - dependency-name: "i18next-cli"
-        versions: [">1.5.11"]
-      # 6.11.0 refills the saved model in the GenAI settings form
-      - dependency-name: "@rjsf/*"
-        versions: ["6.11.0"]
 
   - package-ecosystem: "npm"
     directory: "/docs"
@@ -146,12 +146,11 @@ updates:
     open-pull-requests-limit: 5
     allow:
       - dependency-name: "@docusaurus/*"
+    # No security group here. A grouped security job applies allow and drops
+    # every fix outside @docusaurus/*.
     groups:
       docusaurus:
         patterns: ["@docusaurus/*"]
-      docs-security:
-        applies-to: security-updates
-        patterns: ["*"]
     ignore:
       # A Docusaurus major needs the openapi plugin and theme moved in the
       # same commit

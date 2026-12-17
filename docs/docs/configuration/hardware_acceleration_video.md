@@ -12,10 +12,16 @@ import NavPath from "@site/src/components/NavPath";
 
 It is highly recommended to use an integrated or discrete GPU for hardware acceleration video decoding in Frigate.
 
-Some types of hardware acceleration are detected and used automatically, but you may need to update your configuration to enable hardware accelerated decoding in ffmpeg. To verify that hardware acceleration is working:
+Some types of hardware acceleration are detected and used automatically, but you may need to update your configuration to enable hardware accelerated decoding in ffmpeg.
+
+By default (**Auto** in the UI, `hwaccel_args: auto` in YAML), Frigate uses `preset-nvidia` if an Nvidia GPU is usable, otherwise `preset-vaapi` if VAAPI is usable, otherwise no hardware acceleration. Other presets, including Intel QuickSync, must be set explicitly.
+
+To verify that hardware acceleration is working:
 
 - Check the logs: A message will either say that hardware acceleration was automatically detected, or there will be a warning that no hardware acceleration was automatically detected
 - If hardware acceleration is specified in the config, verification can be done by ensuring the logs are free from errors. There is no CPU fallback for hardware acceleration.
+
+To turn hardware decoding off, set **Hardware acceleration arguments** to **Disabled** in the UI, or `hwaccel_args: []` in YAML.
 
 Frigate supports presets for optimal hardware accelerated video decoding:
 

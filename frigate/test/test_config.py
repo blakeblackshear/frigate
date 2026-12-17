@@ -1,9 +1,10 @@
 import json
 import os
+import pickle
 import tempfile
 import unittest
 from copy import deepcopy
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 import requests
@@ -14,10 +15,17 @@ from frigate.config import BirdseyeModeEnum, FrigateConfig, RetainModeEnum
 from frigate.const import MODEL_CACHE_DIR
 from frigate.detectors import DetectorTypeEnum
 from frigate.detectors.device import build_detector_config, runner_names
+from frigate.plus import PlusApi, PlusRateLimitError
 from frigate.util.builtin import deep_merge
+from frigate.util.config import resolve_ffmpeg_path
 
 
 class TestConfig(unittest.TestCase):
+    def test_analytics_is_off_by_default(self):
+        frigate_config = FrigateConfig(**self.minimal)
+
+        self.assertFalse(frigate_config.telemetry.analytics)
+
     def setUp(self):
         self.minimal = {
             "mqtt": {"host": "mqtt"},
@@ -1631,6 +1639,60 @@ class TestConfig(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "Unable to connect to Frigate+"):
             FrigateConfig(**config)
 
+    def _plus_model_config(self, model_id: str) -> dict:
+        return {
+            "mqtt": {"host": "mqtt"},
+            "models": [{"path": f"plus://{model_id}", "devices": ["cpu"]}],
+            "cameras": {
+                "back": {
+                    "ffmpeg": {
+                        "inputs": [
+                            {
+                                "path": "rtsp://10.0.0.1:554/video",
+                                "roles": ["detect"],
+                            },
+                        ]
+                    },
+                }
+            },
+        }
+
+    @patch("frigate.detectors.detector_config.requests.get")
+    @patch(
+        "frigate.plus.PlusApi.get_model_download_url",
+        return_value="https://download.invalid/model",
+    )
+    def test_plus_model_error_response_is_not_saved(self, _, download):
+        model_id = "error_response_model"
+        model_path = os.path.join(MODEL_CACHE_DIR, model_id)
+        download.return_value = MagicMock(ok=False, status_code=429, content=b"busy")
+
+        with self.assertRaisesRegex(ValidationError, r"HTTP 429"):
+            FrigateConfig(**self._plus_model_config(model_id))
+
+        self.assertFalse(os.path.exists(model_path))
+
+    def test_config_can_be_sent_to_a_worker_process(self):
+        # worker processes start from the forkserver, which pickles the config
+        # along with the Frigate+ client it holds
+        frigate_config = FrigateConfig(**self.minimal)
+
+        copy = pickle.loads(pickle.dumps(frigate_config))
+
+        self.assertIsInstance(copy.plus_api, PlusApi)
+
+    def test_plus_rate_limit_is_validation_error(self):
+        for retry_after, message in ((45, "Try again in 45 seconds"), (None, "later")):
+            with (
+                self.subTest(retry_after=retry_after),
+                patch(
+                    "frigate.plus.PlusApi.get_model_download_url",
+                    side_effect=PlusRateLimitError(retry_after),
+                ),
+                self.assertRaisesRegex(ValidationError, f"rate limiting.*{message}"),
+            ):
+                FrigateConfig(**self._plus_model_config("rate_limited_model"))
+
     def test_fails_on_invalid_role(self):
         config = {
             "mqtt": {"host": "mqtt"},
@@ -2370,6 +2432,95 @@ class TestAttributeFilterDefaults(unittest.TestCase):
         config = self._build_config({"face": {"min_score": 0.3}})
         face_filter = config.objects.filters["face"]
         self.assertEqual(face_filter.min_score, 0.3)
+
+
+class TestFfmpegPath(unittest.TestCase):
+    # ffmpeg commands are split on spaces, so this would run /bin/sh
+    UNSAFE_PATH = "/bin/sh -c id;#"
+
+    def setUp(self):
+        self.minimal = {
+            "mqtt": {"host": "mqtt"},
+            "cameras": {
+                "back": {
+                    "ffmpeg": {
+                        "inputs": [
+                            {"path": "rtsp://10.0.0.1:554/video", "roles": ["detect"]}
+                        ]
+                    },
+                    "detect": {"height": 1080, "width": 1920, "fps": 5},
+                }
+            },
+        }
+
+    def test_custom_path_allowed(self):
+        config = deep_merge(
+            {"ffmpeg": {"path": "/usr/lib/jellyfin-ffmpeg"}}, self.minimal
+        )
+        frigate_config = FrigateConfig(**config)
+        self.assertEqual(
+            frigate_config.cameras["back"].ffmpeg.ffmpeg_path,
+            "/usr/lib/jellyfin-ffmpeg/bin/ffmpeg",
+        )
+
+    def test_unsafe_global_path_rejected(self):
+        for path in (self.UNSAFE_PATH, "/opt/my ffmpeg", "/opt/'x'", "/opt/x\n"):
+            config = deep_merge({"ffmpeg": {"path": path}}, self.minimal)
+            with self.assertRaises(ValidationError, msg=path):
+                FrigateConfig(**config)
+
+    def test_unsafe_camera_path_rejected(self):
+        config = deep_merge(
+            {"cameras": {"back": {"ffmpeg": {"path": self.UNSAFE_PATH}}}},
+            self.minimal,
+        )
+        with self.assertRaises(ValidationError):
+            FrigateConfig(**config)
+
+    def test_resolve_falls_back_for_unsafe_path(self):
+        self.assertEqual(
+            resolve_ffmpeg_path(self.UNSAFE_PATH), resolve_ffmpeg_path("default")
+        )
+
+
+class TestDetectResolutionSource(unittest.TestCase):
+    def setUp(self):
+        self.config = {
+            "mqtt": {"host": "mqtt"},
+            "cameras": {
+                "back": {
+                    "ffmpeg": {
+                        "inputs": [
+                            {"path": "rtsp://10.0.0.1:554/video", "roles": ["detect"]}
+                        ]
+                    },
+                }
+            },
+        }
+
+    def test_set_in_config(self):
+        self.config["cameras"]["back"]["detect"] = {"width": 1920, "height": 1080}
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "config"
+
+    def test_set_globally(self):
+        self.config["detect"] = {"width": 1920, "height": 1080}
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "config"
+
+    @patch(
+        "frigate.config.config.stream_info_retriever.get_stream_info",
+        return_value={"width": 2560, "height": 1440, "fourcc": "h264"},
+    )
+    def test_probed_from_stream(self, _):
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "probed"
+        assert (camera.detect.width, camera.detect.height) == (2560, 1440)
+
+    def test_probe_failed_uses_default(self):
+        camera = FrigateConfig(**self.config).cameras["back"]
+        assert camera.detect_resolution_source == "default"
+        assert (camera.detect.width, camera.detect.height) == (1280, 720)
 
 
 if __name__ == "__main__":

@@ -1020,13 +1020,6 @@
             "title": "Potrdi geslo",
             "placeholder": "Ponovno vnesi geslo"
           },
-          "strength": {
-            "title": "Moč gesla: ",
-            "weak": "Šibko",
-            "medium": "Srednje",
-            "strong": "Močno",
-            "veryStrong": "Zelo močno"
-          },
           "requirements": {
             "title": "Zahteve za geslo:",
             "length": "Vsaj 12 znakov"
@@ -1149,8 +1142,6 @@
     },
     "apiKey": {
       "title": "Frigate+ API ključ",
-      "validated": "API ključ je zaznan in potrjen",
-      "notValidated": "API ključ ni zaznan ali ni veljaven",
       "desc": "API ključ omogoča integracijo s storitvijo Frigate+.",
       "plusLink": "Preberi več o Frigate+"
     },
@@ -1254,8 +1245,14 @@
       "title": "Nastavitve kamere",
       "description": "Te nastavitve veljajo le za to kamero in preglasijo globalne nastavitve."
     },
-    "advancedSettingsCount": "Napredne nastavitve ({{count}})",
-    "advancedCount": "Napredno ({{count}})",
+    "advancedSettingsCount_one": "Napredne nastavitve ({{count}})",
+    "advancedSettingsCount_two": "",
+    "advancedSettingsCount_few": "",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Napredno ({{count}})",
+    "advancedCount_two": "",
+    "advancedCount_few": "",
+    "advancedCount_other": "",
     "showAdvanced": "Prikaži napredne nastavitve",
     "tabs": {
       "sharedDefaults": "Skupne privzete vrednosti",

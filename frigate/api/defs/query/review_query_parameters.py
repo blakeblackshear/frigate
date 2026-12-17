@@ -13,6 +13,7 @@ class ReviewQueryParams(BaseModel):
     severity: SeverityEnum | SkipJsonSchema[None] = None
     before: float | SkipJsonSchema[None] = None
     after: float | SkipJsonSchema[None] = None
+    sort: str | SkipJsonSchema[None] = None
 
 
 class ReviewSummaryQueryParams(BaseModel):

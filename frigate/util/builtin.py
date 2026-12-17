@@ -9,6 +9,7 @@ import queue
 import re
 import shlex
 import struct
+import threading
 import time
 import urllib.parse
 from collections import deque
@@ -42,6 +43,7 @@ class EventsPerSecond:
         self._max_events = max_events
         self._last_n_seconds = last_n_seconds
         self._timestamps: deque[float] = deque(maxlen=max_events)
+        self._lock = threading.Lock()
 
     def start(self) -> None:
         self._start = time.monotonic()
@@ -71,8 +73,11 @@ class EventsPerSecond:
     # remove aged out timestamps
     def expire_timestamps(self, now: float) -> None:
         threshold = now - self._last_n_seconds
-        while self._timestamps and self._timestamps[0] < threshold:
-            self._timestamps.popleft()
+
+        # update() and eps() can run on different threads
+        with self._lock:
+            while self._timestamps and self._timestamps[0] < threshold:
+                self._timestamps.popleft()
 
 
 class InferenceSpeed:
@@ -124,6 +129,34 @@ def clean_camera_user_pass(line: str) -> str:
 
     line = re.sub(REGEX_URL_USERINFO, _mask_userinfo, line)
     return re.sub(REGEX_CREDENTIAL_QUERY_PARAM, r"\1*", line)
+
+
+def scope_stats_for_non_admin(
+    stats: dict[str, Any], allowed_cameras: set[str]
+) -> dict[str, Any]:
+    """Return a copy of stats limited to allowed_cameras, without process cmdlines.
+
+    cmdline can leak camera URLs and paths. cpu and mem stay so client-side
+    problem heuristics still work. bandwidth_usages is keyed by pid and can't
+    be scoped to cameras.
+    """
+    scoped = {**stats}
+    scoped.pop("bandwidth_usages", None)
+
+    if stats.get("cameras") is not None:
+        scoped["cameras"] = {
+            name: data
+            for name, data in stats["cameras"].items()
+            if name in allowed_cameras
+        }
+
+    if stats.get("cpu_usages") is not None:
+        scoped["cpu_usages"] = {
+            pid: {k: v for k, v in usage.items() if k != "cmdline"}
+            for pid, usage in stats["cpu_usages"].items()
+        }
+
+    return scoped
 
 
 def _mask_userinfo(match: re.Match[str]) -> str:

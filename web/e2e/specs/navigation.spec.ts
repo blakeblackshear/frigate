@@ -172,4 +172,43 @@ test.describe("Navigation — mobile @critical @mobile", () => {
       frigateApp.page.locator('a[href="/review"]').first(),
     ).toBeVisible();
   });
+
+  // iOS 26+ blurs the top of a Home Screen web app unless WebKit finds an
+  // opaque, fixed box at least 90% wide, 4px below the top centre
+  test("installed app has an opaque fixed strip under the status bar", async ({
+    frigateApp,
+  }) => {
+    test.skip(!frigateApp.isMobile, "Mobile-only");
+    await frigateApp.page.addInitScript(() => {
+      Object.defineProperty(window.navigator, "standalone", { value: true });
+    });
+    await frigateApp.goto("/");
+    const strip = await frigateApp.page.evaluate(() => {
+      // WebKit's hit test ignores pointer-events, elementFromPoint does not
+      const x = window.innerWidth / 2;
+      const el = Array.from(document.querySelectorAll("body *")).find((e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          getComputedStyle(e).position == "fixed" &&
+          r.left <= x &&
+          r.right >= x &&
+          r.top <= 4 &&
+          r.bottom > 6
+        );
+      });
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      return {
+        widthShare: el.getBoundingClientRect().width / window.innerWidth,
+        background: style.backgroundColor,
+        opacity: style.opacity,
+      };
+    });
+    expect(strip).not.toBeNull();
+    expect(strip!.widthShare).toBeGreaterThan(0.9);
+    // WebKit blends a colour below 0.75 alpha with the page; require solid
+    const alpha = strip!.background.match(/rgba?\(([^)]+)\)/)![1].split(",")[3];
+    expect(Number(alpha ?? 1)).toBe(1);
+    expect(Number(strip!.opacity)).toBe(1);
+  });
 });

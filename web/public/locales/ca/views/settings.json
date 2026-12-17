@@ -447,7 +447,8 @@
       "suspend": "Suspendre",
       "24hours": "Suspèn durant 24 hores",
       "10minutes": "Suspèn durant 10 minuts",
-      "5minutes": "Suspèn durant 5 minuts"
+      "5minutes": "Suspèn durant 5 minuts",
+      "custom": "Suspèn fins..."
     },
     "toast": {
       "success": {
@@ -476,7 +477,13 @@
     "active": "Notificacions actives",
     "suspended": "Notificacions suspeses {{time}}",
     "unsavedRegistrations": "Registres de notificació no desats",
-    "sendTestNotification": "Enviar una notificació de prova"
+    "sendTestNotification": "Enviar una notificació de prova",
+    "customSuspension": {
+      "title": "Temps de suspensió personalitzat",
+      "description": "Suspèn les notificacions d'aquesta càmera fins a l'hora seleccionada.",
+      "untilLabel": "Suspèn fins",
+      "invalidTime": "Tria un temps en el futur."
+    }
   },
   "motionDetectionTuner": {
     "Threshold": {
@@ -596,13 +603,6 @@
             "placeholder": "Confirma contrasenya",
             "title": "Confirma contrasenya"
           },
-          "strength": {
-            "title": "Seguretat de la contrasenya: ",
-            "weak": "Dèbil",
-            "strong": "Fort",
-            "veryStrong": "Molt forta",
-            "medium": "Mitjana"
-          },
           "notMatch": "Les contrasenyes no coincideixen",
           "match": "Les contrasenyes coincideixen",
           "placeholder": "Introdueix la contrasenya",
@@ -662,14 +662,16 @@
         "title": "Crear un nou usuari",
         "confirmPassword": "Siusplau, confirma la contrasenya",
         "usernameOnlyInclude": "El nom d'usuari només pot contenir lletres, números, . o _",
-        "desc": "Afegeix un compte d'usuari nou i especifica un rol per a l'accés a les àrees de la interfície d'usuari de Frigate."
+        "desc": "Afegeix un compte d'usuari nou i especifica un rol per a l'accés a les àrees de la interfície d'usuari de Frigate.",
+        "usernameOnlyDots": "El nom d'usuari no pot contenir només punts"
       }
     },
     "title": "Usuaris",
     "addUser": "Afegir usuari",
     "management": {
       "title": "Gestió d'usuaris",
-      "desc": "Gestioneu els comptes d'usuari d'aquesta instància de Frigate."
+      "desc": "Gestioneu els comptes d'usuari d'aquesta instància de Frigate.",
+      "authDisabled": "L'autenticació integrada està desactivada. Aquests comptes només s'utilitzen per iniciar sessió una vegada que està habilitat."
     },
     "updatePassword": "Restableix la contrasenya"
   },
@@ -706,14 +708,20 @@
         "ariaLabel": "Filtra els models per tipus",
         "baseModels": "Models de base",
         "fineTunedModels": "Models ajustats"
-      }
+      },
+      "showIncompatible": "Mostra models incompatibles"
     },
     "apiKey": {
       "plusLink": "Llegeix més sobre Frigate+",
       "title": "Clau API de Frigate+",
-      "validated": "La clau API de Frigate+ ha estat detectada i validada",
-      "notValidated": "La clau API de Frigate+ no ha estat detectada o no ha estat validada",
-      "desc": "La clau API de Frigate+ habilita la integració amb el servei Frigate+."
+      "desc": "La clau API de Frigate+ habilita la integració amb el servei Frigate+.",
+      "formatValid": "S'ha detectat la clau API Frigate+ i coincideix amb el format esperat",
+      "formatInvalid": "La clau API Frigate+ no es detecta o no coincideix amb el format esperat",
+      "validate": "Valida amb Frigate+",
+      "validating": "S'està validant…",
+      "serverValid": "Frigate+ ha acceptat aquesta clau API",
+      "serverInvalid": "Frigate+ ha rebutjat aquesta clau API",
+      "serverUnreachable": "No s'ha pogut arribar a Frigate+ per validar aquesta clau API"
     },
     "unsavedChanges": "Canvis dels paràmetres de Frigate+ sense desar",
     "title": "Paràmetres de Frigate+",
@@ -1005,7 +1013,8 @@
         "nameLength": "El nom de la càmera ha de tenir 64 caràcters o menys",
         "invalidCharacters": "El nom de la càmera conté caràcters no vàlids",
         "nameExists": "El nom de la càmera ja existeix",
-        "customUrlRtspRequired": "Els URL personalitzats han de començar amb \"rtsp://\" o \"rtsps://\". Es requereix configuració manual per a fluxos de càmera no RTSP."
+        "customUrlRtspRequired": "Els URL personalitzats han de començar amb \"rtsp://\" o \"rtsps://\". Es requereix configuració manual per a fluxos de càmera no RTSP.",
+        "onvifPortInvalid": "El port ONVIF ha de ser un número sencer de l'1 al 65535"
       },
       "selectBrand": "Seleccioneu la marca de la càmera per a la plantilla d'URL",
       "customUrl": "URL de flux personalitzat",
@@ -1492,8 +1501,12 @@
       "description": "Aquests paràmetres només s'apliquen a aquesta càmera i substitueixen els paràmetres globals.",
       "noCameras": "No hi ha càmeres disponibles"
     },
-    "advancedSettingsCount": "Configuració avançada ({{count}})",
-    "advancedCount": "Avançat ({{count}})",
+    "advancedSettingsCount_one": "Configuració avançada ({{count}})",
+    "advancedSettingsCount_many": "Configuracions avançades ({{count}})",
+    "advancedSettingsCount_other": "Configuracions avançades ({{count}})",
+    "advancedCount_one": "Avançat ({{count}})",
+    "advancedCount_many": "Avançats ({{count}})",
+    "advancedCount_other": "Avançats ({{count}})",
     "showAdvanced": "Mostra la configuració avançada",
     "tabs": {
       "sharedDefaults": "Per defecte compartit",
@@ -1978,7 +1991,8 @@
       "resolutionHigh": "Aquesta resolució de detecció és més alta del recomanat i pot causar un ús més elevat dels recursos sense millorar la precisió de detecció. Es recomana una resolució de detecció a o per sota de 1080p per a la majoria de les càmeres.",
       "globalResolutionMultipleCameras": "S'estableix una resolució de detecció global mentre es configuren diverses càmeres. Tret que totes les càmeres comparteixin la mateixa resolució i relació d'aspecte, l'amplada i l'alçada de la detecció s'haurien de definir per càmera perquè coincideixi amb la relació d'aspecte nativa de cada càmera.",
       "sceneWithoutModel": "Aquestes disposicions utilitzen la mida de la rajola de la relació d'aspecte de la càmera, de manera que la importació d'elles també activarà \"Utilitza les proporcions d'aspecte natural\".",
-      "runtimeDisabled": "La detecció d'objectes està activada a la configuració, però actualment està desactivada per a aquesta càmera. Instantànies, articles de revisió i enriquiments com el reconeixement de rostres, el reconeixement de matrícules i la IA Generativa no funcionaran fins que no s'encengui des de la vista en viu de la càmera, o fins que el perfil actiu deixi d'inhabilitar-lo."
+      "runtimeDisabled": "La detecció d'objectes està activada a la configuració, però actualment està desactivada per a aquesta càmera. Instantànies, articles de revisió i enriquiments com el reconeixement de rostres, el reconeixement de matrícules i la IA Generativa no funcionaran fins que no s'encengui des de la vista en viu de la càmera, o fins que el perfil actiu deixi d'inhabilitar-lo.",
+      "resolutionNotProbed": "Frigate ha pogut verificar la resolució de la càmera, de manera que s'utilitza una resolució predeterminada de 1280x720, que pot no coincidir amb la de la càmera. Establir l'amplada de detecció i l'alçada per igualar el fluix."
     },
     "faceRecognition": {
       "globalDisabled": "L'enriquiment del reconeixement facial s'ha d'habilitar perquè les funcions de reconeixement facial funcionin en aquesta càmera.",
@@ -2021,7 +2035,8 @@
       "objectTrackingDetectRuntimeDisabled": "La detecció d'objectes està activada a la configuració, però actualment està desactivada per a aquesta càmera. Instantànies, articles de revisió i enriquiments com el reconeixement de rostres, el reconeixement de matrícules i la IA Generativa no funcionaran fins que no s'encengui des de la vista en viu de la càmera, o fins que el perfil actiu deixi d'inhabilitar-lo."
     },
     "notifications": {
-      "profileBaseDisabled": "Cap càmera té les notificacions habilitades a la seva configuració base, de manera que habilitar-les en un perfil no té cap efecte. Habilita les notificacions a la configuració base d'almenys una càmera."
+      "profileBaseDisabled": "Cap càmera té les notificacions habilitades a la seva configuració base, de manera que habilitar-les en un perfil no té cap efecte. Habilita les notificacions a la configuració base d'almenys una càmera.",
+      "ttlDelay": "Les notificacions poden arribar fins a 30 segons tard i encara enllaçar a la vista en directe després que l'element de revisió hagi acabat."
     },
     "live": {
       "noGo2rtcStream": "Vista en viu per a aquesta càmera està utilitzant un reproductor bàsic amb una velocitat de fotogrames més baixa i sense àudio. Configura un flux go2rtc per a aquesta càmera per obtenir un vídeo i un àudio més suaus."
@@ -2124,5 +2139,14 @@
     "scenes": {
       "default": "Per defecte"
     }
+  },
+  "notificationTtl": {
+    "immediate": "Immediat",
+    "reliable": "Fiable"
+  },
+  "analyticsPreview": {
+    "show": "Vista prèvia de l'informe",
+    "desc": "Frigate envia aquest informe un cop al dia mentre es comparteix. Mai inclou noms de càmera, zones, etiquetes o adreces.",
+    "error": "No s'ha pogut construir la vista prèvia"
   }
 }

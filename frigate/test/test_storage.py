@@ -1,4 +1,5 @@
 import datetime
+import gc
 import logging
 import os
 import tempfile
@@ -13,21 +14,27 @@ from frigate.config import FrigateConfig
 from frigate.const import STREAM_TYPE_MAIN, STREAM_TYPE_SUB
 from frigate.models import Event, Recordings
 from frigate.storage import MAX_CALCULATED_BANDWIDTH, StorageMaintainer
-from frigate.test.const import TEST_DB, TEST_DB_CLEANUPS
+from frigate.test.const import TEST_DB, TEST_DB_CLEANUPS, TEST_DB_PRAGMAS
 
 
 class TestHttp(unittest.TestCase):
     def setUp(self):
         # setup clean database for each test run
-        migrate_db = SqliteDatabase("test.db")
+        migrate_db = SqliteDatabase(TEST_DB, pragmas=TEST_DB_PRAGMAS)
         del logging.getLogger("peewee_migrate").handlers[:]
         router = Router(migrate_db)
         router.run()
         migrate_db.close()
-        self.db = SqliteQueueDatabase(TEST_DB)
+        self.db = SqliteQueueDatabase(TEST_DB, pragmas=TEST_DB_PRAGMAS)
         models = [Event, Recordings]
         self.db.bind(models)
         self.test_dir = tempfile.mkdtemp()
+
+        # The maintainers are never stopped, so a real subscriber leaks a zmq
+        # context whose garbage collection can hang a later test in term()
+        subscriber_patch = patch("frigate.storage.CameraConfigUpdateSubscriber")
+        subscriber_patch.start()
+        self.addCleanup(subscriber_patch.stop)
 
         self.minimal_config = {
             "mqtt": {"host": "mqtt"},
@@ -434,6 +441,36 @@ class TestHttp(unittest.TestCase):
         assert usages["front_door"]["usage"] == 0
         assert usages["front_door"]["streams"] == {}
 
+    def test_camera_usages_keyed_by_camera_id(self):
+        """Cameras sharing a friendly name keep separate usage entries."""
+        self.double_cam_config["cameras"]["front_door"]["friendly_name"] = "Door"
+        self.double_cam_config["cameras"]["back_door"]["friendly_name"] = "Door"
+        config = FrigateConfig(**self.double_cam_config)
+        storage = StorageMaintainer(config, MagicMock())
+
+        time_keep = datetime.datetime.now().timestamp()
+        _insert_mock_recording(
+            "1234567.frontdoor",
+            os.path.join(self.test_dir, "front.tmp"),
+            time_keep,
+            time_keep + 10,
+            seg_size=20,
+        )
+        _insert_mock_recording(
+            "1234568.backdoor",
+            os.path.join(self.test_dir, "back.tmp"),
+            time_keep,
+            time_keep + 10,
+            camera="back_door",
+            seg_size=5,
+        )
+
+        storage.calculate_camera_bandwidth()
+        usages = storage.calculate_camera_usages()
+
+        assert usages["front_door"]["usage"] == 20
+        assert usages["back_door"]["usage"] == 5
+
     def test_storage_cleanup(self):
         """Ensure that all recordings are cleaned up when necessary."""
         config = FrigateConfig(**self.minimal_config)
@@ -441,12 +478,7 @@ class TestHttp(unittest.TestCase):
 
         id = "123456.keep"
         time_keep = datetime.datetime.now().timestamp()
-        _insert_mock_event(
-            id,
-            time_keep,
-            time_keep + 30,
-            True,
-        )
+        _insert_mock_event(id, time_keep, time_keep + 30)
         rec_k_id = "1234567.keep"
         rec_k2_id = "1234568.keep"
         rec_k3_id = "1234569.keep"
@@ -471,7 +503,7 @@ class TestHttp(unittest.TestCase):
 
         id2 = "7890.delete"
         time_delete = datetime.datetime.now().timestamp() - 360
-        _insert_mock_event(id2, time_delete, time_delete + 30, False)
+        _insert_mock_event(id2, time_delete, time_delete + 30)
         rec_d_id = "78901.delete"
         rec_d2_id = "78902.delete"
         rec_d3_id = "78903.delete"
@@ -504,56 +536,42 @@ class TestHttp(unittest.TestCase):
             Recordings.get(Recordings.id == rec_d2_id)
             Recordings.get(Recordings.id == rec_d3_id)
 
-    def test_storage_cleanup_keeps_retained(self):
-        """Ensure that all recordings are cleaned up when necessary."""
+    def test_storage_cleanup_deletes_oldest_first(self):
+        """Ensure cleanup deletes the oldest segments and only expires their events."""
         config = FrigateConfig(**self.minimal_config)
         storage = StorageMaintainer(config, MagicMock())
 
-        id = "123456.keep"
-        time_keep = datetime.datetime.now().timestamp()
-        _insert_mock_event(
-            id,
-            time_keep,
-            time_keep + 30,
-            True,
-        )
-        rec_k_id = "1234567.keep"
-        rec_k2_id = "1234568.keep"
-        rec_k3_id = "1234569.keep"
-        _insert_mock_recording(
-            rec_k_id,
-            os.path.join(self.test_dir, f"{rec_k_id}.tmp"),
-            time_keep,
-            time_keep + 10,
-        )
-        _insert_mock_recording(
-            rec_k2_id,
-            os.path.join(self.test_dir, f"{rec_k2_id}.tmp"),
-            time_keep + 10,
-            time_keep + 20,
-        )
-        _insert_mock_recording(
-            rec_k3_id,
-            os.path.join(self.test_dir, f"{rec_k3_id}.tmp"),
-            time_keep + 20,
-            time_keep + 30,
-        )
+        seg_len = 600
+        base = datetime.datetime.now().timestamp() - 7200
+        _insert_mock_event("old.event", base, base + 2.5 * seg_len)
+        _insert_mock_event("new.event", base + 8 * seg_len, base + 9.5 * seg_len)
 
-        time_delete = datetime.datetime.now().timestamp() - 7200
-        for i in range(0, 59):
-            id = f"{123456 + i}.delete"
+        paths = {}
+        for i in range(10):
+            rec_id = f"segment-{i}"
+            paths[rec_id] = os.path.join(self.test_dir, f"{rec_id}.tmp")
             _insert_mock_recording(
-                id,
-                os.path.join(self.test_dir, f"{id}.tmp"),
-                time_delete,
-                time_delete + 600,
+                rec_id, paths[rec_id], base + i * seg_len, base + (i + 1) * seg_len
             )
 
+        # Hourly bandwidth is 48 MB, so cleanup removes the oldest 56 MB
         storage.calculate_camera_bandwidth()
         storage.reduce_storage_consumption()
-        assert Recordings.get(Recordings.id == rec_k_id)
-        assert Recordings.get(Recordings.id == rec_k2_id)
-        assert Recordings.get(Recordings.id == rec_k3_id)
+
+        # flush the queued writes, and collect the abandoned recordings
+        # cursor so this connection stops reading its stale snapshot
+        self.db.stop()
+        self.db.start()
+        gc.collect()
+
+        kept = {"segment-7", "segment-8", "segment-9"}
+        remaining = {r.id for r in Recordings.select(Recordings.id)}
+        on_disk = {rec_id for rec_id, path in paths.items() if os.path.exists(path)}
+        self.assertEqual(remaining, kept)
+        self.assertEqual(on_disk, kept)
+        self.assertFalse(Event.get(Event.id == "old.event").has_clip)
+        self.assertTrue(Event.get(Event.id == "new.event").has_clip)
+        self.assertFalse(storage.retention_unmet)
 
     def test_unmet_retention_sets_the_live_flag(self):
         config = FrigateConfig(**self.minimal_config)
@@ -582,7 +600,6 @@ def _insert_mock_event(
     id: str,
     start: int,
     end: int,
-    retain: bool,
     camera: str = "front_door",
     label: str = "Mock",
 ) -> Event:
@@ -602,7 +619,6 @@ def _insert_mock_event(
         area=0,
         has_clip=True,
         has_snapshot=True,
-        retain_indefinitely=retain,
     ).execute()
 
 

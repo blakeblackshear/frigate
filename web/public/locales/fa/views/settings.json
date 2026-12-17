@@ -963,13 +963,6 @@
             "title": "تأیید گذرواژه",
             "placeholder": "تأیید گذرواژه"
           },
-          "strength": {
-            "title": "قدرت گذرواژه: · ",
-            "weak": "ضعیف",
-            "medium": "متوسط",
-            "strong": "قوی",
-            "veryStrong": "خیلی قوی"
-          },
           "requirements": {
             "title": "الزامات رمز عبور:",
             "length": "حداقل ۸ کاراکتر"
@@ -1150,11 +1143,9 @@
   },
   "frigatePlus": {
     "apiKey": {
-      "notValidated": "کلید API ‏Frigate+ شناسایی نشده یا معتبرسازی نشده است",
       "desc": "کلید API ‏Frigate+ امکان یکپارچه‌سازی با سرویس Frigate+ را فراهم می‌کند.",
       "plusLink": "دربارهٔ Frigate+ بیشتر بخوانید",
-      "title": "کلید API فرigate+",
-      "validated": "کلید API فرigate+ شناسایی و تأیید شد"
+      "title": "کلید API فرigate+"
     },
     "snapshotConfig": {
       "title": "پیکربندی عکس فوری",
@@ -1450,8 +1441,10 @@
       "description": "این تنظیمات فقط برای این دوربین اعمال می‌شود و تنظیمات سراسری را لغو می‌کند.",
       "noCameras": "دوربینی در دسترس نیست"
     },
-    "advancedSettingsCount": "تنظیمات پیشرفته ({{count}})",
-    "advancedCount": "پیشرفته ({{count}})",
+    "advancedSettingsCount_one": "تنظیمات پیشرفته ({{count}})",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "پیشرفته ({{count}})",
+    "advancedCount_other": "",
     "showAdvanced": "نمایش تنظیمات پیشرفته",
     "tabs": {
       "sharedDefaults": "پیش‌فرض‌های مشترک",

@@ -52,7 +52,8 @@
       "hr": "Hrvatski (croat)",
       "bs": "Bosanski (Bosni)",
       "zhHant": "繁體中文 (Xinès Tradicional)",
-      "be": "Беларуская (belarús)"
+      "be": "Беларуская (belarús)",
+      "srLatn": "Srpski (serbi, llatí)"
     },
     "system": "Sistema",
     "systemMetrics": "Salut i Mètriques",
@@ -210,7 +211,8 @@
     "inProgress": "En curs",
     "invalidStartTime": "Hora d'inici no vàlida",
     "invalidEndTime": "Hora de finalització no vàlida",
-    "never": "Mai"
+    "never": "Mai",
+    "custom": "Personalitzat..."
   },
   "unit": {
     "speed": {
@@ -363,5 +365,9 @@
     "action": {
       "toggleTheme": "Commuta el mode clar i fosc"
     }
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ és la limitació de tarifes de sol·licituds. Torneu-ho a provar a {{duration}}.",
+    "retryLater": "Frigate+ és la limitació de tarifes de sol·licituds. Torneu-ho a provar més tard."
   }
 }

@@ -1101,13 +1101,6 @@
             "title": "Пацвердзіць пароль",
             "placeholder": "Пацвердзіць пароль"
           },
-          "strength": {
-            "title": "Надзейнасць пароля: ",
-            "weak": "Слабы",
-            "medium": "Сярэдні",
-            "strong": "Надзейны",
-            "veryStrong": "Вельмі надзейны"
-          },
           "requirements": {
             "title": "Патрабаванні да пароля:",
             "length": "Не меней за 12 сімвалаў"
@@ -1296,8 +1289,6 @@
     },
     "apiKey": {
       "title": "Ключ API Frigate+",
-      "validated": "Ключ API Frigate+ выяўлены і правераны",
-      "notValidated": "Ключ API Frigate+ не выяўлены або не правераны",
       "desc": "Ключ API Frigate+ уключае інтэграцыю з сэрвісам Frigate+.",
       "plusLink": "Падрабязней пра Frigate+"
     },
@@ -1535,8 +1526,12 @@
       "description": "Гэтыя налады датычацца толькі гэтай камеры і перавызначаюць глабальныя.",
       "noCameras": "Няма даступных камер"
     },
-    "advancedSettingsCount": "Пашыраныя налады ({{count}})",
-    "advancedCount": "Пашыраныя ({{count}})",
+    "advancedSettingsCount_one": "Пашыраныя налады ({{count}})",
+    "advancedSettingsCount_few": "",
+    "advancedSettingsCount_many": "",
+    "advancedCount_one": "Пашыраныя ({{count}})",
+    "advancedCount_few": "",
+    "advancedCount_many": "",
     "showAdvanced": "Паказаць пашыраныя налады",
     "tabs": {
       "sharedDefaults": "Агульныя прадвызначаныя",

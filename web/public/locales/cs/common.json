@@ -82,7 +82,8 @@
     "never": "Nikdy",
     "inProgress": "Zpracovává se",
     "invalidStartTime": "Neplatný čas začátku",
-    "invalidEndTime": "Neplatný čas konce"
+    "invalidEndTime": "Neplatný čas konce",
+    "custom": "Vlastní…"
   },
   "button": {
     "twoWayTalk": "Obousměrná komunikace",
@@ -232,7 +233,8 @@
       "hr": "Hrvatski (Chorvatština)",
       "zhHant": "繁體中文 (Tradiční čínština)",
       "bs": "Bosanski (Bosenština)",
-      "be": "Беларуская (Běloruština)"
+      "be": "Беларуская (Běloruština)",
+      "srLatn": "Srpski (Srbština, latinka)"
     },
     "theme": {
       "highcontrast": "Vysoký kontrast",

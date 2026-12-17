@@ -166,6 +166,10 @@ if [[ "$(id -u)" -eq 0 ]]; then
         fi
         if ! awk '$2 == "/media/frigate" || $2 ~ /^\/media\/frigate\//' /proc/mounts | grep -q .; then
             sentinel_args=()
+        elif ! mountpoint --quiet /media/frigate; then
+            # Docker creates this parent of the subdirectory mounts as root in
+            # every new container, and the sweep would read it as a replaced volume
+            chown "${PUID:-1000}:${PGID:-1000}" /media/frigate || true
         fi
         /usr/local/bin/fix-ownership "${sentinel_args[@]}" \
             "${PUID:-1000}" "${PGID:-1000}" /config /media/frigate

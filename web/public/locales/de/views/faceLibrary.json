@@ -24,8 +24,10 @@
     "dropInstructions": "Ziehe ein Bild hier her, füge es ein oder klicke um eines auszuwählen",
     "maxSize": "Maximale Größe: {{size}} MB",
     "validation": {
-      "selectImage": "Bitte wähle ein Bild aus."
-    }
+      "selectImage": "Bitte wähle ein Bild aus.",
+      "heicConversionFailed": "Dieses HEIC-Bild konnte nicht konvertiert werden. Versuche stattdessen, es als JPEG zu exportieren."
+    },
+    "converting": "Bild wird konvertiert…"
   },
   "button": {
     "addFace": "Gesicht hinzufügen",

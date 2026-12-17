@@ -18,6 +18,17 @@ const detect: SectionConfigOverrides = {
         condition: (ctx) =>
           ctx.level === "camera" && ctx.formData?.enabled === false,
       },
+      {
+        key: "detect-resolution-not-probed",
+        health: true,
+        messageKey: "configMessages.detect.resolutionNotProbed",
+        severity: "warning",
+        // profiles hide width and height
+        condition: (ctx) =>
+          ctx.level === "camera" &&
+          !ctx.profileName &&
+          ctx.fullCameraConfig?.detect_resolution_source === "default",
+      },
     ],
     fieldMessages: [
       {
@@ -240,14 +251,14 @@ const detect: SectionConfigOverrides = {
   },
   replay: {
     restartRequired: [],
-    fieldOrder: ["width", "height", "fps"],
+    fieldOrder: ["scene", "width", "height", "fps"],
     fieldGroups: {
       resolution: ["width", "height", "fps"],
     },
     hiddenFields: [
       "enabled",
       "enabled_in_config",
-      "scene",
+      hideSceneWithoutChoice,
       "min_initialized",
       "max_disappeared",
       "annotation_offset",

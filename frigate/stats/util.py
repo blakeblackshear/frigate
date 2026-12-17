@@ -106,6 +106,14 @@ def stats_init(
     return stats_tracking
 
 
+def _monotonic_to_wall(timestamp: float) -> float:
+    """Convert a monotonic timestamp to wall clock time, keeping 0 as unset."""
+    if timestamp <= 0:
+        return 0.0
+
+    return time.time() - (time.monotonic() - timestamp)
+
+
 def get_detector_stats(
     stats_tracking: StatsTrackingTypes,
 ) -> dict[str, dict[str, Any]]:
@@ -128,7 +136,7 @@ def get_detector_stats(
             "inference_speed": round(detector.avg_inference_speed.value * 1000, 2),  # type: ignore[attr-defined]
             # issue https://github.com/python/typeshed/issues/8799
             # from mypy 0.981 onwards
-            "detection_start": detector.detection_start.value,  # type: ignore[attr-defined]
+            "detection_start": _monotonic_to_wall(detector.detection_start.value),  # type: ignore[attr-defined]
             # issue https://github.com/python/typeshed/issues/8799
             # from mypy 0.981 onwards
             "pid": pid,
@@ -208,13 +216,12 @@ def embeddings_stats(
             embeddings_metrics.object_desc_dps.value, 2
         )
 
-    for key in embeddings_metrics.classification_speeds.keys():
-        stats[f"{key}_classification_speed"] = round(
-            embeddings_metrics.classification_speeds[key].value * 1000, 2
-        )
-        stats[f"{key}_classification_events_per_second"] = round(
-            embeddings_metrics.classification_cps[key].value, 2
-        )
+    speeds = embeddings_metrics.classification_speeds.copy()
+    cps = embeddings_metrics.classification_cps.copy()
+
+    for key, speed in speeds.items():
+        stats[f"{key}_classification_speed"] = round(speed * 1000, 2)
+        stats[f"{key}_classification_events_per_second"] = round(cps.get(key, 0.0), 2)
 
     devices = dict(embeddings_metrics.runtime_devices)
 
@@ -224,16 +231,16 @@ def embeddings_stats(
     return stats
 
 
-def skipped_percent(skipped_fps: float, camera_fps: float, enabled: bool) -> float:
-    """Percent of a camera's frames dropped before detection.
+def frame_percent(fps: float, camera_fps: float, enabled: bool) -> float:
+    """Share of a camera's frames, in percent, that a rate such as skipped_fps represents.
 
-    camera_fps counts the dropped frames too. A disabled camera keeps its last
-    readings, so it reports zero.
+    camera_fps counts every frame read from the camera. A disabled camera keeps
+    its last readings, so it reports zero.
     """
     if not enabled or camera_fps <= 0:
         return 0.0
 
-    return round(skipped_fps / camera_fps * 100, 1)
+    return round(fps / camera_fps * 100, 1)
 
 
 def get_go2rtc_pid(cpu_usages: dict[str, dict[str, Any]]) -> int | None:
@@ -254,7 +261,8 @@ def stats_snapshot(
     camera_metrics = stats_tracking["camera_metrics"]
     stats: dict[str, Any] = {}
 
-    total_camera_fps = total_process_fps = total_skipped_fps = total_detection_fps = 0
+    total_camera_fps = total_process_fps = total_skipped_fps = total_dropped_fps = 0
+    total_detection_fps = 0
 
     stats["cameras"] = {}
     for name, camera_stats in list(camera_metrics.items()):
@@ -265,6 +273,7 @@ def stats_snapshot(
         total_camera_fps += camera_stats.camera_fps.value
         total_process_fps += camera_stats.process_fps.value
         total_skipped_fps += camera_stats.skipped_fps.value
+        total_dropped_fps += camera_stats.dropped_fps.value
         total_detection_fps += camera_stats.detection_fps.value
         pid = camera_stats.process_pid.value if camera_stats.process_pid.value else None
         ffmpeg_pid = camera_stats.ffmpeg_pid.value if camera_stats.ffmpeg_pid else None
@@ -303,8 +312,14 @@ def stats_snapshot(
             "camera_fps": round(camera_stats.camera_fps.value, 2),
             "process_fps": round(camera_stats.process_fps.value, 2),
             "skipped_fps": round(camera_stats.skipped_fps.value, 2),
-            "skipped_pct": skipped_percent(
+            "skipped_pct": frame_percent(
                 camera_stats.skipped_fps.value,
+                current_fps,
+                config.cameras[name].enabled,
+            ),
+            "dropped_fps": round(camera_stats.dropped_fps.value, 2),
+            "dropped_pct": frame_percent(
+                camera_stats.dropped_fps.value,
                 current_fps,
                 config.cameras[name].enabled,
             ),
@@ -322,6 +337,7 @@ def stats_snapshot(
     stats["camera_fps"] = round(total_camera_fps, 2)
     stats["process_fps"] = round(total_process_fps, 2)
     stats["skipped_fps"] = round(total_skipped_fps, 2)
+    stats["dropped_fps"] = round(total_dropped_fps, 2)
     stats["detection_fps"] = round(total_detection_fps, 2)
 
     stats["embeddings"] = embeddings_stats(

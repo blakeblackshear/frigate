@@ -348,6 +348,9 @@ class NorfairTracker(ObjectTracker):
 
         del self.tracked_objects[id]
         del self.disappeared[id]
+        self.positions.pop(id, None)
+        self.stationary_box_history.pop(id, None)
+        self.stationary_classifier.forget(id)
 
         # only manually deregister objects from norfair's list if max_frames is defined
         if (

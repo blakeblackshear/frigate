@@ -301,13 +301,13 @@ class OnvifController:
             logger.debug(f"Imaging service not supported for {camera_name}: {e}")
             imaging = None
         cam["imaging"] = imaging
+        cam["video_source_token"] = None
         try:
             video_sources = await media.GetVideoSources()
             if video_sources and len(video_sources) > 0:
                 cam["video_source_token"] = video_sources[0].token
         except Exception as e:
             logger.debug(f"Unable to get video sources for {camera_name}: {e}")
-            cam["video_source_token"] = None
 
         # setup continuous moving request
         move_request = ptz.create_type("ContinuousMove")
@@ -351,12 +351,13 @@ class OnvifController:
             autotracking_config.enabled_in_config and autotracking_config.enabled
         )
 
-        # setup relative move request when FOV relative movement is supported
-        if (
+        fov_supported = (
             fov_space_id is not None
             and configs.DefaultRelativePanTiltTranslationSpace is not None
-        ):
-            # one-off GetStatus to seed Translation field
+        )
+
+        # relative moves are seeded from the current position
+        if fov_supported:
             status = None
             try:
                 status = await ptz.GetStatus({"ProfileToken": profile.token})
@@ -364,6 +365,15 @@ class OnvifController:
             except Exception as e:
                 logger.warning(f"Unable to get status from camera {camera_name}: {e}")
 
+            if status is None or status.Position is None:
+                logger.warning(
+                    "Disabling relative movement for %s: camera does not report its PTZ position",
+                    camera_name,
+                )
+                fov_supported = False
+
+        # setup relative move request when FOV relative movement is supported
+        if fov_supported:
             rel_move_request = ptz.create_type("RelativeMove")
             rel_move_request.ProfileToken = profile.token
             logger.debug(f"{camera_name}: Relative move request: {rel_move_request}")
@@ -373,15 +383,8 @@ class OnvifController:
             ]["URI"]
 
             if rel_move_request.Translation is None:
-                if status is not None:
-                    # seed from current position
-                    rel_move_request.Translation = status.Position
-                    rel_move_request.Translation.PanTilt.space = fov_uri
-                else:
-                    # fallback: construct Translation explicitly
-                    rel_move_request.Translation = {
-                        "PanTilt": {"x": 0, "y": 0, "space": fov_uri}
-                    }
+                rel_move_request.Translation = status.Position
+                rel_move_request.Translation.PanTilt.space = fov_uri
 
             # configure zoom on relative move request
             if (
@@ -497,11 +500,7 @@ class OnvifController:
             except Exception as e:
                 logger.debug(f"Focus not supported for {camera_name}: {e}")
 
-        # detect FOV relative movement support
-        if (
-            fov_space_id is not None
-            and configs.DefaultRelativePanTiltTranslationSpace is not None
-        ):
+        if fov_supported:
             supported_features.append("pt-r-fov")
             cam["relative_fov_range"] = (
                 ptz_config.Spaces.RelativePanTiltTranslationSpace[fov_space_id]
@@ -625,7 +624,12 @@ class OnvifController:
 
         move_request.Speed = move_speed
 
-        await cam["ptz"].RelativeMove(move_request)
+        try:
+            await cam["ptz"].RelativeMove(move_request)
+        except Exception as e:
+            logger.warning(
+                f"Onvif sending relative move request to {camera_name} failed: {e}"
+            )
 
         # reset after the move request
         move_request.Translation.PanTilt.x = 0
@@ -655,12 +659,15 @@ class OnvifController:
         move_request = cam["move_request"]
         preset_token = cam["presets"][preset]
 
-        await cam["ptz"].GotoPreset(
-            {
-                "ProfileToken": move_request.ProfileToken,
-                "PresetToken": preset_token,
-            }
-        )
+        try:
+            await cam["ptz"].GotoPreset(
+                {
+                    "ProfileToken": move_request.ProfileToken,
+                    "PresetToken": preset_token,
+                }
+            )
+        except Exception as e:
+            logger.warning(f"Onvif sending preset request to {camera_name} failed: {e}")
 
         cam["active"] = False
 
@@ -685,7 +692,11 @@ class OnvifController:
         elif command == OnvifCommandEnum.zoom_out:
             move_request.Velocity = {"Zoom": {"x": -0.5}}
 
-        await cam["ptz"].ContinuousMove(move_request)
+        try:
+            await cam["ptz"].ContinuousMove(move_request)
+        except Exception as e:
+            logger.warning(f"Onvif sending zoom request to {camera_name} failed: {e}")
+            cam["active"] = False
 
     async def _zoom_absolute(self, camera_name: str, zoom, speed) -> None:
         cam = self.cams[camera_name]
@@ -724,13 +735,18 @@ class OnvifController:
 
         logger.debug(f"{camera_name}: Absolute zoom: {zoom}")
 
-        await cam["ptz"].AbsoluteMove(
-            {
-                "ProfileToken": cam["move_request"].ProfileToken,
-                "Position": {"Zoom": zoom},
-                "Speed": {"Zoom": speed},
-            }
-        )
+        try:
+            await cam["ptz"].AbsoluteMove(
+                {
+                    "ProfileToken": cam["move_request"].ProfileToken,
+                    "Position": {"Zoom": zoom},
+                    "Speed": {"Zoom": speed},
+                }
+            )
+        except Exception as e:
+            logger.warning(
+                f"Onvif sending absolute zoom request to {camera_name} failed: {e}"
+            )
 
         cam["active"] = False
 

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from frigate.api.auth import require_role
+from frigate.api.defs.request.notice_body import NoticeIdBody
 from frigate.api.defs.tags import Tags
 
 logger = logging.getLogger(__name__)
@@ -48,18 +49,19 @@ def unhide_all_notices(request: Request) -> JSONResponse:
     return JSONResponse(content={"success": True, "message": "Notices shown again"})
 
 
-# model notice ids contain a slash, so the id is a path parameter
+# the id goes in the body because nginx merges slashes and resolves dot segments
+# in the path after decoding it
 @router.post(
-    "/notices/{notice_id:path}/acknowledge",
+    "/notices/acknowledge",
     dependencies=[Depends(require_role(["admin"]))],
 )
-def acknowledge_notice(request: Request, notice_id: str) -> JSONResponse:
+def acknowledge_notice(request: Request, body: NoticeIdBody) -> JSONResponse:
     """Hide a notice until it happens again.
 
     Config and stream check rows and the update notice never repeat, so they
     can only be muted.
     """
-    if not request.app.notice_registry.acknowledge(notice_id):
+    if not request.app.notice_registry.acknowledge(body.id):
         return JSONResponse(
             content={"success": False, "message": "Notice not found"},
             status_code=404,
@@ -69,12 +71,12 @@ def acknowledge_notice(request: Request, notice_id: str) -> JSONResponse:
 
 
 @router.post(
-    "/notices/{notice_id:path}/mute",
+    "/notices/mute",
     dependencies=[Depends(require_role(["admin"]))],
 )
-def mute_notice(request: Request, notice_id: str) -> JSONResponse:
+def mute_notice(request: Request, body: NoticeIdBody) -> JSONResponse:
     """Hide a notice or a config or stream check row for good."""
-    if not request.app.notice_registry.mute(notice_id):
+    if not request.app.notice_registry.mute(body.id):
         return JSONResponse(
             content={"success": False, "message": "Notice not found"},
             status_code=404,
@@ -83,13 +85,13 @@ def mute_notice(request: Request, notice_id: str) -> JSONResponse:
     return JSONResponse(content={"success": True, "message": "Notice muted"})
 
 
-@router.delete(
-    "/notices/{notice_id:path}/hidden",
+@router.post(
+    "/notices/unhide",
     dependencies=[Depends(require_role(["admin"]))],
 )
-def unhide_notice(request: Request, notice_id: str) -> JSONResponse:
+def unhide_notice(request: Request, body: NoticeIdBody) -> JSONResponse:
     """Show an acknowledged or muted notice or check row again."""
-    if not request.app.notice_registry.unhide(notice_id):
+    if not request.app.notice_registry.unhide(body.id):
         return JSONResponse(
             content={"success": False, "message": "Notice not found"},
             status_code=404,

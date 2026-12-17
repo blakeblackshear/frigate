@@ -491,13 +491,6 @@
             "placeholder": "Bekreft passord",
             "title": "Bekreft passord"
           },
-          "strength": {
-            "title": "Passordstyrke: ",
-            "veryStrong": "Veldig sterkt",
-            "weak": "Svakt",
-            "medium": "Medium",
-            "strong": "Sterkt"
-          },
           "match": "Passordene samsvarer",
           "notMatch": "Passordene samsvarer ikke",
           "show": "Vis passord",
@@ -623,9 +616,7 @@
   },
   "frigatePlus": {
     "apiKey": {
-      "notValidated": "Frigate+ API-nøkkel er ikke detektert eller validert",
       "title": "Frigate+ API-nøkkel",
-      "validated": "Frigate+ API-nøkkel er detektert og validert",
       "desc": "Frigate+ API-nøkkelen muliggjør integrasjon med Frigate+ tjenesten.",
       "plusLink": "Les mer om Frigate+"
     },
@@ -1418,8 +1409,10 @@
       "manualPlaceholder": "Skriv inn FFmpeg-argumenter",
       "selectPreset": "Velg forhåndsinnstilling"
     },
-    "advancedCount": "Avansert ({{count}})",
-    "advancedSettingsCount": "Avanserte innstillinger ({{count}})",
+    "advancedCount_one": "Avansert ({{count}})",
+    "advancedCount_other": "",
+    "advancedSettingsCount_one": "Avanserte innstillinger ({{count}})",
+    "advancedSettingsCount_other": "",
     "timezone": {
       "defaultOption": "Bruk nettleserens tidssone"
     },

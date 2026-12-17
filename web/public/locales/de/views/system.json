@@ -68,7 +68,8 @@
       "nginx": "Nginx Protokolle - Frigate",
       "websocket": "Nachrichten Protokolle - Frigate"
     },
-    "enrichments": "Erweiterte Statistiken - Frigate"
+    "enrichments": "Erweiterte Statistiken - Frigate",
+    "health": "Zustand - Frigate"
   },
   "title": "System",
   "logs": {
@@ -138,7 +139,11 @@
       "unusedStorageInformation": "Info zum ungenutzten Speicher",
       "storageUsed": "Speicher",
       "percentageOfTotalUsed": "Prozentualer Anteil am Gesamtanteil",
-      "bandwidth": "Bandbreite"
+      "bandwidth": "Bandbreite",
+      "subStream": {
+        "information": "Informationen zum Substream-Speicher",
+        "tips": "Bei Kameras, die einen Substream aufnehmen, wird die Belegung für Original- und niedrige Qualität getrennt angezeigt – mit denselben Bezeichnungen wie bei den Qualitätsoptionen der Aufnahmewiedergabe. Aufnahmen in niedriger Qualität bleiben bis zum Ende ihrer Aufbewahrungsdauer gespeichert, daher kann diese Aufschlüsselung auch nach dem Deaktivieren der Substream-Aufnahme noch erscheinen."
+      }
     },
     "title": "Speicher",
     "overview": "Übersicht",
@@ -179,7 +184,11 @@
         "segmentLength": "Länge des Aufzeichnungssegments:",
         "ok": "Keyframes alle ~{{seconds}}s, gut geeignet für Aufzeichnung und Wiedergabe.",
         "unknown": "Der Abstand zwischen den Keyframes konnte nicht ermittelt werden.",
-        "recordDisabled": "Die Aufzeichnung ist für diese Kamera deaktiviert."
+        "recordDisabled": "Die Aufzeichnung ist für diese Kamera deaktiviert.",
+        "warningFixed": "Keyframes sind gleichmäßig verteilt, aber selten (etwa alle {{seconds}} s). Die Aufnahme funktioniert weiterhin, aber Live-Wiedergabe und Springen starten langsamer. Stelle das I-Frame-(Keyframe-)Intervall der Kamera passend zu ihrer Bildrate ein.",
+        "warningVariable": "Der Keyframe-Abstand ist ungleichmäßig ({{minSeconds}} s bis {{maxSeconds}} s), was meist bedeutet, dass ein Smart-Codec (H.264+/H.265+) aktiviert ist. Dies wird nicht empfohlen.",
+        "errorFixed": "Keyframes etwa alle {{seconds}} s sind länger als die Segmentlänge der Aufnahme ({{segmentTime}} s), daher haben manche Segmente keinen Keyframe und lassen sich nicht abspielen. Verkürze das I-Frame-(Keyframe-)Intervall der Kamera passend zu ihrer Bildrate.",
+        "errorVariable": "Keyframe-Abstände erreichen etwa {{seconds}} s und sind damit länger als die Segmentlänge der Aufnahme ({{segmentTime}} s). Manche Segmente haben keinen Keyframe, wodurch die Wiedergabe fehlschlägt. Deaktiviere den Smart-/+-Codec an der Kamera oder verkürze ihr Keyframe-Intervall."
       }
     },
     "overview": "Übersicht",
@@ -214,7 +223,7 @@
       "title": "Verbindungsqualität",
       "excellent": "Ausgezeichnet",
       "fair": "Fair",
-      "poor": "arm",
+      "poor": "schwach",
       "unusable": "Unbrauchbar",
       "fps": "FPS",
       "expectedFps": "Erwartete FPS",
@@ -258,7 +267,114 @@
     "detectIsSlow": "{{detect}} ist langsam ({{speed}} ms)",
     "detectIsVerySlow": "{{detect}} ist sehr langsam ({{speed}} ms)",
     "cameraIsOffline": "{{camera}} ist offline",
-    "debugReplayActive": "Debug-Wiederholungssitzung ist aktiv"
+    "debugReplayActive": "Debug-Wiederholungssitzung ist aktiv",
+    "cameraSkippedDetections": "{{camera}} überspringt die Erkennung bei {{pct}} % der Frames",
+    "systemNotices_one": "{{count}} Systemhinweis",
+    "systemNotices_other": "{{count}} Systemhinweise",
+    "retentionUnmet": "Aufnahmen werden vor Ablauf ihrer Aufbewahrungsdauer gelöscht, um Speicherplatz freizugeben",
+    "moreMessages_other": "+{{count}}",
+    "moreMessages_one": "+{{count}}",
+    "reindexEmbeddingsFailed": "Neuindizierung der Embeddings fehlgeschlagen, prüfe die Logs"
   },
-  "lastRefreshed": "Zuletzt aktualisiert: "
+  "lastRefreshed": "Zuletzt aktualisiert: ",
+  "health": {
+    "title": "Systemzustand",
+    "notices": {
+      "title": "Hinweise",
+      "empty": "Deine Frigate-Installation ist in Ordnung",
+      "openSettings": "Einstellungen öffnen",
+      "openLink": "Link öffnen",
+      "noMatches": "Keine Hinweise entsprechen dem Filter",
+      "filter": {
+        "severity": "Schweregrad",
+        "error": "Fehler",
+        "warning": "Warnung",
+        "info": "Info",
+        "showHidden": "Ausgeblendete anzeigen"
+      },
+      "kinds": {
+        "detector_stuck": "Detektor {{detector}} wurde neu gestartet, nachdem er nicht mehr reagiert hat",
+        "model_download_failed": "Download von {{file}} für {{model}} fehlgeschlagen: {{error}}",
+        "skipped_detections": "Die Erkennung kam nicht hinterher und hat länger als eine Minute {{pct}} % der Frames übersprungen",
+        "shm_too_low": "Die /dev/shm-Zuweisung ({{total}} MB) sollte auf mindestens {{min}} MB erhöht werden",
+        "failed_login_one": "Fehlgeschlagener Anmeldeversuch für {{user}}",
+        "failed_login_other": "Fehlgeschlagene Anmeldeversuche für {{user}}",
+        "update_available": "Frigate {{version}} ist verfügbar",
+        "ffmpeg_high_cpu": "Die CPU-Auslastung von FFmpeg ist hoch ({{cpu}} % im Durchschnitt)",
+        "detect_high_cpu": "Die CPU-Auslastung der Erkennung ist hoch ({{cpu}} % im Durchschnitt)",
+        "object_processing_behind": "Die Verarbeitung verfolgter Objekte kam nicht hinterher, daher wurden Kamera-Frames verworfen. Prüfe die CPU-Auslastung und ob CPU-Limits oder Pinning des Containers bzw. der VM Frigate zu wenig CPU lassen",
+        "analytics_prompt": "Erwäge, anonyme Nutzungsstatistiken zu teilen, um den Entwicklern bei der Verbesserung von Frigate zu helfen"
+      },
+      "streamPrefix": "Stream {{index}}: {{message}}",
+      "streamPrefixRestream": "Stream {{index}} (über go2rtc): {{message}}",
+      "streamProbeFailed": "Stream {{index}} konnte nicht geprüft werden: {{error}}",
+      "cameraProbeFailed": "Streams konnten nicht geprüft werden: {{error}}",
+      "acknowledge": "Bestätigen",
+      "showAgain": "Wieder anzeigen",
+      "hiddenTitle": "Ausgeblendet",
+      "noneHidden": "Keine ausgeblendeten Hinweise",
+      "showAll": "Alle wieder anzeigen",
+      "showAllTitle": "Alle ausgeblendeten Hinweise anzeigen?",
+      "showAllDesc": "Alle bestätigten und stummgeschalteten Hinweise kehren in die Hinweisliste zurück, einschließlich Konfigurations- und Streamprüfungen.",
+      "acknowledgeHint": "Ausblenden, bis dies erneut auftritt",
+      "mute": "Stummschalten",
+      "muteHint": "Nie wieder anzeigen",
+      "unmute": "Stummschaltung aufheben",
+      "acknowledgedAt": "Bestätigt {{time}}",
+      "mutedAt": "Stummgeschaltet {{time}}",
+      "occurred_one": "Aufgetreten {{time}}",
+      "occurred_other": "Zuletzt aufgetreten {{lastTime}} · {{count}}-mal seit {{time}}"
+    },
+    "hardware": {
+      "title": "Hardware",
+      "objectDetection": "Objekterkennung",
+      "hardwareAcceleration": "Hardwarebeschleunigung",
+      "enrichments": {
+        "title": "Erweiterungen",
+        "semantic_search": "Semantische Suche",
+        "face_recognition": "Gesichtserkennung",
+        "lpr": "Kennzeichenerkennung",
+        "audio_transcription": "Audiotranskription"
+      },
+      "cameraConnections": "Kameraverbindungen",
+      "allCamerasExcellent": "Alle Kameras haben eine ausgezeichnete Verbindung.",
+      "fps": "{{camera}} / {{expected}} fps",
+      "nothingConfigured": "Nichts konfiguriert",
+      "allCameras": "Alle Kameras",
+      "probeUnavailable": "Hardwareerkennung ist nicht verfügbar",
+      "justStarted": "Frigate wurde gerade gestartet",
+      "deviceNotFound": "{{devices}} wurde auf diesem System nicht gefunden",
+      "detectorNotRunning": "Detektorprozess läuft nicht",
+      "inferenceVerySlow": "Inferenz ist sehr langsam ({{speed}} ms)",
+      "inferenceSlow": "Inferenz ist langsam ({{speed}} ms)",
+      "inferenceMs": "{{speed}} ms",
+      "customArgs": "Benutzerdefinierte ffmpeg-Argumente",
+      "customArgsNotVerified": "Benutzerdefinierte ffmpeg-Argumente, nicht überprüft",
+      "hwaccelNotConfigured": "Es wird keine Hardware-Dekodierung verwendet, aber {{family}} ist verfügbar. Wähle es in den ffmpeg-Einstellungen aus",
+      "hwaccelHardwareMissing": "{{family}} ist konfiguriert, wurde aber von der Hardwareprüfung nicht gemeldet",
+      "unrecognizedDevice": "Unbekannte Geräteüberschreibung, nicht überprüft",
+      "decoderUsage": "Decoder {{usage}}",
+      "remoteProvider": "Remote-Anbieter",
+      "acceleratorMissing": "Für {{device}} konfiguriert, aber es wurde kein kompatibler Beschleuniger gefunden",
+      "modelNotRunYet": "Modell wurde noch nicht ausgeführt, das Gerät wird nach der ersten Nutzung überprüft",
+      "fellBackToCpu": "Für {{device}} konfiguriert, läuft aber auf der CPU",
+      "cpuDespiteAccelerator": "Läuft auf der CPU, obwohl ein Beschleuniger verfügbar ist",
+      "probed": "Ermittelt",
+      "probing": "Wird geprüft...",
+      "recheck": "Hardware erneut prüfen",
+      "cameraStreams": "Kamerastreams",
+      "streamsNotChecked": "Noch nicht geprüft",
+      "streamsChecking": "Prüfe {{done}} von {{total}}",
+      "streamsClean": "Keine Streamprobleme",
+      "checked": "Geprüft",
+      "runAgain": "Erneut ausführen",
+      "runStreamChecks": "Streamprüfung ausführen",
+      "streamsChecked_one": "{{count}} Kamera geprüft",
+      "streamsChecked_other": "{{count}} Kameras geprüft",
+      "streamsFlagged_one": "{{count}} mit Problemen, aufgeführt unter Hinweise",
+      "streamsFlagged_other": "{{count}} mit Problemen, aufgeführt unter Hinweise"
+    }
+  },
+  "showAllTabs": "Alle Tabs anzeigen",
+  "showLessTabs": "Weniger anzeigen"
 }

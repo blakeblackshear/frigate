@@ -60,15 +60,15 @@ export function useNotices(showHidden: boolean) {
   );
 
   const acknowledge = useCallback(
-    (id: string) => act(axios.post(`notices/${id}/acknowledge`)),
+    (id: string) => act(axios.post("notices/acknowledge", { id })),
     [act],
   );
   const mute = useCallback(
-    (id: string) => act(axios.post(`notices/${id}/mute`)),
+    (id: string) => act(axios.post("notices/mute", { id })),
     [act],
   );
   const unhide = useCallback(
-    (id: string) => act(axios.delete(`notices/${id}/hidden`)),
+    (id: string) => act(axios.post("notices/unhide", { id })),
     [act],
   );
 

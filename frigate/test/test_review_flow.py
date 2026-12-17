@@ -19,6 +19,7 @@ import numpy as np
 from frigate.comms.detections_updater import DetectionTypeEnum
 from frigate.config import FrigateConfig
 from frigate.review.maintainer import ReviewSegmentMaintainer
+from frigate.track.object_processing import ManualEventState
 
 CAMERA = "front_door"
 
@@ -122,13 +123,19 @@ class ReviewFlowTestCase(unittest.TestCase):
 
     def feed(self, *frames: tuple[float, list[dict[str, Any]]]) -> None:
         """Run the maintainer loop over the given (frame_time, objects) frames."""
-        queue = [
-            (
-                DetectionTypeEnum.video.value,
-                (CAMERA, f"{CAMERA}_{frame_time}", frame_time, objects, [], []),
-            )
-            for frame_time, objects in frames
-        ]
+        self.feed_messages(
+            *[
+                (
+                    DetectionTypeEnum.video.value,
+                    (CAMERA, f"{CAMERA}_{frame_time}", frame_time, objects, [], []),
+                )
+                for frame_time, objects in frames
+            ]
+        )
+
+    def feed_messages(self, *messages: tuple[str, tuple[Any, ...]]) -> None:
+        """Run the maintainer loop over the given (topic, data) messages."""
+        queue = list(messages)
         self.maintainer.stop_event = threading.Event()
 
         def next_update(timeout: float) -> Any:
@@ -851,6 +858,103 @@ class TestSplitDetectionLabels(ReviewFlowTestCase):
         self.assertEqual(detection["data"]["verified_objects"], ["dog-verified"])
         self.assertEqual(detection["data"]["sub_labels"], ["Rex"])
         self.assertCountEqual(detection["data"]["zones"], ["yard", "driveway"])
+
+
+class TestManualEvents(ReviewFlowTestCase):
+    def manual_event(
+        self,
+        event_id: str,
+        frame_time: float,
+        sub_label: str | None = None,
+        state: ManualEventState = ManualEventState.complete,
+    ) -> tuple[str, tuple[Any, ...]]:
+        """Build a manual event as published by the object processor."""
+        return (
+            DetectionTypeEnum.api.value,
+            (
+                CAMERA,
+                frame_time,
+                {
+                    "state": state,
+                    "label": "person",
+                    "sub_label": sub_label,
+                    "event_id": event_id,
+                    "end_time": (
+                        frame_time + 5 if state == ManualEventState.complete else None
+                    ),
+                },
+            ),
+        )
+
+    def end_event(self, event_id: str, end_time: float) -> tuple[str, tuple[Any, ...]]:
+        """Build the end message the events API publishes, which has no label."""
+        return (
+            DetectionTypeEnum.api.value,
+            (
+                CAMERA,
+                end_time,
+                {
+                    "state": ManualEventState.end,
+                    "event_id": event_id,
+                    "end_time": end_time,
+                },
+            ),
+        )
+
+    def test_sub_label_is_verified_on_new_segment(self) -> None:
+        self.feed_messages(self.manual_event("m1", 1, "Bob"))
+
+        data = self.maintainer.active_review_segments[CAMERA].get_data(False)["data"]
+        self.assertEqual(data["objects"], ["person-verified"])
+        self.assertEqual(data["verified_objects"], ["person-verified"])
+        self.assertEqual(data["sub_labels"], ["Bob"])
+
+    def test_sub_label_is_verified_on_active_segment(self) -> None:
+        self.feed(
+            (1, [self.tracked("dog1", "dog", 1)]),
+        )
+        self.feed_messages(
+            self.manual_event("m1", 2, "Bob"), self.manual_event("m2", 2)
+        )
+
+        data = self.maintainer.active_review_segments[CAMERA].get_data(False)["data"]
+        self.assertCountEqual(data["objects"], ["dog", "person-verified", "person"])
+        self.assertEqual(data["sub_labels"], ["Bob"])
+
+    def test_ending_event_after_its_segment_closed_is_ignored(self) -> None:
+        self.feed_messages(self.manual_event("m1", 1, state=ManualEventState.start))
+        self.maintainer.config_subscriber.check_for_updates.side_effect = [
+            {"record": [CAMERA]}
+        ]
+        self.feed()
+        self.maintainer.config_subscriber.check_for_updates.side_effect = None
+        self.feed_messages(self.end_event("m1", 20), self.manual_event("m2", 30))
+
+        self.assertEqual(self.non_update_summary(), [("end", "alert")])
+        segment = self.maintainer.active_review_segments[CAMERA]
+        self.assertEqual(segment.detections, {"m2": "person"})
+
+    def test_ending_event_after_its_segment_ended_early_clears_it(self) -> None:
+        # a completed event ends the indefinite event's segment early
+        self.feed_messages(
+            self.manual_event("m1", 1, state=ManualEventState.start),
+            self.manual_event("m2", 2),
+        )
+        self.feed((8, []), (8 + self.alert_cutoff, []))
+        self.assertIsNone(self.maintainer.active_review_segments.get(CAMERA))
+
+        self.feed_messages(
+            self.end_event("m1", 100),
+            self.manual_event("m3", 200, state=ManualEventState.start),
+            self.end_event("m3", 210),
+        )
+        self.feed((210 + self.alert_cutoff + 1, []))
+
+        self.assertEqual(self.maintainer.indefinite_events[CAMERA], {})
+        self.assertIsNone(self.maintainer.active_review_segments.get(CAMERA))
+        self.assertEqual(
+            self.non_update_summary(), [("end", "alert"), ("end", "alert")]
+        )
 
 
 if __name__ == "__main__":

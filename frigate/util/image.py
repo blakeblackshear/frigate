@@ -2,9 +2,11 @@
 
 import datetime
 import logging
+import os
 import subprocess as sp
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from multiprocessing import resource_tracker as _mprt
 from multiprocessing import shared_memory as _mpshm
 from string import printable
@@ -272,6 +274,38 @@ def get_image_quality_params(ext: str, quality: int | None) -> list[int]:
     return []
 
 
+def write_image(path: str, image: np.ndarray, params: Sequence[int] = ()) -> bool:
+    """Encode an image by the path's extension and write it to disk.
+
+    OpenCV 4.11 keeps a reference to every path string passed to cv2.imwrite
+    or cv2.imread (opencv/opencv#28047), so recurring writes encode in memory.
+    """
+    ok, encoded = cv2.imencode(os.path.splitext(path)[1], image, list(params))
+
+    if not ok:
+        return False
+
+    try:
+        encoded.tofile(path)
+    except OSError:
+        return False
+
+    return True
+
+
+def read_image(path: str, flags: int = cv2.IMREAD_COLOR) -> np.ndarray | None:
+    """Read and decode an image without passing the path to OpenCV."""
+    try:
+        data = np.fromfile(path, dtype=np.uint8)
+    except OSError:
+        return None
+
+    if data.size == 0:
+        return None
+
+    return cv2.imdecode(data, flags)
+
+
 def relative_box_to_absolute(
     frame_shape: tuple[int, ...], box: list[float] | tuple[float, ...] | None
 ) -> tuple[int, int, int, int] | None:
@@ -458,6 +492,7 @@ def get_snapshot_bytes(
         best_frame = best_frame[region[1] : region[3], region[0] : region[2]]
 
     if height:
+        height = min(height, frame.shape[0])
         width = int(height * best_frame.shape[1] / best_frame.shape[0])
         best_frame = cv2.resize(
             best_frame, dsize=(width, height), interpolation=cv2.INTER_AREA
@@ -1275,7 +1310,7 @@ def run_ffmpeg_snapshot(
 
     if height is not None:
         ffmpeg_cmd.insert(-3, "-vf")
-        ffmpeg_cmd.insert(-3, f"scale=-1:{height}")
+        ffmpeg_cmd.insert(-3, f"scale=-1:'min({height},ih)'")
 
     try:
         process = sp.run(
@@ -1298,11 +1333,17 @@ def get_image_from_recording(
     relative_frame_time: float,
     codec: str,
     height: int | None = None,
+    timeout: int = 30,
 ) -> Any | None:
     """retrieve a frame from given time in recording file."""
 
     image_data, _ = run_ffmpeg_snapshot(
-        ffmpeg, file_path, codec, seek_time=relative_frame_time, height=height
+        ffmpeg,
+        file_path,
+        codec,
+        seek_time=relative_frame_time,
+        height=height,
+        timeout=timeout,
     )
 
     return image_data

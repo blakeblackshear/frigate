@@ -441,7 +441,7 @@
     "unsavedChanges": "Kaydedilmemiş Hareket İnce Ayar değişiklikleri ({{camera}})"
   },
   "debug": {
-    "title": "Hata Ayıklama",
+    "title": "Hata Ayıkla",
     "boundingBoxes": {
       "colors": {
         "label": "Nesne Çerçevesi Renkleri",
@@ -503,7 +503,8 @@
     "title": "Kullanıcılar",
     "management": {
       "title": "Kullanıcı Yönetimi",
-      "desc": "Bu Frigate kurulumundaki kullanıcı hesaplarını yönetin."
+      "desc": "Bu Frigate kurulumundaki kullanıcı hesaplarını yönetin.",
+      "authDisabled": "Yerleşik kimlik doğrulama devre dışı bırakılmış. Bu hesaplarla giriş yapılabilmesi için etkinleştirilmesi gerekir."
     },
     "addUser": "Kullanıcı Ekle",
     "toast": {
@@ -542,13 +543,6 @@
           "confirm": {
             "title": "Parolayı Onayla",
             "placeholder": "Parolayı Onayla"
-          },
-          "strength": {
-            "title": "Parola gücü: ",
-            "weak": "Zayıf",
-            "medium": "Orta",
-            "strong": "Güçlü",
-            "veryStrong": "Çok Güçlü"
           },
           "notMatch": "Parolalar eşleşmiyor",
           "match": "Parolalar eşleşiyor",
@@ -647,7 +641,8 @@
       "untilRestart": "Yeniden başlatılana kadar askıya al",
       "10minutes": "10 dakika süreyle askıya al",
       "5minutes": "5 dakika süreyle askıya al",
-      "suspend": "Askıya Al"
+      "suspend": "Askıya Al",
+      "custom": "Şu zamana kadar askıya al..."
     },
     "toast": {
       "success": {
@@ -664,16 +659,27 @@
     "unregisterDevice": "Bu Cihazın Bildirimler İçin Kaydını Sil",
     "active": "Bildirimler Aktif",
     "unsavedChanges": "Kaydedilmemiş bildirim ayar değişiklikleri",
-    "unsavedRegistrations": "Kaydedilmemiş bildirim cihaz kayıtları"
+    "unsavedRegistrations": "Kaydedilmemiş bildirim cihaz kayıtları",
+    "customSuspension": {
+      "title": "Özelleştirilmiş askıya alma zamanı",
+      "description": "Bu kameranın bildirimlerini seçilen zamana dek askıya al.",
+      "untilLabel": "Şu zamana kadar askıya al:",
+      "invalidTime": "Gelecekte bir zaman seçin."
+    }
   },
   "frigatePlus": {
     "title": "Frigate+ Ayarları",
     "apiKey": {
       "title": "Frigate+ API Anahtarı",
-      "validated": "Frigate+ API anahtarınız algılandı ve doğrulandı",
       "plusLink": "Frigate+ hakkında daha fazla bilgi edinin",
-      "notValidated": "Frigate+ API anahtarı algılanmadı veya doğrulanmadı",
-      "desc": "Frigate+ API anahtarı, Frigate+ hizmetiyle entegrasyonu sağlar."
+      "desc": "Frigate+ API anahtarı, Frigate+ hizmetiyle entegrasyonu sağlar.",
+      "formatValid": "Frigate+ API anahtarı algılandı ve beklenen biçime uyuyor",
+      "formatInvalid": "Frigate+ API anahtarı algılanmadı veya beklenen biçime uymuyor",
+      "validate": "Frigate+ ile doğrula",
+      "validating": "Doğrulanıyor…",
+      "serverValid": "Frigate+ bu API anahtarını kabul etti",
+      "serverInvalid": "Frigate+ bu API anahtarını reddetti",
+      "serverUnreachable": "Bu API anahtarını doğrulamak için Frigate+'ya ulaşılamadı"
     },
     "snapshotConfig": {
       "title": "Anlık Fotoğraf Yapılandırması",
@@ -707,7 +713,8 @@
         "ariaLabel": "Modelleri türe göre filtrele",
         "baseModels": "Temel Modeller",
         "fineTunedModels": "İnce Ayarlanmış Modeller"
-      }
+      },
+      "showIncompatible": "Uyumsuz modelleri göster"
     },
     "toast": {
       "success": "Frigate+ ayarları kaydedildi. Değişiklikleri uygulamak için Frigate'i yeniden başlatın.",
@@ -957,7 +964,8 @@
         "invalidCharacters": "Kamera adı geçersiz karakterler içeriyor",
         "nameExists": "Kamera adı zaten mevcut",
         "customUrlRtspRequired": "Özelleştirilmiş URL'ler \"rtsp://\" veya \"rtsps://\" ile başlamalıdır. RTSP olmayan kamera yayınları için manuel yapılandırma gereklidir.",
-        "brandOrCustomUrlRequired": "Bir kamera markası seçip sunucu(host)/IP adresi girin ya da özel bir URL kullanmak için 'Diğer' seçeneğini tercih edin"
+        "brandOrCustomUrlRequired": "Bir kamera markası seçip sunucu(host)/IP adresi girin ya da özel bir URL kullanmak için 'Diğer' seçeneğini tercih edin",
+        "onvifPortInvalid": "ONVIF portu 1 ile 65535 arasında bir tam sayı olmalıdır"
       },
       "useDigestAuthDescription": "ONVIF için HTTP özet (digest) kimlik doğrulamasını kullan. Bazı kameralar, standart yönetici kullanıcısı yerine ONVIF'e özgü bir kullanıcı adı/parola kullanılmasını gerektirebilir."
     },
@@ -1517,8 +1525,10 @@
       "description": "Bu ayarlar yalnızca bu kameraya özgüdür ve genel ayarların önüne geçer.",
       "noCameras": "Hiç kamera yok"
     },
-    "advancedSettingsCount": "Gelişmiş Ayarlar ({{count}} adet)",
-    "advancedCount": "Gelişmiş ({{count}} adet)",
+    "advancedSettingsCount_one": "Gelişmiş Ayarlar ({{count}} adet)",
+    "advancedSettingsCount_other": "Gelişmiş Ayarlar ({{count}} adet)",
+    "advancedCount_one": "Gelişmiş ({{count}} adet)",
+    "advancedCount_other": "Gelişmiş ({{count}} adet)",
     "showAdvanced": "Gelişmiş Ayarları Göster",
     "tabs": {
       "sharedDefaults": "Paylaşımlı Varsayılanlar",
@@ -2016,7 +2026,8 @@
       "maxFramesSet": "Maksimum kare sayısını ayarlamak varsayılan davranışı değiştirir ve sabit nesne takibini devre dışı bırakır. Buna gerek duyulan durumlar çok enderdir, dikkatli kullanın.",
       "squareResolution": "Kare şeklinde bir tespit çözünürlüğü olağan dışıdır. Algılama genişliği ve yüksekliği nesne tespit modelinin boyutlarıyla değil, kameranızın en:boy oranıyla eşleşmelidir (örneğin 16:9). Eşleşmeyen bir en:boy oranı görüntüyü gerebilir ve algılama isabetini düşürebilir.",
       "resolutionHigh": "Tespit çözünürlüğü önerilenden yüksek. Tespit isabetini yükseltmeden kaynak kullanımını artırabilir. Çoğu kamera için 1080p veya altı tespit çözünürlüğü önerilir.",
-      "globalResolutionMultipleCameras": "Birden fazla kamera yapılandırıldığında genel bir tespit çözünürlüğü ayarlanır. Tüm kameralar aynı çözünürlük ve en:boy oranını paylaşmadığı sürece her kamera için algılama genişliği ve yüksekliği kameranın yerleşik en:boy oranıyla eşleşecek şekilde tanımlanmalıdır."
+      "globalResolutionMultipleCameras": "Birden fazla kamera yapılandırıldığında genel bir tespit çözünürlüğü ayarlanır. Tüm kameralar aynı çözünürlük ve en:boy oranını paylaşmadığı sürece her kamera için algılama genişliği ve yüksekliği kameranın yerleşik en:boy oranıyla eşleşecek şekilde tanımlanmalıdır.",
+      "resolutionNotProbed": "Frigate bu kameranın tespit çözünürlüğünü yoklayamadığı için varsayılan olarak 1280x720 kullanıyor. Bu, kamera ile uyuşmayabilir. Algılama genişliği ve yüksekliğini yayın ile eşleşecek şekilde ayarlayın."
     },
     "model": {
       "optimizedFor320": "Frigate, çoğu kurulumda en iyi tercih olan 320x320 modeli için optimize edilmiştir. 640x640 modeller daha yavaştır ve yalnızca belirli senaryolarda yardımcı olur.",
@@ -2059,7 +2070,8 @@
       "autotrackingNoZones": "Otomatik takip için en az bir bölge gerekir. Maskeler / Bölgeler'den bu kamera için bir bölge tanımlayın, sonra da aşağıda zorunlu bölge olarak ayarlayın."
     },
     "notifications": {
-      "profileBaseDisabled": "Hiçbir kameranın temel yapılandırmasında bildirimler etkinleştirilmemiş. Bu nedenle bildirimleri bir profilde etkinleştirmenin de etkisi olmayacaktır. En az bir kameranın temel yapılandırmasında bildirimleri etkinleştirin."
+      "profileBaseDisabled": "Hiçbir kameranın temel yapılandırmasında bildirimler etkinleştirilmemiş. Bu nedenle bildirimleri bir profilde etkinleştirmenin de etkisi olmayacaktır. En az bir kameranın temel yapılandırmasında bildirimleri etkinleştirin.",
+      "ttlDelay": "Bildirimlerin ulaşması 30 saniye kadar gecikebilir ve incelenen öğe sona ermiş olsa dahi canlı görünüme bağlantı verebilir."
     },
     "live": {
       "noGo2rtcStream": "Bu kameranın canlı görüntüsü düşük kare hızında çalışan ve ses içermeyen basit bir oynatıcı kullanıyor. Daha akıcı görüntü ve ses almak için bir go2rtc yayını yapılandırın."
@@ -2100,5 +2112,14 @@
     "scenes": {
       "default": "Varsayılan"
     }
+  },
+  "notificationTtl": {
+    "immediate": "Hemen",
+    "reliable": "Sağlam"
+  },
+  "analyticsPreview": {
+    "show": "Raporun önizlemesini göster",
+    "desc": "Paylaşım açık olduğu sürece Frigate bu raporu günde bir kez gönderir. Rapor asla kamera adlarını, bölgeleri, etiketleri veya adresleri içermez.",
+    "error": "Önizleme oluşturulamadı"
   }
 }

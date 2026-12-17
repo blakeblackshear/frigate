@@ -28,7 +28,9 @@
       }
     },
     "decodedFrames": "Fotogramas decodificados:",
-    "droppedFrameRate": "Tasa de fotogramas perdidos:"
+    "droppedFrameRate": "Tasa de fotogramas perdidos:",
+    "stream": "Transmision:",
+    "streamAuto": "{{stream}} (automatica)"
   },
   "toast": {
     "success": {

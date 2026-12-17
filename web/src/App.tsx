@@ -4,7 +4,7 @@ import Wrapper from "@/components/Wrapper";
 import Sidebar from "@/components/navigation/Sidebar";
 import CommandMenu from "@/components/menu/CommandMenu";
 
-import { isDesktop, isMobile } from "react-device-detect";
+import { isDesktop, isIOS, isMobile } from "react-device-detect";
 import Statusbar from "./components/Statusbar";
 import Bottombar from "./components/navigation/Bottombar";
 import { lazy, useContext, useEffect, useState } from "react";
@@ -38,19 +38,25 @@ const Replay = lazy(() => import("@/pages/Replay"));
 const SetupWizard = lazy(() => import("@/pages/SetupWizard"));
 
 function App() {
-  const { data: config } = useSWR<FrigateConfig>("config", {
-    revalidateOnFocus: false,
-  });
-
   return (
     <Providers>
       <BrowserRouter basename={window.baseUrl} useTransitions={false}>
         <Wrapper>
-          {config?.safe_mode ? <SafeAppView /> : <DefaultAppView />}
+          <AppView />
         </Wrapper>
       </BrowserRouter>
     </Providers>
   );
+}
+
+// a config hook above ApiProvider has no fetcher, and SWR can pick it to
+// refetch after a save, which then never reaches the server
+function AppView() {
+  const { data: config } = useSWR<FrigateConfig>("config", {
+    revalidateOnFocus: false,
+  });
+
+  return config?.safe_mode ? <SafeAppView /> : <DefaultAppView />;
 }
 
 function DefaultAppView() {
@@ -113,6 +119,11 @@ function DefaultAppView() {
       <ChromeErrorBoundary>{isDesktop && <Statusbar />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isDesktop && <CommandMenu />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isMobile && <Bottombar />}</ChromeErrorBoundary>
+      {isIOS && isPWA && (
+        // iOS 26+ blurs the top of a Home Screen web app unless an opaque,
+        // fixed, full-width box sits under the status bar
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-2 bg-background landscape:hidden" />
+      )}
       <div
         id="pageRoot"
         className={cn(

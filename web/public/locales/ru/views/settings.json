@@ -49,7 +49,7 @@
     "systemTelemetry": "Телеметрия",
     "systemBirdseye": "Режим Birdseye",
     "systemFfmpeg": "FFmpeg",
-    "systemDetectorsAndModel": "Детекторы и модель",
+    "systemDetectorsAndModel": "Модели обнаружения",
     "systemMqtt": "MQTT",
     "systemGo2rtcStreams": "потоки go2rtc",
     "integrationSemanticSearch": "Семантический поиск",
@@ -203,13 +203,6 @@
             "title": "Подтвердите пароль",
             "placeholder": "Подтвердите пароль"
           },
-          "strength": {
-            "title": "Сложность пароля: ",
-            "weak": "Слабый",
-            "medium": "Средний",
-            "strong": "Сложный",
-            "veryStrong": "Очень сложный"
-          },
           "match": "Пароли совпадают",
           "notMatch": "Пароли не совпадают",
           "show": "Показать пароль",
@@ -237,7 +230,8 @@
         "title": "Создать нового пользователя",
         "usernameOnlyInclude": "Имя пользователя может включать только буквы, цифры, . или _",
         "desc": "Добавить новую учетную запись пользователя и определить роль для доступа к разделам интерфейса Frigate.",
-        "confirmPassword": "Пожалуйста, подтвердите пароль"
+        "confirmPassword": "Пожалуйста, подтвердите пароль",
+        "usernameOnlyDots": "Имя пользователя не может состоять только из точек"
       }
     },
     "title": "Пользователи",
@@ -637,8 +631,6 @@
     "title": "Настройки Frigate+",
     "apiKey": {
       "title": "Ключ API Frigate+",
-      "validated": "Ключ API Frigate+ найден и проверен",
-      "notValidated": "Ключ API Frigate+ не найден или не проверен",
       "desc": "Ключ API Frigate+ включает интеграцию с сервисом Frigate+.",
       "plusLink": "Подробнее про Frigate+"
     },
@@ -1463,8 +1455,12 @@
       "description": "Эти настройки применяются только к этой камере и переопределяют глобальные настройки.",
       "noCameras": "Нет доступных камер"
     },
-    "advancedSettingsCount": "Расширенные настройки ({{count}})",
-    "advancedCount": "Расширенный ({{count}})",
+    "advancedSettingsCount_one": "Расширенные настройки ({{count}})",
+    "advancedSettingsCount_few": "",
+    "advancedSettingsCount_many": "",
+    "advancedCount_one": "Расширенный ({{count}})",
+    "advancedCount_few": "",
+    "advancedCount_many": "",
     "showAdvanced": "Показать дополнительные настройки",
     "tabs": {
       "sharedDefaults": "Общие настройки по умолчанию",
@@ -1938,5 +1934,8 @@
     "onvif": {
       "autotrackingNoZones": "Для автослежения требуется хотя бы одна зона. Определите зону для этой камеры в Масках/Зонах, затем установите ее как обязательную зону ниже."
     }
+  },
+  "detectionModels": {
+    "title": "Модели обнаружения"
   }
 }

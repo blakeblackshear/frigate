@@ -1,5 +1,6 @@
 """Review apis."""
 
+import asyncio
 import datetime
 import logging
 from functools import reduce
@@ -82,11 +83,18 @@ async def review(
     reviewed = params.reviewed
     limit = params.limit
     severity = params.severity
-    before = params.before or datetime.datetime.now().timestamp()
-    after = (
-        params.after
-        or (datetime.datetime.now() - datetime.timedelta(hours=24)).timestamp()
+    before = (
+        params.before
+        if params.before is not None
+        else datetime.datetime.now().timestamp()
     )
+
+    if params.after is not None:
+        after = params.after
+    elif params.before is not None:
+        after = 0
+    else:
+        after = (datetime.datetime.now() - datetime.timedelta(hours=24)).timestamp()
 
     clauses = [
         (ReviewSegment.start_time < before)
@@ -161,14 +169,13 @@ async def review(
     elif reviewed == 1:
         review_query = review_query.where(UserReviewStatus.has_been_reviewed == True)
 
+    if params.sort == "date_asc":
+        order_by = ReviewSegment.start_time.asc()
+    else:
+        order_by = ReviewSegment.start_time.desc()
+
     # Apply ordering and limit
-    review_query = (
-        review_query.order_by(ReviewSegment.severity.asc())
-        .order_by(ReviewSegment.start_time.desc())
-        .limit(limit)
-        .dicts()
-        .iterator()
-    )
+    review_query = review_query.order_by(order_by).limit(limit).dicts().iterator()
 
     return JSONResponse(content=[r for r in review_query])
 
@@ -706,12 +713,18 @@ def motion_activity(
     response_model=ReviewSegmentResponse,
     dependencies=[Depends(allow_any_authenticated())],
 )
-async def get_review_from_event(request: Request, event_id: str):
+async def get_review_from_event(
+    event_id: str,
+    allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+):
     try:
         review = ReviewSegment.get(
-            ReviewSegment.data["detections"].cast("text") % f'*"{event_id}"*'
+            (ReviewSegment.camera << allowed_cameras)
+            & (
+                fn.instr(ReviewSegment.data["detections"].cast("text"), f'"{event_id}"')
+                > 0
+            )
         )
-        await require_camera_access(review.camera, request=request)
         return JSONResponse(model_to_dict(review))
     except DoesNotExist:
         return JSONResponse(
@@ -791,7 +804,7 @@ async def regenerate_review_description(request: Request, review_id: str):
         )
 
     context: EmbeddingsContext = request.app.embeddings
-    context.regenerate_review_description(review_id)
+    await asyncio.to_thread(context.regenerate_review_description, review_id)
 
     return JSONResponse(
         content={

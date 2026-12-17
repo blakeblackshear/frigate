@@ -502,13 +502,6 @@
             "title": "Confirma la contraseña",
             "placeholder": "Confirma la contraseña"
           },
-          "strength": {
-            "title": "Fortaleza de la contraseña: ",
-            "weak": "Débil",
-            "medium": "Media",
-            "strong": "Fuerte",
-            "veryStrong": "Muy fuerte"
-          },
           "match": "Las contraseñas coinciden",
           "notMatch": "Las contraseñas no coinciden",
           "show": "Mostrar contraseña",
@@ -628,10 +621,8 @@
     "title": "Configuración de Frigate+",
     "apiKey": {
       "title": "Clave API de Frigate+",
-      "notValidated": "La clave API de Frigate+ no ha sido detectada o no ha sido validada",
       "plusLink": "Lee más sobre Frigate+",
-      "desc": "La clave API de Frigate+ permite la integración con el servicio Frigate+.",
-      "validated": "La clave API de Frigate+ ha sido detectada y validada"
+      "desc": "La clave API de Frigate+ permite la integración con el servicio Frigate+."
     },
     "snapshotConfig": {
       "title": "Configuración de instantáneas",
@@ -1481,8 +1472,12 @@
       "birdseye": "Birdseye",
       "masksAndZones": "Máscaras / zonas"
     },
-    "advancedSettingsCount": "Ajustes avanzados ({{count}})",
-    "advancedCount": "Avanzado ({{count}})",
+    "advancedSettingsCount_one": "Ajustes avanzados ({{count}})",
+    "advancedSettingsCount_many": "",
+    "advancedSettingsCount_other": "",
+    "advancedCount_one": "Avanzado ({{count}})",
+    "advancedCount_many": "",
+    "advancedCount_other": "",
     "showAdvanced": "Mostrar ajustes avanzados",
     "tabs": {
       "sharedDefaults": "Valores predeterminados compartidos",

@@ -39,6 +39,7 @@ from frigate.config import AuthConfig, ProxyConfig
 from frigate.const import CONFIG_DIR, JWT_SECRET_ENV_VAR, PASSWORD_HASH_ALGORITHM
 from frigate.models import User
 from frigate.notices import raise_notice
+from frigate.util.live_streams import is_transcode_stream_name
 from frigate.util.origin import origin_allowed
 
 logger = logging.getLogger(__name__)
@@ -80,10 +81,11 @@ def require_admin_by_default():
         "/",
         "/version",
         "/config/schema.json",
-        # Authenticated user endpoints (allow_any_authenticated)
+        # Admin endpoints that enforce require_role on the route
         "/metrics",
-        "/stats",
         "/stats/history",
+        # Authenticated user endpoints (allow_any_authenticated)
+        "/stats",
         "/config",
         "/vainfo",
         "/nvinfo",
@@ -579,8 +581,9 @@ def resolve_role(
                      (split by proxy_config.separator) and map to roles.
                      Admin matches short-circuit to admin.
                  - If no role_map is configured, treat the header as role names directly.
-      2. If no valid role is found, return proxy_config.default_role if it's valid in config_roles, else 'viewer'.
-         The literal value 'none' is a valid default and means access should be denied.
+      2. If no valid role is found, return proxy_config.default_role if it's valid in config_roles, else 'none'.
+         The literal value 'none' means access should be denied.
+      A role_map match whose mapped roles no longer exist in config_roles also resolves to 'none'.
 
     Args:
         headers (dict): Incoming request headers (case-insensitive).
@@ -593,17 +596,11 @@ def resolve_role(
     default_role = proxy_config.default_role
     role_header = proxy_config.header_map.role
 
-    # Validate default_role against config; fallback to 'viewer' if invalid.
-    # "none" is a sentinel meaning "deny access when no mapping matches"; it is
-    # reserved in AuthConfig.validate_roles so it is never a configured role.
-    validated_default = (
-        default_role
-        if default_role in config_roles or default_role == "none"
-        else "viewer"
-    )
-    if not config_roles:
-        # Edge case: no roles defined
-        validated_default = "none" if default_role == "none" else "viewer"
+    # Role names match case-insensitively, as header values are lowercased.
+    # "none" is the deny sentinel; an unknown or missing default also denies,
+    # since falling back to viewer would grant every camera.
+    roles_by_name = {r.lower(): r for r in config_roles}
+    validated_default = roles_by_name.get((default_role or "").lower(), "none")
 
     if not role_header:
         logger.debug(
@@ -630,7 +627,7 @@ def resolve_role(
         logger.debug("Parsed groups from role header: %s", groups)
 
         matched_roles = {
-            role_name
+            role_name.lower()
             for role_name, required_groups in proxy_config.header_map.role_map.items()
             if any(group in groups for group in required_groups)
         }
@@ -642,9 +639,11 @@ def resolve_role(
             logger.debug("Resolved role (with role_map) to 'admin'.")
             return "admin"
 
+        # A mapped role that was deleted or renamed denies rather than
+        # widening to the default role
         if matched_roles:
             resolved = next(
-                (r for r in config_roles if r in matched_roles), validated_default
+                (r for r in config_roles if r.lower() in matched_roles), "none"
             )
             logger.debug("Resolved role (with role_map) to '%s'.", resolved)
             return resolved
@@ -663,7 +662,7 @@ def resolve_role(
     logger.debug("Parsed roles directly from header: %s", roles_from_header)
 
     resolved = next(
-        (r for r in config_roles if r in roles_from_header),
+        (r for r in config_roles if r.lower() in roles_from_header),
         validated_default,
     )
     if resolved == validated_default and roles_from_header:
@@ -739,6 +738,13 @@ def auth(request: Request):
         int(request.headers.get("x-server-port", default=0))
         == request.app.auth_internal_port
     ):
+        # go2rtc runs the producer an unknown src describes for any caller
+        deny_status = deny_response_for_go2rtc_stream(
+            request.headers.get("x-original-url"), None, request
+        )
+        if deny_status is not None:
+            return Response("", status_code=deny_status)
+
         success_response.headers["remote-user"] = "anonymous"
         success_response.headers["remote-role"] = "admin"
         return success_response
@@ -934,7 +940,8 @@ def profile(request: Request):
 )
 def logout(request: Request):
     auth_config: AuthConfig = request.app.frigate_config.auth
-    response = RedirectResponse("/login", status_code=303)
+    base_path = request.headers.get("x-ingress-path", "").rstrip("/")
+    response = RedirectResponse(f"{base_path}/login", status_code=303)
     response.delete_cookie(auth_config.cookie_name)
     return response
 
@@ -965,6 +972,10 @@ def login(request: Request, body: AppPostLoginBody):
     try:
         db_user: User = User.get_by_id(user)
     except DoesNotExist:
+        # Hash anyway so response timing doesn't reveal which usernames exist
+        hash_password(
+            password, iterations=request.app.frigate_config.auth.hash_iterations
+        )
         logger.warning(f"Login failed for unknown user '{user}' from {remote_addr}")
         failed_logins.record(user, time.time())
         return JSONResponse(content={"message": "Login failed"}, status_code=401)
@@ -1270,7 +1281,12 @@ def _is_existing_go2rtc_stream(request: Request, stream_name: str) -> bool:
     """
     frigate_config = request.app.frigate_config
 
-    if _get_stream_owner_cameras(request, stream_name):
+    # live.streams values are free-form config, so only names Frigate controls
+    # skip the lookup
+    if any(
+        stream_name == camera or is_transcode_stream_name(camera, stream_name)
+        for camera in frigate_config.cameras
+    ):
         return True
 
     config_streams = getattr(frigate_config.go2rtc, "streams", None) or {}
