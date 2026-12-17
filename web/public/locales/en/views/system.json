@@ -348,6 +348,7 @@
     "detectIsSlow": "{{detect}} is slow ({{speed}} ms)",
     "detectIsVerySlow": "{{detect}} is very slow ({{speed}} ms)",
     "retentionUnmet": "Recordings are being deleted before their retention period ends to free space",
+    "recordingsUnavailable": "Recordings storage is unavailable, nothing is being recorded",
     "debugReplayActive": "Debug replay session is active"
   },
   "enrichments": {

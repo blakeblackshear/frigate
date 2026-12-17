@@ -811,6 +811,21 @@ test.describe("System — Health notices sources @medium", () => {
     ).toBeVisible();
   });
 
+  test("status bar warns when the recordings storage is unavailable", async ({
+    frigateApp,
+  }) => {
+    test.skip(frigateApp.isMobile, "Status bar is desktop-only");
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: { service: { recordings_available: false } },
+    });
+    await frigateApp.goto("/system#health");
+
+    await expect(
+      frigateApp.page.getByText("Recordings storage is unavailable"),
+    ).toBeVisible({ timeout: 15_000 });
+  });
+
   // the fixture's cameras all have a record role with recording off, so
   // dropping the role isolates the gate on record.enabled
   const NO_RECORD_ROLE = {

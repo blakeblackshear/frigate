@@ -42,7 +42,7 @@ from frigate.const import (
 )
 from frigate.models import Recordings, ReviewSegment
 from frigate.review.types import SeverityEnum
-from frigate.util.media import get_playback_index
+from frigate.util.media import get_playback_index, recordings_available
 from frigate.util.ownership import chown_to_runtime
 from frigate.util.services import get_video_properties
 
@@ -169,6 +169,9 @@ class RecordingMaintainer(threading.Thread):
     # move_files replaces this per cycle: an asyncio primitive binds to the
     # first event loop that contends it, and every cycle runs in a new loop
     probe_semaphore = asyncio.Semaphore(MAX_CONCURRENT_SEGMENT_PROBES)
+
+    # run refreshes this each cycle; segments are discarded while it is false
+    storage_available = True
 
     def __init__(self, config: FrigateConfig, stop_event: MpEvent):
         super().__init__(name="recording_maintainer")
@@ -583,6 +586,20 @@ class RecordingMaintainer(threading.Thread):
         finally:
             start_resolved.set()
 
+    def _refresh_storage_available(self) -> None:
+        available = recordings_available()
+
+        if available != self.storage_available:
+            if available:
+                logger.info("Recordings storage is available again, recording resumed")
+            else:
+                logger.error(
+                    "Recordings storage is unavailable, discarding recording "
+                    "segments until it is writable again"
+                )
+
+            self.storage_available = available
+
     def drop_segment(self, cache_path: str) -> None:
         Path(cache_path).unlink(missing_ok=True)
         self.end_time_cache.pop(cache_path, None)
@@ -599,9 +616,11 @@ class RecordingMaintainer(threading.Thread):
         start_time: datetime.datetime = recording["start_time"]
         stream_type: str = recording["stream_type"]
 
-        # Just delete files if camera removed or recordings are turned off
+        # Just delete files if camera removed, recordings are turned off or the
+        # recordings storage is offline
         if (
-            camera not in self.config.cameras
+            not self.storage_available
+            or camera not in self.config.cameras
             or not self.config.cameras[camera].record.enabled
             or (
                 stream_type == STREAM_TYPE_SUB
@@ -1148,6 +1167,8 @@ class RecordingMaintainer(threading.Thread):
 
             if stale_frame_count > 0:
                 logger.debug(f"Found {stale_frame_count} old frames.")
+
+            self._refresh_storage_available()
 
             try:
                 asyncio.run(self.move_files())
