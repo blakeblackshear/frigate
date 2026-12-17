@@ -64,7 +64,7 @@ import {
   LuTrash2,
 } from "react-icons/lu";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWR, { KeyedMutator } from "swr";
 import {
   ClassificationCard,
   GroupedClassificationCard,
@@ -762,7 +762,7 @@ function TrainingGrid({
     [faceGroups],
   );
 
-  const { data: events } = useSWR<Event[]>([
+  const { data: events, mutate: refreshEvents } = useSWR<Event[]>([
     "event_ids",
     { ids: eventIdsQuery },
   ]);
@@ -814,6 +814,7 @@ function TrainingGrid({
               selectedFaces={selectedFaces}
               onClickFaces={onClickFaces}
               onRefresh={onRefresh}
+              onRefreshEvents={refreshEvents}
             />
           </div>
         );
@@ -838,6 +839,7 @@ type FaceAttemptGroupProps = {
         ) => FaceLibraryData | undefined),
     opts?: boolean | { revalidate?: boolean },
   ) => Promise<FaceLibraryData | undefined>;
+  onRefreshEvents: KeyedMutator<Event[]>;
 };
 function FaceAttemptGroup({
   config,
@@ -847,6 +849,7 @@ function FaceAttemptGroup({
   selectedFaces,
   onClickFaces,
   onRefresh,
+  onRefreshEvents,
 }: FaceAttemptGroupProps) {
   const { t } = useTranslation(["views/faceLibrary", "views/explore"]);
 
@@ -927,7 +930,7 @@ function FaceAttemptGroup({
         .post(`/faces/reprocess`, { training_file: data.filename })
         .then((resp) => {
           if (resp.status == 200 && resp.data?.success) {
-            const { face_name, score } = resp.data;
+            const { face_name, score, sub_label, sub_label_score } = resp.data;
             const oldFilename = data.filename;
             const parts = oldFilename.split("-");
             const newFilename = `${parts[0]}-${parts[1]}-${parts[2]}-${face_name}-${score}.webp`;
@@ -945,6 +948,28 @@ function FaceAttemptGroup({
               },
               { revalidate: true },
             );
+
+            if (sub_label !== undefined) {
+              onRefreshEvents(
+                (currentEvents: Event[] | undefined) => {
+                  if (!currentEvents) return currentEvents;
+
+                  return currentEvents.map((ev) =>
+                    ev.id === data.eventId
+                      ? {
+                          ...ev,
+                          sub_label,
+                          data: {
+                            ...ev.data,
+                            sub_label_score,
+                          },
+                        }
+                      : ev,
+                  );
+                },
+                { revalidate: false },
+              );
+            }
 
             toast.success(
               t("toast.success.updatedFaceScore", {
@@ -979,7 +1004,7 @@ function FaceAttemptGroup({
           );
         });
     },
-    [onRefresh, t],
+    [onRefresh, onRefreshEvents, t],
   );
 
   const classifiedEvent: ClassifiedEvent | undefined = useMemo(() => {

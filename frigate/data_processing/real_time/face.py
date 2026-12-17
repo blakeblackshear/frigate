@@ -357,7 +357,9 @@ class FaceRealTimeProcessor(RealTimeProcessorApi):
             }
         elif topic == EmbeddingsRequestEnum.reprocess_face.value:
             current_file: str = request_data["image_file"]
-            (id_time, id_rand, timestamp, _, _) = current_file.split("-")
+            (id_time, id_rand, timestamp, _, _) = os.path.basename(current_file).split(
+                "-"
+            )
             img = None
             id = f"{id_time}-{id_rand}"
 
@@ -386,6 +388,13 @@ class FaceRealTimeProcessor(RealTimeProcessorApi):
             if "-" in sub_label:
                 sub_label = sub_label.replace("-", "_")
 
+            response: dict[str, Any] = {
+                "message": f"Successfully reprocessed face. Result: {sub_label} (score: {score:.2f})",
+                "success": True,
+                "face_name": sub_label,
+                "score": score,
+            }
+
             if self.config.face_recognition.save_attempts:
                 # write face to library
                 folder = os.path.join(FACE_DIR, "train")
@@ -395,12 +404,23 @@ class FaceRealTimeProcessor(RealTimeProcessorApi):
                 )
                 shutil.move(current_file, new_file)
 
-            return {
-                "message": f"Successfully reprocessed face. Result: {sub_label} (score: {score:.2f})",
-                "success": True,
-                "face_name": sub_label,
-                "score": score,
-            }
+                attempts = self._get_event_face_attempts(id, folder)
+                if id in self.person_face_history and attempts:
+                    self.person_face_history[id] = attempts
+
+                weighted_sub_label, weighted_score = self.weighted_average(attempts)
+                if (
+                    weighted_sub_label is not None
+                    and weighted_score >= self.face_config.recognition_threshold
+                ):
+                    self.sub_label_publisher.publish(
+                        (id, weighted_sub_label, weighted_score),
+                        EventMetadataTypeEnum.sub_label.value,
+                    )
+                    response["sub_label"] = weighted_sub_label
+                    response["sub_label_score"] = weighted_score
+
+            return response
 
         return None
 
@@ -468,6 +488,33 @@ class FaceRealTimeProcessor(RealTimeProcessorApi):
         weighted_average = weighted_scores[best_name] / total_weights[best_name]
 
         return best_name, weighted_average
+
+    def _get_event_face_attempts(
+        self, event_id: str, folder: str
+    ) -> list[tuple[str, float, int]]:
+        """Collect saved face attempts as (name, score, face_area) tuples for an event."""
+        attempts: list[tuple[str, float, int]] = []
+        prefix = f"{event_id}-"
+
+        for filename in os.listdir(folder):
+            if not filename.startswith(prefix):
+                continue
+
+            parts = os.path.splitext(filename)[0].split("-")
+            if len(parts) != 5:
+                continue
+
+            attempt_img = cv2.imread(os.path.join(folder, filename))
+            if attempt_img is None:
+                continue
+
+            # Filename format: {id_time}-{id_rand}-{timestamp}-{name}-{score}.webp
+            name = parts[3]
+            score = float(parts[4])
+            face_area = attempt_img.shape[0] * attempt_img.shape[1]
+            attempts.append((name, score, face_area))
+
+        return attempts
 
     def write_face_attempt(
         self,
