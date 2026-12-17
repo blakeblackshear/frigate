@@ -357,7 +357,10 @@ class FrigateApp:
             try:
                 migrate_exports(self.config.ffmpeg, list(self.config.cameras.keys()))
             except OSError as err:
-                logger.error("Unable to migrate exports: %s", err)
+                logger.warning(
+                    "Skipping the migration of old exports, the exports directory is unavailable: %s",
+                    err,
+                )
 
     def install_notice_registry(self) -> None:
         self.notice_registry = NoticeRegistry()

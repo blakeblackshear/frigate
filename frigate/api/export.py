@@ -227,9 +227,6 @@ def _get_item_recording_export_errors(
     full requested range, then checks each item's range against the returned
     rows in Python. This avoids O(N) DB round-trips on large batches.
     """
-    if not recordings_available():
-        return dict.fromkeys(range(len(items)), RECORDINGS_UNAVAILABLE_MESSAGE)
-
     configured_cameras = request.app.frigate_config.cameras
     errors: dict[int, str] = {}
 
@@ -742,6 +739,12 @@ def export_recordings_batch(
         if image_validation_error is not None:
             return image_validation_error
         sanitized_images.append(existing_image)
+
+    if not recordings_available():
+        return JSONResponse(
+            content={"success": False, "message": RECORDINGS_UNAVAILABLE_MESSAGE},
+            status_code=400,
+        )
 
     item_errors = _get_item_recording_export_errors(request, body.items, body.stream)
 

@@ -8,16 +8,26 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
+import numpy as np
+from peewee import SqliteDatabase
+
 from frigate.api.export import RECORDINGS_UNAVAILABLE_MESSAGE, _validate_export_source
 from frigate.app import FrigateApp
+from frigate.camera.state import CameraState
 from frigate.const import BASE_DIR, CONFIG_DIR
+from frigate.jobs.export import ExportJob, ExportJobManager, reap_stale_exports
+from frigate.models import Export
+from frigate.output.preview import FOLDER_PREVIEW_FRAMES, PreviewRecorder
 from frigate.record.cleanup import RecordingCleanup
 from frigate.record.export import PlaybackSourceEnum, RecordingExporter
 from frigate.record.maintainer import RecordingMaintainer
+from frigate.review.maintainer import PendingReviewSegment
+from frigate.review.types import SeverityEnum
 from frigate.stats.util import stats_snapshot
 from frigate.storage import StorageMaintainer
 from frigate.test.test_tracked_object_zones import CAMERA, _config, _obj_data
 from frigate.track.tracked_object import TrackedObject
+from frigate.types import JobStatusTypesEnum
 from frigate.util.media import recordings_available, sync_all_media
 
 # mkdir under /proc fails for every user, so the tests do not depend on the
@@ -78,6 +88,19 @@ class TestEnsureDirs(unittest.TestCase):
             self._ensure_dirs(CONFIG_DIR)
 
 
+class TestExportMigrationOffline(unittest.TestCase):
+    def test_first_boot_with_the_volume_offline_does_not_crash(self):
+        app = FrigateApp.__new__(FrigateApp)
+        app.config_holder = MagicMock()
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("frigate.app.CONFIG_DIR", tmp),
+            patch("frigate.app.migrate_exports", side_effect=FileNotFoundError("gone")),
+        ):
+            app.check_db_data_migrations()
+
+
 class TestRecordingMaintainerOffline(unittest.TestCase):
     def _maintainer(self) -> RecordingMaintainer:
         camera_config = MagicMock()
@@ -111,6 +134,25 @@ class TestRecordingMaintainerOffline(unittest.TestCase):
         self.assertIsNone(result)
         probe.assert_not_awaited()
         maintainer.drop_segment.assert_called_once()
+
+    def test_the_run_loop_checks_the_storage_every_cycle(self):
+        maintainer = self._maintainer()
+        maintainer.stop_event = MagicMock()
+        maintainer.stop_event.is_set.side_effect = [False, False, True]
+        maintainer.config_subscriber = MagicMock()
+        maintainer.detection_subscriber = MagicMock()
+        maintainer.detection_subscriber.check_for_update.return_value = None
+        maintainer.requestor = MagicMock()
+        maintainer.recordings_publisher = MagicMock()
+
+        with (
+            patch("frigate.record.maintainer.time.sleep"),
+            patch.object(maintainer, "_refresh_storage_available") as refresh,
+            patch.object(maintainer, "move_files", new=AsyncMock()),
+        ):
+            maintainer.run()
+
+        refresh.assert_called_once()
 
     def test_recording_resumes_when_storage_returns(self):
         maintainer = self._maintainer()
@@ -198,6 +240,90 @@ class TestExportAfterStorageReturns(unittest.TestCase):
 
             self.assertTrue(os.path.isdir(f"{tmp}/media/exports"))
             self.assertTrue(os.path.isdir(f"{tmp}/media/clips/export"))
+
+
+class TestExportJobsOffline(unittest.TestCase):
+    def test_a_failing_exporter_marks_the_job_failed(self):
+        manager = ExportJobManager.__new__(ExportJobManager)
+        manager.config = MagicMock()
+        manager._broadcast_all_jobs = MagicMock()
+        manager._schedule_job_cleanup = MagicMock()
+        job = ExportJob(camera="cam")
+
+        with patch(
+            "frigate.jobs.export.RecordingExporter",
+            side_effect=FileNotFoundError("gone"),
+        ):
+            manager.run_job(job)
+
+        self.assertEqual(job.status, JobStatusTypesEnum.failed)
+        self.assertIsNotNone(job.end_time)
+
+    def test_stale_exports_are_kept_while_the_storage_is_offline(self):
+        db = SqliteDatabase(":memory:")
+        db.bind([Export])
+        db.create_tables([Export])
+        self.addCleanup(db.close)
+
+        Export.create(
+            id="stale",
+            camera="cam",
+            name="stale",
+            date=1.0,
+            video_path="/media/frigate/exports/stale.mp4",
+            thumb_path="/media/frigate/clips/export/stale.webp",
+            in_progress=True,
+        )
+
+        with patch("frigate.jobs.export.recordings_available", return_value=False):
+            reap_stale_exports()
+
+        self.assertIsNotNone(Export.get_or_none(Export.id == "stale"))
+
+        with (
+            patch("frigate.jobs.export.recordings_available", return_value=True),
+            patch("frigate.jobs.export.shutil.rmtree"),
+        ):
+            reap_stale_exports()
+
+        self.assertIsNone(Export.get_or_none(Export.id == "stale"))
+
+
+class TestPipelineWritesOffline(unittest.TestCase):
+    def test_review_thumbnail_write_does_not_raise(self):
+        with patch("frigate.review.maintainer.CLIPS_DIR", OFFLINE_DIR):
+            segment = PendingReviewSegment(
+                "cam", 1000.0, SeverityEnum.alert, {}, {}, [], set()
+            )
+
+        segment.save_full_frame(MagicMock(), np.zeros((720, 640), np.uint8))
+
+    def test_manual_event_images_do_not_raise(self):
+        config = _config()
+        state = CameraState(CAMERA, config, MagicMock(), MagicMock())
+
+        with (
+            patch("frigate.camera.state.CLIPS_DIR", OFFLINE_DIR),
+            patch("frigate.camera.state.THUMB_DIR", OFFLINE_DIR),
+        ):
+            state.save_manual_event_image(
+                np.zeros((480, 640, 3), np.uint8), "event", "person", {}
+            )
+
+    def test_preview_recorder_starts_without_the_media_volume(self):
+        config = _config()
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("frigate.output.preview.CACHE_DIR", tmp),
+            patch(
+                "frigate.output.preview.PREVIEW_CACHE_DIR",
+                f"{tmp}/{FOLDER_PREVIEW_FRAMES}",
+            ),
+            patch("frigate.output.preview.CLIPS_DIR", OFFLINE_DIR),
+            patch("frigate.output.preview.InterProcessRequestor"),
+        ):
+            PreviewRecorder(config.cameras[CAMERA])
 
 
 class TestTrackedObjectOffline(unittest.TestCase):

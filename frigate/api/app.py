@@ -79,6 +79,7 @@ from frigate.util.live_streams import (
     generated_transcode_streams,
     sync_transcode_streams,
 )
+from frigate.util.media import recordings_available
 from frigate.util.object_names import get_categorized_object_names
 from frigate.util.schema import get_config_schema
 from frigate.util.services import (
@@ -1496,6 +1497,12 @@ def sync_media(body: MediaSyncBody = Body(...)):
     Returns:
         202 Accepted with job_id, or 409 Conflict if job already running.
     """
+    if not recordings_available():
+        return JSONResponse(
+            content={"error": "Recordings storage is unavailable"},
+            status_code=400,
+        )
+
     job_id = start_media_sync_job(
         dry_run=body.dry_run,
         media_types=body.media_types,
