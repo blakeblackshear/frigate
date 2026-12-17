@@ -58,6 +58,8 @@ const EVENT_NOTICE = {
   muted_at: null,
 };
 
+const CRITICAL_NOTICE = { ...EVENT_NOTICE, severity: "critical" };
+
 // nginx would merge the slashes if this id went in the URL path
 const ZMQ_NOTICE = {
   ...EVENT_NOTICE,
@@ -374,6 +376,27 @@ test.describe("System — Health tab @medium", () => {
     await expect(
       frigateApp.page.getByText("No notices match the filter"),
     ).toBeVisible();
+  });
+
+  test("a critical notice is listed first and can be filtered", async ({
+    frigateApp,
+  }) => {
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: QUIET_STATS,
+      notices: [ERROR_NOTICE, CRITICAL_NOTICE],
+    });
+    await frigateApp.goto("/system#health");
+
+    const rows = frigateApp.page.locator("[data-testid^='health-problem-']");
+    await expect(rows).toHaveCount(2, { timeout: 15_000 });
+    await expect(rows.first()).toHaveAttribute("data-severity", "critical");
+    await expect(rows.first()).toContainText("Detector ov was restarted");
+
+    await frigateApp.page.getByRole("button", { name: "Filter" }).click();
+    await frigateApp.page.getByRole("switch", { name: "Critical" }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toHaveAttribute("data-severity", "error");
   });
 
   test("failed login bursts are per user and show their attempt count", async ({
