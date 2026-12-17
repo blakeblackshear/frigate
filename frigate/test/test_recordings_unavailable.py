@@ -17,7 +17,7 @@ from frigate.camera.state import CameraState
 from frigate.comms.recordings_updater import RecordingsDataTypeEnum
 from frigate.const import BASE_DIR, CACHE_DIR, CONFIG_DIR, MODEL_CACHE_DIR
 from frigate.jobs.export import ExportJob, ExportJobManager, reap_stale_exports
-from frigate.models import Export
+from frigate.models import Export, Recordings, RecordingsToDelete
 from frigate.output.preview import FOLDER_PREVIEW_FRAMES, PreviewRecorder
 from frigate.record.cleanup import RecordingCleanup
 from frigate.record.export import PlaybackSourceEnum, RecordingExporter
@@ -37,6 +37,7 @@ from frigate.util.media import (
     RECORDINGS_UNAVAILABLE_MESSAGE,
     recordings_available,
     sync_all_media,
+    sync_recordings,
 )
 
 # mkdir under /proc fails for every user, so the tests do not depend on the
@@ -476,3 +477,39 @@ class TestOfflineReporting(unittest.TestCase):
         with patch("frigate.util.media.recordings_available", return_value=False):
             with self.assertRaises(RuntimeError):
                 sync_all_media(force=True)
+
+
+class TestMediaSyncMidOutage(unittest.TestCase):
+    """The storage check at the start of a sync is not enough on its own."""
+
+    def setUp(self):
+        self.db = SqliteDatabase(":memory:")
+        self.db.bind([Recordings, RecordingsToDelete])
+        self.db.create_tables([Recordings])
+        Recordings.create(
+            id="a",
+            camera="cam",
+            path=f"{OFFLINE_DIR}/a.mp4",
+            start_time=1,
+            end_time=2,
+            duration=1,
+        )
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_nothing_is_deleted_when_the_storage_goes_away_mid_sync(self):
+        # the file is missing because the volume is gone, not because it was deleted
+        with patch("frigate.util.media.recordings_available", return_value=False):
+            result = sync_recordings(force=True)
+
+        self.assertEqual(Recordings.select().count(), 1)
+        self.assertTrue(result.aborted)
+        self.assertEqual(result.error, RECORDINGS_UNAVAILABLE_MESSAGE)
+
+    def test_missing_files_are_still_removed_while_the_storage_is_fine(self):
+        with patch("frigate.util.media.recordings_available", return_value=True):
+            result = sync_recordings(force=True)
+
+        self.assertEqual(Recordings.select().count(), 0)
+        self.assertEqual(result.orphans_deleted, 1)

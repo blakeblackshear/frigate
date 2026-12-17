@@ -161,6 +161,16 @@ def sync_recordings(
                         {"id": recording.id, "path": recording.path}
                     )
 
+        # The checks above can take minutes. A volume that went away meanwhile
+        # makes every recording look deleted, and force skips the threshold.
+        if recordings_to_delete and not recordings_available():
+            logger.warning(
+                "Recordings storage became unavailable during the sync, nothing was deleted"
+            )
+            result.error = RECORDINGS_UNAVAILABLE_MESSAGE
+            result.aborted = True
+            return result
+
         result.orphans_found += len(recordings_to_delete)
         result.orphan_db_paths.extend(
             [
