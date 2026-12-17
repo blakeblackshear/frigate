@@ -63,6 +63,13 @@ _KINDS = (
         "detector_stuck", NoticeSeverity.warning, "detector", link="/system#general"
     ),
     NoticeKind("model_download_failed", NoticeSeverity.error, "model"),
+    # raised when the outage starts and resolved when the storage returns
+    NoticeKind(
+        "recordings_unavailable",
+        NoticeSeverity.critical,
+        "system",
+        link="/system#storage",
+    ),
     NoticeKind(
         "skipped_detections",
         NoticeSeverity.warning,

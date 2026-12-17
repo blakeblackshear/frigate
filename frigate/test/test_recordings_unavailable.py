@@ -185,7 +185,11 @@ class TestRecordingMaintainerOffline(unittest.TestCase):
     def test_recording_resumes_when_storage_returns(self):
         maintainer = self._maintainer()
 
-        with patch("frigate.record.maintainer.recordings_available") as available:
+        with (
+            patch("frigate.record.maintainer.recordings_available") as available,
+            patch("frigate.record.maintainer.raise_notice"),
+            patch("frigate.record.maintainer.resolve_notice"),
+        ):
             available.return_value = False
             maintainer._refresh_storage_available()
             self.assertFalse(maintainer.storage_available)
@@ -193,6 +197,43 @@ class TestRecordingMaintainerOffline(unittest.TestCase):
             available.return_value = True
             maintainer._refresh_storage_available()
             self.assertTrue(maintainer.storage_available)
+
+    def test_the_outage_is_a_critical_notice_until_storage_returns(self):
+        maintainer = self._maintainer()
+
+        with (
+            patch("frigate.record.maintainer.recordings_available") as available,
+            patch("frigate.record.maintainer.raise_notice") as raised,
+            patch("frigate.record.maintainer.resolve_notice") as resolved,
+        ):
+            available.return_value = False
+            maintainer._refresh_storage_available()
+            maintainer._refresh_storage_available()
+
+            # once per outage, not once per cycle
+            raised.assert_called_once_with("recordings_unavailable")
+            resolved.assert_not_called()
+
+            available.return_value = True
+            maintainer._refresh_storage_available()
+            maintainer._refresh_storage_available()
+
+            resolved.assert_called_once_with("recordings_unavailable")
+            raised.assert_called_once()
+
+    def test_a_notice_from_before_a_restart_is_cleared_when_storage_is_fine(self):
+        maintainer = self._maintainer()
+
+        with (
+            patch("frigate.record.maintainer.recordings_available", return_value=True),
+            patch("frigate.record.maintainer.raise_notice") as raised,
+            patch("frigate.record.maintainer.resolve_notice") as resolved,
+        ):
+            maintainer._refresh_storage_available()
+            maintainer._refresh_storage_available()
+
+        resolved.assert_called_once_with("recordings_unavailable")
+        raised.assert_not_called()
 
 
 class TestStorageMaintainerOffline(unittest.TestCase):

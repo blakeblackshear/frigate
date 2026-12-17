@@ -54,6 +54,12 @@ class TestNoticeKinds(unittest.TestCase):
         self.assertFalse(kind.counts_repeats)
         self.assertFalse(kind.reportable)
 
+    def test_the_recordings_outage_is_critical_and_links_to_storage(self):
+        kind = NOTICE_KINDS["recordings_unavailable"]
+
+        self.assertEqual(kind.severity, NoticeSeverity.critical)
+        self.assertEqual(kind.link_for({}), "/system#storage")
+
     def test_update_available_is_not_reported(self):
         self.assertFalse(NOTICE_KINDS["update_available"].reportable)
 

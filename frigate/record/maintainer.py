@@ -41,6 +41,7 @@ from frigate.const import (
     SUB_CACHE_TAG,
 )
 from frigate.models import Recordings, ReviewSegment
+from frigate.notices import raise_notice, resolve_notice
 from frigate.review.types import SeverityEnum
 from frigate.util.media import get_playback_index, recordings_available
 from frigate.util.ownership import chown_to_runtime
@@ -173,6 +174,9 @@ class RecordingMaintainer(threading.Thread):
     # run refreshes this each cycle; segments are discarded when moving while it
     # is false, after validating them so the camera watchdog sees them as valid
     storage_available = True
+
+    # false until the first check, which also clears a notice an earlier run left
+    storage_checked = False
 
     def __init__(self, config: FrigateConfig, stop_event: MpEvent):
         super().__init__(name="recording_maintainer")
@@ -590,6 +594,9 @@ class RecordingMaintainer(threading.Thread):
     def _refresh_storage_available(self) -> None:
         available = recordings_available()
 
+        if available == self.storage_available and self.storage_checked:
+            return
+
         if available != self.storage_available:
             if available:
                 logger.info("Recordings storage is available again, recording resumed")
@@ -599,7 +606,13 @@ class RecordingMaintainer(threading.Thread):
                     "segments until it is writable again"
                 )
 
-            self.storage_available = available
+        self.storage_available = available
+        self.storage_checked = True
+
+        if available:
+            resolve_notice("recordings_unavailable")
+        else:
+            raise_notice("recordings_unavailable")
 
     def drop_segment(self, cache_path: str) -> None:
         Path(cache_path).unlink(missing_ok=True)

@@ -50,6 +50,7 @@
       "kinds": {
         "detector_stuck": "Detector {{detector}} was restarted after it stopped responding",
         "model_download_failed": "Downloading {{file}} for {{model}} failed: {{error}}",
+        "recordings_unavailable": "Recordings storage is unavailable, nothing is being recorded",
         "skipped_detections": "Detection could not keep up and skipped {{pct}}% of frames for over a minute",
         "ffmpeg_high_cpu": "FFmpeg CPU usage is high ({{cpu}}% average)",
         "detect_high_cpu": "Detection CPU usage is high ({{cpu}}% average)",

@@ -399,6 +399,32 @@ test.describe("System — Health tab @medium", () => {
     await expect(rows.first()).toHaveAttribute("data-severity", "error");
   });
 
+  test("the recordings outage is a critical notice", async ({ frigateApp }) => {
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: QUIET_STATS,
+      notices: [
+        {
+          ...EVENT_NOTICE,
+          id: "recordings_unavailable",
+          kind: "recordings_unavailable",
+          severity: "critical",
+          category: "system",
+          params: {},
+          link: "/system#storage",
+        },
+      ],
+    });
+    await frigateApp.goto("/system#health");
+
+    const row = frigateApp.page.locator("[data-testid^='health-problem-']");
+    await expect(row).toHaveCount(1, { timeout: 15_000 });
+    await expect(row).toHaveAttribute("data-severity", "critical");
+    await expect(row).toContainText(
+      "Recordings storage is unavailable, nothing is being recorded",
+    );
+  });
+
   test("failed login bursts are per user and show their attempt count", async ({
     frigateApp,
   }) => {
