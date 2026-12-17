@@ -130,7 +130,7 @@ export default function NotificationsSettingsExtras({
     navigator.serviceWorker
       .getRegistration(NOTIFICATION_SERVICE_WORKER)
       .then((worker) => {
-        if (worker) {
+        if (worker && worker.scope === baseUrl) {
           // Trigger a check for an updated service worker script
           worker.update().catch(() => {});
           setRegistration(worker);
