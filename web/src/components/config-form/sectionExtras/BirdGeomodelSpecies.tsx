@@ -52,13 +52,13 @@ export default function BirdGeomodelSpecies() {
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="mt-2">
-      <CollapsibleTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-auto w-full justify-between gap-2 p-2"
-        >
-          <span className="flex items-center gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <CollapsibleTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-auto gap-1.5 px-0 text-sm font-medium hover:bg-transparent"
+          >
             {open ? (
               <LuChevronDown className="size-4" />
             ) : (
@@ -69,19 +69,20 @@ export default function BirdGeomodelSpecies() {
                   count: data.species.length,
                 })
               : t("enrichments.birdClassification.geomodelSpecies.title")}
-          </span>
-          <LuRefreshCw
-            className="size-4 text-muted-foreground"
-            aria-label={t(
-              "enrichments.birdClassification.geomodelSpecies.refresh",
-            )}
-            onClick={(e) => {
-              e.stopPropagation();
-              mutate();
-            }}
-          />
+          </Button>
+        </CollapsibleTrigger>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-7 text-muted-foreground"
+          aria-label={t(
+            "enrichments.birdClassification.geomodelSpecies.refresh",
+          )}
+          onClick={() => mutate()}
+        >
+          <LuRefreshCw className="size-4" />
         </Button>
-      </CollapsibleTrigger>
+      </div>
       <div className="mt-1 text-xs text-muted-foreground">
         {t("enrichments.birdClassification.geomodelSpecies.desc")}
       </div>
