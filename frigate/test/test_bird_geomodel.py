@@ -3,6 +3,7 @@
 import datetime
 import os
 import tempfile
+import threading
 import unittest
 from types import SimpleNamespace
 from typing import Any
@@ -220,6 +221,8 @@ def make_processor(
     proc.species_to_geomodel = {42: 7}
     proc.geomodel_cache = None
     proc.geomodel_unavailable_logged = False
+    proc.geomodel_build_lock = threading.Lock()
+    proc.geomodel_downloader = None
     proc.geomodel_files = {
         "geomodel.onnx": "https://example/geomodel.onnx",
         "geomodel_labels.txt": "https://example/geomodel_labels.txt",
@@ -408,6 +411,76 @@ class TestBirdProcessorRuntimeConfig(unittest.TestCase):
                 proc.update_config("config/classification", self._payload(False))
 
             self.assertEqual(built, [])
+
+    def test_save_while_download_running_keeps_single_downloader(self):
+        proc = make_processor(enabled=False, session=None)
+        alive_thread = mock.Mock()
+        alive_thread.is_alive.return_value = True
+        proc.geomodel_downloader = SimpleNamespace(download_thread=alive_thread)
+        started = []
+
+        with mock.patch.object(downloader_module, "ModelDownloader") as fake:
+            fake.return_value = SimpleNamespace(
+                ensure_model_files=lambda: started.append(True)
+            )
+            proc.update_config("config/classification", self._payload(True))
+
+        fake.assert_not_called()
+        # the existing downloader reference is kept untouched
+        self.assertEqual(started, [])
+
+    def test_failed_download_allows_retry_on_next_update(self):
+        proc = make_processor(enabled=False, session=None)
+        dead_thread = mock.Mock()
+        dead_thread.is_alive.return_value = False
+        proc.geomodel_downloader = SimpleNamespace(download_thread=dead_thread)
+        started = []
+
+        with mock.patch.object(downloader_module, "ModelDownloader") as fake:
+            fake.return_value = SimpleNamespace(
+                ensure_model_files=lambda: started.append(True)
+            )
+            proc.update_config("config/classification", self._payload(True))
+
+        fake.assert_called_once()
+        self.assertEqual(started, [1])
+
+    def test_loaded_session_is_not_rebuilt_by_second_callback(self):
+        proc = make_processor(enabled=False, session=None)
+        session = _FakeGeomodelSession([0.0] * 7 + [0.5])
+        proc.geomodel_session = session
+        built = []
+
+        with mock.patch.object(
+            BirdRealTimeProcessor,
+            "_BirdRealTimeProcessor__build_geomodel",
+            lambda self: built.append(self),
+        ):
+            proc._BirdRealTimeProcessor__attempt_build_geomodel()
+
+        self.assertEqual(built, [])
+        self.assertIs(proc.geomodel_session, session)
+
+    def test_scoring_survives_cache_clear_during_rebuild(self):
+        scores = [0.0] * 7 + [0.9]
+        session = _FakeGeomodelSession(scores)
+        proc = make_processor(enabled=True, session=session)
+        score = proc._BirdRealTimeProcessor__geomodel_score
+
+        # first call primes the cache, the second call reuses it
+        self.assertAlmostEqual(score(42), 0.9, places=3)
+        self.assertEqual(session.calls, 1)
+
+        # simulate a rebuild clearing the cache right before the score
+        # reads it: the in flight call must not fail on the snapshot
+        cache = proc.geomodel_cache
+        proc.geomodel_cache = None
+        self.assertIsInstance(cache, tuple)
+
+        self.assertAlmostEqual(
+            proc._BirdRealTimeProcessor__geomodel_score(42), 0.9, places=3
+        )
+        self.assertEqual(session.calls, 2)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 import datetime
 import logging
 import os
+import threading
 from typing import Any
 
 import cv2
@@ -100,6 +101,11 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         # cached ((week, latitude, longitude), per-species scores) prediction
         self.geomodel_cache: tuple[tuple[int, float, float], np.ndarray] | None = None
         self.geomodel_unavailable_logged = False
+        # serializes builds of the geomodel: overlapping config saves must
+        # not swap the shared session and cache while a frame is scored
+        self.geomodel_build_lock = threading.Lock()
+        # the downloader currently fetching the geomodel files, if any
+        self.geomodel_downloader: Any | None = None
 
         GITHUB_RAW_ENDPOINT = os.environ.get(
             "GITHUB_RAW_ENDPOINT", "https://raw.githubusercontent.com"
@@ -205,7 +211,13 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         leave the session unset and the filter is treated as unavailable.
         """
         try:
-            self.__build_geomodel()
+            with self.geomodel_build_lock:
+                if self.geomodel_session:
+                    # already loaded, a second callback for the same
+                    # downloader must not rebuild the shared state
+                    return
+
+                self.__build_geomodel()
         except Exception:
             logger.exception(
                 "Failed to load bird geomodel, the geographic filter stays inactive"
@@ -257,7 +269,10 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
 
     def __geomodel_score(self, label_id: int) -> float | None:
         """Get the geomodel probability for a classifier species, or None."""
-        if not self.geomodel_session:
+        # snapshot the session so a concurrent build cannot swap it away
+        session = self.geomodel_session
+
+        if not session:
             return None
 
         geomodel_id = self.species_to_geomodel.get(label_id)
@@ -272,19 +287,22 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         week = geomodel_week(datetime.datetime.now().date())
 
         # cache the full prediction per (week, location) so a runtime
-        # location change is picked up immediately
+        # location change is picked up immediately; the cache is read
+        # through a local snapshot because a rebuild on another thread
+        # clears it while scoring is in flight
         cache_key = (week, latitude, longitude)
+        cache = self.geomodel_cache
 
-        if not self.geomodel_cache or self.geomodel_cache[0] != cache_key:
-            model_input = np.array([[latitude, longitude, week]], dtype=np.float32)
-            input_name = self.geomodel_session.get_inputs()[0].name
-            scores: np.ndarray = self.geomodel_session.run(
-                None, {input_name: model_input}
-            )[0][0]
-            self.geomodel_cache = (cache_key, scores)
-            logger.debug("Refreshed bird geomodel scores for week %s", week)
+        if cache and cache[0] == cache_key:
+            return float(cache[1][geomodel_id])
 
-        return float(self.geomodel_cache[1][geomodel_id])
+        model_input = np.array([[latitude, longitude, week]], dtype=np.float32)
+        input_name = session.get_inputs()[0].name
+        scores: np.ndarray = session.run(None, {input_name: model_input})[0][0]
+        self.geomodel_cache = (cache_key, scores)
+        logger.debug("Refreshed bird geomodel scores for week %s", week)
+
+        return float(scores[geomodel_id])
 
     def geomodel_allows(self, best_id: int) -> bool:
         """Decide whether the geomodel filter allows a classification to publish.
@@ -421,17 +439,29 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
 
             if not missing:
                 self.__attempt_build_geomodel()
-            else:
-                # conditionally import ModelDownloader
-                from frigate.util.downloader import ModelDownloader
+                return
 
-                ModelDownloader(
-                    model_name="bird",
-                    download_path=download_path,
-                    file_names=missing,
-                    download_func=self.__download_models,
-                    complete_func=self.__attempt_build_geomodel,
-                ).ensure_model_files()
+            # a still running downloader loads the model through its
+            # completion callback, so starting another one is redundant
+            # and the two callbacks would race on the shared state
+            running = self.geomodel_downloader
+            thread = getattr(running, "download_thread", None) if running else None
+
+            if thread and thread.is_alive():
+                return
+
+            # conditionally import ModelDownloader
+            from frigate.util.downloader import ModelDownloader
+
+            downloader = ModelDownloader(
+                model_name="bird",
+                download_path=download_path,
+                file_names=missing,
+                download_func=self.__download_models,
+                complete_func=self.__attempt_build_geomodel,
+            )
+            self.geomodel_downloader = downloader
+            downloader.ensure_model_files()
 
     def handle_request(
         self, topic: str, request_data: dict[str, Any]
