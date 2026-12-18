@@ -32,21 +32,29 @@ export const getTranslatedLabel = (
 
 // bird classification publishes scientific species names as sub labels;
 // translations resolve through sub_label keys in the objects namespace and
-// unknown or untranslated values fall back to the stored name
+// unknown or untranslated values fall back to the stored name. Custom
+// classifier labels like delivery company names are translated through
+// their plain detector label key instead of the sub_label species group
 export const getTranslatedSubLabel = (
   subLabel: string | undefined,
   fallback?: string,
 ) => {
   if (!subLabel) return "";
 
-  const key = `sub_label.${subLabel
-    .trim()
-    .replace(/[-'\s]+/g, "_")
-    .toLowerCase()}`;
+  const label = subLabel.trim();
+  const key = `sub_label.${label.replace(/[-'\s]+/g, "_").toLowerCase()}`;
 
-  return i18n.exists(key, { ns: "objects" })
-    ? i18n.t(key, { ns: "objects" })
-    : (fallback ?? subLabel);
+  if (i18n.exists(key, { ns: "objects" })) {
+    return i18n.t(key, { ns: "objects" });
+  }
+
+  const plainKey = label.replace(/[-'\s]+/g, "_").toLowerCase();
+
+  if (i18n.exists(plainKey, { ns: "objects" })) {
+    return i18n.t(plainKey, { ns: "objects" });
+  }
+
+  return fallback ?? subLabel;
 };
 
 i18n
