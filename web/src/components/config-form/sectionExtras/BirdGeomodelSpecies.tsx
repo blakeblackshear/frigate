@@ -58,7 +58,7 @@ export default function BirdGeomodelSpecies() {
             type="button"
             variant="ghost"
             size="sm"
-            className="h-auto gap-1.5 px-0 text-sm font-medium hover:bg-transparent"
+            className="h-auto gap-1.5 px-0 text-sm font-medium text-primary hover:bg-transparent hover:text-primary"
           >
             {open ? (
               <LuChevronDown className="size-4" />
