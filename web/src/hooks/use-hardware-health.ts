@@ -30,7 +30,10 @@ export function useHardwareHealth() {
   );
   const stats = useAutoFrigateStats();
   const rows = useMemo(() => {
-    if (!config) {
+    const hardwareSettled = hardware !== undefined || !!probeError;
+    const hwaccelSettled = hwaccel !== undefined || !!hwaccelError;
+
+    if (!config || !stats || !hardwareSettled || !hwaccelSettled) {
       return undefined;
     }
 
@@ -63,5 +66,5 @@ export function useHardwareHealth() {
     };
   }, [config, hardware, probeError, hwaccel, hwaccelError, stats, t]);
 
-  return { rows, statsLoaded: !!stats };
+  return rows;
 }
