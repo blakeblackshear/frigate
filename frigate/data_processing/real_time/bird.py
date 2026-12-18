@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 # Geomodel files from the BirdNET project (https://github.com/birdnet-team/geomodel).
 # Maps (lat, lon, week) to per-species occurrence probabilities for the BirdNET
-# taxonomy. Files are fetched from the v4.0 release.
+# taxonomy. Files are fetched from the v4.1 release.
 GEOMODEL_WEEKS_PER_YEAR = 48
 
 
@@ -107,7 +107,7 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         download_path = os.path.join(MODEL_CACHE_DIR, "bird")
         geomodel_base = os.environ.get(
             "BIRD_GEOMODEL_ENDPOINT",
-            "https://github.com/birdnet-team/geomodel/releases/download/v4.0",
+            "https://github.com/birdnet-team/geomodel/releases/download/v4.1",
         )
         self.model_files = {
             "bird.tflite": f"{GITHUB_RAW_ENDPOINT}/google-coral/test_data/master/mobilenet_v2_1.0_224_inat_bird_quant.tflite",
@@ -115,8 +115,8 @@ class BirdRealTimeProcessor(RealTimeProcessorApi):
         }
         # the geomodel is optional and only downloaded when it is enabled
         self.geomodel_files = {
-            "geomodel.onnx": f"{geomodel_base}/BirdNET%2B_Geomodel_V4.0_Global_17K_INT8.onnx",
-            "geomodel_labels.txt": f"{geomodel_base}/BirdNET%2B_Geomodel_V4.0_Global_17K_Labels.txt",
+            "geomodel.onnx": f"{geomodel_base}/BirdNET%2B_Geomodel_V4.1_Global_17K_INT8.onnx",
+            "geomodel_labels.txt": f"{geomodel_base}/BirdNET%2B_Geomodel_V4.1_Global_17K_Labels.txt",
         }
 
         if self.config.classification.bird.geomodel.enabled:
