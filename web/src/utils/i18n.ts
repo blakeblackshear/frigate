@@ -32,12 +32,17 @@ export const getTranslatedLabel = (
 
 // bird classification publishes scientific species names as sub labels;
 // translations resolve through sub_label keys in the objects namespace and
-// unknown or untranslated values fall back to the stored name. Custom
-// classifier labels like delivery company names are translated through
-// their plain detector label key instead of the sub_label species group
+// unknown or untranslated values fall back to the stored name. Detector
+// attribute values like delivery company names translate through their
+// plain key, so callers must pass labelKey only for attribute values and
+// never for face names or other user entered labels
 export const getTranslatedSubLabel = (
   subLabel: string | undefined,
   fallback?: string,
+  /** translated through the plain detector label key, for attribute
+   * values like delivery logos; face names and manual labels are user
+   * values that must be preserved, so callers must opt in explicitly */
+  labelKey?: boolean,
 ) => {
   if (!subLabel) return "";
 
@@ -48,10 +53,12 @@ export const getTranslatedSubLabel = (
     return i18n.t(key, { ns: "objects" });
   }
 
-  const plainKey = label.replace(/[-'\s]+/g, "_").toLowerCase();
+  if (labelKey) {
+    const plainKey = label.replace(/[-'\s]+/g, "_").toLowerCase();
 
-  if (i18n.exists(plainKey, { ns: "objects" })) {
-    return i18n.t(plainKey, { ns: "objects" });
+    if (i18n.exists(plainKey, { ns: "objects" })) {
+      return i18n.t(plainKey, { ns: "objects" });
+    }
   }
 
   return fallback ?? subLabel;

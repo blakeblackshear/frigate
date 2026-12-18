@@ -153,7 +153,11 @@ export default function SearchThumbnail({
                   )
                   .map((text) =>
                     text === searchResult.sub_label
-                      ? getTranslatedSubLabel(text)
+                      ? getTranslatedSubLabel(
+                          text,
+                          undefined,
+                          isAttributeOfLabel(config, searchResult.label, text),
+                        )
                       : getTranslatedLabel(text, searchResult.data.type),
                   )
                   .sort()
