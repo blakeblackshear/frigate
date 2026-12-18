@@ -27,12 +27,14 @@ import { formatList } from "@/utils/stringUtil";
 
 type AnimatedEventCardProps = {
   event: ReviewSegment;
+  onOpenClip?: (event: ReviewSegment) => void;
   selectedGroup?: string;
   updateEvents: () => void;
 };
 export function AnimatedEventCard({
   event,
   selectedGroup,
+  onOpenClip,
   updateEvents,
 }: AnimatedEventCardProps) {
   const { t } = useTranslation(["views/events"]);
@@ -106,6 +108,10 @@ export function AnimatedEventCard({
 
   const navigate = useNavigate();
   const onOpenReview = useCallback(() => {
+    if (onOpenClip) {
+      onOpenClip(event);
+      return;
+    }
     const url =
       selectedGroup && selectedGroup != "default"
         ? `review?group=${selectedGroup}`
@@ -121,7 +127,7 @@ export function AnimatedEventCard({
       },
     });
     axios.post(`reviews/viewed`, { ids: [event.id] });
-  }, [navigate, selectedGroup, event]);
+  }, [navigate, selectedGroup, event, onOpenClip]);
 
   // image behavior
 
@@ -193,6 +199,11 @@ export function AnimatedEventCard({
               onClick={onOpenReview}
               onAuxClick={(e) => {
                 if (e.button === 1) {
+                  if (onOpenClip) {
+                    e.preventDefault();
+                    onOpenClip(event);
+                    return;
+                  }
                   window
                     .open(`${baseUrl}review?id=${event.id}`, "_blank")
                     ?.focus();
