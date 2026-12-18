@@ -2,6 +2,7 @@ import { useFrigateReviews } from "@/api/ws";
 import Logo from "@/components/Logo";
 import { CameraGroupSelector } from "@/components/filter/CameraGroupSelector";
 import { LiveGridIcon, LiveListIcon } from "@/components/icons/LiveIcons";
+import EventClipDialog from "@/components/player/EventClipDialog";
 import { AnimatedEventCard } from "@/components/card/AnimatedEventCard";
 import BirdseyeLivePlayer from "@/components/player/BirdseyeLivePlayer";
 import LivePlayer from "@/components/player/LivePlayer";
@@ -91,6 +92,8 @@ export default function LiveDashboardView({
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const birdseyeContainerRef = useRef<HTMLDivElement>(null);
+
+  const [clip, setClip] = useState<ReviewSegment>();
 
   // recent events
 
@@ -477,7 +480,14 @@ export default function LiveDashboardView({
         <NoCameraView cameraGroup={cameraGroup} />
       ) : (
         <>
-          {!fullscreen && events && events.length > 0 && (
+          {isVahtaRole && clip && (
+            <EventClipDialog
+              event={clip}
+              onClose={() => setClip(undefined)}
+              onViewed={updateEvents}
+            />
+          )}
+          {(!fullscreen || isVahtaRole) && events && events.length > 0 && (
             <ScrollArea>
               <TooltipProvider>
                 <div className="flex items-center gap-2 px-1">
@@ -487,6 +497,7 @@ export default function LiveDashboardView({
                         key={event.id}
                         event={event}
                         selectedGroup={cameraGroup}
+                        onOpenClip={isVahtaRole ? setClip : undefined}
                         updateEvents={updateEvents}
                       />
                     );
