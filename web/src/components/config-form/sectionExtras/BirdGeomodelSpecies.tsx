@@ -55,6 +55,7 @@ export default function BirdGeomodelSpecies() {
       <div className="flex items-center justify-between gap-2">
         <CollapsibleTrigger asChild>
           <Button
+            type="button"
             variant="ghost"
             size="sm"
             className="h-auto gap-1.5 px-0 text-sm font-medium hover:bg-transparent"
@@ -72,6 +73,7 @@ export default function BirdGeomodelSpecies() {
           </Button>
         </CollapsibleTrigger>
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           className="size-7 text-muted-foreground"
