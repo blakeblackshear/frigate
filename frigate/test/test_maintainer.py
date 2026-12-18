@@ -485,5 +485,64 @@ class TestMoveSegment(unittest.IsolatedAsyncioTestCase):
         self.assertIn(self.cache_path, self.maintainer.end_time_cache)
 
 
+REAL = (10.0, True, 9.9)
+STRAY = (10.0, True, 0.128)
+NO_TRACK = (10.0, False, None)
+PARTIAL = (10.0, True, 3.0)
+
+
+class TestAudioDropoutNotice(unittest.TestCase):
+    def setUp(self):
+        config = MagicMock(spec=FrigateConfig)
+        config.cameras = {}
+        self.maintainer = RecordingMaintainer(config, MagicMock())
+
+    def feed(self, segments, stream_type="main"):
+        with patch("frigate.record.maintainer.raise_notice") as raise_notice:
+            for duration, has_audio, audio_duration in segments:
+                self.maintainer._track_audio_dropout(
+                    "front", stream_type, duration, has_audio, audio_duration
+                )
+        return raise_notice
+
+    def test_raises_after_a_minute_of_stray_audio(self):
+        raise_notice = self.feed([REAL] + [STRAY] * 5)
+        raise_notice.assert_not_called()
+
+        raise_notice = self.feed([STRAY] * 3)
+        raise_notice.assert_called_once_with(
+            "recording_audio_dropout", scope="front", params={"camera": "front"}
+        )
+
+    def test_stray_audio_counts_before_real_audio(self):
+        self.feed([STRAY] * 6).assert_called_once()
+
+    def test_no_track_never_counts(self):
+        self.feed([NO_TRACK] * 10).assert_not_called()
+
+    def test_switching_to_no_audio_preset_does_not_raise(self):
+        self.feed([REAL] * 3 + [NO_TRACK] * 10).assert_not_called()
+
+    def test_real_audio_resets_the_run(self):
+        segments = [REAL] + [STRAY] * 5 + [REAL] + [STRAY] * 5
+        self.feed(segments).assert_not_called()
+
+    def test_partial_audio_neither_counts_nor_resets(self):
+        segments = [REAL] + [STRAY] * 3 + [PARTIAL] * 4 + [STRAY] * 3
+        self.feed(segments).assert_called_once()
+
+    def test_each_dropout_raises_again(self):
+        episode = [REAL] + [STRAY] * 8
+        self.assertEqual(self.feed(episode * 2).call_count, 2)
+
+    def test_short_and_unprobed_segments_are_ignored(self):
+        segments = [REAL, (4.0, True, 0.0), (10.0, True, None), (10.0, None, None)]
+        self.feed(segments * 20).assert_not_called()
+
+    def test_streams_are_tracked_separately(self):
+        self.feed([STRAY] * 3, "main")
+        self.feed([STRAY] * 3, "sub").assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
