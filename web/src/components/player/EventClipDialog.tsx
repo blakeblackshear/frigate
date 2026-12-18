@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ReviewSegment } from "@/types/review";
 import axios from "axios";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const PADDING_SECONDS = 5;
@@ -33,6 +33,19 @@ export default function EventClipDialog({
   // Keep the playback range stable when the dashboard refreshes.
   const [src, setSrc] = useState(() => clipUrl(event));
   const viewed = useRef(false);
+
+  useEffect(() => {
+    function closeOnRightClick(e: MouseEvent) {
+      if (e.button !== 2) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    }
+
+    document.addEventListener("contextmenu", closeOnRightClick, true);
+    return () =>
+      document.removeEventListener("contextmenu", closeOnRightClick, true);
+  }, [onClose]);
 
   async function markViewed() {
     if (viewed.current || event.end_time == null) return;

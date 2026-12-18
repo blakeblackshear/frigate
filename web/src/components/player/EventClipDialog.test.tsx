@@ -14,6 +14,7 @@ const close = vi.fn();
 const refresh = vi.fn();
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   root = createRoot(document.createElement("div"));
   vi.spyOn(axios, "post").mockResolvedValue({});
@@ -71,4 +72,21 @@ it("refreshes the end time on retry for an ongoing event", () => {
   );
   expect(document.querySelector("video")?.src).toContain("/end/115/");
   expect(axios.post).not.toHaveBeenCalled();
+});
+
+it("closes on right click and suppresses the video context menu", () => {
+  const video = renderClip(120);
+  const click = new MouseEvent("contextmenu", {
+    button: 2,
+    bubbles: true,
+    cancelable: true,
+  });
+  act(() => {
+    video.dispatchEvent(click);
+  });
+  expect(click.defaultPrevented).toBe(true);
+  expect(close).toHaveBeenCalledOnce();
+  act(() => root.render(null));
+  document.dispatchEvent(new MouseEvent("contextmenu", { button: 2 }));
+  expect(close).toHaveBeenCalledOnce();
 });

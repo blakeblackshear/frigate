@@ -1,3 +1,4 @@
+import { useIsVahtaRole } from "@/hooks/use-is-vahta-role";
 import { ReactNode } from "react";
 import { ThemeProvider } from "@/context/theme-provider";
 import { ApiProvider } from "@/api";
@@ -12,11 +13,27 @@ type TProvidersProps = {
   children: ReactNode;
 };
 
-function providers({ children }: TProvidersProps) {
+export function RoleThemeProvider({ children }: TProvidersProps) {
+  const vahta = useIsVahtaRole();
+  const storageKey = vahta ? "frigate-ui-theme-vahta" : "frigate-ui-theme";
+
+  return (
+    <ThemeProvider
+      key={storageKey}
+      storageKey={storageKey}
+      defaultTheme={vahta ? "dark" : "system"}
+      defaultColorScheme={vahta ? "theme-blue" : "theme-default"}
+    >
+      {children}
+    </ThemeProvider>
+  );
+}
+
+function Providers({ children }: TProvidersProps) {
   return (
     <AuthProvider>
       <ApiProvider>
-        <ThemeProvider defaultTheme="system" storageKey="frigate-ui-theme">
+        <RoleThemeProvider>
           <LanguageProvider>
             <TooltipProvider>
               <IconContext.Provider value={{ size: "20" }}>
@@ -28,10 +45,10 @@ function providers({ children }: TProvidersProps) {
               </IconContext.Provider>
             </TooltipProvider>
           </LanguageProvider>
-        </ThemeProvider>
+        </RoleThemeProvider>
       </ApiProvider>
     </AuthProvider>
   );
 }
 
-export default providers;
+export default Providers;
