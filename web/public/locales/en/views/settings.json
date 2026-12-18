@@ -271,7 +271,10 @@
         "unavailable": "The species list is available once the bird classification and the geomodel filter are enabled with a location and the geomodel files are downloaded.",
         "name": "Species",
         "score": "Score (threshold {{threshold}})",
-        "refresh": "Refresh species list"
+        "refresh": "Refresh species list",
+        "emptyList": "No species reaches the current threshold score at the configured location and this week.",
+        "count_one": "{{count}} species",
+        "count_other": "{{count}} species"
       }
     },
     "semanticSearch": {

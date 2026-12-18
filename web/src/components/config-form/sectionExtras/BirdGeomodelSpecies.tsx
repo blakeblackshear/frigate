@@ -130,7 +130,7 @@ export default function BirdGeomodelSpecies() {
                       className="py-0.5 text-sm text-muted-foreground"
                     >
                       {t(
-                        "enrichments.birdClassification.geomodelSpecies.unavailable",
+                        "enrichments.birdClassification.geomodelSpecies.emptyList",
                       )}
                     </td>
                   </tr>
