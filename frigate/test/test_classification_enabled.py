@@ -17,6 +17,7 @@ for mod in _MOCK_MODULES:
 
 from frigate.data_processing.real_time.custom_classification import (  # noqa: E402
     CustomObjectClassificationProcessor,
+    CustomStateClassificationProcessor,
 )
 from frigate.embeddings.maintainer import EmbeddingMaintainer  # noqa: E402
 
@@ -100,6 +101,81 @@ class TestCustomClassificationEnabledGating(unittest.TestCase):
 
         processor.shutdown.assert_called_once()
         self.assertEqual(maintainer.realtime_processors, [])
+
+
+class TestProcessFrameUpdatesCustomStateGating(unittest.TestCase):
+    """_process_frame_updates skips shared memory for unconfigured cameras."""
+
+    def _make_maintainer(self, custom_models: dict) -> EmbeddingMaintainer:
+        maintainer = EmbeddingMaintainer.__new__(EmbeddingMaintainer)
+        maintainer.realtime_processors = []
+        maintainer.config = MagicMock()
+        camera_config = MagicMock()
+        camera_config.type = "generic"
+        camera_config.objects.track = []
+        camera_config.frame_shape_yuv = (1080, 1920)
+        maintainer.config.cameras = {"front": camera_config}
+        maintainer.config.classification.custom = custom_models
+        maintainer.detection_subscriber = MagicMock()
+        maintainer.detection_subscriber.check_for_update.return_value = (
+            "detection",
+            ("front", "front_frame_0", 123.0, None, [], None),
+        )
+        maintainer.frame_manager = MagicMock()
+        return maintainer
+
+    def test_skips_when_only_object_model_enabled(self):
+        """Object-only models do not trigger shared-memory frame reads."""
+        obj_model = MagicMock()
+        obj_model.enabled = True
+        obj_model.state_config = None
+        maintainer = self._make_maintainer({"breed": obj_model})
+
+        maintainer._process_frame_updates()
+
+        maintainer.frame_manager.get.assert_not_called()
+
+    def test_skips_when_state_model_targets_other_camera(self):
+        """Frames from cameras not in state_config.cameras are skipped."""
+        state_model = MagicMock()
+        state_model.enabled = True
+        state_model.state_config.cameras = {"back": MagicMock()}
+        maintainer = self._make_maintainer({"gate": state_model})
+
+        maintainer._process_frame_updates()
+
+        maintainer.frame_manager.get.assert_not_called()
+
+    def test_skips_when_state_model_for_camera_is_disabled(self):
+        """Disabled state models do not trigger shared-memory frame reads."""
+        state_model = MagicMock()
+        state_model.enabled = False
+        state_model.state_config.cameras = {"front": MagicMock()}
+        maintainer = self._make_maintainer({"gate": state_model})
+
+        maintainer._process_frame_updates()
+
+        maintainer.frame_manager.get.assert_not_called()
+
+    def test_processes_when_enabled_state_model_targets_camera(self):
+        """Enabled state models for the camera fetch the frame and run."""
+        state_model = MagicMock()
+        state_model.enabled = True
+        state_model.state_config.cameras = {"front": MagicMock()}
+        maintainer = self._make_maintainer({"gate": state_model})
+        yuv_frame = MagicMock()
+        maintainer.frame_manager.get.return_value = yuv_frame
+        processor = MagicMock(spec=CustomStateClassificationProcessor)
+        maintainer.realtime_processors = [processor]
+
+        maintainer._process_frame_updates()
+
+        maintainer.frame_manager.get.assert_called_once_with(
+            "front_frame_0", (1080, 1920), 123.0
+        )
+        processor.process_frame.assert_called_once_with(
+            {"camera": "front", "motion": []}, yuv_frame
+        )
 
 
 if __name__ == "__main__":
