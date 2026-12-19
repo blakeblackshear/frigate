@@ -195,7 +195,7 @@
             "description": "Mapiranje dolaznih proksi zaglavlja na korisnička polja i polja uloga u Frigate-u za potvrdu identiteta zasnovanu na proksiju.",
             "user": {
                 "label": "Korisničko zaglavlje",
-                "description": "Zaglavlje koje sadrži korisničko naziv sa potvrđenim identitetom koje obezbeđuje glavni proksi."
+                "description": "Zaglavlje koje sadrži korisnički naziv sa potvrđenim identitetom koje obezbeđuje glavni proksi."
             },
             "role": {
                 "label": "Zaglavlje uloge",
@@ -292,7 +292,7 @@
         },
         "devices": {
             "label": "Hardver za detekciju",
-            "description": "Hardver na kojem se ovaj model pokreće, u formatu „” ili „:” (na primer „edgetpu:pci:0” ili „openvino:GPU”). Navođenje istog uređaja više puta pokreće dodatne procese zaključivanja (inference) na njemu."
+            "description": "Hardver na kojem se ovaj model pokreće, u formatu „<detector>” ili „<detector>:<device>” (na primer „edgetpu:pci:0” ili „openvino:GPU”). Navođenje istog uređaja više puta pokreće dodatne procese obrade na njemu."
         },
         "path": {
             "label": "Putanja do prilagođenog modela za detekciju objekata",
@@ -364,7 +364,7 @@
         },
         "runtime_options": {
             "label": "Opcije izvršavanja",
-            "description": "Opcije izvršavanja koje se prosleđuju provajderu za svaki poziv zaključivanja."
+            "description": "Opcije izvršavanja koje se prosleđuju provajderu za svaki poziv obrade."
         }
     },
     "audio": {
@@ -428,7 +428,7 @@
         },
         "height": {
             "label": "Visina",
-            "description": "Izlazna visina (u pikselima) sastavljenog Birdseye кадра."
+            "description": "Izlazna visina (u pikselima) sastavljenog Birdseye kadra."
         },
         "quality": {
             "label": "Kvalitet kodiranja",
@@ -468,7 +468,7 @@
         },
         "height": {
             "label": "Visina detekcije",
-            "description": "Visina (u pikselima) kadrova koji se koriste za strim detekcije; ostavite prazno da biste koristili izvornu резолуцију strima."
+            "description": "Visina (u pikselima) kadrova koji se koriste za strim detekcije; ostavite prazno da biste koristili izvornu rezoluciju strima."
         },
         "width": {
             "label": "Širina detekcije",
@@ -706,7 +706,7 @@
             },
             "max_area": {
                 "label": "Maksimalna površina objekta",
-                "description": "Maksimalna površina okvira za detekciju (u pikselima ili procentima) dozvoljena za ovaj tip objekta. Može biti u pikselima (ceo bro) ili u procentima (decimalni broj između 0.000001 i 0.99)."
+                "description": "Maksimalna površina okvira za detekciju (u pikselima ili procentima) dozvoljena za ovaj tip objekta. Može biti u pikselima (ceo broj) ili u procentima (decimalni broj između 0.000001 i 0.99)."
             },
             "min_ratio": {
                 "label": "Minimalni odnos stranica",
@@ -910,7 +910,7 @@
                 "description": "Maksimalan broj zadataka izvoza koji se obrađuju istovremeno."
             },
             "chapters": {
-                "label": "Метаподаци поглавља за уградњу у извезене снимке"
+                "label": "Metapodaci poglavlja za ugradnju u izvezene snimke"
             }
         },
         "preview": {
@@ -1034,7 +1034,7 @@
             },
             "alerts": {
                 "label": "Omogući GenAI za upozorenja",
-                "description": "KKoristi GenAI za generisanje opisa za stavke upozorenja."
+                "description": "Koristi GenAI za generisanje opisa za stavke upozorenja."
             },
             "detections": {
                 "label": "Omogući GenAI za detekcije",
@@ -1127,7 +1127,7 @@
         },
         "format": {
             "label": "Format vremenske oznake",
-            "description": "Tekstualni format datuma i vremena koja se koristi za vremenske oznake (Python kodovi formata datuma i vremena)."
+            "description": "Tekstualni format datuma i vremena koji se koristi za vremenske oznake (Python kodovi formata datuma i vremena)."
         },
         "color": {
             "label": "Boja vremenske oznake",
@@ -1237,7 +1237,7 @@
                 },
                 "motion": {
                     "label": "Pokreni pri kretanju",
-                    "description": "Ako je omogućeno, pokreće klasifikaciju kada se detektuje kretanje unutar navedenog isečka.."
+                    "description": "Ako je omogućeno, pokreće klasifikaciju kada se detektuje kretanje unutar navedenog isečka."
                 },
                 "interval": {
                     "label": "Interval klasifikacije",
@@ -1267,7 +1267,7 @@
         },
         "device": {
             "label": "Uređaj",
-            "description": "Ovo je izmena za ciljanje specifičnog uređaja. Pogledajte https://onnxruntime.ai/docs/execution-providers/ for more information za više informacija"
+            "description": "Ovo je izmena za ciljanje specifičnog uređaja. Pogledajte https://onnxruntime.ai/docs/execution-providers/ za više informacija"
         },
         "triggers": {
             "label": "Okidači",

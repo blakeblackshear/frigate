@@ -1404,7 +1404,6 @@
         "preset-rtsp-generic": "RTSP (Generisk)",
         "preset-vaapi": "VAAPI (Intel/AMD GPU)"
       },
-      "none": "Ingen",
       "manual": "Manuelle argumenter",
       "manualPlaceholder": "Skriv inn FFmpeg-argumenter",
       "selectPreset": "Velg forhåndsinnstilling"

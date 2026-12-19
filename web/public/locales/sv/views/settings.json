@@ -1566,7 +1566,6 @@
       "inherit": "Ärv från kamerainställning",
       "selectPreset": "Välj förinställning",
       "manualPlaceholder": "Ange FFmpeg-argument",
-      "none": "Ingen",
       "useGlobalSetting": "Ärv från global inställning",
       "presetLabels": {
         "preset-rpi-64-h264": "Raspberry Pi (H.264)",
@@ -1596,7 +1595,12 @@
         "preset-apple-silicon-h264": "Apple Silicon (H.264)",
         "preset-apple-silicon-h265": "Apple Silicon (H.265)"
       },
-      "sameAsRecord": "Samma som argument för inspelningsutdata"
+      "sameAsRecord": "Samma som argument för inspelningsutdata",
+      "default": "Standard",
+      "auto": "Automatisk",
+      "autoDescription": "Fregate detekterar Nvidia eller VAAPI-hårdvara. Efter att inställningarna har sparats visas här den identifierade förinställningen, eller ”Inaktiverad” (inaktiverad) om inget hittas. För annan hårdvara krävs en förinställning.",
+      "disabled": "Inaktiverad",
+      "sameAsFfmpeg": "Samma som FFmpeg hårdvaruacceleration"
     },
     "cameraInputs": {
       "itemTitle": "Ström {{index}}",

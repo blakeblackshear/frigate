@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "In diretta - Frigate"
+    "default": "Diretta - Frigate"
   },
-  "documentTitle.withCamera": "{{camera}} - Dal vivo - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Diretta - Frigate",
   "lowBandwidthMode": "Modalità a bassa larghezza di banda",
   "twoWayTalk": {
     "enable": "Abilita audio bidirezionale",
@@ -147,7 +147,7 @@
       "label": "Riproduci in sottofondo"
     },
     "lowBandwidth": {
-      "tips": "La visualizzazione dal vivo è in modalità a bassa larghezza di banda a causa di errori di caricamento o di trasmissione.",
+      "tips": "La visualizzazione in diretta è in modalità a bassa larghezza di banda a causa di errori di caricamento o di trasmissione.",
       "resetStream": "Reimposta flusso"
     },
     "debug": {

@@ -6,6 +6,9 @@
         },
         "filters": {
             "label": "Audio filtrid"
+        },
+        "enabled": {
+            "label": "Lülita helipõhine tuvastus sisse"
         }
     },
     "birdseye": {

@@ -24,7 +24,7 @@
     "am": "am",
     "year_one": "{{time}} år",
     "year_other": "{{time}} år",
-    "mo": "{{time}}md.",
+    "mo": "{{time}}md",
     "month_one": "{{time}} måned",
     "month_other": "{{time}} måneder",
     "d": "{{time}}d",
@@ -104,7 +104,8 @@
     "ID": "ID",
     "none": "Ingen",
     "all": "Alle",
-    "other": "Andet"
+    "other": "Andet",
+    "notAvailable": "N/A"
   },
   "button": {
     "apply": "Anvend",
@@ -172,7 +173,7 @@
       "en": "English (Engelsk)",
       "es": "Español (Spansk)",
       "zhCN": "简体中文 (Forsimplet Kinesisk)",
-      "hi": "हिन्दी (Hindi)",
+      "hi": "Hindi (हिन्दी)",
       "fr": "Français (Fransk)",
       "ar": "العربية (Arabisk)",
       "pt": "Português (Portugisisk)",
@@ -198,7 +199,7 @@
       "da": "Dansk (Dansk)",
       "sk": "Slovenčina (Slovakisk)",
       "yue": "粵語 (Kantonesisk)",
-      "th": "ไทย (Thai)",
+      "th": "ไทย (Thailandsk)",
       "ca": "Català (Katalansk)",
       "withSystem": {
         "label": "Brug systemindstillinger for sprog"
@@ -210,7 +211,7 @@
       "bg": "Български (Bulgarsk)",
       "gl": "Galego (Galisisk)",
       "id": "Bahasa Indonesia (Indonesisk)",
-      "ur": "اردو (Urdu)",
+      "ur": "Urdu (اردو)",
       "hr": "Hrvatski (Kroatisk)",
       "zhHant": "繁體中文 (Traditionel Kinesisk)",
       "bs": "Bosanski (Bosnisk)",
@@ -338,7 +339,7 @@
       "cameras": "Kameraer"
     },
     "camera": {
-      "live": "Live",
+      "live": "Direkte",
       "review": "Gennemse"
     },
     "action": {
@@ -358,5 +359,9 @@
     "partial": "En del af brugerfladen holdt op med at virke.",
     "copyDetails": "Kopier detaljer",
     "copyFailed": "Kunne ikke kopiere detaljer til udklipsholderen"
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ begrænser antallet af anmodninger. Prøv igen om {{duration}}.",
+    "retryLater": "Frigate+ begrænser antallet af anmodninger. Prøv igen senere."
   }
 }

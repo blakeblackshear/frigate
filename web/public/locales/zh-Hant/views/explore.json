@@ -16,7 +16,7 @@
       "estimatedTime": "預計剩餘時間："
     },
     "downloadingModels": {
-      "context": "Frigate 正在下載所需的嵌入式模型以支援語意搜尋功能。根據你的網路連接速度，這可能會需要幾分鐘。",
+      "context": "Frigate 正在下載所需的嵌入模型以支援語意搜尋功能。根據你的網路連線速度，這可能需要幾分鐘。",
       "setup": {
         "visionModel": "視覺模型",
         "visionModelFeatureExtractor": "視覺模型特徵提取器",
@@ -123,7 +123,7 @@
     "tracking_details": "追蹤詳情"
   },
   "objectLifecycle": {
-    "noImageFound": "此時間點找不到圖片。"
+    "noImageFound": "找不到此追蹤物件的圖片。"
   },
   "itemMenu": {
     "downloadVideo": {

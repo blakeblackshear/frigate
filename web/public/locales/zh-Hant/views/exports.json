@@ -33,7 +33,7 @@
   },
   "toolbar": {
     "newCase": "新案件",
-    "addExport": "新匯出",
+    "addExport": "新增匯出",
     "editCase": "編輯案件",
     "deleteCase": "刪除案件"
   },
@@ -104,7 +104,7 @@
   "bulkDelete": {
     "title": "刪除匯出",
     "desc_one": "你確定要刪除 {{count}} 個匯出嗎？",
-    "desc_other": "確定要刪除 {{count}} 個匯出嗎？"
+    "desc_other": "你確定要刪除 {{count}} 個匯出嗎？"
   },
   "bulkRemoveFromCase": {
     "title": "從案件中移除",
@@ -112,7 +112,7 @@
     "desc_other": "你確定要從該案件中移除這 {{count}} 個匯出嗎？",
     "descKeepExports": "匯出將被移至未分類。",
     "descDeleteExports": "匯出將被永久刪除。",
-    "deleteExports": "選擇刪除匯出"
+    "deleteExports": "改為刪除匯出"
   },
   "bulkToast": {
     "success": {

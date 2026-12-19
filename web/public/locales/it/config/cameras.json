@@ -127,7 +127,7 @@
             "label": "Stato di trascrizione originale"
         },
         "live_enabled": {
-            "label": "Trascrizione dal vivo",
+            "label": "Trascrizione in diretta",
             "description": "Abilita la trascrizione in diretta dell'audio non appena viene ricevuto."
         }
     },
@@ -709,17 +709,17 @@
     },
     "live": {
         "label": "Riproduzione in diretta",
-        "description": "Impostazioni utilizzate dall'interfaccia web per controllare la selezione, la risoluzione e la qualità della trasmissione dal vivo.",
+        "description": "Impostazioni utilizzate dall'interfaccia web per controllare la selezione, la risoluzione e la qualità della trasmissione in diretta.",
         "streams": {
-            "label": "Nomi dei flussi dal vivo",
-            "description": "Mappatura dei nomi dei flussi configurati ai nomi ritrasmissioni/go2rtc utilizzati per la riproduzione dal vivo."
+            "label": "Nomi dei flussi in diretta",
+            "description": "Mappatura dei nomi dei flussi configurati ai nomi ritrasmissioni/go2rtc utilizzati per la riproduzione in diretta."
         },
         "height": {
-            "label": "Altezza dal vivo",
-            "description": "Altezza (in pixel) per visualizzare il flusso dal vivo jsmpeg nell'interfaccia utente web; deve essere <= altezza del flusso rilevato."
+            "label": "Altezza in diretta",
+            "description": "Altezza (in pixel) per visualizzare il flusso in diretta jsmpeg nell'interfaccia utente web; deve essere <= altezza del flusso rilevato."
         },
         "quality": {
-            "label": "Qualità dal vivo",
+            "label": "Qualità in diretta",
             "description": "Qualità di codifica per il flusso jsmpeg (1 massima, 31 minima)."
         }
     },
@@ -850,8 +850,8 @@
             "label": "Ordine interfaccia utente"
         },
         "dashboard": {
-            "label": "Mostra nel cruscotto Dal vivo",
-            "description": "Abilita o disabilita la visualizzazione di questa telecamera nel cruscotto dal vivo predefinito \"Tutte le telecamere\". La telecamera rimarrà comunque disponibile in qualsiasi altra sezione dell'interfaccia, inclusi i gruppi di telecamere e le impostazioni."
+            "label": "Mostra nel cruscotto Diretta",
+            "description": "Abilita o disabilita la visualizzazione di questa telecamera nel cruscotto in diretta predefinito \"Tutte le telecamere\". La telecamera rimarrà comunque disponibile in qualsiasi altra sezione dell'interfaccia, inclusi i gruppi di telecamere e le impostazioni."
         },
         "label": "Interfaccia utente telecamera",
         "review": {

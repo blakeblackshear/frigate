@@ -31,7 +31,7 @@
   "train": {
     "title": "最近的辨識紀錄",
     "aria": "選擇最近的辨識紀錄",
-    "empty": "最近沒有辨識人臉的操作",
+    "empty": "最近沒有人臉辨識紀錄",
     "titleShort": "最近",
     "emptyNoLibrary": {
       "title": "上傳一張人臉",
@@ -40,7 +40,7 @@
   },
   "deleteFaceLibrary": {
     "title": "刪除名稱",
-    "desc": "你確定要刪除 {{name}} 集合嗎？這會刪除所有有關的人臉資料。"
+    "desc": "你確定要刪除 {{name}} 集合嗎？這會永久刪除所有有關的人臉資料。"
   },
   "deleteFaceAttempts": {
     "title": "刪除人臉",
@@ -77,7 +77,7 @@
       "deletedName_other": "{{count}} 個人臉已成功刪除。",
       "renamedFace": "成功將人臉重新命名為 {{name}}",
       "trainedFace": "成功訓練人臉。",
-      "updatedFaceScore": "成功更新人臉分數{{name}}({{score}})。",
+      "updatedFaceScore": "已成功將人臉分數更新為 {{name}}（{{score}}）。",
       "reclassifiedFace": "重新分類人臉成功。"
     },
     "error": {

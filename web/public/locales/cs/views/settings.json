@@ -1623,7 +1623,6 @@
       "preset": "Předvolba",
       "manual": "Ruční argumenty",
       "inherit": "Zdědit z nastavení kamery",
-      "none": "Žádné",
       "sameAsRecord": "Stejné jako výstupní argumenty record",
       "useGlobalSetting": "Zdědit z globálního nastavení",
       "selectPreset": "Vyberte předvolbu",

@@ -71,7 +71,8 @@
     "never": "안 함",
     "inProgress": "진행 중",
     "invalidStartTime": "잘못된 시작 시간",
-    "invalidEndTime": "잘못된 종료 시간"
+    "invalidEndTime": "잘못된 종료 시간",
+    "custom": "사용자정의..."
   },
   "notFound": {
     "title": "404",
@@ -145,7 +146,8 @@
       "hr": "Hrvatski (크로아티아어)",
       "zhHant": "繁體中文 (중국어 번체)",
       "be": "Беларуская (벨라루스어)",
-      "bs": "Bosanski (보스니아어)"
+      "bs": "Bosanski (보스니아어)",
+      "srLatn": "Srpski (세르비아어, 라틴)"
     },
     "appearance": "화면 설정",
     "darkMode": {
@@ -349,5 +351,9 @@
     "action": {
       "toggleTheme": "라이트 모드와 다크 모드를 전환합니다"
     }
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ 요청 속도 제한(Rate Limit)이 적용되었습니다. {{duration}} 후에 다시 시도하세요.",
+    "retryLater": "Frigate+ 요청 속도 제한(Rate Limit)이 적용되었습니다. 나중에 다시 시도하세요."
   }
 }

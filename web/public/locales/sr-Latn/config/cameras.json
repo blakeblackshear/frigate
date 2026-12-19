@@ -2,12 +2,12 @@
     "mqtt": {
         "label": "MQTT",
         "bounding_box": {
-            "label": "Dodaj uokvireni prostor",
-            "description": "Iscrtajte uokvirene prostore (bounding boxes) na slikama koje se šalju preko MQTT-a."
+            "label": "Dodaj granični okvir",
+            "description": "Iscrtajte granične okvire na slikama koje se šalju preko MQTT-a."
         },
         "crop": {
             "label": "Iseci sliku",
-            "description": "Isecite slike koje se šalju na MQTT prema uokvirenom prostoru detektovanog objekta."
+            "description": "Isecite slike koje se šalju na MQTT prema graničnom okviru detektovanog objekta."
         },
         "height": {
             "label": "Visina slike",
@@ -120,7 +120,7 @@
         },
         "height": {
             "label": "Visina detekcije",
-            "description": "Visina (u pikselima) kadrova koji se koriste za strim detekcije; ostavite prazno da biste koristili izvornu резолуцију strima."
+            "description": "Visina (u pikselima) kadrova koji se koriste za strim detekcije; ostavite prazno da biste koristili izvornu rezoluciju strima."
         },
         "width": {
             "label": "Širina detekcije",
@@ -358,7 +358,7 @@
             },
             "max_area": {
                 "label": "Maksimalna površina objekta",
-                "description": "Maksimalna površina okvira za detekciju (u pikselima ili procentima) dozvoljena za ovaj tip objekta. Može biti u pikselima (ceo bro) ili u procentima (decimalni broj između 0.000001 i 0.99)."
+                "description": "Maksimalna površina okvira za detekciju (u pikselima ili procentima) dozvoljena za ovaj tip objekta. Može biti u pikselima (ceo broj) ili u procentima (decimalni broj između 0.000001 i 0.99)."
             },
             "min_ratio": {
                 "label": "Minimalni odnos stranica",
@@ -526,7 +526,7 @@
                 "description": "Maksimalan broj zadataka izvoza koji se obrađuju istovremeno."
             },
             "chapters": {
-                "label": "Метаподаци поглавља за уградњу у извезене снимке"
+                "label": "Metapodaci poglavlja za ugradnju u izvezene snimke"
             }
         },
         "preview": {
@@ -650,7 +650,7 @@
             },
             "alerts": {
                 "label": "Omogući GenAI za upozorenja",
-                "description": "KKoristi GenAI za generisanje opisa za stavke upozorenja."
+                "description": "Koristi GenAI za generisanje opisa za stavke upozorenja."
             },
             "detections": {
                 "label": "Omogući GenAI za detekcije",
@@ -689,7 +689,7 @@
                 "description": "Prilagođeni upit koji opisuje šta jeste, a šta nije sumnjiva aktivnost radi pružanja konteksta za GenAI rezimee."
             }
         },
-        "description": "Podešavanja koja kontrolišu alarme, detekcije i GenAI sažetke pregleda koji se koriste u sistemu i skladištu za ovu kameru."
+        "description": "Podešavanja koja kontrolišu upozorenja, detekcije i GenAI rezimee pregleda koji se koriste u korisničkom interfejsu i skladištu za ovu kameru."
     },
     "snapshots": {
         "label": "Snimci kadra",
@@ -743,7 +743,7 @@
         },
         "format": {
             "label": "Format vremenske oznake",
-            "description": "Tekstualni format datuma i vremena koja se koristi za vremenske oznake (Python kodovi formata datuma i vremena)."
+            "description": "Tekstualni format datuma i vremena koji se koristi za vremenske oznake (Python kodovi formata datuma i vremena)."
         },
         "color": {
             "label": "Boja vremenske oznake",
@@ -977,15 +977,15 @@
                 "label": "Maksimalni odnos stranica"
             },
             "min_ratio": {
-                "description": "Minimalni odnos širine i visine potreban da bi uokvireni prostor ispunio uslove.",
+                "description": "Maksimalni odnos širine i visine dozvoljen da bi granični okvir ispunio uslove.",
                 "label": "Minimalni odnos stranica"
             },
             "max_area": {
-                "description": "Maksimalna površina uokvirenog prostora (u pikselima ili procentima) dozvoljena za ovaj tip objekta. Može biti u pikselima (ceo broj) ili u procentima (decimalni broj između 0.000001 i 0.99).",
+                "description": "Maksimalna površina graničnog okvira (u pikselima ili procentima) dozvoljena za ovaj tip objekta. Može biti u pikselima (ceo broj) ili u procentima (decimalni broj između 0.000001 i 0.99).",
                 "label": "Maksimalna površina objekta"
             },
             "min_area": {
-                "description": "Minimalna površina uokvirenog prostora (u pikselima ili procentima) potrebna za ovaj tip objekta. Može biti u pikselima (ceo broj) ili u procentima (decimalni broj između 0.000001 i 0.99).",
+                "description": "Minimalna površina graničnog okvira (u pikselima ili procentima) potrebna za ovaj tip objekta. Može biti u pikselima (ceo broj) ili u procentima (decimalni broj između 0.000001 i 0.99).",
                 "label": "Minimalna površina objekta"
             },
             "description": "Filteri koji se primenjuju na objekte unutar ove zone. Koriste se za smanjenje lažno pozitivnih rezultata ili za ograničavanje objekata koji se smatraju prisutnim u zoni.",

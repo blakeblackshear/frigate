@@ -200,7 +200,7 @@
         "description": "Configurações para a função de detecção (*detect*) usada para executar a detecção de objetos e inicializar rastreadores.",
         "scene": {
             "label": "Detectar cena",
-            "description": "O ambiente que essa câmera vê, usado para escolher qual dos modelos de configuração rodam nele. Câmeras deixadas em 'tudo' rodam o modelo configurado para cena 'tudo'."
+            "description": "O ambiente observado por esta câmera é utilizado para determinar qual dos modelos configurados será executado nela. Câmeras mantidas na configuração \"padrão\" (*default*) executam o modelo configurado para o cenário \"padrão\"."
         }
     },
     "face_recognition": {
@@ -335,7 +335,7 @@
             "description": "Tipos de atividade que incluem câmeras em modo panorâmico."
         },
         "restream": {
-            "label": "Restream RTSP",
+            "label": "Retransmissão RTSP",
             "description": "Retransmite a saída do Birdseye como um feed RTSP; habilitar isto manterá o Birdseye em execução contínua."
         },
         "width": {

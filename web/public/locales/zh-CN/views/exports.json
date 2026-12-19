@@ -25,7 +25,12 @@
     "editName": "编辑名称",
     "deleteExport": "删除导出",
     "assignToCase": "加入合集",
-    "removeFromCase": "从合集中移除"
+    "removeFromCase": "从合集中移除",
+    "caseOptions": "合集选项",
+    "shareCase": "分享合集",
+    "downloadCase": "下载合集",
+    "editCase": "编辑合集",
+    "deleteCase": "删除合集"
   },
   "headings": {
     "uncategorizedExports": "未分类导出项",

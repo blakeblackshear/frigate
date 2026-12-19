@@ -155,7 +155,8 @@
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
-        "jsmpeg": "JSMpeg"
+        "jsmpeg": "JSMpeg",
+        "debug": "Depurar"
       },
       "description": "Escolha a sua tecnologia de streaming preferida. O Frigate ainda pode recorrer ao modo de baixa largura de banda em caso de erros de reprodução ou de rede.",
       "tips": {
@@ -163,13 +164,30 @@
         "webrtc": "Requer configuração adicional e não é compatível com todos os dispositivos"
       },
       "unavailable": {
-        "not-configured": "O WebRTC não está configurado. Defina candidates ou ice_servers do WebRTC no go2rtc.",
+        "not-configured": "Para habilitar, adicione o IP deste servidor:8555 em go2rtc → webrtc → candidates.",
         "unreachable": "O WebRTC não conseguiu se conectar. Verifique se a porta 8555 está acessível e se qualquer servidor STUN/TURN está correto.",
         "video-codec": "O codec de vídeo deste stream não é compatível com o WebRTC neste navegador.",
         "audio-codec": "O codec de áudio deste stream não é compatível com o WebRTC. Transcodifique para opus ou G.711 com o go2rtc.",
         "checking": "Verificando a disponibilidade do WebRTC…",
-        "browser": "Seu navegador não é compatível com WebRTC."
+        "browser": "Seu navegador não é compatível com WebRTC.",
+        "notConfiguredOptional": "Opcional: a visualização ao vivo funciona sem ele. O WebRTC é necessário principalmente para a comunicação bidirecional."
       }
+    },
+    "auto": {
+      "label": "Automático",
+      "tips": "Ajusta os fluxos de transmissão de acordo com a sua conexão",
+      "selected": "Automático · {{stream}}",
+      "floorLabel": "Baixa largura de banda",
+      "retry": "Tente qualidade mais alta",
+      "reason": {
+        "bandwidth": "Reproduzindo {{stream}}, pois a conexão não conseguiu acompanhar um fluxo de maior qualidade",
+        "codec": "Reproduzindo {{stream}}, pois este navegador não consegue reproduzir um fluxo de maior qualidade",
+        "saveData": "Reproduzindo {{stream}} porque a economia de dados está ativada",
+        "floor": "Reproduzindo o feed de baixa largura de banda, pois nenhum fluxo conseguiu acompanhar"
+      }
+    },
+    "metadata": {
+      "loading": "Buscando metadados do fluxo…"
     }
   },
   "cameraSettings": {
