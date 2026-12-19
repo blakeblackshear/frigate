@@ -199,6 +199,9 @@ class CameraWatchdog(threading.Thread):
         self.latest_cache_segment_time: dict[str, float] = defaultdict(float)
         self.record_enable_time: datetime | None = None
         self.stream_grace_until: dict[str, datetime] = {}
+        # when each stream's staleness checks began, the baseline for a stream
+        # that hasn't produced any segments yet
+        self.stream_watch_start: dict[str, datetime] = {}
 
         # `valid` segments are published with the segment's start time, so the
         # gap between consecutive publishes can reach 2 * segment_time. Pad the
@@ -251,12 +254,14 @@ class CameraWatchdog(threading.Thread):
         self.latest_invalid_segment_time.clear()
         self.latest_cache_segment_time.clear()
         self.stream_grace_until.clear()
+        self.stream_watch_start.clear()
 
     def _grant_restart_grace(self, stream_types: list[str], now_utc: datetime) -> None:
         for stream_type in stream_types:
             self.stream_grace_until[stream_type] = now_utc + timedelta(
                 seconds=RECORD_GRACE_SECONDS
             )
+            self.stream_watch_start.pop(stream_type, None)
 
     def _stream_staleness(self, stream_type: str, now_utc: datetime) -> str | None:
         """Return why the stream's segments are stale, or None if they're healthy."""
@@ -275,11 +280,14 @@ class CameraWatchdog(threading.Thread):
         latest_valid = self.latest_valid_segment_time[stream_type]
         latest_invalid = self.latest_invalid_segment_time[stream_type]
 
+        watch_start = self.stream_watch_start.setdefault(stream_type, now_utc)
+
         def as_dt(timestamp: float) -> datetime:
             if timestamp > 0:
                 return datetime.fromtimestamp(timestamp, tz=UTC)
 
-            return now_utc - timedelta(seconds=1)
+            # no segment yet, so measure from when the checks began
+            return watch_start
 
         stale_window = timedelta(seconds=self.record_stale_threshold[stream_type])
 
@@ -479,9 +487,10 @@ class CameraWatchdog(threading.Thread):
                         )
                         self.latest_valid_segment_time[stream_type] = segment_time
                     elif topic.endswith(RecordingsDataTypeEnum.latest.value):
-                        self.latest_cache_segment_time[stream_type] = (
-                            segment_time if segment_time is not None else 0
-                        )
+                        # an empty cache keeps the last known segment time so
+                        # the stream still ages toward stale
+                        if segment_time is not None:
+                            self.latest_cache_segment_time[stream_type] = segment_time
 
             # monotonic so a wall clock step can't trigger or block restarts
             now = time.monotonic()

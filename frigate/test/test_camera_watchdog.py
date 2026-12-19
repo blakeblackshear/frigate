@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, call, patch
 
 from frigate.config import FrigateConfig
 from frigate.const import STREAM_TYPE_MAIN, STREAM_TYPE_SUB
-from frigate.video.ffmpeg import CameraWatchdog
+from frigate.video.ffmpeg import RECORD_GRACE_SECONDS, CameraWatchdog
 
 
 def build_watchdog(
@@ -371,3 +371,27 @@ class TestCameraWatchdogSharedDetectRecord(unittest.TestCase):
         self._run_one_tick(watchdog)
 
         watchdog.reset_capture_thread.assert_not_called()
+
+    def test_stream_without_segments_goes_stale_after_threshold(self):
+        watchdog = build_watchdog(sub_enabled=False)
+        now = datetime.now().astimezone(UTC)
+
+        # first check after grace starts the clock
+        assert watchdog._stream_staleness(STREAM_TYPE_MAIN, now) is None
+
+        later = now + timedelta(
+            seconds=watchdog.record_stale_threshold[STREAM_TYPE_MAIN] + 1
+        )
+        assert watchdog._stream_staleness(STREAM_TYPE_MAIN, later) is not None
+
+    def test_restart_grace_restarts_the_no_segment_clock(self):
+        watchdog = build_watchdog(sub_enabled=False)
+        now = datetime.now().astimezone(UTC)
+        watchdog._stream_staleness(STREAM_TYPE_MAIN, now)
+
+        threshold = watchdog.record_stale_threshold[STREAM_TYPE_MAIN]
+        restart = now + timedelta(seconds=threshold + 1)
+        watchdog._grant_restart_grace([STREAM_TYPE_MAIN], restart)
+
+        after_grace = restart + timedelta(seconds=RECORD_GRACE_SECONDS + 1)
+        assert watchdog._stream_staleness(STREAM_TYPE_MAIN, after_grace) is None
