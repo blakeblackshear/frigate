@@ -12,7 +12,7 @@
     "24hours": "24 Stunden",
     "month_one": "{{time}} Monat",
     "month_other": "{{time}} Monate",
-    "d": "{{time}} Tg.",
+    "d": "{{time}}Tg.",
     "day_one": "{{time}} Tag",
     "day_other": "{{time}} Tage",
     "m": "{{time}} Min",
@@ -37,26 +37,17 @@
     "30minutes": "30 Minuten",
     "1hour": "1 Stunde",
     "lastWeek": "Letzte Woche",
-    "h": "{{time}} Std.",
+    "h": "{{time}}Std.",
     "ago": "vor {{timeAgo}}",
     "untilRestart": "Bis zum Neustart",
     "justNow": "Gerade",
     "pm": "nachmittags",
-    "mo": "{{time}} Mon.",
+    "mo": "{{time}}Monat",
     "formattedTimestamp": {
       "12hour": "d. MMM, hh:mm:ss aaa",
       "24hour": "dd. MMM, hh:mm:ss aaa"
     },
-    "formattedTimestampWithYear": {
-      "24hour": "%-d %b %Y, %H:%M",
-      "12hour": "%-d %b %Y, %H:%M"
-    },
-    "formattedTimestampOnlyMonthAndDay": "%-d %b",
     "am": "vormittags",
-    "formattedTimestampExcludeSeconds": {
-      "24hour": "%-d %b, %H:%M",
-      "12hour": "%-d %b, %H:%M"
-    },
     "formattedTimestampHourMinute": {
       "12hour": "h:mm aaa",
       "24hour": "HH:mm"
@@ -85,7 +76,8 @@
     "inProgress": "Im Gange",
     "invalidStartTime": "Ungültige Startzeit",
     "invalidEndTime": "Ungültige Endzeit",
-    "never": "Nie"
+    "never": "Nie",
+    "custom": "Individuell…"
   },
   "button": {
     "save": "Speichern",
@@ -130,12 +122,16 @@
     "copiedToClipboard": "In die Zwischenablage kopiert",
     "modified": "Verändert",
     "overridden": "Überschrieben",
-    "resetToGlobal": "Auf Global zurückgesetzen",
+    "resetToGlobal": "Auf Global zurücksetzen",
     "resetToDefault": "Auf Werkseinstellungen zurücksetzten",
     "saveAll": "Alle speichern",
     "savingAll": "Alle werden gespeichert…",
     "undoAll": "Alle rückgängig",
-    "retry": "Wiederholen"
+    "retry": "Wiederholen",
+    "expand": "Maximieren",
+    "collapse": "Minimieren",
+    "clear": "Löschen",
+    "reload": "Neu laden"
   },
   "label": {
     "back": "Zurück",
@@ -195,7 +191,8 @@
       "hr": "Hrvatski (Kroatisch)",
       "bs": "Bosanski (Bosnisch)",
       "zhHant": "Traditional Chinese",
-      "be": "Беларуская (Belarussisch)"
+      "be": "Беларуская (Belarussisch)",
+      "srLatn": "Srpski (Serbisch, Lateinschrift)"
     },
     "appearance": "Erscheinung",
     "theme": {
@@ -205,7 +202,6 @@
       "default": "Standard",
       "nord": "Nord",
       "red": "Rot",
-      "contrast": "Hoher Kontrast",
       "highcontrast": "Hoher Kontrast"
     },
     "help": "Hilfe",
@@ -236,7 +232,7 @@
     "configuration": "Konfigurieren",
     "withSystem": "System",
     "settings": "Einstellungen",
-    "systemLogs": "Systemprotokoll",
+    "systemLogs": "Protokoll",
     "systemMetrics": "Systemstatistiken",
     "explore": "Erkunden",
     "faceLibrary": "Gesichterbibliothek",
@@ -331,5 +327,40 @@
   "validation_errors": "Validierungsfehler",
   "credentialField": {
     "savedPlaceholder": "Gespeichert – leer lassen, um den aktuellen Stand beizubehalten"
+  },
+  "error": {
+    "title": "Seite arbeitet nicht mehr",
+    "desc": "Die Seite erzeugt einen unerwarteten Fehler. Ein Reload löst das Problem meist. Wenn der Fehler weiter besteht, dann kopiere die Details und füge diese in einen Github-Diskussions-Eintrag hinzu.",
+    "staleTitle": "Neu laden erforderlich",
+    "staleDesc": "Ein Teil des Interface konnte nicht geladen werden, welches meist die Ursache hat, das Frigate eine Aktualisierung durchgeführt hat während das Tab offen war. Bitte neuladen.",
+    "partial": "Ein Teil der Oberfläche funktioniert nicht mehr.",
+    "copyDetails": "Kopiere Details",
+    "copyFailed": "Kann die Details nicht in die Zwischenablage kopieren"
+  },
+  "commandMenu": {
+    "title": "Befehlsmenu",
+    "empty": "Keine Treffer",
+    "section": {
+      "recent": "aktuell",
+      "pages": "Seiten",
+      "cameras": "Kameras",
+      "cameraGroups": "Kameragruppen",
+      "settings": "Einstellungen",
+      "actions": "Aktionen"
+    },
+    "camera": {
+      "live": "Liveansicht",
+      "review": "Überprüfung"
+    },
+    "action": {
+      "toggleTheme": "hell/dunkel umschalten"
+    },
+    "description": "Durchsuche Seiten, Kameras, Einstellungen und Aktionen",
+    "placeholder": "Seiten, Kameras, Einstellungen und Aktionen durchsuchen",
+    "hint": "{{key}} oder / zum Öffnen, Enter zum Ausführen"
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ begrenzt derzeit die Anfragen. Versuche es in {{duration}} erneut.",
+    "retryLater": "Frigate+ begrenzt derzeit die Anfragen. Versuche es später erneut."
   }
 }

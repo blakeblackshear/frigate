@@ -76,7 +76,8 @@
       "24hour": "dd. MMM yyyy, HH:mm"
     },
     "formattedTimestampMonthDay": "dd. MMM",
-    "never": "Mitte kunagi"
+    "never": "Mitte kunagi",
+    "custom": "Kohanadatud…"
   },
   "menu": {
     "user": {
@@ -143,12 +144,13 @@
       "hr": "Hrvatski (horvaadi keel)",
       "bs": "Bosanski (bosnia keel)",
       "zhHant": "繁體中文 (hiina keel traditsiooniliste hieroglüüfidega)",
-      "be": "Беларуская (valgevene keel)"
+      "be": "Беларуская (valgevene keel)",
+      "srLatn": "Српски (serbia keel ladina tähestikus)"
     },
     "system": "Süsteem",
-    "systemMetrics": "Süsteemi meetrika",
+    "systemMetrics": "Süsteemi korrasolek ja meetrika",
     "configuration": "Seadistused",
-    "systemLogs": "Süsteemi logid",
+    "systemLogs": "Logid",
     "configurationEditor": "Seadistuste haldur",
     "languages": "Keeled",
     "appearance": "Välimus",
@@ -253,7 +255,11 @@
     "savingAll": "Salvestan kõiki…",
     "undoAll": "Pööra kõik tegevused tagasi",
     "applying": "Võtan kasutusele…",
-    "retry": "Proovi uuesti"
+    "retry": "Proovi uuesti",
+    "expand": "Laienda",
+    "collapse": "Ahenda",
+    "reload": "Laadi uuesti",
+    "clear": "Eemalda"
   },
   "label": {
     "back": "Mine tagasi",
@@ -321,5 +327,40 @@
   "validation_errors": "Valideerimise vead",
   "credentialField": {
     "savedPlaceholder": "Salvestatud - senise kasutamiseks jäta tühjaks"
+  },
+  "error": {
+    "title": "Leht lõpetas toimimise",
+    "desc": "Lehel tekkis ootamatu viga. Tavaliselt aitab lehe uuesti laadimine seda kõrvaldada. Kui viga kordub, kopeeri üksikasjad ja lisa need GitHubi arutelusse või veakirjeldusse.",
+    "staleTitle": "Uuesti laadimine on vajalik",
+    "staleDesc": "Osa kasutajaliidesest ei õnnestunud laadida, mis tähendab tavaliselt, et Frigate'i sai uuendatud, kui see vahekaart oli avatud. Uue versiooni kuvamiseks laadi leht uuesti.",
+    "partial": "Osa kasutajaliidestest lõpetas toimimise.",
+    "copyDetails": "Kopeeri üksikasjad",
+    "copyFailed": "Üksikasjade kopeerimine lõikelauale ei õnnestunud"
+  },
+  "commandMenu": {
+    "title": "Käsumenüü",
+    "description": "Otsi lehti, kaameraid, seadistusi ja tegevusi",
+    "placeholder": "Otsi lehti, kaameraid, seadistusi ja tegevusi",
+    "empty": "Vasteid ei leidu",
+    "hint": "Vajuta avamiseks {{key}} või käivitamiseks sisestusklahvi",
+    "section": {
+      "recent": "Hiljutine",
+      "pages": "Lehti",
+      "cameras": "Kaamerad",
+      "cameraGroups": "Kaameragrupid",
+      "settings": "Seadistused",
+      "actions": "Tegevused"
+    },
+    "camera": {
+      "live": "Vaade reaalajas",
+      "review": "Ülevaade"
+    },
+    "action": {
+      "toggleTheme": "Lülita hele ja tume vaade sisse/välja"
+    }
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ piirab päringute arvu. Proovi uuesti {{duration}}.",
+    "retryLater": "Frigate+ piirab päringute arvu. Proovi hiljem uuesti."
   }
 }
