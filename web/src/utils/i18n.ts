@@ -10,7 +10,10 @@ export const getTranslatedLabel = (
 ) => {
   if (!label) return "";
 
-  if (type === "manual") return label;
+  // manual labels are sub labels; bird classification publishes scientific
+  // species names, which resolve through the sub_label translation keys and
+  // fall back to the stored name for values without a translation
+  if (type === "manual") return getTranslatedSubLabel(label);
 
   const normalize = (s: string) =>
     s
@@ -25,6 +28,40 @@ export const getTranslatedLabel = (
   const ns = type === "audio" ? "audio" : "objects";
 
   return t(key, { ns });
+};
+
+// bird classification publishes scientific species names as sub labels;
+// translations resolve through sub_label keys in the objects namespace and
+// unknown or untranslated values fall back to the stored name. Detector
+// attribute values like delivery company names translate through their
+// plain key, so callers must pass labelKey only for attribute values and
+// never for face names or other user entered labels
+export const getTranslatedSubLabel = (
+  subLabel: string | undefined,
+  fallback?: string,
+  /** translated through the plain detector label key, for attribute
+   * values like delivery logos; face names and manual labels are user
+   * values that must be preserved, so callers must opt in explicitly */
+  labelKey?: boolean,
+) => {
+  if (!subLabel) return "";
+
+  const label = subLabel.trim();
+  const key = `sub_label.${label.replace(/[-'\s]+/g, "_").toLowerCase()}`;
+
+  if (i18n.exists(key, { ns: "objects" })) {
+    return i18n.t(key, { ns: "objects" });
+  }
+
+  if (labelKey) {
+    const plainKey = label.replace(/[-'\s]+/g, "_").toLowerCase();
+
+    if (i18n.exists(plainKey, { ns: "objects" })) {
+      return i18n.t(plainKey, { ns: "objects" });
+    }
+  }
+
+  return fallback ?? subLabel;
 };
 
 i18n

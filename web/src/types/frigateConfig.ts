@@ -488,6 +488,12 @@ export interface FrigateConfig {
     bird: {
       enabled: boolean;
       threshold: number;
+      geomodel?: {
+        enabled: boolean;
+        latitude: number;
+        longitude: number;
+        threshold: number;
+      };
     };
     custom: {
       [modelKey: string]: CustomClassificationModelConfig;

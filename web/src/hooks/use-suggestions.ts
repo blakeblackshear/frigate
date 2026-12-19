@@ -1,4 +1,5 @@
 import { FilterType, SavedSearchQuery, SearchFilter } from "@/types/search";
+import { getTranslatedSubLabel } from "@/utils/i18n";
 import { useCallback, useState } from "react";
 
 // Custom hook for managing suggestions
@@ -22,11 +23,25 @@ export default function useSuggestions(
         const filterValue = value.split(":").pop() || "";
         const currentFilterValues = filters[currentFilterType] || [];
         setSuggestions(
-          allSuggestions[currentFilterType]?.filter(
-            (item) =>
-              item.toLowerCase().startsWith(filterValue.toLowerCase()) &&
-              !(currentFilterValues as (string | number)[]).includes(item),
-          ) ?? [],
+          allSuggestions[currentFilterType]?.filter((item) => {
+            if ((currentFilterValues as (string | number)[]).includes(item)) {
+              return false;
+            }
+
+            const query = filterValue.toLowerCase();
+
+            if (currentFilterType === "sub_labels") {
+              // bird species publish scientific names as sub labels but the
+              // UI shows the local common name, so match that name too while
+              // the suggestion itself stays the raw filter value
+              return (
+                item.toLowerCase().startsWith(query) ||
+                getTranslatedSubLabel(item).toLowerCase().startsWith(query)
+              );
+            }
+
+            return item.toLowerCase().startsWith(query);
+          }) ?? [],
         );
       } else {
         const availableFilters = Object.keys(allSuggestions).filter(
