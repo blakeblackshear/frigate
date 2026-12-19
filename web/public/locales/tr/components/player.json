@@ -57,5 +57,6 @@
     "audioRate": "{{rate}} kHz ses",
     "audioCodecRate": "{{codec}} {{rate}} kHz",
     "noRecordings": "Bu zaman aralığında kayıt yok"
-  }
+  },
+  "videoUnavailable": "Video yok"
 }
