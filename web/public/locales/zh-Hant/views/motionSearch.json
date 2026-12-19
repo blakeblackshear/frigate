@@ -65,7 +65,7 @@
         "segmentsSkippedInactive": "已跳過（無活動）",
         "segmentsSkippedHeatmap": "已跳過（不在感興趣區域）",
         "fallbackFullRange": "備用全範圍掃描",
-        "framesDecoded": "畫面已解碼",
+        "framesDecoded": "已解碼幀數",
         "wallTime": "搜尋時間",
         "segmentErrors": "片段異常",
         "seconds": "{{seconds}} 秒",

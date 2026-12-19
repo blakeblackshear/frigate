@@ -68,7 +68,7 @@
     "integrationObjectClassification": "物件分類",
     "integrationAudioTranscription": "音訊轉錄",
     "cameraDetect": "物件偵測",
-    "cameraFfmpeg": "FFmpeg",
+    "cameraFfmpeg": "串流 (FFmpeg)",
     "cameraRecording": "錄製",
     "cameraSnapshots": "快照",
     "cameraMotion": "移動偵測",
@@ -103,18 +103,18 @@
   "general": {
     "title": "使用者介面設定",
     "liveDashboard": {
-      "title": "即時監控面板",
+      "title": "即時儀表板",
       "automaticLiveView": {
         "label": "自動即時檢視",
-        "desc": "在偵測到移動時自動切換至即時影像。停用此設定將使得在即時監控面板上的靜態畫面每分鐘更新一次。"
+        "desc": "在偵測到移動時自動切換至即時影像。停用此設定將使得在即時儀表板上的靜態畫面每分鐘更新一次。"
       },
       "playAlertVideos": {
         "label": "播放警報影片",
-        "desc": "最近的警報影片預設會在即時監控面板中連續循環播放。取消這個選項，可以只顯示靜態的最近警報快照（僅套用於該裝置/瀏覽器）。"
+        "desc": "最近的警報影片預設會在即時儀表板中連續循環播放。取消這個選項，可以只顯示靜態的最近警報快照（僅套用於該裝置/瀏覽器）。"
       },
       "displayCameraNames": {
         "label": "總是顯示攝影機名稱",
-        "desc": "總是在多攝影機直播頁面顯示攝影機的名稱標籤。"
+        "desc": "總是在多攝影機即時儀表板顯示攝影機的名稱標籤。"
       },
       "liveFallbackTimeout": {
         "label": "直播播放器回退逾時",
@@ -165,12 +165,12 @@
       "modelSize": {
         "label": "模型大小",
         "small": {
-          "title": "小",
+          "title": "small",
           "desc": "使用 <em>small</em> 將採用量化版本的模型。該模型佔用的記憶體（RAM）較少，在 CPU 上的執行速度也較快，且在嵌入向量品質上的差異微乎其微。"
         },
-        "desc": "用於語意搜尋的語言模型大小。",
+        "desc": "用於語意搜尋嵌入向量的模型大小。",
         "large": {
-          "title": "大",
+          "title": "large",
           "desc": "使用 <em>large</em> 將採用完整的 Jina 模型，並在支援的情況下自動於 GPU 上執行。"
         }
       },
@@ -194,11 +194,11 @@
         "label": "模型大小",
         "desc": "用於人臉辨識的模型大小。",
         "small": {
-          "title": "小",
+          "title": "small",
           "desc": "使用 <em>small</em> 模型將採用專為 CPU 推論最佳化的輕量級 FaceNet 架構人臉特徵提取模型。"
         },
         "large": {
-          "title": "大",
+          "title": "large",
           "desc": "使用 <em>large</em> 模型將採用更高精度的 ArcFace 架構人臉特徵提取模型，會在可用時自動在 GPU 上執行。"
         }
       }
@@ -232,8 +232,8 @@
     "step1": {
       "description": "輸入攝影機詳細資訊並選擇探測或手動選擇攝影機品牌。",
       "cameraName": "攝影機名稱",
-      "cameraNamePlaceholder": "例如：前門／後院",
-      "host": "主機/IP 位置",
+      "cameraNamePlaceholder": "例如：front_door 或 Back Yard",
+      "host": "主機/IP 位址",
       "port": "埠",
       "username": "使用者名稱",
       "usernamePlaceholder": "選填",
@@ -257,11 +257,11 @@
       "useDigestAuthDescription": "為 ONVIF 協定啟用 HTTP 摘要認證。部分攝影機可能需要專用的 ONVIF 使用者名稱／密碼，而非預設的 admin 帳戶。",
       "errors": {
         "brandOrCustomUrlRequired": "請選擇攝影機品牌並配置主機/IP 位址，或選擇「其他」後自訂 URL",
-        "nameRequired": "攝影機名稱為必填項",
-        "nameLength": "攝影機名稱要少於64個字元",
+        "nameRequired": "攝影機名稱為必填",
+        "nameLength": "攝影機名稱不得超過 64 個字元",
         "invalidCharacters": "攝影機名稱內有不允許使用的字元",
         "nameExists": "該攝影機名稱已存在",
-        "customUrlRtspRequired": "自訂 URL 必須以「rtsp://」或「rtsps://」開頭。如需其他串流格式，請先使用 RTSP 完成設定，然後在設定中修改攝影機配置。"
+        "customUrlRtspRequired": "自訂 URL 必須以「rtsp://」或「rtsps://」開頭。非 RTSP 攝影機串流需要手動設定。"
       }
     },
     "description": "請按照以下步驟新增攝影機至 Frigate 中。",
@@ -284,7 +284,7 @@
       "probing": "正在偵測攝影機中……",
       "retry": "重試",
       "testing": {
-        "probingMetadata": "正在查詢攝影機引數……",
+        "probingMetadata": "正在探測攝影機中繼資料……",
         "fetchingSnapshot": "正在獲取攝影機快照……"
       },
       "probeFailed": "探測攝影機失敗：{{error}}",
@@ -299,7 +299,7 @@
       "profiles": "設定檔",
       "ptzSupport": "支援 PTZ",
       "autotrackingSupport": "支援自動追蹤",
-      "presets": "預設配置",
+      "presets": "預設點",
       "rtspCandidates": "RTSP 候選位址",
       "rtspCandidatesDescription": "透過攝影機探測發現了以下 RTSP 位址。測試連線以檢視影片串流中繼資料。",
       "noRtspCandidates": "未從攝影機偵測到任何 RTSP URL。可能是你的帳號密碼錯誤，或者攝影機不支援 ONVIF 協定，亦或是目前採用的 RTSP 位址取得方式無效。請返回上一步，嘗試手動輸入 RTSP URL。",
@@ -316,7 +316,7 @@
       }
     },
     "step3": {
-      "description": "為你的攝影機配置影片串流功能並新增額外影片串流。",
+      "description": "為你的攝影機配置影片串流角色並新增額外影片串流。",
       "streamsTitle": "攝影機影片串流",
       "addStream": "新增影片串流",
       "addAnotherStream": "新增其他影片串流",
@@ -331,7 +331,7 @@
       "selectResolution": "選擇解析度",
       "quality": "品質",
       "selectQuality": "選擇品質",
-      "roles": "功能",
+      "roles": "角色",
       "roleLabels": {
         "detect": "物件偵測",
         "record": "錄製",
@@ -347,7 +347,7 @@
       "go2rtc": "減少與攝影機的連線數",
       "detectRoleWarning": "必須得有一個影片串流設定了「偵測」功能才能繼續操作。",
       "rolesPopover": {
-        "title": "影片串流功能",
+        "title": "影片串流角色",
         "detect": "用於物件偵測的主要串流。",
         "record": "根據配置設定儲存影片串流片段。",
         "audio": "用於音訊偵測的音影片串流。"
@@ -355,6 +355,13 @@
       "featuresPopover": {
         "title": "影片串流功能特性",
         "description": "使用 go2rtc 轉發串流，以減少攝影機的連線數。"
+      },
+      "appleCompatibility": {
+        "title": "提升 Apple 裝置上的播放體驗",
+        "description": "如果你在 Safari，或是 iPhone、iPad 或 Mac 上觀看錄影，請開啟此選項。"
+      },
+      "ptz": {
+        "title": "啟用 PTZ 控制"
       }
     },
     "step4": {
@@ -392,7 +399,7 @@
         "resolutionUnknown": "無法探測此影片串流的解析度。你需要在設定或設定檔中手動指定偵測解析度。",
         "noAudioWarning": "偵測到該影片串流無音訊訊號，錄製影片將沒有聲音。",
         "audioCodecRecordError": "錄製功能需要 AAC 音訊編解碼器以實現音訊支援。",
-        "audioCodecRequired": "要實現音訊偵測功能，必須要有音訊流。",
+        "audioCodecRequired": "要實現音訊偵測功能，必須要有音訊串流。",
         "restreamingWarning": "為錄製串流開啟「減少與攝影機的連線數」可能會略微增加 CPU 使用率。",
         "brands": {
           "reolink-rtsp": "不建議使用 Reolink 的 RTSP 協定。請在攝影機韌體設定中啟用 HTTP 協定，並重新啟動設定精靈。",
@@ -426,7 +433,7 @@
     },
     "management": {
       "title": "觸發器",
-      "desc": "管理 {{camera}} 的觸發器。你可以選擇「縮圖」類型，將透過與追蹤物件相似的縮圖來觸發；也可以透過「描述」類型，與你描述的文字相似來觸發（中文描述需要使用 jina v2模型，對配置要求更高）。"
+      "desc": "管理 {{camera}} 的觸發器。你可以選擇「縮圖」類型，將透過與追蹤物件相似的縮圖來觸發；也可以透過「描述」類型，與你描述的文字相似來觸發（中文描述需要使用 jina v2 模型，對配置要求更高）。"
     },
     "addTrigger": "新增觸發器",
     "table": {
@@ -438,7 +445,7 @@
       "noTriggers": "此攝影機未配置任何觸發器。",
       "edit": "編輯",
       "deleteTrigger": "刪除觸發器",
-      "lastTriggered": "最後一個觸發項"
+      "lastTriggered": "上次觸發時間"
     },
     "type": {
       "thumbnail": "縮圖",
@@ -489,7 +496,7 @@
           "imageDesc": "僅顯示最近的 100 張縮圖。如果找不到需要的圖片，請前往「瀏覽」頁面檢視更早的物件，並從選單中設定觸發器。",
           "textDesc": "輸入文字，當偵測到相似的追蹤物件描述時觸發此操作。",
           "error": {
-            "required": "內容為必填項。"
+            "required": "內容為必填。"
           }
         },
         "threshold": {
@@ -533,7 +540,7 @@
     "overriddenGlobalHeading_other": "此攝影機覆蓋了全域設定中的 {{count}} 個欄位：",
     "overriddenGlobalNoDeltas": "此攝影機覆蓋了全域設定，但所有欄位值都相同。",
     "overriddenBaseConfig": "已覆蓋預設配置",
-    "overriddenBaseConfigTooltip": "目前 {{profile}} 設定檔會覆蓋此區段所有的設定",
+    "overriddenBaseConfigTooltip": "{{profile}} 設定檔覆蓋了此區段中的設定",
     "overriddenBaseConfigHeading_other": "{{profile}} 設定檔覆蓋了基礎設定中的 {{count}} 個欄位：",
     "overriddenBaseConfigNoDeltas": "{{profile}} 設定檔覆蓋了此區段，但所有欄位值與基礎設定相同。",
     "overriddenInCameras": {
@@ -567,7 +574,7 @@
   "cameraManagement": {
     "title": "管理攝影機",
     "description": "新增、編輯和刪除攝影機，控制哪些攝影機已啟用，並設定按設定檔與攝影機類型的覆蓋。若要設定串流、偵測、移動及其他攝影機特定設定，請在「攝影機設定」下選擇對應的區段。",
-    "addCamera": "新增新攝影機",
+    "addCamera": "新增攝影機",
     "deleteCamera": "刪除攝影機",
     "deleteCameraDialog": {
       "title": "刪除攝影機",
@@ -584,7 +591,7 @@
     "selectCamera": "選擇攝影機",
     "backToSettings": "返回攝影機設定",
     "streams": {
-      "title": "開啟或關閉攝影機",
+      "title": "攝影機狀態與詳細資料",
       "enableSuccess": "已啟用 {{cameraName}}。請重新啟動 Frigate 以套用變更。",
       "label": "攝影機狀態",
       "description": "設定各攝影機的運作狀態。<br /><br /><strong>開啟</strong>：正常處理串流。<br /><strong>關閉</strong>：暫時停止處理。重新啟動 Frigate 後不會保留此狀態。<br /><strong>停用</strong>：停止處理並將變更儲存至您的設定中。需要重新啟動才能重新啟用已停用的攝影機。<br /><br /><em>備註：停用不會影響 go2rtc 的轉發串流功能。</em><br /><br />拖曳控制鍵可調整現用攝影機在整個 UI 中顯示的順序，包括即時儀表板和攝影機選擇下拉選單。",
@@ -608,7 +615,7 @@
         "webuiUrlHelp": "可從「偵錯」檢視中直接造訪攝影機網頁介面的網址。留空以停用此連結。",
         "webuiUrlInvalid": "必須是有效的網址（例如：https://example.com）。",
         "dashboardLabel": "在即時儀表板上顯示",
-        "dashboardHelp": "將此攝影機顯示在預設的「所有攝影機」直播儀表板上。它仍會保留在其他位置（包含攝影機群組）的可用狀態。",
+        "dashboardHelp": "將此攝影機顯示在預設的「所有攝影機」即時儀表板上。它仍會保留在其他位置（包含攝影機群組）的可用狀態。",
         "reviewLabel": "在審閱中顯示",
         "reviewHelp": "在「審閱」中顯示此攝影機，包括攝影機篩選器、移動審閱以及歷史檢視。"
       }
@@ -618,18 +625,18 @@
       "edit": "編輯攝影機",
       "description": "配置攝影機設定，包括影片串流輸入和功能選擇。",
       "name": "攝影機名稱",
-      "nameRequired": "攝影機名稱為必填項",
+      "nameRequired": "攝影機名稱為必填",
       "nameLength": "攝影機名稱必須少於64個字元。",
-      "namePlaceholder": "例如：大門、後院等",
+      "namePlaceholder": "例如：front_door 或 Back Yard",
       "enabled": "開啟",
       "ffmpeg": {
         "inputs": "影片串流輸入",
         "path": "影片串流路徑",
         "pathRequired": "影片串流路徑為必填",
         "pathPlaceholder": "rtsp://...",
-        "roles": "功能",
-        "rolesRequired": "至少選擇一個功能",
-        "rolesUnique": "每個功能（音訊audio、偵測detect、錄製record）只能分配給一個影片串流",
+        "roles": "角色",
+        "rolesRequired": "至少選擇一個角色",
+        "rolesUnique": "每個角色（音訊、偵測、錄製）只能分配給一個影片串流",
         "addInput": "新增輸入影片串流",
         "removeInput": "移除輸入影片串流",
         "inputsRequired": "至少需要一個輸入影片串流"
@@ -763,7 +770,7 @@
       "noDefinedZones": "此攝影機未設定任何監控區。",
       "objectAlertsTips": "所有 {{alertsLabels}} 類物件在 {{cameraName}} 下都將視為警報。",
       "zoneObjectAlertsTips": "所有 {{alertsLabels}} 類物件在 {{cameraName}} 下的 {{zone}} 區域內都將視為警報。",
-      "objectDetectionsTips": "所有在攝影機 {{cameraName}} 上，偵測到的 {{detectionsLabels}} 物件，無論它位於哪個區，都將顯示為偵測。",
+      "objectDetectionsTips": "在攝影機 {{cameraName}} 上，所有未分類的 {{detectionsLabels}} 物件，無論位於哪個區域，都將顯示為偵測。",
       "zoneObjectDetectionsTips": {
         "text": "所有在攝影機 {{cameraName}} 下的 {{zone}} 區域內偵測到未分類的 {{detectionsLabels}} 物件，都將顯示為偵測。",
         "notSelectDetections": "所有在攝影機 {{cameraName}}下的 {{zone}} 區域內偵測到的 {{detectionsLabels}} 物件，如果它未歸類為警報，無論它位於哪個區，都將顯示為偵測。",
@@ -772,7 +779,7 @@
       "unsavedChanges": "攝影機 {{camera}} 的審閱分類設定尚未儲存",
       "selectAlertsZones": "選擇警報區",
       "selectDetectionsZones": "選擇偵測區",
-      "limitDetections": "限制僅在特定區域內進行偵測",
+      "limitDetections": "將偵測項目限制於特定區域",
       "toast": {
         "success": "已儲存審閱分類設定，重新啟動後生效。"
       }
@@ -890,11 +897,11 @@
       },
       "inertia": {
         "title": "慣性",
-        "desc": "辨識指定物件前該物件必須在這個區域內出現了多少幀。<em>預設值：3</em>"
+        "desc": "指定物件必須在區域內停留多少幀，才會被視為位於該區域內。<em>預設值：3</em>"
       },
       "loiteringTime": {
         "title": "停留時間",
-        "desc": "設定物件必須在區域中至少要活動多少時間（單位為秒）。<em>預設值：0</em>"
+        "desc": "設定物件必須在區域中至少停留多少秒，才會觸發該區域。<em>預設值：0</em>"
       },
       "objects": {
         "title": "物件",
@@ -1016,7 +1023,7 @@
   "debug": {
     "title": "除錯",
     "detectorDesc": "Frigate 將使用偵測器（{{detectors}}）來偵測攝影機影片串流中的物件。",
-    "desc": "除錯介面將即時顯示被追蹤的物件以及統計資訊，物件清單將顯示偵測到的物件和延遲顯示的概覽。",
+    "desc": "除錯檢視會即時顯示被追蹤的物件與其統計資訊。物件清單則顯示已偵測物件的時間延遲摘要。",
     "openCameraWebUI": "開啟 {{camera}} 的管理頁面",
     "debugging": "除錯選項",
     "objectList": "物件清單",
@@ -1055,7 +1062,7 @@
     },
     "regions": {
       "title": "範圍",
-      "desc": "顯示傳送給物件偵測器感興趣的區域框",
+      "desc": "顯示傳送給物件偵測器的感興趣區域框",
       "tips": "<p><strong>範圍框</strong></p><br><p>將在幀中傳送到物件偵測器的感興趣範圍上疊加綠色框。</p>"
     },
     "paths": {
@@ -1064,17 +1071,17 @@
       "tips": "<p><strong>行動軌跡</strong></p><p>將使用<strong>線條</strong>和<strong>點</strong>來標示被追蹤物件在其活動週期內移動的關鍵位置點。</p>"
     },
     "objectShapeFilterDrawing": {
-      "title": "允許繪製“物件形狀過濾器”",
+      "title": "繪製物件形狀篩選器",
       "desc": "在影像上繪製矩形，以檢視面積和比例詳細資訊",
-      "tips": "啟用此選項，能夠在攝影機畫面上繪製矩形，將顯示其面積和比例。你可以透過使用這些值在配置中設定物件形狀過濾器的引數。",
+      "tips": "啟用此選項，能夠在攝影機畫面上繪製矩形，將顯示其面積和比例。你可以透過使用這些值在配置中設定物件形狀過濾器的參數。",
       "score": "分數",
       "ratio": "比例",
       "area": "面積"
     }
   },
   "timestampPosition": {
-    "tl": "左上方",
-    "tr": "右上方",
+    "tl": "左上角",
+    "tr": "右上角",
     "bl": "左下角",
     "br": "右下角"
   },
@@ -1143,7 +1150,7 @@
           "title": "目前密碼",
           "placeholder": "請輸入目前密碼"
         },
-        "usernameIsRequired": "使用者名稱為必填項",
+        "usernameIsRequired": "使用者名稱為必填",
         "passwordIsRequired": "必須輸入密碼"
       },
       "createUser": {
@@ -1178,8 +1185,8 @@
           "admin": "管理員",
           "adminDesc": "完全功能與存取權限。",
           "viewer": "檢視者",
-          "viewerDesc": "僅能夠檢視即時監控面板、審閱、瀏覽和匯出功能。",
-          "customDesc": "自訂特定攝影機的存取規則。"
+          "viewerDesc": "僅能夠檢視即時儀表板、審閱、瀏覽和匯出功能。",
+          "customDesc": "具備特定攝影機存取權限的自訂角色。"
         }
       }
     }
@@ -1215,7 +1222,7 @@
     "dialog": {
       "createRole": {
         "title": "建立新角色",
-        "desc": "新增新角色並分配攝影機存取權限。"
+        "desc": "新增角色並分配攝影機存取權限。"
       },
       "editCameras": {
         "title": "編輯角色的攝影機",
@@ -1248,10 +1255,10 @@
     "title": "通知",
     "notificationSettings": {
       "title": "通知設定",
-      "desc": "Frigate 在瀏覽器中執行或作為 PWA 安裝時，可以原生向您的裝置傳送推送通知。"
+      "desc": "Frigate 在瀏覽器中執行或作為 PWA 安裝時，可以原生向您的裝置傳送推播通知。"
     },
     "notificationUnavailable": {
-      "desc": "網頁推送通知需要安全連線（https://…）。這是瀏覽器的限制。請透過安全方式存取 Frigate 以使用通知功能。",
+      "desc": "網頁推播通知需要安全連線 (https://…)。這是瀏覽器的限制。請透過安全方式存取 Frigate 以使用通知功能。",
       "descPwa": "在 iOS 上，只有將 Frigate 加到主畫面後，才能使用網頁推播通知。請開啟「分享」選單，選擇「加入主畫面」，然後從新圖示開啟 Frigate，即可為此裝置註冊通知功能。"
     },
     "globalSettings": {
@@ -1327,7 +1334,7 @@
       "baseModel": "基礎模型",
       "plusModelType": {
         "baseModel": "基礎模型",
-        "userModel": "定向調優"
+        "userModel": "微調"
       },
       "supportedDetectors": "支援的偵測器",
       "cameras": "攝影機",
@@ -1423,8 +1430,8 @@
       "description": "這些設定僅適用於此攝影機，並會覆蓋全域設定。",
       "noCameras": "沒有可用的攝影機"
     },
-    "advancedSettingsCount_other": "高階設定 ({{count}})",
-    "advancedCount_other": "高階選項 ({{count}})",
+    "advancedSettingsCount_other": "進階設定 ({{count}})",
+    "advancedCount_other": "進階 ({{count}})",
     "showAdvanced": "顯示進階設定",
     "tabs": {
       "sharedDefaults": "共享預設值",
@@ -1462,7 +1469,6 @@
       "preset": "預設",
       "manual": "手動引數",
       "inherit": "繼承攝影機設定",
-      "none": "無",
       "useGlobalSetting": "繼承全域設定",
       "selectPreset": "選擇預設",
       "manualPlaceholder": "輸入 FFmpeg 引數",
@@ -1501,7 +1507,7 @@
         "go2rtcStreamLabel": "go2rtc 串流",
         "go2rtcStreamPlaceholder": "選擇一個 go2rtc 串流",
         "noGo2rtcStreams": "未設定 go2rtc 串流",
-        "go2rtcStreamSearch": "搜尋串流...",
+        "go2rtcStreamSearch": "搜尋串流……",
         "availableStreams": "可用串流",
         "noMatchingStreams": "沒有符合的串流"
       }
@@ -1571,8 +1577,8 @@
       "empty": "沒有可用的區域"
     },
     "inputRoles": {
-      "summary": "已選擇 {{count}} 個功能",
-      "empty": "無可用功能",
+      "summary": "已選擇 {{count}} 個角色",
+      "empty": "無可用角色",
       "options": {
         "detect": "偵測",
         "record": "錄製",
@@ -1609,8 +1615,8 @@
     "searchPlaceholder": "搜尋…",
     "addCustomLabel": "新增自訂標籤…",
     "genaiModel": {
-      "placeholder": "選擇模型…",
-      "search": "搜尋模型…",
+      "placeholder": "選擇或輸入模型……",
+      "search": "搜尋或輸入模型……",
       "noModels": "暫無模型",
       "available": "可用模型",
       "useCustom": "使用 \"{{value}}\"",
@@ -1623,7 +1629,7 @@
       "streamNamePlaceholder": "例如：主高畫質串流",
       "go2rtcStreamLabel": "go2rtc 串流",
       "go2rtcStreamPlaceholder": "選擇一個 go2rtc 串流",
-      "go2rtcStreamSearch": "搜尋或輸入串流名稱…",
+      "go2rtcStreamSearch": "搜尋或輸入串流名稱……",
       "noGo2rtcStreams": "未設定 go2rtc 串流",
       "availableStreams": "可用串流",
       "useCustom": "使用 \"{{value}}\"",
@@ -1633,10 +1639,10 @@
       "notApplicable": "不適用於生成式 AI 服務"
     },
     "ptzPresets": {
-      "placeholder": "選擇或輸入預設...",
-      "search": "選擇或輸入預設...",
-      "noPresets": "沒有可用的預設",
-      "available": "攝影機預設",
+      "placeholder": "選擇或輸入預設點……",
+      "search": "搜尋或輸入預設點……",
+      "noPresets": "沒有可用的預設點",
+      "available": "攝影機預設點",
       "useCustom": "使用 \"{{value}}\""
     },
     "defaultRole": {
@@ -1678,7 +1684,7 @@
   },
   "profiles": {
     "title": "設定檔",
-    "activeProfile": "啟用設定檔",
+    "activeProfile": "目前啟用的設定檔",
     "noActiveProfile": "無啟用的設定檔",
     "active": "啟用",
     "activated": "設定檔 {{profile}} 已啟用",
@@ -1715,7 +1721,7 @@
     "deleteSectionSuccess": "已移除 {{profile}} 的 {{section}} 覆蓋設定",
     "enableSwitch": "開啟設定檔",
     "enabledDescription": "設定檔功能已啟用。請在下方建立新的設定檔，進入攝影機配置頁面進行修改並儲存，修改即可生效。",
-    "disabledDescription": "設定檔功能可以讓你建立一組帶名稱的攝影機自訂引數（比如佈防、離家、夜間模式），並隨時切換啟用。"
+    "disabledDescription": "設定檔功能可以讓你建立一組帶名稱的攝影機自訂設定覆蓋項目（比如佈防、離家、夜間模式），並隨時切換啟用。"
   },
   "unsavedChanges": "您有未儲存的變更",
   "confirmReset": "確認重設",
@@ -1728,11 +1734,11 @@
     "addStreamDesc": "為新的影片串流輸入一個名稱，該名稱將用於在攝影機配置中引用該影片串流。",
     "addUrl": "新增 URL",
     "streamName": "影片串流名稱",
-    "streamNamePlaceholder": "例如：front_door，此處只能使用英文",
+    "streamNamePlaceholder": "例如：front_door",
     "streamUrlPlaceholder": "例如：rtsp://user:pass@192.168.1.100/stream",
     "deleteStream": "刪除影片串流",
     "deleteStreamConfirm": "確定要刪除影片串流「{{streamName}}」嗎？引用該影片串流的攝影機可能會停止運作。",
-    "noStreams": "未配置任何 go2rtc 流。請新增一個影片串流以開始使用。",
+    "noStreams": "未配置任何 go2rtc 串流。請新增一個影片串流以開始使用。",
     "validation": {
       "nameRequired": "影片串流名稱為必填",
       "nameDuplicate": "已存在同名的影片串流",
@@ -1812,10 +1818,10 @@
   },
   "logger": {
     "logLevel": {
-      "debug": "Debug",
-      "info": "Info",
+      "debug": "除錯",
+      "info": "資訊",
       "warning": "警告",
-      "error": "Error",
+      "error": "錯誤",
       "critical": "嚴重"
     }
   },
@@ -1831,8 +1837,8 @@
     }
   },
   "modelSize": {
-    "small": "小",
-    "large": "大"
+    "small": "Small",
+    "large": "Large"
   },
   "configMessages": {
     "review": {
@@ -1842,7 +1848,7 @@
       "genaiImageSourceRecordingsRecordDisabled": "影像來源雖然設定為「錄影」，但錄影功能已關閉。Frigate 將自動降級使用預覽圖片。"
     },
     "audio": {
-      "noAudioRole": "暫無任何串流已開啟音訊（audio）功能（role）。必須在影片串流上啟用音訊功能，音訊偵測才能正常運作。"
+      "noAudioRole": "暫無任何串流已開啟音訊角色。必須在影片串流上啟用音訊角色，音訊偵測才能正常運作。"
     },
     "audioTranscription": {
       "audioDetectionDisabled": "該攝影機未開啟音訊偵測功能。音訊轉錄需要先開啟音訊偵測。"
@@ -1851,40 +1857,40 @@
       "fpsGreaterThanFive": "不建議設定偵測幀率高於 5，數值設定過高可能引發效能問題，且不會帶來任何增益。",
       "disabled": "物件偵測已停用。快照、審閱項目以及人臉辨識、車牌辨識、生成式 AI 等增強功能都將無法使用。",
       "resolutionShouldBeMultipleOfFour": "為了獲得最佳效果，偵測的寬度與高度應為 4 的倍數。其他偶數值可能會在偵測串流中產生畫面殘影或輕微失真。",
-      "aspectRatioMismatch": "您輸入的寬度與高度與目前的偵測解析度長寬比不符。這可能會導致影像被拉伸或失真。",
+      "aspectRatioMismatch": "你輸入的寬度與高度與目前的偵測解析度長寬比不符。這可能會導致影像被拉伸或失真。",
       "maxFramesSet": "設定最大影格數將會覆蓋預設行為，並停用靜態物件追蹤。極少有情況需要使用此功能，請謹慎使用。",
       "squareResolution": "正方形的偵測解析度並不常見。偵測的寬度與高度應符合攝影機的長寬比（例如 16:9），而不是物件偵測模型的尺寸。不相符的長寬比可能會拉伸影像並降低偵測準確度。",
       "resolutionHigh": "此偵測解析度高於建議值，可能會增加資源消耗，但不會提高偵測準確度。對於大部分攝影機，建議使用 1080p 或更低的偵測解析度。",
       "globalResolutionMultipleCameras": "在設定多台攝影機的情況下設定了全域偵測解析度。除非所有攝影機都具有相同的解析度和長寬比，否則應針對每台攝影機單獨定義偵測寬度與高度，以符合各台攝影機的原生長寬比。"
     },
     "objects": {
-      "genaiNoDescriptionsProvider": "必須配置具備「描述」功能的生成式 AI 提供商，才能自動生成事件描述。"
+      "genaiNoDescriptionsProvider": "必須配置具備「描述」角色的生成式 AI 提供商，才能自動生成事件描述。"
     },
     "faceRecognition": {
       "globalDisabled": "必須開啟人臉辨識增強功能，此攝影機的人臉辨識相關功能才能正常使用。",
       "personNotTracked": "人臉辨識需要偵測到「人」後才能運作。請在該攝影機的偵測物件設定中新增「人」。",
-      "modelSizeLarge": "大型模型需要 GPU 或 NPU 才能執行正常。僅使用 CPU 的裝置請選用小型模型。"
+      "modelSizeLarge": "「large」模型需要 GPU 或 NPU 才能執行正常。僅使用 CPU 的裝置請選用「small」模型。"
     },
     "lpr": {
       "globalDisabled": "要讓該攝影機的車牌辨識功能正常使用，必須先開啟車牌辨識增強功能。",
       "vehicleNotTracked": "車牌辨識需要先追蹤車輛。請在此攝影機的「物件」設定中啟用「car」（汽車）或其他車輛類型。",
-      "modelSizeLarge": "大型模型針對多行格式車牌做了最佳化。小型模型的效能優於大型模型，而且只有小型模型才能支援中文車牌。除非你所在地區使用多行車牌格式，否則建議使用小型模型。"
+      "modelSizeLarge": "「large」模型針對多行格式車牌做了最佳化。「small」模型的效能優於「large」模型，而且只有「small」模型才能支援中文車牌。除非你所在地區使用多行車牌格式，否則建議使用「small」模型。"
     },
     "record": {
-      "noRecordRole": "暫無任何影片串流已定義錄製功能，錄製功能將無法正常運作。"
+      "noRecordRole": "暫無任何影片串流已定義錄製角色，錄製功能將無法正常運作。"
     },
     "snapshots": {
       "detectDisabled": "物件偵測已停用。快照是根據追蹤到的物件生成的，因此將不會建立快照。"
     },
     "semanticSearch": {
-      "jinav2SmallModelSize": "Jina V2 的小型模型版本記憶體佔用與推論開銷較高，建議搭配獨立顯示卡使用大型模型。"
+      "jinav2SmallModelSize": "Jina V2 的「small」模型版本記憶體佔用與推論開銷較高，建議搭配獨立顯示卡使用「large」模型。"
     },
     "model": {
       "optimizedFor320": "Frigate 已針對 320x320 模型進行最佳化，這是大部分環境下的最佳選擇。640x640 模型速度較慢，且僅在特定情境下有所幫助。",
       "inputDimensionsNotDetectResolution": "模型輸入的寬度與高度是物件偵測模型的輸入尺寸，而不是攝影機的偵測解析度。它們應該與您使用的模型尺寸相符 — 通常是像 320x320 或 640x640 這樣的正方形尺寸。"
     },
     "ffmpeg": {
-      "hwaccelManualNotRecommended": "不建議手動設定硬體加速參數。除非有特殊需求，否則請選擇符合您硬體的預設組態。",
+      "hwaccelManualNotRecommended": "不建議手動設定硬體加速引數。除非有特殊需求，否則請選擇符合您硬體的預設組態。",
       "inputsMissingGo2rtcStream": "下方輸入的項目指向一個已不存在的 go2rtc 轉發串流。請選擇一個現有的轉發串流或手動輸入攝影機的 URL，否則此攝影機將無法連線。"
     },
     "onvif": {

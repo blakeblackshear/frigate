@@ -71,7 +71,7 @@
       "temperature": "偵測器溫度",
       "cpuUsage": "偵測器 CPU 使用率",
       "memoryUsage": "偵測器記憶體使用量",
-      "cpuUsageInformation": "用於準備輸入和輸出資料至/從偵測模型的 CPU。此值不衡量推論使用量，即使使用 GPU 或加速器。"
+      "cpuUsageInformation": "用於為偵測模型準備輸入及處理輸出資料的 CPU 使用率。此數值不計入推論運算的使用量，即使使用 GPU 或加速器亦同。"
     },
     "hardwareInfo": {
       "title": "硬體資訊",
@@ -139,7 +139,7 @@
       "bandwidth": "頻寬",
       "unused": {
         "title": "未使用",
-        "tips": "在磁碟中有除了 Frigate 錄影內容以外的檔案時，此數值可能無法正確反應可用的空間。Frigate 不會追蹤錄影資料以外的檔案的儲存空間用量。"
+        "tips": "在磁碟中有除了 Frigate 錄影內容以外的檔案時，此數值可能無法準確反映可用的空間。Frigate 不會追蹤錄影資料以外的檔案的儲存空間用量。"
       }
     },
     "shm": {
@@ -231,7 +231,7 @@
     "reindexingEmbeddings": "正在重新替嵌入資料建立索引（已完成 {{processed}}%）",
     "cameraIsOffline": "{{camera}} 已離線",
     "detectIsSlow": "{{detect}} 偵測速度較慢（{{speed}} 毫秒）",
-    "detectIsVerySlow": "{{detect}} 偵測速度緩慢（{{speed}} 毫秒）",
+    "detectIsVerySlow": "{{detect}} 偵測速度非常緩慢（{{speed}} 毫秒）",
     "debugReplayActive": "除錯重播工作階段正在進行"
   },
   "enrichments": {
@@ -250,7 +250,7 @@
       "yolov9_plate_detection_speed": "YOLOv9 車牌偵測速度",
       "yolov9_plate_detection": "YOLOv9 車牌偵測",
       "review_description": "審閱說明",
-      "review_description_speed": "審閱描述速度",
+      "review_description_speed": "審閱說明速度",
       "review_description_events_per_second": "審閱說明",
       "object_description": "物件說明",
       "object_description_speed": "物件說明速度",

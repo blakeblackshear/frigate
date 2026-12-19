@@ -148,11 +148,11 @@
         },
         "user": {
             "label": "MQTT 使用者名稱",
-            "description": "可選的 MQTT 使用者名稱；可以透過環境變數或金鑰提供。"
+            "description": "選填 MQTT 使用者名稱；可以透過環境變數或金鑰提供。"
         },
         "password": {
             "label": "MQTT 密碼",
-            "description": "可選的 MQTT 密碼；可以透過環境變數或金鑰提供。"
+            "description": "選填 MQTT 密碼；可以透過環境變數或金鑰提供。"
         },
         "tls_ca_certs": {
             "label": "TLS CA 憑證",
@@ -184,7 +184,7 @@
         },
         "email": {
             "label": "通知電子信箱",
-            "description": "用於推送通知或某些通知提供商要求的電子信箱地址。"
+            "description": "用於推播通知或某些通知提供商要求的電子信箱地址。"
         },
         "cooldown": {
             "label": "冷卻時間",
@@ -297,7 +297,7 @@
     },
     "ui": {
         "label": "使用者介面",
-        "description": "使用者介面偏好設定，如時區、時間/日期格式和單位。",
+        "description": "使用者介面偏好設定，如時區、時間／日期格式和單位。",
         "timezone": {
             "label": "時區",
             "description": "UI 中顯示的可選時區（如果未設定，則預設為瀏覽器本機時間）。"
@@ -1007,7 +1007,7 @@
         },
         "language": {
             "label": "轉錄語言",
-            "description": "用於轉錄/翻譯的語言代碼（例如 'en' 表示英語），或設為 'auto' 讓模型自動偵測。請參閱 https://whisper-api.com/docs/languages/ 瞭解支援的語言代碼。"
+            "description": "用於轉錄／翻譯的語言代碼（例如「en」表示英文），或設為「auto」讓模型自動偵測。請參閱 https://whisper-api.com/docs/languages/ 瞭解支援的語言代碼。"
         },
         "device": {
             "label": "轉錄裝置",
@@ -1273,7 +1273,7 @@
         }
     },
     "active_profile": {
-        "label": "啟用設定檔",
+        "label": "目前啟用的設定檔",
         "description": "目前啟用的設定檔名稱。僅在執行時使用，不會寫入 YAML 設定檔中。"
     },
     "camera_mqtt": {
@@ -1317,7 +1317,7 @@
         },
         "dashboard": {
             "label": "在即時儀表板上顯示",
-            "description": "切換此攝影機是否顯示在預設的「所有攝影機」即時監控面板上。此攝影機在使用者介面的其他所有位置（包括攝影機群組與設定）仍可正常使用。"
+            "description": "切換此攝影機是否顯示在預設的「所有攝影機」即時儀表板上。此攝影機在使用者介面的其他所有位置（包括攝影機群組與設定）仍可正常使用。"
         },
         "review": {
             "label": "在審閱中顯示",

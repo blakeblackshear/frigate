@@ -47,23 +47,23 @@
   },
   "deleteCategory": {
     "title": "刪除類別",
-    "desc": "你確定要刪除類別{{name}}嗎? 這將刪除所有有關的圖片並需要重新訓練模型。",
+    "desc": "你確定要刪除類別{{name}}嗎？這將永久刪除所有有關的圖片並需要重新訓練模型。",
     "minClassesTitle": "無法刪除此類別",
     "minClassesDesc": "分類模型必須至少包含 2 個類別。請先新增另一個類別，再刪除此類別。"
   },
   "deleteModel": {
     "title": "刪除分類模型",
-    "single": "你確定要刪除{{name}}嗎? 這將永久刪除包含圖片和訓練資料在內的所有相關資料。這個操作無法被復原。",
-    "desc_other": "你確定要刪除{{count}}個模型? 這將永久刪除包含圖片和訓練資料在內的所有相關資料。這個操作無法被復原。"
+    "single": "你確定要刪除{{name}}嗎？這將永久刪除包含圖片和訓練資料在內的所有相關資料。這個操作無法被復原。",
+    "desc_other": "你確定要刪除 {{count}} 個模型？這將永久刪除包含圖片和訓練資料在內的所有相關資料。這個操作無法被復原。"
   },
   "edit": {
     "title": "編輯分類模型",
     "descriptionState": "編輯這個狀態分類模型的類別，變更將需要重新訓練模型。",
     "descriptionObject": "編輯這個物件分類模型的物件種類與分類種類。",
-    "stateClassesInfo": "注意: 變更狀態類別後需要以更新後的類別重新訓練模型。",
+    "stateClassesInfo": "模型已更新。請重新訓練模型以套用類別變更。",
     "enabled": "啟用",
     "enabledDesc": "執行此模型。停用時，它將停止運行且不再進行分類。",
-    "saveAttempts": "儲存嘗試次數",
+    "saveAttempts": "保留分類嘗試數",
     "saveAttemptsDesc": "要在近期分類使用者介面中保留的分類嘗試圖片數量。",
     "motion": "在移動時執行",
     "motionDesc": "當在設定的裁切範圍內偵測到移動時執行分類。",
@@ -71,17 +71,17 @@
     "intervalDesc": "定期執行分類之間的秒數。若要僅在移動時執行，請保持空白。",
     "intervalPlaceholder": "無間隔",
     "errors": {
-      "saveAttemptsInvalid": "儲存嘗試次數必須是大於或等於 0 的整數",
+      "saveAttemptsInvalid": "保留分類嘗試數必須是大於或等於 0 的整數",
       "intervalInvalid": "間隔必須是大於 0 的整數"
     }
   },
   "deleteDatasetImages": {
-    "title": "刪除圖片資料集合",
-    "desc_other": "你確定要從{{dataset}}中刪除{{count}}個圖片嗎? 這個操作將無法被復原且將需要重新訓練模型。"
+    "title": "刪除資料集圖片",
+    "desc_other": "你確定要從{{dataset}}中刪除 {{count}} 張圖片嗎？這個操作將無法被復原且將需要重新訓練模型。"
   },
   "deleteTrainImages": {
     "title": "刪除訓練圖片",
-    "desc_other": "你確定要刪除{{count}}個圖片? 這個操作無法被復原。"
+    "desc_other": "你確定要刪除 {{count}} 張圖片嗎？這個操作無法被復原。"
   },
   "renameCategory": {
     "title": "重新命名類別",
@@ -118,10 +118,10 @@
       "states": "狀態",
       "classesTip": "瞭解類別",
       "classesStateDesc": "定義攝影機區域內可能出現的不同狀態。例如：車庫門的「開啟」和「關閉」。",
-      "classesObjectDesc": "定義用於分類偵測物件的不同類別。例如：人員分類中的「送貨員」、「鄰居」、「陌生人」。",
+      "classesObjectDesc": "定義用於分類偵測物件的不同類別。例如：人員分類中的「送貨員」、「住戶」、「陌生人」。",
       "classPlaceholder": "請輸入分類名稱……",
       "errors": {
-        "nameRequired": "模型名稱為必填項",
+        "nameRequired": "模型名稱為必填",
         "nameLength": "模型名稱長度不能超過 64 個字元",
         "nameOnlyNumbers": "模型名稱不能僅包含數字",
         "classRequired": "至少需要一個類別",
