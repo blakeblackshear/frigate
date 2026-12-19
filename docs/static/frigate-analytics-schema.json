@@ -490,6 +490,7 @@
         "memryx",
         "onnx",
         "openvino",
+        "qualcomm_tfl",
         "rknn",
         "synaptics",
         "teflon_tfl",
@@ -810,6 +811,7 @@
         "axengine",
         "axelera",
         "synaptics",
+        "qualcomm",
         "cpu",
         "other"
       ],
