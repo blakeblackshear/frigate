@@ -268,7 +268,8 @@
     "all": "Kõik",
     "ID": "Tunnus",
     "none": "Puudub",
-    "other": "Muu"
+    "other": "Muu",
+    "notAvailable": "pole teada"
   },
   "list": {
     "two": "{{0}} ja {{1}}",
