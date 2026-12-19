@@ -8,11 +8,11 @@ import TabItem from "@theme/TabItem";
 import NavPath from "@site/src/components/NavPath";
 import labels from "../../../labelmap.txt";
 
-Frigate includes the object labels listed below from the Google Coral test data.
+Frigate includes the 80-class COCO object labels listed below (`/labelmap.txt`) for CPU, OpenVINO, and the legacy EdgeTPU MobileDet model. The default EdgeTPU (Coral) YOLOv9s model uses a focused 18-class surveillance and wildlife labelmap (`/edgetpu_yolov9s_labelmap.txt`): `person`, `bicycle`, `car`, `motorcycle`, `airplane`, `bus`, `train`, `truck`, `boat`, `bird`, `cat`, `dog`, `horse`, `sheep`, `cow`, `elephant`, `bear`, and `animal`.
 
 Please note:
 
-- `car` is listed twice because `truck` has been renamed to `car` by default. These object types are frequently confused.
+- In `/labelmap.txt`, `car` is listed twice because `truck` has been renamed to `car` by default. These object types are frequently confused.
 - `person` is the only tracked object by default. To track additional objects, configure them in the objects settings.
 
 <ul>
@@ -155,7 +155,8 @@ The global mask is combined with any object-specific mask. Both are checked base
 Models for both CPU and EdgeTPU (Coral) are bundled in the image. You can use your own models with volume mounts:
 
 - CPU Model: `/cpu_model.tflite`
-- EdgeTPU Model: `/edgetpu_model.tflite`
-- Labels: `/labelmap.txt`
+- EdgeTPU Model (default, YOLOv9s): `/edgetpu_yolov9s_model.tflite` (labels: `/edgetpu_yolov9s_labelmap.txt`)
+- EdgeTPU Model (legacy MobileDet): `/edgetpu_model.tflite` (labels: `/labelmap.txt`)
+- Default SSD Labels: `/labelmap.txt`
 
 You also need to update the [model config](advanced/system.md#model) if they differ from the defaults.

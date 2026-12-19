@@ -166,9 +166,9 @@ models:
     devices:
       - edgetpu:pci:0
     # Required: path to the model. Frigate+ models use plus://<model_id> (default: automatic based on detector)
-    path: /edgetpu_model.tflite
-    # Required: path to the labelmap (default: shown below)
-    labelmap_path: /labelmap.txt
+    path: /edgetpu_yolov9s_model.tflite
+    # Required: path to the labelmap (default: /edgetpu_yolov9s_labelmap.txt for default edgetpu, /labelmap.txt otherwise)
+    labelmap_path: /edgetpu_yolov9s_labelmap.txt
     # Required: Object detection model input width (default: shown below)
     width: 320
     # Required: Object detection model input height (default: shown below)
@@ -185,7 +185,7 @@ models:
     # Required: Object detection model architecture, used by detectors that support more
     # than one model type (openvino, onnx, rknn, memryx, axengine, synaptics, and others)
     # Valid values are ssd, yolox, yolonas, yolo-generic, rfdetr, dfine (default: shown below)
-    model_type: ssd
+    model_type: yolo-generic
     # Required: Label name modifications. These are merged into the standard labelmap.
     labelmap:
       2: vehicle
