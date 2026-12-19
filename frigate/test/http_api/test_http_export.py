@@ -4,6 +4,7 @@ import tempfile
 import zipfile
 from unittest.mock import patch
 
+from frigate.api.auth import get_allowed_cameras_for_filter
 from frigate.const import CLIPS_DIR
 from frigate.jobs.export import (
     ExportJob,
@@ -138,8 +139,6 @@ class TestHttpExport(BaseTestHttp):
             )
 
     def test_get_export_cases_restricted_role_only_sees_allowed_cameras(self):
-        from frigate.api.auth import get_allowed_cameras_for_filter
-
         self._create_cases_for_camera_scope()
         self.app.frigate_config.auth.roles["limited_user"] = ["front_door"]
         # Resolve the role's cameras from config instead of the base mock,
@@ -164,8 +163,6 @@ class TestHttpExport(BaseTestHttp):
         assert visible.json()["name"] == "name-case_front"
 
     def test_get_export_cases_full_access_roles_see_all_cases(self):
-        from frigate.api.auth import get_allowed_cameras_for_filter
-
         self._create_cases_for_camera_scope()
         self.app.dependency_overrides.pop(get_allowed_cameras_for_filter)
         expected = {"case_front", "case_back", "case_mixed", "case_empty"}
