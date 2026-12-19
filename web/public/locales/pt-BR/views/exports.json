@@ -25,7 +25,12 @@
     "editName": "Editar nome",
     "deleteExport": "Apagar exportação",
     "assignToCase": "Adicionar ao caso",
-    "removeFromCase": "Remover da caixa"
+    "removeFromCase": "Remover da caixa",
+    "deleteCase": "Excluir ocorrência",
+    "editCase": "Editar ocorrência",
+    "downloadCase": "Baixar ocorrência",
+    "shareCase": "Compartilhar ocorrência",
+    "caseOptions": "Opções de ocorrência"
   },
   "headings": {
     "uncategorizedExports": "Exportações não categorizadas",

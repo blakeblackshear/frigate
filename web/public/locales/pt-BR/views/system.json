@@ -58,7 +58,7 @@
       },
       "empty": "Nenhuma mensagem capturada ainda",
       "expanded": {
-        "payload": "Payload"
+        "payload": "Conteúdo da mensagem"
       },
       "count_one": "{{count}} mensagem",
       "count_other": "{{count}} mensagens"
@@ -305,8 +305,8 @@
         "object_processing_behind": "O processamento de objetos rastreados não conseguiu acompanhar o ritmo, resultando no descarte de quadros da câmera. Verifique a utilização da CPU e se há limites de CPU ou restrições de alocação de núcleos (pinning) no contêiner ou na máquina virtual que estejam deixando o Frigate com recursos de processamento insuficientes",
         "analytics_prompt": "Considere compartilhar estatísticas de uso anônimas para ajudar os desenvolvedores a aprimorar o Frigate"
       },
-      "streamPrefix": "Stream {{index}}: {{message}}",
-      "streamPrefixRestream": "Stream {{index}} (via go2rtc): {{message}}",
+      "streamPrefix": "Transmissão {{index}}: {{message}}",
+      "streamPrefixRestream": "Transmissão {{index}} (via go2rtc): {{message}}",
       "streamProbeFailed": "Não foi possível sondar o stream {{index}}: {{error}}",
       "cameraProbeFailed": "Não foi possível sondar os streams: {{error}}",
       "acknowledge": "Confirmar leitura",

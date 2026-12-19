@@ -117,7 +117,9 @@
       "selectWithActivity": "Câmeras com rastreamento de objetos",
       "selectGroup": "Selecione grupo",
       "noMatchingCameras": "Nenhuma câmera corresponde à sua pesquisa",
-      "selectedCount": "{{selected}} / {{total}} selecionados"
+      "selectedCount": "{{selected}} / {{total}} selecionados",
+      "noCamerasSelected": "Selecione pelo menos uma câmera",
+      "caseNameDefault": "Exportação de várias câmeras - {{date}}"
     },
     "multi": {
       "title_one": "Exportar análise",
