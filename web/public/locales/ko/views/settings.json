@@ -584,7 +584,8 @@
         "nameLength": "카메라 이름은 64자 이하여야 합니다",
         "invalidCharacters": "카메라 이름에 유효하지 않은 문자가 포함되어 있습니다",
         "nameExists": "이미 존재하는 카메라 이름입니다",
-        "customUrlRtspRequired": "사용자 지정 URL은 반드시 \"rtsp://\" 또는 \"rtsps://\"로 시작해야 합니다. RTSP가 아닌 카메라 스트림은 수동 구성이 필요합니다."
+        "customUrlRtspRequired": "사용자 지정 URL은 반드시 \"rtsp://\" 또는 \"rtsps://\"로 시작해야 합니다. RTSP가 아닌 카메라 스트림은 수동 구성이 필요합니다.",
+        "onvifPortInvalid": "ONVIF 포트는 1에서 65535 사이의 정수여야 합니다"
       }
     },
     "step2": {
@@ -1349,7 +1350,8 @@
       "1hour": "1시간 동안 일시 중지",
       "12hours": "12시간 동안 일시 중지",
       "24hours": "24시간 동안 일시 중지",
-      "untilRestart": "재시작 전까지 일시 중지"
+      "untilRestart": "재시작 전까지 일시 중지",
+      "custom": "일시 중지 기한 설정..."
     },
     "cancelSuspension": "일시 중지 해제",
     "toast": {
@@ -1360,6 +1362,12 @@
       "error": {
         "registerFailed": "알림 등록 저장 실패."
       }
+    },
+    "customSuspension": {
+      "title": "사용자 지정 일시 중지 시간",
+      "invalidTime": "미래의 시간을 선택하세요.",
+      "untilLabel": "일시 중지 기한",
+      "description": "선택한 시간까지 이 카메라의 알림을 일시 중지합니다."
     }
   },
   "frigatePlus": {
@@ -1374,7 +1382,14 @@
     "apiKey": {
       "title": "Frigate+ API 키",
       "desc": "Frigate+ API 키를 통해 Frigate+ 서비스와의 연동을 활성화합니다.",
-      "plusLink": "Frigate+ 자세히 알아보기"
+      "plusLink": "Frigate+ 자세히 알아보기",
+      "formatValid": "Frigate+ API 키가 감지되었으며 올바른 형식과 일치합니다",
+      "formatInvalid": "Frigate+ API 키가 감지되지 않았거나 올바른 형식과 일치하지 않습니다",
+      "validate": "Frigate+로 유효성 검사",
+      "validating": "유효성 검사 중…",
+      "serverValid": "Frigate+에서 이 API 키를 승인했습니다",
+      "serverInvalid": "Frigate+에서 이 API 키를 거부했습니다",
+      "serverUnreachable": "이 API 키의 유효성을 검사하기 위해 Frigate+에 연결할 수 없습니다"
     },
     "snapshotConfig": {
       "title": "스냅샷 구성",
@@ -1491,8 +1506,8 @@
       "description": "이 카메라에만 적용되며 전역 설정을 재정의하는 설정입니다.",
       "noCameras": "사용 가능한 카메라 없음"
     },
-    "advancedSettingsCount": "고급 설정 ({{count}})",
-    "advancedCount": "고급 ({{count}})",
+    "advancedSettingsCount_other": "고급 설정 ({{count}})",
+    "advancedCount_other": "고급 ({{count}})",
     "showAdvanced": "고급 설정 표시",
     "tabs": {
       "sharedDefaults": "공통 기본값",
@@ -1554,7 +1569,6 @@
       "preset": "프리셋",
       "manual": "수동 인수",
       "inherit": "카메라 설정에서 상속",
-      "none": "없음",
       "useGlobalSetting": "전역 설정에서 상속",
       "selectPreset": "프리셋 선택",
       "manualPlaceholder": "FFmpeg 인수 입력",
@@ -1586,7 +1600,12 @@
         "preset-apple-silicon-h264": "Apple Silicon (H.264)",
         "preset-apple-silicon-h265": "Apple Silicon (H.265)"
       },
-      "sameAsRecord": "녹화 출력 인수와 동일"
+      "sameAsRecord": "녹화 출력 인수와 동일",
+      "auto": "자동",
+      "default": "기본값",
+      "autoDescription": "Frigate가 Nvidia 또는 VAAPI 하드웨어를 자동으로 감지합니다. 저장 후 이 필드에는 감지된 프리셋이 표시되며, 발견되지 않은 경우 '비활성화됨'으로 표시됩니다. 기타 하드웨어는 프리셋을 직접 지정해야 합니다.",
+      "disabled": "비활성화됨",
+      "sameAsFfmpeg": "FFmpeg 하드웨어 가속 설정과 동일"
     },
     "cameraInputs": {
       "itemTitle": "스트림 {{index}}",
@@ -1986,7 +2005,8 @@
       "resolutionHigh": "이 감지 해상도는 권장값보다 높아 감지 정확도 개선 없이 자원 소모만 크게 증가시킬 수 있습니다. 대부분의 카메라에는 1080p 이하의 감지 해상도를 권장합니다.",
       "globalResolutionMultipleCameras": "여러 대의 카메라가 구성된 상태에서 전역 감지 해상도가 설정되어 있습니다. 모든 카메라의 해상도와 화면 비율이 동일하지 않다면, 각 카메라의 기본 화면 비율에 맞게 카메라별로 감지 너비와 높이를 지정해야 합니다.",
       "sceneWithoutModel": "이 장면에 대해 구성된 감지 모델이 없어, 이 카메라는 '기본' 모델을 대체 사용합니다. 카메라 전용 모델을 사용하려면 이 장면에 대한 모델을 추가하세요.",
-      "runtimeDisabled": "설정 파일에서는 객체 감지가 활성화되어 있으나 현재 이 카메라의 객체 감지 기능이 꺼져 있습니다. 카메라 라이브 뷰에서 다시 켜거나 활성 프로필의 비활성화 상태가 해제될 때까지 스냅샷, 검토 항목 및 얼굴 인식, 번호판 인식, 생성형 AI 등의 확장 기능이 작동하지 않습니다."
+      "runtimeDisabled": "설정 파일에서는 객체 감지가 활성화되어 있으나 현재 이 카메라의 객체 감지 기능이 꺼져 있습니다. 카메라 라이브 뷰에서 다시 켜거나 활성 프로필의 비활성화 상태가 해제될 때까지 스냅샷, 검토 항목 및 얼굴 인식, 번호판 인식, 생성형 AI 등의 확장 기능이 작동하지 않습니다.",
+      "resolutionNotProbed": "Frigate가 이 카메라 감지 스트림의 해상도를 확인하지 못해 기본값인 1280x720을 사용 중이며, 실제 카메라 해상도와 다를 수 있습니다. 스트림에 맞게 감지 너비(width)와 높이(height)를 설정하세요."
     },
     "model": {
       "optimizedFor320": "Frigate은 대부분의 환경에 가장 적합한 320x320 모델에 최적화되어 있습니다. 640x640 모델은 처리 속도가 느리며 특수한 시나리오에서만 유용합니다.",
@@ -2029,7 +2049,8 @@
       "objectTrackingDetectRuntimeDisabled": "버드아이에 추적된 객체가 포함되어 있으나, 설정 파일의 활성화 여부와 관계없이 현재 이 카메라의 객체 감지 기능이 꺼져 있습니다. 카메라 라이브 뷰에서 다시 켜거나 활성 프로필의 비활성화 상태가 해제될 때까지 카메라가 버드아이에 표시되지 않습니다."
     },
     "notifications": {
-      "profileBaseDisabled": "기본 설정에서 알림이 활성화된 카메라가 없어, 프로필에서 활성화해도 적용되지 않습니다. 최소 한 대 이상의 카메라 기본 설정에서 알림을 켜세요."
+      "profileBaseDisabled": "기본 설정에서 알림이 활성화된 카메라가 없어, 프로필에서 활성화해도 적용되지 않습니다. 최소 한 대 이상의 카메라 기본 설정에서 알림을 켜세요.",
+      "ttlDelay": "알림이 최대 30초 지연되어 도착할 수 있으며, 검토 항목이 종료된 후에도 라이브 뷰로 연결됩니다."
     },
     "live": {
       "noGo2rtcStream": "이 카메라의 라이브 뷰는 낮은 프레임 레이트와 오디오가 지원되지 않는 기본 플레이어를 사용하고 있습니다. 더 부드러운 영상과 오디오를 이용하려면 이 카메라에 대한 go2rtc 스트림을 설정하세요."
@@ -2068,5 +2089,14 @@
     "scenes": {
       "default": "기본값"
     }
+  },
+  "analyticsPreview": {
+    "show": "보고서 미리보기",
+    "desc": "공유 기능이 켜져 있는 동안 Frigate는 이 보고서를 하루에 한 번 전송합니다. 카메라 이름, 구역, 라벨 또는 주소는 절대 포함되지 않습니다.",
+    "error": "미리보기를 생성할 수 없습니다"
+  },
+  "notificationTtl": {
+    "immediate": "즉시",
+    "reliable": "안정적"
   }
 }
