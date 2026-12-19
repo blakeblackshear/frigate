@@ -1,8 +1,9 @@
 """Tests for host validation on the camera probe endpoints."""
 
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
+import requests
 from fastapi.testclient import TestClient
 
 from frigate.api.camera import _is_valid_host
@@ -62,11 +63,15 @@ class TestReolinkDetectRequest(BaseTestHttp):
         self.assertEqual(response.status_code, 400)
         get.assert_not_called()
 
-    def test_does_not_follow_redirects(self):
-        ok = MagicMock(ok=False, status_code=302)
-        with patch("frigate.api.camera.requests.get", return_value=ok) as get:
+    def test_redirect_is_reported_and_not_followed(self):
+        redirect = requests.Response()
+        redirect.status_code = 302
+        redirect.headers["Location"] = "http://192.168.1.51/"
+        redirect._content = b"<html>Found</html>"
+
+        with patch("frigate.api.camera.requests.get", return_value=redirect) as get:
             with self.client() as client:
-                client.get(
+                response = client.get(
                     "/reolink/detect",
                     params={
                         "host": "192.168.1.50:80",
@@ -77,6 +82,15 @@ class TestReolinkDetectRequest(BaseTestHttp):
 
         get.assert_called_once()
         self.assertIs(get.call_args.kwargs.get("allow_redirects"), False)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "success": False,
+                "protocol": None,
+                "message": "Failed to connect to camera API: HTTP 302",
+            },
+        )
 
 
 if __name__ == "__main__":

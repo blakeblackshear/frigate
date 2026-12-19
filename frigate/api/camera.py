@@ -553,7 +553,7 @@ def reolink_detect(host: str = "", username: str = "", password: str = ""):
 
         response = requests.get(api_url, timeout=5, allow_redirects=False)
 
-        if not response.ok:
+        if not response.ok or response.is_redirect:
             return JSONResponse(
                 content={
                     "success": False,
