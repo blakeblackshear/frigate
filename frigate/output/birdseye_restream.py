@@ -1,6 +1,8 @@
 """One local FFmpeg producer per Birdseye restream, shared by go2rtc viewers."""
 
+import grp
 import logging
+import os
 import socket
 from pathlib import Path
 
@@ -19,11 +21,31 @@ class BirdseyeRestream:
         self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
             self.listener.bind(str(self.path))
-            self.listener.listen(1)
-            self.listener.setblocking(False)
         except OSError:
             self.listener.close()
             raise
+
+        try:
+            self._set_permissions()
+            self.listener.listen(1)
+            self.listener.setblocking(False)
+        except OSError:
+            self.close()
+            raise
+
+    def _set_permissions(self) -> None:
+        # Frigate and go2rtc normally run as distinct users. Older installs
+        # and Docker --user can run both services under the same uid.
+        mode = 0o600
+        try:
+            gid = grp.getgrnam("frigate-data").gr_gid
+        except KeyError:
+            pass
+        else:
+            if os.geteuid() == 0 or gid == os.getegid() or gid in os.getgroups():
+                os.chown(self.path, -1, gid, follow_symlinks=False)
+                mode = 0o660
+        os.chmod(self.path, mode, follow_symlinks=False)
 
     def send(self, frame: bytes) -> None:
         """Send a complete frame if go2rtc has an encoder connected."""
