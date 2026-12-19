@@ -1467,7 +1467,6 @@
       "preset": "プリセット",
       "manual": "手動で引数指定",
       "inherit": "カメラ設定から継承",
-      "none": "なし",
       "useGlobalSetting": "グローバル設定から継承",
       "selectPreset": "プリセットを選択",
       "manualPlaceholder": "FFmpeg 引数を入力",
