@@ -223,6 +223,7 @@ class TestSegmentAudioPresence(unittest.IsolatedAsyncioTestCase):
         maintainer.recordings_publisher = MagicMock()
         # pre-seed the chain state so the lazy DB seed query is not attempted
         maintainer.last_segment_end = {("test_cam", "main"): 0.0}
+        maintainer.audio_dropout_seconds = {}
         return maintainer
 
     async def test_probe_audio_presence_reaches_move_segment(self):

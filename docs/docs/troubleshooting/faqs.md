@@ -9,13 +9,17 @@ This error message is due to a shm-size that is too small. Try updating your shm
 
 ### How can I get sound or audio in my recordings? {#audio-in-recordings}
 
-By default, Frigate removes audio from recordings to reduce the likelihood of failing for invalid data. If you would like to include audio, you need to set a [FFmpeg preset](/configuration/ffmpeg_presets) that supports audio:
+Frigate records audio by default. The default record [FFmpeg preset](/configuration/ffmpeg_presets), `preset-record-generic-audio-aac`, transcodes the camera's audio to AAC. If your recordings have no audio, check that the camera sends audio on its record stream and that your config doesn't override the record output arguments with a preset that drops it.
+
+If a camera's audio is unreliable, or you don't need it, record without audio:
 
 ```yaml
 ffmpeg:
   output_args:
-    record: preset-record-generic-audio-aac
+    record: preset-record-generic
 ```
+
+Unreliable audio can make [playback stall after seeking](/troubleshooting/recordings#playback-stalls-a-second-after-seeking).
 
 ### How can I get sound in live view?
 

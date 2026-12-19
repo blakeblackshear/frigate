@@ -41,6 +41,7 @@ from frigate.const import (
     SUB_CACHE_TAG,
 )
 from frigate.models import Recordings, ReviewSegment
+from frigate.notices import raise_notice
 from frigate.review.types import SeverityEnum
 from frigate.util.media import REMUX_FFMPEG_PATH, get_playback_index
 from frigate.util.ownership import chown_to_runtime
@@ -206,6 +207,9 @@ class RecordingMaintainer(threading.Thread):
         # whose DB seed found no rows
         self.last_segment_end: dict[tuple[str, str], float] = {}
         self.unexpected_cache_files_logged: bool = False
+        # length of each (camera, stream_type)'s current run of segments
+        # with almost no audio
+        self.audio_dropout_seconds: dict[tuple[str, str], float] = {}
 
     def _get_last_segment_end(self, camera: str, stream_type: str) -> float | None:
         """Return the last known capture end time for a camera stream.
@@ -228,6 +232,43 @@ class RecordingMaintainer(threading.Thread):
             self.last_segment_end[key] = last_db_end if last_db_end is not None else 0.0
 
         return self.last_segment_end[key] or None
+
+    def _track_audio_dropout(
+        self,
+        camera: str,
+        stream_type: str,
+        duration: float,
+        has_audio: bool | None,
+        audio_duration: float | None,
+    ) -> None:
+        """Raise a notice once a minute of a stream's segments has almost no audio.
+
+        Browsers stall playback where the audio runs out, so these recordings
+        play badly in History. A segment with an audio track that covers under
+        10% of it adds to the run, and one covering at least half resets it.
+        Segments without an audio track never count, so recording without
+        audio never raises it.
+        """
+        if duration < 5 or not has_audio or audio_duration is None:
+            return
+
+        key = (camera, stream_type)
+        coverage = audio_duration / duration
+
+        if coverage >= 0.5:
+            self.audio_dropout_seconds.pop(key, None)
+            return
+
+        if coverage >= 0.1:
+            return
+
+        total = self.audio_dropout_seconds.get(key, 0.0)
+        self.audio_dropout_seconds[key] = total + duration
+
+        if total < 60 <= total + duration:
+            raise_notice(
+                "recording_audio_dropout", scope=camera, params={"camera": camera}
+            )
 
     def _resolve_segment_start(
         self,
@@ -676,6 +717,9 @@ class RecordingMaintainer(threading.Thread):
                 # segments later discarded by retention still advance the
                 # chain for the next kept segment
                 self.last_segment_end[(camera, stream_type)] = end_time.timestamp()
+                self._track_audio_dropout(
+                    camera, stream_type, duration, has_audio, audio_duration
+                )
             else:
                 if duration == -1:
                     logger.warning(f"Failed to probe corrupt segment {cache_path}")
