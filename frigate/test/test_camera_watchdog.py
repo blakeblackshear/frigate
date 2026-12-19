@@ -11,7 +11,9 @@ from frigate.video.ffmpeg import CameraWatchdog
 
 
 def build_watchdog(
-    sub_enabled: bool = True, output_args: dict | None = None
+    sub_enabled: bool = True,
+    output_args: dict | None = None,
+    inputs: list[dict] | None = None,
 ) -> CameraWatchdog:
     config = FrigateConfig(
         **{
@@ -20,7 +22,8 @@ def build_watchdog(
                 "front_door": {
                     "ffmpeg": {
                         "output_args": output_args or {},
-                        "inputs": [
+                        "inputs": inputs
+                        or [
                             {
                                 "path": "rtsp://10.0.0.1:554/video",
                                 "roles": ["record"],
@@ -252,7 +255,7 @@ class TestCameraWatchdogStreamHealth(unittest.TestCase):
 
     def test_detect_reset_grants_the_shared_sub_stream_grace(self):
         watchdog = self._build_watchdog()
-        watchdog.detect_process_records_sub = True
+        watchdog.detect_process_record_streams = [STREAM_TYPE_SUB]
         watchdog.ffmpeg_detect_process = MagicMock()
         watchdog.capture_thread = MagicMock()
         watchdog.capture_thread.is_alive.return_value = False
@@ -275,7 +278,7 @@ class TestCameraWatchdogStreamHealth(unittest.TestCase):
 
     def test_detect_reset_leaves_sub_alone_when_not_shared(self):
         watchdog = self._build_watchdog()
-        watchdog.detect_process_records_sub = False
+        watchdog.detect_process_record_streams = []
         watchdog.ffmpeg_detect_process = MagicMock()
         watchdog.capture_thread = MagicMock()
         watchdog.capture_thread.is_alive.return_value = False
@@ -303,3 +306,68 @@ class TestCameraWatchdogStreamHealth(unittest.TestCase):
 
         assert watchdog.record_stale_threshold[STREAM_TYPE_MAIN] == 120
         assert watchdog.record_stale_threshold[STREAM_TYPE_SUB] == 150
+
+
+class TestCameraWatchdogSharedDetectRecord(unittest.TestCase):
+    def _run_one_tick(self, watchdog: CameraWatchdog) -> None:
+        """Run a single watchdog loop iteration with ffmpeg mocked out."""
+        watchdog.segment_subscriber.check_for_update.return_value = (None, None)
+        watchdog.camera_fps.value = 0
+        watchdog.reset_capture_thread = MagicMock()
+        ticks = iter([False, True])
+
+        def wait(_timeout):
+            # skip the startup grace so staleness is evaluated on the first tick
+            watchdog.record_enable_time = None
+            return next(ticks)
+
+        watchdog.stop_event.wait.side_effect = wait
+        clock = iter(range(0, 10000, 10))
+
+        with (
+            patch("frigate.video.ffmpeg.start_or_restart_ffmpeg"),
+            patch("frigate.video.ffmpeg.CameraCaptureRunner"),
+            patch("frigate.video.ffmpeg.time") as mock_time,
+            patch.object(watchdog, "_update_enabled_state", return_value=True),
+            patch.object(watchdog, "_check_config_updates", return_value={}),
+            patch.object(watchdog, "_no_frames_received", return_value=False),
+            patch.object(watchdog, "stop_all_ffmpeg"),
+        ):
+            mock_time.monotonic.side_effect = lambda: next(clock)
+            watchdog.run()
+
+    def test_stale_main_recording_on_detect_input_restarts_ffmpeg(self):
+        watchdog = build_watchdog(
+            sub_enabled=False,
+            inputs=[
+                {
+                    "path": "rtsp://10.0.0.1:554/video",
+                    "roles": ["detect", "record"],
+                }
+            ],
+        )
+        stale = (datetime.now().astimezone(UTC) - timedelta(hours=1)).timestamp()
+        watchdog.latest_cache_segment_time[STREAM_TYPE_MAIN] = stale
+        watchdog.latest_valid_segment_time[STREAM_TYPE_MAIN] = stale
+
+        self._run_one_tick(watchdog)
+
+        watchdog.reset_capture_thread.assert_called_once()
+
+    def test_healthy_main_recording_on_detect_input_does_not_restart(self):
+        watchdog = build_watchdog(
+            sub_enabled=False,
+            inputs=[
+                {
+                    "path": "rtsp://10.0.0.1:554/video",
+                    "roles": ["detect", "record"],
+                }
+            ],
+        )
+        now = datetime.now().astimezone(UTC).timestamp()
+        watchdog.latest_cache_segment_time[STREAM_TYPE_MAIN] = now
+        watchdog.latest_valid_segment_time[STREAM_TYPE_MAIN] = now
+
+        self._run_one_tick(watchdog)
+
+        watchdog.reset_capture_thread.assert_not_called()

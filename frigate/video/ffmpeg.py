@@ -210,10 +210,11 @@ class CameraWatchdog(threading.Thread):
             for stream_type in RECORD_STREAM_TYPES
         }
 
-        # the sub stream usually shares its input, and therefore its ffmpeg
-        # process, with detect, so it isn't in ffmpeg_other_processes and needs
-        # its own staleness check
-        self.detect_process_records_sub = False
+        # record streams that share their input, and therefore their ffmpeg
+        # process, with detect (commonly the sub stream, or main on a single
+        # input camera). they aren't in ffmpeg_other_processes and need their
+        # own staleness check
+        self.detect_process_record_streams: list[str] = []
 
         # Stall tracking (based on last processed frame)
         self._stall_timestamps: deque[float] = deque()
@@ -362,10 +363,12 @@ class CameraWatchdog(threading.Thread):
         self.logger.info("Restarting ffmpeg...")
         self.start_ffmpeg_detect()
 
-        # this process produces the sub stream's segments too, so it gets the
+        # this process produces these streams' segments too, so they get the
         # same startup grace however the reset was triggered
-        if self.detect_process_records_sub:
-            self._grant_restart_grace([STREAM_TYPE_SUB], datetime.now().astimezone(UTC))
+        if self.detect_process_record_streams:
+            self._grant_restart_grace(
+                self.detect_process_record_streams, datetime.now().astimezone(UTC)
+            )
 
     def run(self) -> None:
         if self._update_enabled_state():
@@ -586,24 +589,27 @@ class CameraWatchdog(threading.Thread):
                     )
                     last_restart_time = now
 
-            if self.detect_process_records_sub and self.config.record.stream_enabled(
-                STREAM_TYPE_SUB
-            ):
+            for stream_type in self.detect_process_record_streams:
+                if not self.config.record.stream_enabled(stream_type):
+                    continue
+
                 now_utc = datetime.now().astimezone(UTC)
-                stale_reason = self._stream_staleness(STREAM_TYPE_SUB, now_utc)
+                stale_reason = self._stream_staleness(stream_type, now_utc)
 
                 if self.detect_status.last_status == "offline":
-                    # the sub stream is down whenever the detect process is
-                    self.record_status[STREAM_TYPE_SUB].send("offline", now)
+                    # the stream is down whenever the detect process is
+                    self.record_status[stream_type].send("offline", now)
                 elif stale_reason is None:
-                    self.record_status[STREAM_TYPE_SUB].send("online", now)
+                    self.record_status[stream_type].send("online", now)
                 elif can_restart:
                     self.logger.error(
-                        f"{stale_reason} for {self.config.name} (sub, shared with detect) in the last {self.record_stale_threshold[STREAM_TYPE_SUB]}s. Restarting ffmpeg..."
+                        f"{stale_reason} for {self.config.name} ({stream_type}, shared with detect) in the last {self.record_stale_threshold[stream_type]}s. Restarting ffmpeg..."
                     )
-                    self.record_status[STREAM_TYPE_SUB].send("offline", now)
+                    self.record_status[stream_type].send("offline", now)
                     self.reset_capture_thread()
                     last_restart_time = now
+                    # the restart covers every stream this process records
+                    break
 
             # Prune expired reconnect timestamps. wall clock from here on,
             # since processed_ts below is a frame time
@@ -650,7 +656,11 @@ class CameraWatchdog(threading.Thread):
     def start_ffmpeg_detect(self):
         detect_cmd = [c for c in self.config.ffmpeg_cmds if "detect" in c["roles"]][0]
         ffmpeg_cmd = detect_cmd["cmd"]
-        self.detect_process_records_sub = "record_sub" in detect_cmd["roles"]
+        self.detect_process_record_streams = [
+            stream_type
+            for role, stream_type in ROLE_TO_STREAM_TYPE.items()
+            if role in detect_cmd["roles"]
+        ]
         self.ffmpeg_detect_process = start_or_restart_ffmpeg(
             ffmpeg_cmd, self.logger, self.logpipe, self.frame_size
         )
