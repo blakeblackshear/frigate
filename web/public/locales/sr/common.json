@@ -30,7 +30,7 @@
     "month_one": "{{time}} месец",
     "month_few": "{{time}} месеца",
     "month_other": "{{time}} месеци",
-    "d": "{{time}} d.",
+    "d": "{{time}} д.",
     "day_one": "{{time}} дан",
     "day_few": "{{time}} дана",
     "day_other": "{{time}} дана",
@@ -222,7 +222,8 @@
     "ID": "ИД",
     "none": "Ниједно",
     "all": "Све",
-    "other": "Остало"
+    "other": "Остало",
+    "notAvailable": "Н/Д"
   },
   "list": {
     "two": "{{0}} и {{1}}",
