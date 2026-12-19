@@ -15,7 +15,7 @@
     "globalMotion": "Detekcija kretanja",
     "globalObjects": "Objekti",
     "globalReview": "Pregled",
-    "globalAudioEvents": "Audio detekcija",
+    "globalAudioEvents": "Detekcija zvuka",
     "globalLivePlayback": "Reprodukcija uživo",
     "globalTimestampStyle": "Stil vremenske oznake",
     "systemDatabase": "Baza podataka",
@@ -64,7 +64,7 @@
     "users": "Korisnici",
     "roles": "Uloge",
     "notifications": "Obaveštenja",
-    "triggers": "Pokretači",
+    "triggers": "Okidači",
     "debug": "Otklanjanje grešaka",
     "frigateplus": "Frigate+",
     "maintenance": "Održavanje",
@@ -75,7 +75,7 @@
   "analyticsPreview": {
     "show": "Pregledaj izveštaj",
     "desc": "Frigate šalje ovaj izveštaj jednom dnevno dok je deljenje uključeno. On nikada ne uključuje nazive kamera, zone, oznake ili adrese.",
-    "error": "Nije moguće kreirati predpregled"
+    "error": "Nije moguće kreirati pretpregled"
   },
   "documentTitle": {
     "default": "Podešavanja - Frigate",
@@ -230,8 +230,8 @@
     },
     "review": {
       "allNonAlertDetections": "Sve aktivnosti koje nisu upozorenja biće uključene kao detekcije.",
-      "genaiImageSourceRecordingsRecordDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje onemogućeno. Frigate će se vratiti na slike predpregleda.",
-      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje trenutno isključeno za ovu kameru iako ga vaša konfiguracija omogućava. Frigate će se vratiti na slike predpregleda.",
+      "genaiImageSourceRecordingsRecordDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje onemogućeno. Frigate će se vratiti na slike pretpregleda.",
+      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje trenutno isključeno za ovu kameru iako ga vaša konfiguracija omogućava. Frigate će se vratiti na slike pretpregleda.",
       "recordDisabled": "Snimanje je onemogućeno, stavke za pregled neće biti generisane.",
       "recordRuntimeDisabled": "Snimanje je omogućeno u vašoj konfiguraciji, ali je trenutno isključeno za ovu kameru, tako da stavke pregleda neće biti generisane. Uključite ga ponovo iz prikaza uživo te kamere, ili proverite da li je aktivni profil onemogućava.",
       "detectDisabled": "Detekcija objekata je onemogućena. Stavke pregleda zahtevaju detektovane objekte kako bi se kategorizovali alarmi i detekcije.",
@@ -456,7 +456,7 @@
         "desc": "Automatski prebaci na prikaz kamere uživo kada se otkrije aktivnost. Onemogućavanjem ove opcije, statične slike kamera na kontrolnoj tabli uživo ažuriraće se samo jednom u minutu."
       },
       "playAlertVideos": {
-        "label": "Pusti video zapise upozorenja",
+        "label": "Pusti video-zapise upozorenja",
         "desc": "Podrazumevano se nedavna upozorenja na kontrolnoj tabli uživo reprodukuju kao mali video-zapisi u petlji. Onemogućite ovu opciju da biste prikazali samo statičnu sliku nedavnih upozorenja na ovom uređaju/pregledaču."
       },
       "displayCameraNames": {
@@ -536,10 +536,10 @@
     },
     "toast": {
       "success": {
-        "clearStoredLayout": "Obrisan je sačuvan rasporeda za {cameraName}",
+        "clearStoredLayout": "Obrisan je sačuvan raspored za {cameraName}",
         "clearStreamingSettings": "Obrisana su podešavanja strimovanja za sve grupe kamera.",
-        "exportUiSettings": "Izvežena podešavanja",
-        "importUiSettings": "Uvežena podešavanja"
+        "exportUiSettings": "Izvezena podešavanja",
+        "importUiSettings": "Uvezena podešavanja"
       },
       "error": {
         "clearStoredLayoutFailed": "Neuspešno brisanje sačuvanog rasporeda: {errorMessage}",
@@ -638,7 +638,7 @@
         "title": "Izmeni detalje kamere",
         "description": "Ažurirajte prikazano ime, spoljnu URL adresu i vidljivost koji se koriste za ovu kameru kroz ceo Frigate korisnički interfejs.",
         "friendlyNameLabel": "Prikazani naziv",
-        "friendlyNameHelp": "Prepoznatljiv naziv prikazano za ovu kameru kroz ceo Frigate korisnički interfejs. Ostavite prazno da biste koristili ID kamere.",
+        "friendlyNameHelp": "Prepoznatljiv naziv prikazan za ovu kameru kroz ceo Frigate korisnički interfejs. Ostavite prazno da biste koristili ID kamere.",
         "webuiUrlLabel": "URL adresa veb interfejsa kamere",
         "webuiUrlHelp": "URL adresa za direktnu posetu veb interfejsu kamere iz Debug pregleda. Ostavite prazno da onemogućite vezu.",
         "webuiUrlInvalid": "Mora biti ispravna URL adresa (npr. https://example.com).",
@@ -760,7 +760,7 @@
       "name": "Naziv kamere",
       "nameRequired": "Naziv kamere je obavezan",
       "nameLength": "Naziv kamere mora imati manje od 64 karaktera.",
-      "namePlaceholder": "npr. prednja_vrata ili Pregled dvorisnih vrata",
+      "namePlaceholder": "npr. prednja_vrata ili Pregled dvorišnih vrata",
       "enabled": "Omogućeno",
       "ffmpeg": {
         "inputs": "Ulazni strimovi",
@@ -793,7 +793,7 @@
     "cameraType": {
       "title": "Tip kamere",
       "label": "Tip kamere",
-      "description": "Postavite tip za svaku kameru. Namenske LPR kamere su jednolične kamere sa moćnim optičkim zumom za snimanje registarskih tablica na udaljenim vozilima. Većina kamera bi trebalo da koristi normalan tip kamere, osim ako kamera nije specifično namenjena za LPR (prepoznavanje tablica) i ima usko fokusiran prikaz na registarske tablice.",
+      "description": "Postavite tip za svaku kameru. Namenske LPR kamere su jednonamenske kamere sa moćnim optičkim zumom za snimanje registarskih tablica na udaljenim vozilima. Većina kamera bi trebalo da koristi normalan tip kamere, osim ako kamera nije specifično namenjena za LPR (prepoznavanje tablica) i ima usko fokusiran prikaz na registarske tablice.",
       "normal": "Normalno",
       "dedicatedLpr": "Namenska LPR",
       "saveSuccess": "Ažuriran tip kamere za {{cameraName}}. Ponovo pokrenite Frigate da primenite izmene."
@@ -940,7 +940,7 @@
       "lpr": "Prepoznavanje registarskih tablica",
       "birdseye": "Birdseye",
       "masksAndZones": "Maske / Zone",
-      "detect": "Detection",
+      "detect": "Detekcija",
       "record": "Snimanje",
       "snapshots": "Snimci kadra",
       "motion": "Kretanje",
@@ -983,11 +983,15 @@
       "preset": "Unapred podešeno",
       "manual": "Ručni argumenti",
       "inherit": "Nasledi iz podešavanja kamere",
-      "none": "Nema",
       "sameAsRecord": "Isto kao izlazni argumenti za snimanje",
       "useGlobalSetting": "Nasledi iz globalnog podešavanja",
       "selectPreset": "Izaberite unapred podešeno",
-      "manualPlaceholder": "Unesite FFmpeg argumente"
+      "manualPlaceholder": "Unesite FFmpeg argumente",
+      "disabled": "Onemogućeno",
+      "sameAsFfmpeg": "Isto kao FFmpeg hardversko ubrzanje",
+      "autoDescription": "Frigate otkriva Nvidia ili VAAPI hardver. Nakon čuvanja, ovo polje prikazuje otkrivenu unapred definisanu postavku ili Onemogućeno ako nijedna nije pronađena. Ostali hardver zahteva unapred definisanu postavku.",
+      "auto": "Automatski",
+      "default": "Podrazumevano"
     },
     "cameraInputs": {
       "itemTitle": "Strim {{index}}",
@@ -1230,7 +1234,7 @@
       "presets": "Unapred podešene pozicije",
       "rtspCandidates": "RTSP kandidati",
       "rtspCandidatesDescription": "Sledeći RTSP URL-ovi su pronađeni skeniranjem kamere. Testirajte vezu da biste videli metapodatke strima.",
-      "noRtspCandidates": "Nisu pronađeni RTSP URL-ovi sa kamere. Vaši podaci za identifikaciju možda nisu tačni, ili kamera možda не podržava ONVIF, ili metoda korišćena za preuzimanje RTSP URL-ova nije uspela. Vratite se nazad i ručno unesite RTSP URL.",
+      "noRtspCandidates": "Nisu pronađeni RTSP URL-ovi sa kamere. Vaši podaci za identifikaciju možda nisu tačni, ili kamera možda ne podržava ONVIF, ili metoda korišćena za preuzimanje RTSP URL-ova nije uspela. Vratite se nazad i ručno unesite RTSP URL.",
       "candidateStreamTitle": "Kandidat {number}",
       "useCandidate": "Iskoristi",
       "uriCopy": "Kopiraj",

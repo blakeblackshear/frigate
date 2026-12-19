@@ -19,13 +19,13 @@
   "health": {
     "title": "Stanje",
     "notices": {
-      "title": "Napomene",
+      "title": "Obaveštenja",
       "empty": "Vaš Frigate sistem radi ispravno",
       "acknowledge": "Uvaži",
       "acknowledgeHint": "Sakrij dok se ne ponovi",
       "mute": "Utišaj",
       "muteHint": "Nikada više ne prikazuj ovo",
-      "unmute": "Uključi zvuk",
+      "unmute": "Poništi utišavanje",
       "showAgain": "Prikaži ponovo",
       "openSettings": "Otvori podešavanja",
       "openLink": "Otvori link",
@@ -84,8 +84,8 @@
       "justStarted": "Frigate je upravo pokrenut",
       "deviceNotFound": "Uređaj {{devices}} nije pronađen na ovom sistemu",
       "detectorNotRunning": "Proces detektora nije pokrenut",
-      "inferenceVerySlow": "Obrada (inferencija) je veoma spora ({{speed}} ms)",
-      "inferenceSlow": "Obrada (inferencija) je spora ({{speed}} ms)",
+      "inferenceVerySlow": "Obrada je veoma spora ({{speed}} ms)",
+      "inferenceSlow": "Obrada je spora ({{speed}} ms)",
       "inferenceMs": "{{speed}} ms",
       "customArgs": "Prilagođeni ffmpeg argumenti",
       "customArgsNotVerified": "Prilagođeni ffmpeg argumenti, neverifikovani",
@@ -168,8 +168,8 @@
     "title": "Opšte",
     "detector": {
       "title": "Detektori",
-      "inferenceSpeed": "Brzina inferencije detektora",
-      "temperature": "Detektor temperature",
+      "inferenceSpeed": "Brzina obrade detektora",
+      "temperature": "Temperatura detektora",
       "cpuUsage": "Zauzeće CPU-a detektora",
       "cpuUsageInformation": "Procesor koji se koristi za pripremu ulaznih i izlaznih podataka za modele detekcije i iz njih. Ova vrednost ne meri iskorišćenost same obrade, čak i ako se koristi grafički procesor ili akcelerator.",
       "memoryUsage": "Zauzeće memorije detektora"
@@ -236,7 +236,7 @@
       "warning": "Trenutna veličina SHM-a od {{total}} MB je previše mala. Povećajte je na najmanje {{min_shm}} MB.",
       "frameLifetime": {
         "title": "Vreme čuvanja kadra",
-        "description": "Svaka kamera ima {{frames}} mesta za kadrove u deljenoj memoriji. Pri najvećem broju kadrova u sekundi (frame rate) te kamere, svaki kadar je dostupan približno {{lifetime}} sekundi pre nego što bude prepisan."
+        "description": "Svaka kamera ima {{frames}} mesta za kadrove u deljenoj memoriji. Pri najvećem broju kadrova u sekundi te kamere, svaki kadar je dostupan približno {{lifetime}} sekundi pre nego što bude prepisan."
       }
     },
     "cameraStorage": {
@@ -285,7 +285,7 @@
         "gap": "Razmak između ključnih kadrova (min / prosek / maks):",
         "segmentLength": "Dužina segmenta snimanja:",
         "ok": "Ključni kadrovi na svakih ~{{seconds}} s, što je dobro za snimanje i reprodukciju.",
-        "warningFixed": "Ključni kadrovi su ravnomerno raspoređeni ali su retki (na svakih ~{{seconds}} s). Snimanje i dalje radi, ali će reprodukcija uživo i premotavanje započinjati sporije. Podesite interval ključnih kadrova (I-frame / keyframe) na kameri tako da odgovara broju kadrova u sekundi.",
+        "warningFixed": "Ključni kadrovi su ravnomerno raspoređeni, ali su retki (na svakih ~{{seconds}} s). Snimanje i dalje radi, ali će reprodukcija uživo i premotavanje započinjati sporije. Podesite interval ključnih kadrova (I-frame / keyframe) na kameri tako da odgovara broju kadrova u sekundi.",
         "warningVariable": "Razmak između ključnih kadrova je neujednačen (od {{minSeconds}} s do {{maxSeconds}} s), što obično znači da je uključen pametni kodek (H.264+/H.265+). Ovo se ne preporučuje.",
         "errorFixed": "Ključni kadrovi na svakih ~{{seconds}} s su duži od dužine segmenta snimanja ({{segmentTime}} s), pa pojedini segmenti nemaju ključni kadar i neće moći da se reprodukuju. Skratite interval ključnih kadrova (I-frame / keyframe) na kameri tako da odgovara broju kadrova u sekundi (frame rate).",
         "errorVariable": "Razmaci između ključnih kadrova dostižu ~{{seconds}} s, što je duže od dužine segmenta snimanja ({{segmentTime}} s). Pojedini segmenti neće imati ključni kadar, što prekida reprodukciju. Onemogućite pametni/+ kodek na kameri ili skratite interval ključnih kadrova.",
@@ -337,7 +337,7 @@
   "lastRefreshed": "Poslednje osvežavanje: ",
   "stats": {
     "cameraSkippedDetections": "Kamera {{camera}} preskače detekciju na {{pct}}% kadrova",
-    "healthy": "Sistem ispravn",
+    "healthy": "Sistem ispravan",
     "systemNotices_one": "{{count}} sistemsko obaveštenje",
     "systemNotices_other": "{{count}} sistemska obaveštenja",
     "moreMessages_one": "+{{count}}",
