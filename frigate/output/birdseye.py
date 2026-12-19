@@ -19,7 +19,8 @@ import numpy as np
 from frigate.comms.inter_process import InterProcessRequestor
 from frigate.comms.review_updater import ReviewDataSubscriber
 from frigate.config import BirdseyeModeEnum, FfmpegConfig, FrigateConfig
-from frigate.const import BASE_DIR, BIRDSEYE_PIPE, INSTALL_DIR, UPDATE_BIRDSEYE_LAYOUT
+from frigate.const import BASE_DIR, BIRDSEYE_SOCKET, INSTALL_DIR, UPDATE_BIRDSEYE_LAYOUT
+from frigate.output.birdseye_restream import BirdseyeRestream
 from frigate.output.ws_auth import ws_has_camera_access
 from frigate.review.types import SeverityEnum
 from frigate.util.image import (
@@ -145,10 +146,11 @@ class FFMpegConverter(threading.Thread):
         self.camera = "birdseye"
         self.input_queue = input_queue
         self.stop_event = stop_event
-        self.bd_pipe: int | None = None
-
-        if birdseye_rtsp:
-            self.recreate_birdseye_pipe()
+        self.restream = (
+            BirdseyeRestream(BIRDSEYE_SOCKET, in_width, in_height)
+            if birdseye_rtsp
+            else None
+        )
 
         ffmpeg_cmd = [
             ffmpeg.ffmpeg_path,
@@ -185,38 +187,12 @@ class FFMpegConverter(threading.Thread):
             start_new_session=True,
         )
 
-    def recreate_birdseye_pipe(self) -> None:
-        if self.bd_pipe:
-            os.close(self.bd_pipe)
-
-        if os.path.exists(BIRDSEYE_PIPE):
-            os.remove(BIRDSEYE_PIPE)
-
-        os.mkfifo(BIRDSEYE_PIPE, mode=0o777)
-        stdin = os.open(BIRDSEYE_PIPE, os.O_RDONLY | os.O_NONBLOCK)
-        self.bd_pipe = os.open(BIRDSEYE_PIPE, os.O_WRONLY)
-        os.close(stdin)
-        self.reading_birdseye = False
-
     def __write(self, b: bytes) -> None:
         assert self.process.stdin is not None
         self.process.stdin.write(b)
 
-        if self.bd_pipe:
-            try:
-                os.write(self.bd_pipe, b)
-                self.reading_birdseye = True
-            except BrokenPipeError:
-                if self.reading_birdseye:
-                    # we know the pipe was being read from and now it is not
-                    # so we should recreate the pipe to ensure no partially-read
-                    # frames exist
-                    logger.debug(
-                        "Recreating the birdseye pipe because it was read from and now is not"
-                    )
-                    self.recreate_birdseye_pipe()
-
-                return
+        if self.restream is not None:
+            self.restream.send(b)
 
     def read(self, length: int) -> Any:
         try:
@@ -225,8 +201,8 @@ class FFMpegConverter(threading.Thread):
             return False
 
     def exit(self) -> None:
-        if self.bd_pipe:
-            os.close(self.bd_pipe)
+        if self.restream is not None:
+            self.restream.close()
 
         self.process.terminate()
         try:
