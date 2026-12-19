@@ -75,6 +75,10 @@ Standalone apps that send Frigate events to messaging platforms without requirin
 
 Apps and displays for viewing Frigate outside of its built-in web UI.
 
+### [Crow's Nest](https://play.google.com/store/apps/details?id=net.dalibor.crowsnest)
+
+[Crow's Nest](https://play.google.com/store/apps/details?id=net.dalibor.crowsnest) is a Frigate client designed primarily for Android TV, also available on Android phones and tablets (Android 8.0+). It supports live camera grids, numbered camera channels with remote control navigation, alerts and detections, recording playback with an interactive timeline, and multiple Frigate servers. It also supports RTSP and ONVIF cameras, Home Assistant integration, picture-in-picture and camera popups on supported devices. No cloud, ads, analytics or tracking. Free for up to three cameras, with an optional one-time Pro purchase.
+
 ### [FrigatePiP](https://github.com/maciejgornicz/frigate-pip)
 
 [FrigatePiP](https://github.com/maciejgornicz/frigate-pip) pops up a small picture-in-picture window with a camera's live video in a corner of the screen when Frigate detects an object, and closes it when the activity ends. It runs as a Windows tray app and on Linux (desktop windows, a console framebuffer, a terminal or tmux popups), receives events over Frigate's WebSocket or MQTT and plays the go2rtc RTSP stream with hardware decoding and camera audio.
