@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type HealthSeverity = "error" | "warning" | "info";
+export type HealthSeverity = "critical" | "error" | "warning" | "info";
 
 /**
  * One row in the Health tab's Notices list. Registry notices, config checks,
@@ -45,5 +45,5 @@ export type NoticeFilter = {
 
 export const DEFAULT_NOTICE_FILTER: NoticeFilter = {
   showHidden: false,
-  severities: ["error", "warning", "info"],
+  severities: ["critical", "error", "warning", "info"],
 };
