@@ -164,7 +164,10 @@ class TestHttpExport(BaseTestHttp):
         assert visible.json()["name"] == "name-case_front"
 
     def test_get_export_cases_full_access_roles_see_all_cases(self):
+        from frigate.api.auth import get_allowed_cameras_for_filter
+
         self._create_cases_for_camera_scope()
+        self.app.dependency_overrides.pop(get_allowed_cameras_for_filter)
         expected = {"case_front", "case_back", "case_mixed", "case_empty"}
 
         for role in ("admin", "viewer"):
