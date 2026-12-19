@@ -1,9 +1,12 @@
 """Tests for notification registration and the admin row it relies on."""
 
 from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock
 
 from frigate.app import FrigateApp
+from frigate.comms.webpush import NOTIFICATION_SUBSCRIPTIONS_TOPIC
 from frigate.config import FrigateConfig
+from frigate.config.camera.updater import CameraConfigUpdatePublisher
 from frigate.models import User
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp
 
@@ -24,7 +27,11 @@ class TestNotificationRegistration(BaseTestHttp):
 
     def _register(self):
         self.minimal_config["auth"] = {"enabled": False}
-        with AuthTestClient(self.create_app()) as client:
+        app = self.create_app()
+        app.config_publisher = Mock(spec=CameraConfigUpdatePublisher)
+        app.config_publisher.publisher = MagicMock()
+        self.publisher = app.config_publisher.publisher
+        with AuthTestClient(app) as client:
             return client.post("/notifications/register", json={"sub": SUBSCRIPTION})
 
     def test_auth_disabled_fresh_install_persists_token(self):
@@ -34,6 +41,9 @@ class TestNotificationRegistration(BaseTestHttp):
         admin = User.get(User.username == "admin")
         assert admin.password_hash == ""
         assert admin.notification_tokens == [SUBSCRIPTION]
+        self.publisher.publish.assert_called_once_with(
+            NOTIFICATION_SUBSCRIPTIONS_TOPIC, "admin"
+        )
 
     def test_auth_disabled_does_not_recreate_deleted_admin(self):
         User.insert(
@@ -46,6 +56,7 @@ class TestNotificationRegistration(BaseTestHttp):
 
         assert User.get_or_none(User.username == "admin") is None
         assert self._register().status_code == 404
+        self.publisher.publish.assert_not_called()
 
     def test_enabling_auth_sets_password_and_keeps_tokens(self):
         self._init_auth(enabled=False)
