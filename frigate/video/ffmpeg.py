@@ -192,6 +192,7 @@ class CameraWatchdog(threading.Thread):
         self.was_enabled = self.config.enabled
         self.was_record_enabled_in_config = self.config.record.enabled_in_config
         self.was_record_sub_enabled = self.config.record.sub.enabled
+        self.was_record_enabled = self.config.record.enabled
 
         self.segment_subscriber = RecordingsDataSubscriber(RecordingsDataTypeEnum.all)
         self.latest_valid_segment_time: dict[str, float] = defaultdict(float)
@@ -461,6 +462,14 @@ class CameraWatchdog(threading.Thread):
 
             if not enabled:
                 continue
+
+            # recording turned on at runtime: ffmpeg kept writing segments while
+            # it was off, but none were validated, so give it time to produce one
+            record_enabled = self.config.record.enabled
+            if record_enabled != self.was_record_enabled:
+                if record_enabled:
+                    self.record_enable_time = datetime.now().astimezone(UTC)
+                self.was_record_enabled = record_enabled
 
             while True:
                 update = self.segment_subscriber.check_for_update(timeout=0)

@@ -395,3 +395,52 @@ class TestCameraWatchdogSharedDetectRecord(unittest.TestCase):
 
         after_grace = restart + timedelta(seconds=RECORD_GRACE_SECONDS + 1)
         assert watchdog._stream_staleness(STREAM_TYPE_MAIN, after_grace) is None
+
+    def test_record_toggled_on_at_runtime_gets_grace(self):
+        watchdog = build_watchdog(
+            sub_enabled=False,
+            inputs=[
+                {
+                    "path": "rtsp://10.0.0.1:554/video",
+                    "roles": ["detect", "record"],
+                }
+            ],
+        )
+        now = datetime.now().astimezone(UTC)
+        # while recording is off, segments are written but none are valid
+        watchdog.latest_cache_segment_time[STREAM_TYPE_MAIN] = now.timestamp()
+        watchdog.latest_valid_segment_time[STREAM_TYPE_MAIN] = (
+            now - timedelta(hours=1)
+        ).timestamp()
+
+        watchdog.segment_subscriber.check_for_update.return_value = (None, None)
+        watchdog.camera_fps.value = 0
+        watchdog.reset_capture_thread = MagicMock()
+        record_enabled = iter([False, True])
+        ticks = iter([False, False, True])
+
+        def wait(_timeout):
+            tick = next(ticks)
+
+            if not tick:
+                watchdog.record_enable_time = None
+                watchdog.config.record.enabled = next(record_enabled)
+
+            return tick
+
+        watchdog.stop_event.wait.side_effect = wait
+        clock = iter(range(0, 10000, 10))
+
+        with (
+            patch("frigate.video.ffmpeg.start_or_restart_ffmpeg"),
+            patch("frigate.video.ffmpeg.CameraCaptureRunner"),
+            patch("frigate.video.ffmpeg.time") as mock_time,
+            patch.object(watchdog, "_update_enabled_state", return_value=True),
+            patch.object(watchdog, "_check_config_updates", return_value={}),
+            patch.object(watchdog, "_no_frames_received", return_value=False),
+            patch.object(watchdog, "stop_all_ffmpeg"),
+        ):
+            mock_time.monotonic.side_effect = lambda: next(clock)
+            watchdog.run()
+
+        watchdog.reset_capture_thread.assert_not_called()
