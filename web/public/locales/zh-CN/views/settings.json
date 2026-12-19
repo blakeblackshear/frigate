@@ -1441,8 +1441,8 @@
       "description": "这些设置仅适用于此摄像头，并会覆盖全局设置。",
       "noCameras": "没有可用的摄像头"
     },
-    "advancedSettingsCount": "高级设置 ({{count}})",
-    "advancedCount": "高级选项 ({{count}})",
+    "advancedSettingsCount_other": "高级设置 ({{count}})",
+    "advancedCount_other": "高级选项 ({{count}})",
     "additionalProperties": {
       "keyLabel": "键",
       "valueLabel": "值",
@@ -1469,7 +1469,6 @@
       "inherit": "继承摄像头设置",
       "selectPreset": "选择预设",
       "manualPlaceholder": "输入 FFmpeg 参数",
-      "none": "无",
       "useGlobalSetting": "继承全局设置",
       "presetLabels": {
         "preset-rpi-64-h264": "树莓派（H.264）",
@@ -1499,7 +1498,12 @@
         "preset-apple-silicon-h264": "Apple Silicon（H.264）",
         "preset-apple-silicon-h265": "Apple Silicon（H.265）"
       },
-      "sameAsRecord": "与录制输出参数相同"
+      "sameAsRecord": "与录制输出参数相同",
+      "default": "默认",
+      "auto": "自动",
+      "autoDescription": "Frigate 会自动检测 NVIDIA 或 VAAPI 硬件。保存后，此字段将显示检测到的预设值；若未检测到，则显示“已禁用”。其他硬件需手动指定预设。",
+      "disabled": "已禁用",
+      "sameAsFfmpeg": "与 FFmpeg 硬件加速相同"
     },
     "cameraInputs": {
       "itemTitle": "视频流 {{index}}",
@@ -1946,7 +1950,8 @@
       "resolutionHigh": "这个检测分辨率高于推荐值，可能会增加资源占用，但不一定提升检测准确率。对于大多数摄像头，建议使用 1080p 或更低的检测分辨率。",
       "globalResolutionMultipleCameras": "在配置了多个摄像头同时还设置了全局检测分辨率。除非所有摄像头都使用相同的分辨率和画面比例，否则应该为每个摄像头单独设置检测宽度和高度，使其匹配各自摄像头的原生画面比例。",
       "runtimeDisabled": "配置中已开启目标检测，但此摄像头当前关闭了目标检测。在从摄像头的实时监控页面重新开启之前，或在正在使用的配置模板不再关闭它之前，快照、核查项以及人脸识别、车牌识别和生成式 AI 等增强功能都不会工作。",
-      "sceneWithoutModel": "此场景没有配置检测模型，因此此摄像头会回退到默认模型。为此场景添加一个模型，就能让摄像头使用自己的模型。"
+      "sceneWithoutModel": "此场景没有配置检测模型，因此此摄像头会回退到默认模型。为此场景添加一个模型，就能让摄像头使用自己的模型。",
+      "resolutionNotProbed": "Frigate 无法识别此摄像头检测流的分辨率，因此使用了 1280×720 的默认值，该值可能与摄像头实际分辨率不符。请手动设置检测宽度和高度以匹配视频流。"
     },
     "faceRecognition": {
       "globalDisabled": "必须开启人脸识别增强功能，此摄像头的人脸识别相关功能才能正常使用。",
