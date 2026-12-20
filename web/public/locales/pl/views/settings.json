@@ -1508,7 +1508,6 @@
       "preset": "Profil",
       "manual": "Argumenty ręczne",
       "inherit": "Dziedzicz z ustawienia kamery",
-      "none": "Brak",
       "useGlobalSetting": "Dziedzicz z ustawienia globalnego",
       "selectPreset": "Wybierz profil",
       "manualPlaceholder": "Wprowadź argumenty FFmpeg",
