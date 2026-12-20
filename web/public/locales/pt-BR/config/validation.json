@@ -33,6 +33,8 @@
         "dimensionMustBeEven": "Deve ser um número par."
     },
     "models": {
-        "defaultRequired": "Um modelo deve usar a cena 'Todas câmeras'. Sem isso, qualquer câmera que não escolher uma cena, não terá um modelo para servir de padrão."
+        "defaultRequired": "Um dos modelos precisa estar na cena 'default'. Sem isso, as câmeras que não têm cena definida ficam sem um modelo de reserva.",
+        "sceneDuplicate": "Cada modelo precisa usar uma cena diferente.",
+        "sameModel": "Os modelos {{scene}} e {{other}} usam o mesmo arquivo de modelo. Rodar um único modelo em várias cenas só divide o trabalho de detecção entre detectores separados. Fica mais lento do que usar um único modelo com todo o hardware listado nele."
     }
 }
