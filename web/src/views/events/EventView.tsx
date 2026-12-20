@@ -328,6 +328,11 @@ export default function EventView({
     100,
   );
 
+  // Actions apply to the selection, so it must not outlive the visible tab.
+  useEffect(() => {
+    setSelectedReviews([]);
+  }, [severityToggle]);
+
   const motionPreviewsOpen =
     severity === "significant_motion" && motionPreviewsCamera != null;
 

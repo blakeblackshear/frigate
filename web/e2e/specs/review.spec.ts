@@ -460,3 +460,20 @@ test.describe("Review card delete confirmation (desktop) @high", () => {
     await expect(page.getByRole("alertdialog")).toBeVisible();
   });
 });
+
+test.describe("Review selection across severities (desktop) @high", () => {
+  test("switching severity clears the selection", async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "Desktop-only");
+    const page = frigateApp.page;
+
+    await frigateApp.goto("/review");
+    const review = new ReviewPage(page, true);
+    await expect(review.reviewItems.first()).toBeVisible({ timeout: 10_000 });
+    await review.reviewItems.first().click({ modifiers: ["Meta"] });
+    await expect(page.getByText(/1.*selected/i)).toBeVisible();
+
+    await review.detectionsTab.click();
+    await expect(review.detectionsTab).toHaveAttribute("data-state", "on");
+    await expect(page.getByText(/1.*selected/i)).toHaveCount(0);
+  });
+});
