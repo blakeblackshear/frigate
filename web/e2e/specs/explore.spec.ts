@@ -376,3 +376,118 @@ test.describe("Explore — Frigate+ submission (desktop) @high", () => {
     ).toBeVisible();
   });
 });
+
+// ---------------------------------------------------------------------------
+// Date range picker (desktop)
+// ---------------------------------------------------------------------------
+
+test.describe("Explore — date range picker (desktop) @high", () => {
+  test.use({ timezoneId: "UTC" });
+
+  // page.clock swaps in a Date whose prototype lacks the get/set methods
+  // TZDate copies, so pin the time with a shim that keeps Date.prototype.
+  async function pinNow(page: import("@playwright/test").Page, iso: string) {
+    await page.addInitScript((fixed: number) => {
+      const RealDate = Date;
+      function FixedDate(...args: unknown[]) {
+        if (!new.target) {
+          return new RealDate(fixed).toString();
+        }
+        return Reflect.construct(
+          RealDate,
+          args.length ? args : [fixed],
+          new.target,
+        );
+      }
+      FixedDate.prototype = RealDate.prototype;
+      Object.setPrototypeOf(FixedDate, RealDate);
+      window.Date = Object.assign(FixedDate, {
+        now: () => fixed,
+      }) as unknown as DateConstructor;
+    }, new Date(iso).getTime());
+  }
+
+  async function openPicker(page: import("@playwright/test").Page) {
+    await page.getByLabel("Select a date to filter by").first().click();
+    await expect(page.getByRole("button", { name: "Apply" })).toBeVisible();
+  }
+
+  test.beforeEach(async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "Desktop-only");
+  });
+
+  test("Last Month on the 31st selects the previous month", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    await pinNow(page, "2026-03-31T18:00:00Z");
+    await frigateApp.goto("/explore?labels=person");
+    await openPicker(page);
+
+    await expect(page.getByRole("status")).toHaveText([
+      "February 2026",
+      "March 2026",
+    ]);
+
+    await page.getByRole("button", { name: "Last Month" }).click();
+    await page.getByRole("button", { name: "Apply" }).click();
+
+    await expect(page).toHaveURL(/after=/);
+    const params = new URL(page.url()).searchParams;
+    expect(Number(params.get("after"))).toBe(Date.UTC(2026, 1, 1) / 1000);
+    expect(Number(params.get("before"))).toBeGreaterThan(
+      Date.UTC(2026, 1, 28) / 1000,
+    );
+    expect(Number(params.get("before"))).toBeLessThan(
+      Date.UTC(2026, 2, 1) / 1000,
+    );
+  });
+
+  test("the calendar follows the week start setting", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    await frigateApp.goto("/explore?labels=person");
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const request = indexedDB.open("keyval-store");
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const tx = request.result.transaction("keyval", "readwrite");
+            tx.objectStore("keyval").put(1, "weekStartsOn:admin");
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+    );
+    await frigateApp.goto("/explore?labels=person");
+    await openPicker(page);
+
+    await expect(page.locator('th[scope="col"]').first()).toHaveAttribute(
+      "aria-label",
+      "Monday",
+    );
+  });
+
+  test("Reset clears the range and keeps the picker open", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    await pinNow(page, "2026-03-20T18:00:00Z");
+    const after = Date.UTC(2026, 2, 2) / 1000;
+    const before = Date.UTC(2026, 2, 5, 23, 59, 59) / 1000;
+    await frigateApp.goto(
+      `/explore?labels=person&after=${after}&before=${before}`,
+    );
+    await openPicker(page);
+
+    const appliedDay = page.locator('td[data-day="2026-03-03"]');
+    await expect(appliedDay).toHaveAttribute("aria-selected", "true");
+
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(page).not.toHaveURL(/after=/);
+    await expect(page.getByRole("button", { name: "Apply" })).toBeVisible();
+    await expect(appliedDay).not.toHaveAttribute("aria-selected", "true");
+  });
+});
