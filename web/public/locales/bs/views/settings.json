@@ -1348,7 +1348,6 @@
       "preset": "Predefinisana postavka",
       "manual": "Ručni argumenti",
       "inherit": "Naslijeđuj iz postavke kamere",
-      "none": "Nijedan",
       "useGlobalSetting": "Naslijeđuj iz globalne postavke",
       "selectPreset": "Odaberite predpostavljeno",
       "manualPlaceholder": "Unesite argumente FFmpeg",
