@@ -954,7 +954,7 @@ class TestHttpMedia(BaseTestHttp):
 
             assert response.status_code == 200
             body = response.json()
-            assert body["cache"] is True
+            assert body["cache"] is False
             assert body["discontinuity"] is False
             assert "initialClipIndex" not in body
             assert body["consistentSequenceMediaInfo"] is True
@@ -969,6 +969,25 @@ class TestHttpMedia(BaseTestHttp):
                 assert clip["type"] == "source"
                 assert clip["keyFrameDurations"] == [10000]
                 assert "clipFrom" not in clip
+
+    def test_vod_mapping_is_never_cached(self):
+        """nginx-vod serves a cached mapping without calling the API, which
+        would skip require_camera_access, so no route may ask it to cache."""
+        with AuthTestClient(self.app) as client:
+            self._insert_recording("main_1", 1000, 1010, "main")
+            self._insert_recording("main_2", 1010, 1020, "main")
+            self.insert_mock_event("event_1", start_time=1000, end_time=1020)
+
+            for url in (
+                "/vod/front_door/start/1000/end/1020",
+                "/vod/1970-01/1/0/front_door/UTC",
+                "/vod/event/event_1",
+                "/vod/clip/front_door/start/1000/end/1020",
+                "/vod/front_door/main/start/1000/end/1020",
+            ):
+                response = client.get(url)
+                assert response.status_code == 200, url
+                assert response.json()["cache"] is False, url
 
     def test_vod_no_recordings_returns_404(self):
         """No recordings in range preserves the legacy 404 response."""

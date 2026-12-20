@@ -815,10 +815,12 @@ async def _vod_response(
 
     # segmentation comes from the vod_* nginx directives plus per-clip
     # keyFrameDurations; a segment_duration field here was always ignored
-    # (nginx-vod parses only camelCase segmentDuration)
-    hour_ago = datetime.now() - timedelta(hours=1)
+    # (nginx-vod parses only camelCase segmentDuration).
+    # cache stays off: nginx-vod keys its mapping cache by URI alone and
+    # serves hits without calling this endpoint, which would skip
+    # require_camera_access for every later request of the same URI
     content = {
-        "cache": hour_ago.timestamp() > start_ts,
+        "cache": False,
         "discontinuity": force_discontinuity or use_discontinuity,
         "consistentSequenceMediaInfo": True,
         "durations": durations,
