@@ -22,16 +22,16 @@
           "submitted": "已提交"
         },
         "toast": {
-          "error": "無法提交至 Frigate+，請檢查您的網路連線並再試一次。"
+          "error": "無法提交至 Frigate+，請檢查你的網路連線並再試一次。"
         }
       },
       "submitToPlus": {
         "label": "提交到 Frigate+",
-        "desc": "在你欲遮蓋範圍內的物件並不是誤判。將他們標示為誤判並提交會使模型混淆。"
+        "desc": "在你欲遮蓋範圍內的物件並不是誤判。將它們標示為誤判並提交會使模型混淆。"
       }
     },
     "video": {
-      "viewInHistory": "在歷史記錄中查看"
+      "viewInHistory": "在歷史紀錄中檢視"
     }
   },
   "export": {
@@ -57,23 +57,23 @@
     "toast": {
       "success": "成功開始匯出。請在匯出頁面檢視檔案。",
       "error": {
-        "failed": "匯出失敗：{{error}}",
+        "failed": "無法將匯出加入佇列：{{error}}",
         "endTimeMustAfterStartTime": "結束時間必須要在開始時間之後",
         "noValidTimeSelected": "未選擇有效的時間範圍"
       },
-      "view": "查看",
+      "view": "檢視",
       "queued": "匯出已加入佇列。請在匯出頁面檢視進度。",
       "batchSuccess_other": "已開始 {{count}} 個匯出，正在開啟案件。",
       "batchPartial": "已開始 {{total}} 個匯出中的 {{successful}} 個。失敗的攝影機：{{failedCameras}}",
       "batchFailed": "啟動匯出失敗（共 {{total}} 個）。失敗的攝影機：{{failedCameras}}",
-      "batchQueuedSuccess_other": "已排隊 {{count}} 個匯出。",
+      "batchQueuedSuccess_other": "已將 {{count}} 個匯出加入佇列。",
       "batchQueuedPartial": "已將 {{total}} 個匯出中的 {{successful}} 個加入佇列。失敗的攝影機：{{failedCameras}}",
       "batchQueueFailed": "未能將 {{total}} 個匯出加入佇列。失敗的攝影機：{{failedCameras}}"
     },
     "fromTimeline": {
       "saveExport": "儲存匯出資料",
       "previewExport": "預覽匯出資料",
-      "queueingExport": "正在加入匯出佇列…",
+      "queueingExport": "正在加入匯出佇列……",
       "useThisRange": "使用此範圍"
     },
     "case": {
@@ -83,7 +83,7 @@
       "label": "案件",
       "placeholder": "選擇案件"
     },
-    "queueing": "正在加入匯出佇列…",
+    "queueing": "正在加入匯出佇列……",
     "tabs": {
       "export": "單個攝影機",
       "multiCamera": "多個攝影機"
@@ -93,19 +93,19 @@
       "selectFromTimeline": "從時間軸選擇",
       "cameraSelection": "攝影機",
       "cameraSelectionHelp": "在此時間範圍內具有追蹤物件的攝影機會被預先選中",
-      "checkingActivity": "正在檢查攝影機活動…",
+      "checkingActivity": "正在檢查攝影機活動……",
       "noCameras": "沒有可用的攝影機",
       "detectionCount_other": "{{count}} 個追蹤物件",
       "nameLabel": "匯出名稱",
       "namePlaceholder": "這些匯出檔案的可選基礎名稱",
-      "queueingButton": "正在加入匯出佇列…",
+      "queueingButton": "正在加入匯出佇列……",
       "exportButton_other": "匯出 {{count}} 個攝影機",
-      "searchOrSelectGroup": "搜尋或選擇一個攝影機群組…",
+      "searchOrSelectGroup": "搜尋或選擇一個攝影機群組……",
       "selectAll": "選擇所有攝影機",
       "clearSelection": "清除選擇",
       "selectWithActivity": "有追蹤物件的攝影機",
       "selectGroup": "選擇群組",
-      "noMatchingCameras": "找不到符合您搜尋條件的攝影機",
+      "noMatchingCameras": "找不到符合你搜尋條件的攝影機",
       "selectedCount": "已選取 {{selected}} / {{total}}"
     },
     "multi": {
@@ -114,7 +114,7 @@
       "descriptionNoCase": "匯出每個選定的審閱項。",
       "caseNamePlaceholder": "審閱匯出 - {{date}}",
       "exportButton_other": "匯出 {{count}} 個審閱",
-      "exportingButton": "匯出中…",
+      "exportingButton": "匯出中……",
       "toast": {
         "started_other": "已開始 {{count}} 個匯出。",
         "partial": "已開始 {{total}} 個匯出中的 {{successful}} 個。失敗項目：{{failedItems}}",
@@ -127,7 +127,7 @@
     "restreaming": {
       "disabled": "此攝影機並未啟用轉發串流。",
       "desc": {
-        "title": "設定 go2rtc 以啟用更多此攝影機的預覽選項及音訊。"
+        "title": "設定 go2rtc 以啟用此攝影機的更多即時檢視選項及音訊。"
       }
     },
     "showStats": {
@@ -154,7 +154,7 @@
     "confirmDelete": {
       "title": "確認刪除",
       "desc": {
-        "selected": "您確定要刪除所有與此審閱項目相關的錄影檔案嗎？<br /><br />按住 <em>Shift</em> 鍵可在未來跳過此確認步驟。"
+        "selected": "你確定要刪除所有與此審閱項目相關的錄影檔案嗎？<br /><br />按住 <em>Shift</em> 鍵可在未來跳過此確認步驟。"
       },
       "toast": {
         "success": "已成功刪除與選擇的審閱項目有關的影片片段。",
@@ -170,7 +170,7 @@
     "shareTimestamp": {
       "label": "分享該時間片段",
       "title": "分享該時間片段",
-      "description": "分享帶目前錄製播放時間的網址，或選擇自訂時間。請注意這不是公開的分享連結，只有具備 Frigate 及此攝影機存取權限的使用者才能存取。",
+      "description": "分享包含目前播放時間點的網址，或選擇自訂時間。請注意這不是公開的分享連結，只有具備 Frigate 及此攝影機存取權限的使用者才能存取。",
       "custom": "自訂時間",
       "button": "分享時間片段網址",
       "shareTitle": "Frigate 審閱時間：{{camera}}"
@@ -180,7 +180,7 @@
     "selectImage": "選取追蹤物件縮圖",
     "unknownLabel": "已儲存觸發圖片",
     "search": {
-      "placeholder": "以標籤或子標籤搜尋..."
+      "placeholder": "以標籤或子標籤搜尋……"
     },
     "noImages": "未找到此攝影機的縮圖"
   }

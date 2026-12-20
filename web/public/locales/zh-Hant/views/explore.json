@@ -12,11 +12,11 @@
         "trackedObjectsProcessed": "已處理的追蹤物件： "
       },
       "context": "在重新建立完追蹤物件的嵌入索引後可以使用瀏覽功能。",
-      "startingUp": "啟動中…",
+      "startingUp": "啟動中……",
       "estimatedTime": "預計剩餘時間："
     },
     "downloadingModels": {
-      "context": "Frigate 正在下載所需的嵌入式模型以支援語意搜尋功能。根據你的網路連接速度，這可能會需要幾分鐘。",
+      "context": "Frigate 正在下載所需的嵌入模型以支援語意搜尋功能。根據你的網路連線速度，這可能需要幾分鐘。",
       "setup": {
         "visionModel": "視覺模型",
         "visionModelFeatureExtractor": "視覺模型特徵提取器",
@@ -30,13 +30,13 @@
     }
   },
   "details": {
-    "timestamp": "時間戳",
+    "timestamp": "時間戳記",
     "item": {
-      "title": "審閱項目詳情",
-      "desc": "審閱項目詳情",
+      "title": "審閱項目詳細資訊",
+      "desc": "審閱項目詳細資訊",
       "button": {
         "share": "分享此審閱項目",
-        "viewInExplore": "在瀏覽中查看"
+        "viewInExplore": "在瀏覽中檢視"
       },
       "tips": {
         "mismatch_other": "在此審閱項目中偵測到 {{count}} 個不可用物件。這些物件可能不符合警示或偵測標準，或者已被清除/刪除。",
@@ -48,7 +48,7 @@
           "updatedSublabel": "成功更新子標籤。",
           "updatedLPR": "成功更新車牌。",
           "updatedAttributes": "已成功更新屬性。",
-          "audioTranscription": "已成功送出音訊轉錄請求。轉錄完成所需時間會依您的 Frigate 伺服器速度而定，可能需要一段時間。"
+          "audioTranscription": "已成功送出音訊轉錄請求。轉錄完成所需時間會依你的 Frigate 伺服器速度而定，可能需要一段時間。"
         },
         "error": {
           "regenerate": "請求 {{provider}} 生成新的說明失敗：{{errorMessage}}",
@@ -114,16 +114,16 @@
     },
     "scoreInfo": "分數資訊"
   },
-  "trackedObjectDetails": "追蹤物件詳情",
+  "trackedObjectDetails": "追蹤物件詳細資訊",
   "type": {
-    "details": "詳情",
+    "details": "詳細資訊",
     "snapshot": "快照",
     "video": "影片",
     "thumbnail": "縮圖",
-    "tracking_details": "追蹤詳情"
+    "tracking_details": "追蹤詳細資訊"
   },
   "objectLifecycle": {
-    "noImageFound": "此時間點找不到圖片。"
+    "noImageFound": "找不到此追蹤物件的圖片。"
   },
   "itemMenu": {
     "downloadVideo": {
@@ -143,8 +143,8 @@
       "aria": "提交到 Frigate Plus"
     },
     "viewInHistory": {
-      "label": "於歷史記錄中查看",
-      "aria": "於歷史記錄中查看"
+      "label": "於歷史紀錄中檢視",
+      "aria": "於歷史紀錄中檢視"
     },
     "deleteTrackedObject": {
       "label": "刪除此追蹤物件"
@@ -182,14 +182,14 @@
   "dialog": {
     "confirmDelete": {
       "title": "確認刪除",
-      "desc": "刪除此追蹤物件將會移除快照、已儲存的嵌入向量資料（embeddings），以及相關的追蹤詳情紀錄。歷史檢視中的錄影檔案 <em>不會</em> 被刪除。<br /><br />確定要刪除嗎？"
+      "desc": "刪除此追蹤物件將會移除快照、已儲存的嵌入向量資料（embeddings），以及相關的追蹤詳細資訊。歷史檢視中的錄影檔案 <em>不會</em> 被刪除。<br /><br />確定要刪除嗎？"
     },
     "toast": {
       "error": "刪除該追蹤物件時出錯：{{errorMessage}}"
     }
   },
   "noTrackedObjects": "找不到追蹤物件",
-  "fetchingTrackedObjectsFailed": "取得追蹤物件時錯誤：{{errorMessage}}",
+  "fetchingTrackedObjectsFailed": "取得追蹤物件時發生錯誤：{{errorMessage}}",
   "trackedObjectsCount_other": "{{count}} 個追蹤物件 ",
   "searchResult": {
     "tooltip": "與 {{type}} 相似的程度為 {{confidence}}%",
@@ -203,11 +203,11 @@
     "nextTrackedObject": "下一個追蹤物件"
   },
   "trackingDetails": {
-    "title": "追蹤詳情",
+    "title": "追蹤詳細資訊",
     "noImageFound": "沒有找到在此時間點的圖片。",
     "createObjectMask": "建立物件遮罩",
     "adjustAnnotationSettings": "調整標記設定",
-    "scrollViewTips": "點擊查看物件週期的關鍵時間。",
+    "scrollViewTips": "點選檢視物件週期的關鍵時間。",
     "autoTrackingTips": "自動追蹤攝影機的邊界框位置可能不準確。",
     "count": "第 {{first}} 項，共 {{second}} 項",
     "trackedPoint": "追蹤點",
@@ -241,8 +241,8 @@
       },
       "offset": {
         "label": "標記偏移量",
-        "desc": "這個資料來自您的攝影機的偵測串流源，但是被疊加在錄影串流源的畫面上，兩個串流源不太可能完美的同步，因此邊界框與畫面無法完美的對齊。您可以用這項設定調整標記在時間上前後偏移的補償量來更好的將其與錄影畫面對齊。",
-        "millisecondsToOffset": "偵測標記偏移補償的毫秒數。<em>預設值: 0</em>",
+        "desc": "這份資料來自攝影機的偵測串流源，並疊加於錄影串流源的畫面上。兩個串流源難以完全同步，因此邊界框與畫面無法完全對齊。你可以透過此設定調整標記的時間前後偏移補償量，使其更準確地與錄影畫面對齊。",
+        "millisecondsToOffset": "偵測標記偏移補償的毫秒數。<em>預設值：0</em>",
         "tips": "如果影片播放進度超前於方框和路徑點，則降低該值；如果影片播放進度落後於方框和路徑點，則增加該數值。該值可以為負數。",
         "toast": {
           "success": "{{camera}} 的標記偏移補償量已儲存至設定檔。"

@@ -20,8 +20,8 @@
     "clearResults": "清除結果",
     "clearROI": "清除多邊形選區",
     "polygonControls": {
-        "points_other": "{{count}} 個點位",
-        "undo": "復原上一個點位",
+        "points_other": "{{count}} 個頂點",
+        "undo": "復原上一個頂點",
         "reset": "重設多邊形",
         "drawMode": "繪製",
         "moveMode": "移動"
@@ -65,7 +65,7 @@
         "segmentsSkippedInactive": "已跳過（無活動）",
         "segmentsSkippedHeatmap": "已跳過（不在感興趣區域）",
         "fallbackFullRange": "備用全範圍掃描",
-        "framesDecoded": "畫面已解碼",
+        "framesDecoded": "已解碼幀數",
         "wallTime": "搜尋時間",
         "segmentErrors": "片段異常",
         "seconds": "{{seconds}} 秒",

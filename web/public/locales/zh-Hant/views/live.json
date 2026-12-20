@@ -11,9 +11,9 @@
   "ptz": {
     "move": {
       "clickMove": {
-        "label": "點擊畫面以置中攝影機",
-        "enable": "啟用點擊移動",
-        "disable": "停用點擊移動",
+        "label": "點選畫面以置中攝影機",
+        "enable": "啟用點選移動",
+        "disable": "停用點選移動",
         "enableWithZoom": "開啟點選移動 / 拖動縮放功能"
       },
       "left": {
@@ -39,10 +39,10 @@
     },
     "frame": {
       "center": {
-        "label": "點擊畫面以置中 PTZ 攝影機"
+        "label": "點選畫面以置中 PTZ 攝影機"
       }
     },
-    "presets": "PTZ 攝影機預設",
+    "presets": "PTZ 攝影機預設點",
     "focus": {
       "in": {
         "label": "聚焦 PTZ 攝影機"
@@ -104,7 +104,7 @@
     "start": "開始隨選錄影",
     "started": "已開始手動隨選錄影。",
     "failedToStart": "無法開始手動隨選錄影。",
-    "recordDisabledTips": "因為此攝影機的錄影功能被停用或限制，因此僅會儲存快照。",
+    "recordDisabledTips": "由於此攝影機的錄影功能已停用或受限，因此僅會儲存快照。",
     "end": "結束隨選錄影",
     "ended": "已結束手動隨選錄影。",
     "failedToEnd": "無法結束手動隨選錄影。"
@@ -119,7 +119,7 @@
     "title": "串流",
     "audio": {
       "tips": {
-        "title": "此串流的音訊必須要從攝影機輸出並且在 go2rtc 中被設定。"
+        "title": "此串流的音訊必須從攝影機輸出，並在 go2rtc 中完成設定。"
       },
       "available": "此串流支援音訊",
       "unavailable": "此串流不支援音訊"
@@ -138,7 +138,7 @@
       "tips": "啟用此選項以在播放器被隱藏時繼續播放串流。"
     },
     "debug": {
-      "picker": "除錯模式下無法切換影片串流。除錯將始終使用偵測（detect）功能的影片串流。"
+      "picker": "除錯模式下無法切換影片串流。除錯將始終使用偵測角色的影片串流。"
     }
   },
   "cameraSettings": {
@@ -180,7 +180,7 @@
   },
   "noCameras": {
     "title": "未設定攝影機",
-    "description": "準備開始連線攝影機至 Frigate。",
+    "description": "將攝影機連線至 Frigate 即可開始使用。",
     "buttonText": "新增攝影機",
     "restricted": {
       "title": "無可用攝影機",

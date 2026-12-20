@@ -24,7 +24,7 @@
     },
     "type": {
       "label": "類型",
-      "timestamp": "時間戳",
+      "timestamp": "時間戳記",
       "tag": "標籤",
       "message": "訊息"
     },
@@ -71,7 +71,7 @@
       "temperature": "偵測器溫度",
       "cpuUsage": "偵測器 CPU 使用率",
       "memoryUsage": "偵測器記憶體使用量",
-      "cpuUsageInformation": "用於準備輸入和輸出資料至/從偵測模型的 CPU。此值不衡量推論使用量，即使使用 GPU 或加速器。"
+      "cpuUsageInformation": "用於為偵測模型準備輸入及處理輸出資料的 CPU 使用率。此數值不計入推論運算的使用量，即使使用 GPU 或加速器亦同。"
     },
     "hardwareInfo": {
       "title": "硬體資訊",
@@ -139,7 +139,7 @@
       "bandwidth": "頻寬",
       "unused": {
         "title": "未使用",
-        "tips": "在磁碟中有除了 Frigate 錄影內容以外的檔案時，此數值可能無法正確反應可用的空間。Frigate 不會追蹤錄影資料以外的檔案的儲存空間用量。"
+        "tips": "當磁碟中含有 Frigate 錄影以外的檔案時，此數值可能無法準確反映可用空間。Frigate 不會追蹤錄影資料以外檔案的儲存空間用量。"
       }
     },
     "shm": {
@@ -172,14 +172,14 @@
       },
       "keyframes": {
         "title": "關鍵幀分析",
-        "analyzing": "正在分析關鍵幀... 剩餘 {{seconds}} 秒",
-        "stillAnalyzing": "仍在分析關鍵幀...",
+        "analyzing": "正在分析關鍵幀……剩餘 {{seconds}} 秒",
+        "stillAnalyzing": "仍在分析關鍵幀……",
         "recordStream": "錄影串流：",
         "keyframeCount": "偵測到的關鍵幀：",
         "observedDuration": "觀測持續時間：",
         "gap": "關鍵幀間隔 (最小 / 平均 / 最大)：",
         "segmentLength": "錄影片段長度：",
-        "ok": "每約 {{seconds}} 秒一個關鍵幀，適合錄影與重播。",
+        "ok": "大約每 {{seconds}} 秒一個關鍵幀，適合錄影與重播。",
         "unknown": "無法確定關鍵幀間隔。",
         "recordDisabled": "此攝影機已停用錄影功能。"
       }
@@ -221,8 +221,8 @@
       "unusable": "不可用",
       "fps": "幀率",
       "expectedFps": "預期幀率",
-      "reconnectsLastHour": "最近一小時重連次數",
-      "stallsLastHour": "最近一小時卡頓次數"
+      "reconnectsLastHour": "過去一小時重新連線次數",
+      "stallsLastHour": "過去一小時停頓次數"
     }
   },
   "lastRefreshed": "最後更新： ",
@@ -231,7 +231,7 @@
     "reindexingEmbeddings": "正在重新替嵌入資料建立索引（已完成 {{processed}}%）",
     "cameraIsOffline": "{{camera}} 已離線",
     "detectIsSlow": "{{detect}} 偵測速度較慢（{{speed}} 毫秒）",
-    "detectIsVerySlow": "{{detect}} 偵測速度緩慢（{{speed}} 毫秒）",
+    "detectIsVerySlow": "{{detect}} 偵測速度非常緩慢（{{speed}} 毫秒）",
     "debugReplayActive": "除錯重播工作階段正在進行"
   },
   "enrichments": {
@@ -250,7 +250,7 @@
       "yolov9_plate_detection_speed": "YOLOv9 車牌偵測速度",
       "yolov9_plate_detection": "YOLOv9 車牌偵測",
       "review_description": "審閱說明",
-      "review_description_speed": "審閱描述速度",
+      "review_description_speed": "審閱說明速度",
       "review_description_events_per_second": "審閱說明",
       "object_description": "物件說明",
       "object_description_speed": "物件說明速度",
