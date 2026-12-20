@@ -57,5 +57,6 @@
     "audioRate": "Звук од {{rate}} kHz",
     "audioCodecRate": "{{codec}} {{rate}} kHz",
     "noRecordings": "Нема снимака у овом временском опсегу"
-  }
+  },
+  "videoUnavailable": "Видео није доступан"
 }
