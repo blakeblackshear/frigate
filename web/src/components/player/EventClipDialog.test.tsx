@@ -15,6 +15,9 @@ const refresh = vi.fn();
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue(
+    "probably",
+  );
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   root = createRoot(document.createElement("div"));
   vi.spyOn(axios, "post").mockResolvedValue({});
@@ -41,16 +44,15 @@ function renderClip(end_time?: number) {
   return document.querySelector("video")!;
 }
 
-it("pads the clip, marks it viewed once on playback and closes on Escape", async () => {
+it("pads the clip, keeps it unreviewed on playback and closes on Escape", async () => {
   const video = renderClip(120);
-  expect(video.src).toContain("/api/gate/start/95/end/125/clip.mp4");
+  expect(video.src).toContain("/vod/gate/start/95/end/125/master.m3u8");
   expect(axios.post).not.toHaveBeenCalled();
   await act(async () => {
     video.dispatchEvent(new Event("playing"));
     video.dispatchEvent(new Event("playing"));
   });
-  expect(axios.post).toHaveBeenCalledTimes(1);
-  expect(refresh).toHaveBeenCalledOnce();
+  expect(axios.post).not.toHaveBeenCalled();
   act(() => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   });
@@ -88,5 +90,20 @@ it("closes on right click and suppresses the video context menu", () => {
   expect(close).toHaveBeenCalledOnce();
   act(() => root.render(null));
   document.dispatchEvent(new MouseEvent("contextmenu", { button: 2 }));
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it("only dismisses the event after a successful manual review", async () => {
+  renderClip(120);
+  const button = document.querySelector<HTMLButtonElement>(
+    '[role="dialog"] button',
+  )!;
+  vi.mocked(axios.post).mockRejectedValueOnce(new Error());
+  await act(async () => button.click());
+  expect(refresh).not.toHaveBeenCalled();
+  expect(close).not.toHaveBeenCalled();
+  await act(async () => button.click());
+  expect(axios.post).toHaveBeenCalledWith("reviews/viewed", { ids: ["test"] });
+  expect(refresh).toHaveBeenCalledOnce();
   expect(close).toHaveBeenCalledOnce();
 });
