@@ -76,12 +76,18 @@
     },
     "multiCamera": {
       "selectFromTimeline": "Selecionar da Timeline",
-      "timeRange": "Intervalo de tempo"
+      "timeRange": "Intervalo de tempo",
+      "cameraSelection": "Câmaras"
     },
     "queueing": "A colocar na fila de exportação...",
     "tabs": {
       "export": "Câmara única",
       "multiCamera": "Múltiplas câmaras"
+    },
+    "stream": {
+      "label": "Qualidade",
+      "main": "Original",
+      "sub": "Baixa"
     }
   },
   "streaming": {
