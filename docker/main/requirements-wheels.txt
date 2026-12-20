@@ -56,7 +56,7 @@ pywebpush == 2.5.*
 # alpr
 pyclipper == 1.4.*
 shapely == 2.2.*
-rapidfuzz==3.14.*
+rapidfuzz==4.0.*
 # HailoRT
 argcomplete==3.8.*
 contextlib2==21.6.*
