@@ -25,7 +25,7 @@
     }
   },
   "dates": {
-    "selectPreset": "Izaberite unapred podešenu poziciju…",
+    "selectPreset": "Izaberite unapred podešeni opseg…",
     "all": {
       "title": "Svi datumi",
       "short": "Datumi"
@@ -52,7 +52,7 @@
     "hasVideoClip": "Postoji video-snimak",
     "submittedToFrigatePlus": {
       "label": "Poslato na Frigate+",
-      "tips": "Prvo morate da filtrirate praćene objekte koji imaju snimak kadra.<br /><br />Praćeni objekti bez snimka kadra ne mogu biti poslati u Frigate+."
+      "tips": "Prvo morate da filtrirate praćene objekte koji imaju snimak kadra.<br /><br />Praćeni objekti bez snimka kadra ne mogu biti poslati na Frigate+."
     }
   },
   "sort": {
@@ -95,7 +95,7 @@
         "label": "Izvor pretrage",
         "desc": "Izaberite da li želite da pretražujete sličice ili opise vaših praćenih objekata.",
         "options": {
-          "thumbnailImage": "Umanjena slika",
+          "thumbnailImage": "Sličica",
           "description": "Opis"
         }
       }
@@ -118,7 +118,7 @@
   },
   "trackedObjectDelete": {
     "title": "Potvrdite brisanje",
-    "desc": "Brisanjem ovih {{objectLength}} praćenih objekata uklanjaju se snimak kadra, svi sačuvani vektorski zapisi (embeddings) i svi povezani unosi životnog ciklusa objekta. Snimljeni materijal ovih praćenih objekata u prikazu Istorije <em>NEĆE</em> biti obrisan.<br /><br />Da li ste sigurni da želite da nastavite?<br /><br />Držite taster <em>Shift</em> da biste preskočili ovaj dijalog u budućnosti.",
+    "desc": "Brisanjem ovih {{objectLength}} praćenih objekata uklanjaju se snimci kadra, svi sačuvani vektorski prikazi i svi povezani unosi životnog ciklusa objekta. Snimljeni materijal ovih praćenih objekata u prikazu Istorije <em>NEĆE</em> biti obrisan.<br /><br />Da li ste sigurni da želite da nastavite?<br /><br />Držite taster <em>Shift</em> da biste preskočili ovaj dijalog u budućnosti.",
     "toast": {
       "success": "Praćeni objekti su uspešno obrisani.",
       "error": "Neuspešno brisanje praćenih objekata: {{errorMessage}}"
