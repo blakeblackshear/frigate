@@ -4,7 +4,8 @@
       "savingError": "Viga seadistuse salvestamisel"
     },
     "success": {
-      "copyToClipboard": "Seadistused on kopeeritud lõikelauale."
+      "copyToClipboard": "Seadistused on kopeeritud lõikelauale.",
+      "saved": "Seadistuse salvestamine õnnestus."
     }
   },
   "documentTitle": "Seadistuste haldus - Frigate",
