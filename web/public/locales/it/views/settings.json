@@ -431,7 +431,7 @@
     "dialog": {
       "changeRole": {
         "roleInfo": {
-          "viewerDesc": "Limitato solo ai cruscotti dal vivo, alle revisioni, alle esplorazioni e alle esportazioni.",
+          "viewerDesc": "Limitato solo ai cruscotti in diretta, alle revisioni, alle esplorazioni e alle esportazioni.",
           "intro": "Seleziona il ruolo appropriato per questo utente:",
           "admin": "Amministratore",
           "adminDesc": "Accesso completo a tutte le funzionalità.",
@@ -536,21 +536,21 @@
   "general": {
     "liveDashboard": {
       "automaticLiveView": {
-        "desc": "Passa automaticamente alla visualizzazione dal vivo di una telecamera quando viene rilevata attività. Disabilitando questa opzione, le immagini statiche della telecamera nel cruscotto dal vivo verranno aggiornate solo una volta al minuto.",
-        "label": "Visualizzazione automatica dal vivo"
+        "desc": "Passa automaticamente alla visualizzazione in diretta di una telecamera quando viene rilevata attività. Disabilitando questa opzione, le immagini statiche della telecamera nel cruscotto in diretta verranno aggiornate solo una volta al minuto.",
+        "label": "Visualizzazione automatica in diretta"
       },
       "playAlertVideos": {
         "label": "Riproduci video di avvisi",
-        "desc": "Per impostazione predefinita, gli avvisi recenti nel cruscotto dal vivo vengono riprodotti come brevi video in ciclo. Disabilita questa opzione per visualizzare solo un'immagine statica degli avvisi recenti su questo dispositivo/browser."
+        "desc": "Per impostazione predefinita, gli avvisi recenti nel cruscotto in diretta vengono riprodotti come brevi video in ciclo. Disabilita questa opzione per visualizzare solo un'immagine statica degli avvisi recenti su questo dispositivo/browser."
       },
-      "title": "Cruscotto dal vivo",
+      "title": "Cruscotto in diretta",
       "displayCameraNames": {
         "label": "Mostra sempre i nomi delle telecamere",
-        "desc": "Mostra sempre i nomi delle telecamere in una scheda nel cruscotto della visualizzazione dal vivo multi telecamera."
+        "desc": "Mostra sempre i nomi delle telecamere in una scheda nel cruscotto della visualizzazione in diretta multi telecamera."
       },
       "liveFallbackTimeout": {
-        "label": "Scadenza attesa lettore dal vivo",
-        "desc": "Quando la trasmissione dal vivo ad alta qualità di una telecamera non è disponibile, dopo questo numero di secondi torna alla modalità a bassa larghezza di banda. Valore predefinito: 3."
+        "label": "Scadenza attesa lettore in diretta",
+        "desc": "Quando la trasmissione in diretta ad alta qualità di una telecamera non è disponibile, dopo questo numero di secondi torna alla modalità a bassa larghezza di banda. Valore predefinito: 3."
       }
     },
     "title": "Impostazioni interfaccia utente",
@@ -1162,13 +1162,13 @@
         "webuiUrlLabel": "URL dell'interfaccia web della telecamera",
         "webuiUrlHelp": "URL per accedere direttamente all'interfaccia web della telecamera dalla vista Correzioni. Lasciare vuoto per disabilitare il collegamento.",
         "webuiUrlInvalid": "Deve essere un URL valido (ad esempio, https://esempio.com).",
-        "dashboardLabel": "Mostra nel cruscotto Dal vivo",
-        "dashboardHelp": "Mostra questa telecamera nel cruscotto dal vivo predefinito \"Tutte le telecamere\". Rimarrà comunque disponibile in qualsiasi altra sezione, inclusi i gruppi di telecamere.",
+        "dashboardLabel": "Mostra nel cruscotto in diretta",
+        "dashboardHelp": "Mostra questa telecamera nel cruscotto in diretta predefinito \"Tutte le telecamere\". Rimarrà comunque disponibile in qualsiasi altra sezione, inclusi i gruppi di telecamere.",
         "reviewLabel": "Mostra in Revisione",
         "reviewHelp": "Mostra questa telecamera in Revisione, incluso il filtro della telecamera, la revisione del movimento e la visualizzazione della cronologia."
       },
       "label": "Stato della telecamera",
-      "description": "Imposta lo stato operativo per ciascuna telecamera.<br /><br /><strong>Accesa</strong>: i flussi vengono elaborati normalmente.<br /><strong>Spenta</strong>: mette temporaneamente in pausa l'elaborazione. Non viene mantenuta dopo il riavvio di Frigate.<br /><strong>Disabilitata</strong>: interrompe l'elaborazione e salva la modifica nella configurazione. È necessario riavviare Frigate per riattivare una telecamera disabilitata.<br /><br /><em>Nota: la disabilitazione non influisce sulle ritrasmissioni go2rtc.</em><br /><br />Trascina la maniglia per riordinare le telecamere attive nell'interfaccia utente, inclusi il pannello di controllo Dal vivo e i menu a tendina di selezione della telecamera.",
+      "description": "Imposta lo stato operativo per ciascuna telecamera.<br /><br /><strong>Accesa</strong>: i flussi vengono elaborati normalmente.<br /><strong>Spenta</strong>: mette temporaneamente in pausa l'elaborazione. Non viene mantenuta dopo il riavvio di Frigate.<br /><strong>Disabilitata</strong>: interrompe l'elaborazione e salva la modifica nella configurazione. È necessario riavviare Frigate per riattivare una telecamera disabilitata.<br /><br /><em>Nota: la disabilitazione non influisce sulle ritrasmissioni go2rtc.</em><br /><br />Trascina la maniglia per riordinare le telecamere attive nell'interfaccia utente, inclusi il pannello di controllo Diretta e i menu a tendina di selezione della telecamera.",
       "disabledSubheading": "Disabilitata nella configurazione",
       "status": {
         "on": "Accesa",
@@ -1427,7 +1427,7 @@
       "model": "Modello",
       "detect": "Rilevamento",
       "motion": "Movimento",
-      "live": "Vista dal vivo",
+      "live": "Vista in diretta",
       "timestamp_style": "Orari",
       "go2rtc": "go2rtc",
       "detectors": "Rivelatori",
@@ -1490,7 +1490,6 @@
       "preset": "Preimpostazione",
       "manual": "Argomenti manuali",
       "inherit": "Eredita dalle impostazioni della telecamera",
-      "none": "Nessuna",
       "useGlobalSetting": "Eredita dalle impostazioni globali",
       "selectPreset": "Seleziona preimpostazione",
       "manualPlaceholder": "Inserisci argomenti FFmpeg",
@@ -1599,7 +1598,7 @@
       "title": "Impostazioni audio"
     },
     "live": {
-      "title": "Impostazioni della visualizzazione dal vivo"
+      "title": "Impostazioni della visualizzazione in diretta"
     },
     "timestamp_style": {
       "title": "Impostazioni orario"

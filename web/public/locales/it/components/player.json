@@ -7,7 +7,7 @@
     "submit": "Invia",
     "previewError": "Impossibile caricare l'anteprima dell'istantanea. La registrazione potrebbe non essere disponibile al momento."
   },
-  "livePlayerRequiredIOSVersion": "Per questo tipo di trasmissione dal vivo è richiesto iOS 17.1 o versione successiva.",
+  "livePlayerRequiredIOSVersion": "Per questo tipo di trasmissione in diretta è richiesto iOS 17.1 o versione successiva.",
   "stats": {
     "streamType": {
       "short": "Tipo",
