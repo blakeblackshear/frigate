@@ -438,6 +438,12 @@ test.describe("WebRTC availability gating @critical", () => {
     // With no candidates the dialog resolves WebRTC to MSE for display, but
     // saving must not persist that fallback over the user's choice.
     const live = new LivePage(frigateApp.page, true);
+
+    // The static grid renders first and is swapped out for the draggable grid,
+    // so a right-click before the swap opens a menu that unmounts with it.
+    await expect(
+      frigateApp.page.locator(".react-grid-item [data-camera='front_door']"),
+    ).toBeVisible({ timeout: 10_000 });
     const menu = await live.openContextMenuOn("front_door");
     await expect(menu).toBeVisible({ timeout: 5_000 });
     await menu.getByText("Streaming Settings").click();

@@ -76,7 +76,7 @@
     "react-device-detect": "^2.2.3",
     "react-dom": "^19.3.1",
     "react-dropzone": "^20.2.1",
-    "react-grid-layout": "^2.4.0",
+    "react-grid-layout": "^3.1.0",
     "react-hook-form": "^7.93.0",
     "react-i18next": "^18.0.3",
     "react-icons": "^5.7.0",
