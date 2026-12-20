@@ -121,7 +121,7 @@
     },
     "mqtt": {
         "label": "MQTT",
-        "description": "連線到 MQTT 代理並發布遙測資料、快照和事件詳情的設定。",
+        "description": "連線到 MQTT 代理並發布遙測資料、快照和事件詳細資訊的設定。",
         "enabled": {
             "label": "開啟 MQTT",
             "description": "啟用或停用 MQTT 整合，用於狀態、事件和快照。"
@@ -148,11 +148,11 @@
         },
         "user": {
             "label": "MQTT 使用者名稱",
-            "description": "可選的 MQTT 使用者名稱；可以透過環境變數或金鑰提供。"
+            "description": "選填 MQTT 使用者名稱；可以透過環境變數或金鑰提供。"
         },
         "password": {
             "label": "MQTT 密碼",
-            "description": "可選的 MQTT 密碼；可以透過環境變數或金鑰提供。"
+            "description": "選填 MQTT 密碼；可以透過環境變數或金鑰提供。"
         },
         "tls_ca_certs": {
             "label": "TLS CA 憑證",
@@ -184,7 +184,7 @@
         },
         "email": {
             "label": "通知電子信箱",
-            "description": "用於推送通知或某些通知提供商要求的電子信箱地址。"
+            "description": "用於推播通知或某些通知提供商要求的電子信箱地址。"
         },
         "cooldown": {
             "label": "冷卻時間",
@@ -221,7 +221,7 @@
     },
     "proxy": {
         "label": "代理",
-        "description": "用於將 Frigate 整合到傳遞已驗證使用者標頭的反向代理後面的設定。",
+        "description": "將 Frigate 置於反向代理之後，並透過代理傳遞已驗證使用者標頭的整合設定。",
         "header_map": {
             "label": "請求標頭對應",
             "description": "將傳入的代理請求標頭對應到 Frigate 使用者和角色欄位，用於基於代理的身份驗證。",
@@ -292,12 +292,12 @@
         "description": "Frigate Web 端點（埠 8971）的 TLS 設定。",
         "enabled": {
             "label": "啟用 TLS",
-            "description": "為 Frigate 的網頁頁面和 API 的埠開啟 TLS 加密。"
+            "description": "為 Frigate 網頁介面與 API 連接埠開啟 TLS 加密。"
         }
     },
     "ui": {
         "label": "使用者介面",
-        "description": "使用者介面偏好設定，如時區、時間/日期格式和單位。",
+        "description": "使用者介面偏好設定，如時區、時間／日期格式和單位。",
         "timezone": {
             "label": "時區",
             "description": "UI 中顯示的可選時區（如果未設定，則預設為瀏覽器本機時間）。"
@@ -336,7 +336,7 @@
         },
         "provider_options": {
             "label": "提供商選項",
-            "description": "要傳遞給生成式 AI 用戶端的、與服務提供商相關的額外配置選項。"
+            "description": "傳遞給生成式 AI 用戶端的服務提供商專屬額外配置選項。"
         },
         "runtime_options": {
             "label": "執行時選項",
@@ -528,7 +528,7 @@
         },
         "height": {
             "label": "即時監控高度",
-            "description": "在網頁頁面中渲染 jsmpeg 即時監控流的高度（像素）；必須小於等於偵測流高度。"
+            "description": "在網頁中渲染 jsmpeg 即時監控串流的高度（像素）；必須小於等於偵測串流高度。"
         },
         "quality": {
             "label": "即時監控品質",
@@ -564,7 +564,7 @@
         },
         "delta_alpha": {
             "label": "Delta alpha",
-            "description": "用於移動計算的幀差異中使用的 alpha 混合因子。"
+            "description": "計算移動幀差異時所使用的 alpha 混合因子。"
         },
         "frame_alpha": {
             "label": "畫面 alpha 值",
@@ -641,14 +641,14 @@
         },
         "genai": {
             "label": "生成式 AI 物件配置",
-            "description": "用於傳送畫面給生成式 AI 進行生成和描述追蹤物件的選項。",
+            "description": "傳送畫面給生成式 AI 以產生追蹤物件描述的相關選項。",
             "enabled": {
                 "label": "開啟生成式 AI",
                 "description": "預設開啟生成式 AI 生成追蹤物件的描述。"
             },
             "use_snapshot": {
                 "label": "使用快照",
-                "description": "使用物件快照而不是縮圖給生成式 AI 進行描述生成。"
+                "description": "改以物件快照（而非縮圖）傳送給生成式 AI 產生描述。"
             },
             "prompt": {
                 "label": "描述提示詞",
@@ -850,12 +850,12 @@
             },
             "cutoff_time": {
                 "label": "警報截止時間",
-                "description": "在沒有引起警報的活動後等待多少秒後截止警報。"
+                "description": "在沒有觸發警報的活動時，等待多少秒後結束警報。"
             }
         },
         "detections": {
             "label": "偵測配置",
-            "description": "用於設定哪些追蹤物件會生成偵測記錄（非警報類），以及偵測記錄的保留方式。",
+            "description": "用於設定哪些追蹤物件會生成偵測紀錄（非警報類），以及偵測紀錄的保留方式。",
             "enabled": {
                 "label": "開啟偵測",
                 "description": "為所有攝影機啟用或停用偵測事件；可按攝影機覆蓋。"
@@ -870,7 +870,7 @@
             },
             "cutoff_time": {
                 "label": "偵測截止時間",
-                "description": "在沒有引起偵測的活動後等待多少秒後截止偵測。"
+                "description": "在沒有觸發偵測的活動時，等待多少秒後結束偵測。"
             },
             "enabled_in_config": {
                 "label": "原始偵測狀態",
@@ -882,7 +882,7 @@
             "description": "控制使用生成式 AI 為審閱項生成描述和摘要。",
             "enabled": {
                 "label": "開啟生成式 AI 描述",
-                "description": "為審閱項開啟或關閉使用生成式 AI 生成描述和摘要。"
+                "description": "開啟或關閉為審閱項目使用生成式 AI 產生描述與摘要的功能。"
             },
             "alerts": {
                 "label": "為警報開啟生成式 AI",
@@ -926,8 +926,8 @@
             "description": "為所有攝影機啟用或停用儲存快照；可按攝影機覆蓋。"
         },
         "timestamp": {
-            "label": "時間戳疊加",
-            "description": "在 API 生成的快照上疊加時間戳。"
+            "label": "時間戳記疊加",
+            "description": "在 API 生成的快照上疊加時間戳記。"
         },
         "bounding_box": {
             "label": "邊界框疊加",
@@ -943,7 +943,7 @@
         },
         "height": {
             "label": "快照高度",
-            "description": "將 API 生成的快照調整到的目標高度（像素）；留空則保持原始大小。"
+            "description": "API 產生快照的目標調整高度（像素）；留空則維持原始大小。"
         },
         "retain": {
             "label": "快照保留",
@@ -963,51 +963,51 @@
         }
     },
     "timestamp_style": {
-        "label": "時間戳樣式",
-        "description": "應用於除錯檢視和快照的幀內時間戳樣式選項。",
+        "label": "時間戳記樣式",
+        "description": "應用於除錯檢視和快照的幀內時間戳記樣式選項。",
         "position": {
-            "label": "時間戳位置",
-            "description": "時間戳在影像上的位置（tl/tr/bl/br）。"
+            "label": "時間戳記位置",
+            "description": "時間戳記在影像上的位置（tl/tr/bl/br）。"
         },
         "format": {
-            "label": "時間戳格式",
-            "description": "用於時間戳的日期時間格式字串（Python 日期時間格式代碼）。"
+            "label": "時間戳記格式",
+            "description": "用於時間戳記的日期時間格式字串（Python 日期時間格式代碼）。"
         },
         "color": {
-            "label": "時間戳顏色",
-            "description": "時間戳文字的 RGB 顏色值（所有值 0-255）。",
+            "label": "時間戳記顏色",
+            "description": "時間戳記文字的 RGB 顏色值（所有值 0-255）。",
             "red": {
                 "label": "紅色",
-                "description": "時間戳顏色的紅色分量（0-255）。"
+                "description": "時間戳記顏色的紅色分量（0-255）。"
             },
             "green": {
                 "label": "綠色",
-                "description": "時間戳顏色的綠色分量（0-255）。"
+                "description": "時間戳記顏色的綠色分量（0-255）。"
             },
             "blue": {
                 "label": "藍色",
-                "description": "時間戳顏色的藍色分量（0-255）。"
+                "description": "時間戳記顏色的藍色分量（0-255）。"
             }
         },
         "thickness": {
-            "label": "時間戳粗細",
-            "description": "時間戳文字的線條粗細。"
+            "label": "時間戳記粗細",
+            "description": "時間戳記文字的線條粗細。"
         },
         "effect": {
-            "label": "時間戳效果",
-            "description": "時間戳文字的視覺效果（none、solid、shadow）。"
+            "label": "時間戳記效果",
+            "description": "時間戳記文字的視覺效果（none、solid、shadow）。"
         }
     },
     "audio_transcription": {
         "label": "音訊轉錄",
-        "description": "用於事件和即時字幕的即時和語音音訊轉錄設定。",
+        "description": "用於事件與即時字幕的即時語音轉錄設定。",
         "enabled": {
             "label": "啟用音訊轉錄",
             "description": "為所有攝影機啟用或停用自動音訊轉錄；可按攝影機覆蓋。"
         },
         "language": {
             "label": "轉錄語言",
-            "description": "用於轉錄/翻譯的語言代碼（例如 'en' 表示英語），或設為 'auto' 讓模型自動偵測。請參閱 https://whisper-api.com/docs/languages/ 瞭解支援的語言代碼。"
+            "description": "用於轉錄／翻譯的語言代碼（例如「en」表示英文），或設為「auto」讓模型自動偵測。請參閱 https://whisper-api.com/docs/languages/ 瞭解支援的語言代碼。"
         },
         "device": {
             "label": "轉錄裝置",
@@ -1069,7 +1069,7 @@
             "state_config": {
                 "cameras": {
                     "label": "分類攝影機",
-                    "description": "用於執行狀態分類的按攝影機裁剪和設定。",
+                    "description": "依個別攝影機設定的狀態分類裁剪區域與相關參數。",
                     "crop": {
                         "label": "分類裁剪",
                         "description": "用於在此攝影機上執行分類的裁剪座標。"
@@ -1088,14 +1088,14 @@
     },
     "semantic_search": {
         "label": "語意搜尋",
-        "description": "用於構建和查詢物件嵌入以查詢相似項的語意搜尋設定。",
+        "description": "用於建立與檢索物件嵌入以尋找相似項目的語意搜尋設定。",
         "enabled": {
             "label": "開啟語意搜尋",
             "description": "啟用或停用語意搜尋功能。"
         },
         "reindex": {
             "label": "啟動時重建索引",
-            "description": "觸發將歷史追蹤物件完全重新索引到嵌入資料庫。"
+            "description": "觸發將歷史追蹤物件完整重新索引至嵌入資料庫的作業。"
         },
         "model": {
             "label": "語意搜尋模型或生成式 AI 服務名稱",
@@ -1107,7 +1107,7 @@
         },
         "device": {
             "label": "裝置",
-            "description": "這是一個覆蓋選項，用於指定特定裝置。請參閱 https://onnxruntime.ai/docs/execution-providers/ 瞭解更多資訊"
+            "description": "此為覆蓋選項，用於指定特定裝置。請參閱 https://onnxruntime.ai/docs/execution-providers/ 瞭解更多資訊"
         },
         "triggers": {
             "label": "觸發器",
@@ -1147,7 +1147,7 @@
         },
         "model_size": {
             "label": "模型大小",
-            "description": "用於人臉嵌入的（small/large）模型；大模型可能需要 GPU 才可以使用。"
+            "description": "用於人臉嵌入的模型大小（small/large）；large 模型可能需要 GPU 才能執行。"
         },
         "unknown_score": {
             "label": "未知分數臨界值",
@@ -1163,7 +1163,7 @@
         },
         "min_area": {
             "label": "最小人臉面積",
-            "description": "需要嘗試進行人臉辨識的人臉偵測框最小面積（像素）。"
+            "description": "嘗試進行人臉辨識所需的最小偵測框面積（像素）。"
         },
         "min_faces": {
             "label": "最小人臉數",
@@ -1179,7 +1179,7 @@
         },
         "device": {
             "label": "裝置",
-            "description": "這是一個覆蓋選項，用於指定特定裝置。請參閱 https://onnxruntime.ai/docs/execution-providers/ 瞭解更多資訊"
+            "description": "此為覆蓋選項，用於指定特定裝置。請參閱 https://onnxruntime.ai/docs/execution-providers/ 瞭解更多資訊"
         }
     },
     "lpr": {
@@ -1223,7 +1223,7 @@
         },
         "enhancement": {
             "label": "增強級別",
-            "description": "在 OCR 之前應用於車牌裁剪的增強級別（0-10）；較高的值可能不總是改善結果，5 以上的級別可能僅適用於夜間車牌，應謹慎使用。"
+            "description": "在 OCR 之前套用於車牌裁剪影像的增強級別（0-10）；較高數值未必能改善結果，5 以上可能僅適用於夜間車牌，請謹慎使用。"
         },
         "debug_save_plates": {
             "label": "儲存除錯車牌",
@@ -1231,7 +1231,7 @@
         },
         "device": {
             "label": "裝置",
-            "description": "這是一個覆蓋選項，用於指定特定裝置。請參閱 https://onnxruntime.ai/docs/execution-providers/ 瞭解更多資訊"
+            "description": "此為覆蓋選項，用於指定特定裝置。請參閱 https://onnxruntime.ai/docs/execution-providers/ 瞭解更多資訊"
         },
         "replace_rules": {
             "label": "取代規則",
@@ -1245,7 +1245,7 @@
         },
         "expire_time": {
             "label": "過期秒數",
-            "description": "未見到的車牌從追蹤器中過期的時間（秒）（僅適用於專用 LPR 攝影機）。"
+            "description": "車牌未再出現時，從追蹤器中過期移除的時間（秒；僅適用於專用 LPR 攝影機）。"
         }
     },
     "camera_groups": {
@@ -1273,7 +1273,7 @@
         }
     },
     "active_profile": {
-        "label": "啟用設定檔",
+        "label": "目前啟用的設定檔",
         "description": "目前啟用的設定檔名稱。僅在執行時使用，不會寫入 YAML 設定檔中。"
     },
     "camera_mqtt": {
@@ -1281,11 +1281,11 @@
         "description": "MQTT 影像發布設定。",
         "enabled": {
             "label": "傳送影像",
-            "description": "為此攝影機啟用將物件快照影像發布到 MQTT 主題。"
+            "description": "為此攝影機啟用將物件快照影像發布至 MQTT 主題的功能。"
         },
         "timestamp": {
-            "label": "新增時間戳",
-            "description": "在發布到 MQTT 的影像上疊加時間戳。"
+            "label": "新增時間戳記",
+            "description": "在發布到 MQTT 的影像上疊加時間戳記。"
         },
         "bounding_box": {
             "label": "新增邊界框",
@@ -1317,7 +1317,7 @@
         },
         "dashboard": {
             "label": "在即時儀表板上顯示",
-            "description": "切換此攝影機是否顯示在預設的「所有攝影機」即時監控面板上。此攝影機在使用者介面的其他所有位置（包括攝影機群組與設定）仍可正常使用。"
+            "description": "切換此攝影機是否顯示在預設的「所有攝影機」即時儀表板上。此攝影機在使用者介面的其他所有位置（包括攝影機群組與設定）仍可正常使用。"
         },
         "review": {
             "label": "在審閱中顯示",
@@ -1353,7 +1353,7 @@
         },
         "autotracking": {
             "label": "自動追蹤",
-            "description": "使用 PTZ 攝影機移動自動追蹤移動物件並使其保持在畫面中心。",
+            "description": "透過控制 PTZ 攝影機轉動，自動追蹤移動中的物件並使其保持在畫面中央。",
             "enabled": {
                 "label": "開啟自動追蹤",
                 "description": "啟用或停用偵測物件的自動 PTZ 攝影機追蹤。"
@@ -1380,11 +1380,11 @@
             },
             "return_preset": {
                 "label": "返回預設",
-                "description": "追蹤結束後返回的攝影機韌體中配置的 ONVIF 預設名稱。"
+                "description": "追蹤結束後要返回的 ONVIF 預設點名稱（須預先於攝影機韌體中設定）。"
             },
             "timeout": {
                 "label": "返回逾時",
-                "description": "失去追蹤後等待多少秒後將攝影機返回到預設位置。"
+                "description": "失去追蹤後，等待多少秒再讓攝影機返回預設位置。"
             },
             "movement_weights": {
                 "label": "移動權重",

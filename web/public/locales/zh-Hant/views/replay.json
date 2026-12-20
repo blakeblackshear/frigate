@@ -8,14 +8,14 @@
         "camera": "來源攝影機",
         "timeRange": "時間範圍",
         "preset": {
-            "1m": "最後 1 分鐘",
-            "5m": "最後 5 分鐘",
+            "1m": "過去 1 分鐘",
+            "5m": "過去 5 分鐘",
             "timeline": "從時間軸",
             "custom": "自訂"
         },
         "startButton": "開始重播",
         "selectFromTimeline": "選擇",
-        "starting": "正在開始重播…",
+        "starting": "正在開始重播……",
         "startLabel": "開始",
         "endLabel": "結束",
         "toast": {
@@ -28,19 +28,19 @@
     },
     "page": {
         "noSession": "沒有正在進行的除錯重播工作階段",
-        "noSessionDesc": "從歷史重播頁面啟動除錯重播：點選工具列中的操作按鈕，選擇除錯重播即可。",
-        "goToRecordings": "檢視歷史記錄",
-        "preparingClip": "正在準備片段…",
+        "noSessionDesc": "從歷史檢視頁面啟動除錯重播：點選工具列中的操作按鈕，並選擇除錯重播。",
+        "goToRecordings": "檢視歷史紀錄",
+        "preparingClip": "正在準備片段……",
         "preparingClipDesc": "Frigate 正在拼接所選時間範圍的錄影片段。時間跨度較大時，該過程可能需要一分鐘左右。",
-        "startingCamera": "開始除錯重播中…",
+        "startingCamera": "開始除錯重播中……",
         "startError": {
             "title": "除錯重播啟動失敗",
-            "back": "返回歷史記錄"
+            "back": "返回歷史紀錄"
         },
         "sourceCamera": "來源攝影機",
         "replayCamera": "重播攝影機",
-        "initializingReplay": "初始化除錯重播中…",
-        "stoppingReplay": "正在停止除錯重播…",
+        "initializingReplay": "初始化除錯重播中……",
+        "stoppingReplay": "正在停止除錯重播……",
         "stopReplay": "停止重播",
         "confirmStop": {
             "title": "要停止除錯重播嗎？",
