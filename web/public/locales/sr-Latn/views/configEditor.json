@@ -9,7 +9,8 @@
   "confirm": "Izaći bez čuvanja?",
   "toast": {
     "success": {
-      "copyToClipboard": "Konfiguracija je kopirana u privremenu memoriju."
+      "copyToClipboard": "Konfiguracija je kopirana u privremenu memoriju.",
+      "saved": "Konfiguracija je uspešno sačuvana."
     },
     "error": {
       "savingError": "Greška pri čuvanju konfiguracije"
