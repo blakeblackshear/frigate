@@ -36,7 +36,11 @@ There are two reasons to use it:
 
 Try the device grants and `EXTRA_GROUPS` first. The `frigate` service runs the API and every ffmpeg process that decodes your camera streams, so listing it puts those back on root as well, not just your detectors.
 
-Listing `go2rtc` without `frigate` doesn't separate the two. go2rtc's API accepts unauthenticated config changes from inside the container, so the unprivileged `frigate` service can make a root go2rtc run ffmpeg with any arguments, which can overwrite any file as root.
+:::warning
+
+Listing `go2rtc` gives root to anything running as the runtime user, so treat it the same as running every service as root. go2rtc's API accepts unauthenticated config changes from inside the container, and go2rtc reads its HomeKit config from `/config`, which the runtime user owns. Either one lets the unprivileged `frigate` service make a root go2rtc run commands or ffmpeg with any arguments. Only list `go2rtc` if you accept that, for example when listing all three services.
+
+:::
 
 A listed service also stops honoring a [custom ffmpeg or go2rtc build](/configuration/advanced/system#custom-dependencies) kept in `/config`, since that directory stays owned by the unprivileged user and a binary there would run as root. `FRIGATE_RUN_AS_ROOT=true` has no such restriction.
 
