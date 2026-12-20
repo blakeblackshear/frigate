@@ -6,7 +6,8 @@
   "saveOnly": "Només desar",
   "toast": {
     "success": {
-      "copyToClipboard": "Configuració copiada al porta-retalls."
+      "copyToClipboard": "Configuració copiada al porta-retalls.",
+      "saved": "La configuració s'ha desat correctament."
     },
     "error": {
       "savingError": "Error al desar la configuració"
