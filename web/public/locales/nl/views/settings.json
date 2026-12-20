@@ -1356,7 +1356,6 @@
       "preset": "Voorinstelling",
       "manual": "Handmatige argumenten",
       "inherit": "Overnemen van camera-instelling",
-      "none": "Geen",
       "useGlobalSetting": "Overnemen uit algemene instelling",
       "selectPreset": "Selecteren preset",
       "manualPlaceholder": "Voer FFmpeg-argumenten in",
