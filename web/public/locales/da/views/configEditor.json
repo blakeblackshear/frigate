@@ -2,17 +2,18 @@
   "documentTitle": "Konfigurationsstyring - Frigate",
   "copyConfig": "Kopiér konfiguration",
   "saveAndRestart": "Gem & Genstart",
-  "saveOnly": "Kun gem",
+  "saveOnly": "Gem kun",
   "configEditor": "Konfigurationsværktøj",
   "safeConfigEditor": "Konfigurationsværktøj (Sikker tilstand)",
   "safeModeDescription": "Frigate er i sikker tilstand på grund af valideringsfejl af konfigurationen.",
   "confirm": "Afslut uden at gemme?",
   "toast": {
     "success": {
-      "copyToClipboard": "Konfigurationen er kopieret."
+      "copyToClipboard": "Konfiguration kopieret til udklipsholder.",
+      "saved": "Konfiguration gemt."
     },
     "error": {
-      "savingError": "Kan ikke gemme konfigurationen"
+      "savingError": "Kan ikke gemme konfiguration"
     }
   }
 }
