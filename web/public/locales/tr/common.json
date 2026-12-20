@@ -250,7 +250,8 @@
     "ID": "Kimlik",
     "none": "Hiçbiri",
     "all": "Tümü",
-    "other": "Diğer"
+    "other": "Diğer",
+    "notAvailable": "Yok veya kullanılamıyor"
   },
   "notFound": {
     "documentTitle": "Bulunamadı - Frigate",
