@@ -491,3 +491,91 @@ test.describe("Explore — date range picker (desktop) @high", () => {
     await expect(appliedDay).not.toHaveAttribute("aria-selected", "true");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Search state in the URL (desktop)
+// ---------------------------------------------------------------------------
+
+test.describe("Explore — search state in the URL (desktop) @high", () => {
+  test.beforeEach(async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "Desktop-only");
+    await frigateApp.installDefaults({ config: SEMANTIC_SEARCH_CONFIG });
+  });
+
+  test("Back and Forward restore each search", async ({ frigateApp }) => {
+    const page = frigateApp.page;
+    await frigateApp.goto("/explore");
+    const searchInput = page.locator("input").first();
+    await expect(searchInput).toBeVisible({ timeout: 10_000 });
+
+    for (const query of ["cat", "dog"]) {
+      await searchInput.fill(query);
+      await searchInput.press("Enter");
+      await expect(page).toHaveURL(new RegExp(`query=${query}`));
+    }
+
+    await page.goBack();
+    await expect(page).toHaveURL(/query=cat/);
+    await expect(searchInput).toHaveValue("cat");
+
+    await page.goForward();
+    await expect(page).toHaveURL(/query=dog/);
+    await expect(searchInput).toHaveValue("dog");
+
+    await page.goBack();
+    await page.goBack();
+    await expect(page).not.toHaveURL(/query=/);
+    await expect(searchInput).toHaveValue("");
+  });
+
+  test("a time range from the URL is one filter", async ({ frigateApp }) => {
+    const page = frigateApp.page;
+    await frigateApp.goto("/explore?time_range=00:00,06:00");
+    const searchInput = page.locator("input").first();
+    await expect(searchInput).toBeVisible({ timeout: 10_000 });
+
+    // filter chips show while the search input has focus
+    await searchInput.click();
+    const chip = page.locator("span.rounded-full", { hasText: "Time Range" });
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveCount(1);
+
+    await chip.getByRole("button").click();
+    await expect(page).not.toHaveURL(/time_range/);
+  });
+
+  test("typed filter values are matched literally", async ({ frigateApp }) => {
+    const page = frigateApp.page;
+    await page.route("**/api/sub_labels**", (route) =>
+      route.fulfill({ json: ["a(b"] }),
+    );
+    await frigateApp.goto("/explore");
+    const searchInput = page.locator("input").first();
+    await expect(searchInput).toBeVisible({ timeout: 10_000 });
+
+    await searchInput.pressSequentially("sub_labels:a(b ");
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("sub_labels"))
+      .toBe("a(b");
+    await expect(searchInput).toHaveValue("");
+  });
+
+  test("More Filters Reset clears submitted and keeps the search", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    await frigateApp.goto(
+      "/explore?has_snapshot=0&is_submitted=1&search_type=thumbnail&query=cat",
+    );
+    const moreFilters = page.getByLabel("More Filters").first();
+    await expect(moreFilters).toHaveClass(/bg-selected/, { timeout: 10_000 });
+
+    await moreFilters.click();
+    await page.getByRole("button", { name: "Reset" }).last().click();
+    await page.getByRole("button", { name: "Apply" }).last().click();
+
+    await expect(page).not.toHaveURL(/is_submitted|has_snapshot/);
+    await expect(page).toHaveURL(/search_type=thumbnail/);
+    await expect(page).toHaveURL(/query=cat/);
+  });
+});
