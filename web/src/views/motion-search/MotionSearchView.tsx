@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import useSWR from "swr";
 import axios from "axios";
 import { isDesktop, isMobile } from "react-device-detect";
-import { baseUrl } from "@/api/baseUrl";
 import Logo from "@/components/Logo";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { TimeRange } from "@/types/timeline";
@@ -39,7 +38,6 @@ import { DetailStreamProvider } from "@/context/detail-stream-context";
 import MotionReviewTimeline from "@/components/timeline/MotionReviewTimeline";
 import CalendarFilterButton from "@/components/filter/CalendarFilterButton";
 import ExportDialog from "@/components/overlay/ExportDialog";
-import SaveExportOverlay from "@/components/overlay/SaveExportOverlay";
 import ReviewActivityCalendar from "@/components/overlay/ReviewActivityCalendar";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { SelectSeparator } from "@/components/ui/select";
@@ -309,28 +307,6 @@ export default function MotionSearchView({
     setExportRange(buildDefaultExportRange(currentTime));
   }, [exportMode, exportRange, buildDefaultExportRange, currentTime]);
 
-  const handleExportPreview = useCallback(() => {
-    if (!exportRange) {
-      toast.error(
-        t("export.toast.error.noValidTimeSelected", {
-          ns: "components/dialog",
-        }),
-        {
-          position: "top-center",
-        },
-      );
-      return;
-    }
-
-    setShowExportPreview(true);
-  }, [exportRange, setShowExportPreview, t]);
-
-  const handleExportCancel = useCallback(() => {
-    setShowExportPreview(false);
-    setExportRange(undefined);
-    setExportMode("none");
-  }, [setExportMode, setExportRange, setShowExportPreview]);
-
   const setExportRangeWithPause = useCallback(
     (range: TimeRange | undefined) => {
       setExportRange(range);
@@ -354,82 +330,6 @@ export default function MotionSearchView({
     setIsMobileSettingsOpen(false);
     setMobileSettingsMode("actions");
   }, [setExportRangeWithPause, timeRange.before]);
-
-  const handleExportSave = useCallback(() => {
-    if (!exportRange || !selectedCamera) {
-      toast.error(
-        t("export.toast.error.noValidTimeSelected", {
-          ns: "components/dialog",
-        }),
-        {
-          position: "top-center",
-        },
-      );
-      return;
-    }
-
-    if (exportRange.before < exportRange.after) {
-      toast.error(
-        t("export.toast.error.endTimeMustAfterStartTime", {
-          ns: "components/dialog",
-        }),
-        { position: "top-center" },
-      );
-      return;
-    }
-
-    axios
-      .post(
-        `export/${selectedCamera}/start/${Math.round(exportRange.after)}/end/${Math.round(exportRange.before)}`,
-        {
-          playback: "realtime",
-        },
-      )
-      .then((response) => {
-        if (response.status < 300) {
-          toast.success(
-            t("export.toast.success", { ns: "components/dialog" }),
-            {
-              position: "top-center",
-              action: (
-                <a
-                  href={`${baseUrl}export`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button>
-                    {t("export.toast.view", { ns: "components/dialog" })}
-                  </Button>
-                </a>
-              ),
-            },
-          );
-          setShowExportPreview(false);
-          setExportRange(undefined);
-          setExportMode("none");
-        }
-      })
-      .catch((error) => {
-        const errorMessage =
-          error.response?.data?.message ||
-          error.response?.data?.detail ||
-          "Unknown error";
-        toast.error(
-          t("export.toast.error.failed", {
-            ns: "components/dialog",
-            error: errorMessage,
-          }),
-          { position: "top-center" },
-        );
-      });
-  }, [
-    exportRange,
-    selectedCamera,
-    setExportMode,
-    setExportRange,
-    setShowExportPreview,
-    t,
-  ]);
 
   useEffect(() => {
     if (!searchRange) {
@@ -1056,30 +956,6 @@ export default function MotionSearchView({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[30px] w-full bg-gradient-to-b from-secondary to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[30px] w-full bg-gradient-to-t from-secondary to-transparent" />
 
-      <SaveExportOverlay
-        className="pointer-events-none absolute inset-x-0 top-0 z-30"
-        show={
-          (exportMode === "timeline" || exportMode === "timeline_multi") &&
-          Boolean(exportRange)
-        }
-        hidePreview={exportMode === "timeline_multi"}
-        saveLabel={
-          exportMode === "timeline_multi"
-            ? t("export.fromTimeline.useThisRange", { ns: "components/dialog" })
-            : undefined
-        }
-        onPreview={handleExportPreview}
-        onSave={() => {
-          if (exportMode === "timeline_multi") {
-            setExportMode("select");
-            return;
-          }
-
-          handleExportSave();
-        }}
-        onCancel={handleExportCancel}
-      />
-
       {!isMotionLoading ? (
         <MotionReviewTimeline
           timelineRef={timelineRef}
@@ -1496,20 +1372,18 @@ export default function MotionSearchView({
         </div>
 
         {!isDesktop && (
-          <div className="hidden">
-            <ExportDialog
-              camera={selectedCamera}
-              currentTime={currentTime}
-              latestTime={timeRange.before}
-              earliestTime={timeRange.after}
-              mode={exportMode}
-              range={exportRange}
-              showPreview={showExportPreview}
-              setRange={setExportRangeWithPause}
-              setMode={setExportMode}
-              setShowPreview={setShowExportPreview}
-            />
-          </div>
+          <ExportDialog
+            camera={selectedCamera}
+            currentTime={currentTime}
+            latestTime={timeRange.before}
+            earliestTime={timeRange.after}
+            mode={exportMode}
+            range={exportRange}
+            showPreview={showExportPreview}
+            setRange={setExportRangeWithPause}
+            setMode={setExportMode}
+            setShowPreview={setShowExportPreview}
+          />
         )}
 
         {/* Main Content */}
