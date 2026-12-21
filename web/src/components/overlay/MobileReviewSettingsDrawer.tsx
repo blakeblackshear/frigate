@@ -248,6 +248,7 @@ export default function MobileReviewSettingsDrawer({
       setStream("auto");
       setRange(undefined);
       setMode("none");
+      setDrawerMode("none");
       return true;
     } catch (error) {
       const apiError = error as {
@@ -373,6 +374,8 @@ export default function MobileReviewSettingsDrawer({
             className="flex w-full items-center justify-center gap-2"
             aria-label={t("export")}
             onClick={() => {
+              // match the "last hour" option the export form opens on
+              setRange({ after: latestTime - 3600, before: latestTime });
               setExportTab("export");
               setDrawerMode("export");
               setMode("select");

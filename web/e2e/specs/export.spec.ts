@@ -1564,3 +1564,42 @@ test.describe("Export Page - Active Job Progress @medium", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Recording export (mobile) @high @mobile", () => {
+  test("the settings drawer exports the last hour and closes", async ({
+    frigateApp,
+  }) => {
+    test.skip(!frigateApp.isMobile, "Mobile-only");
+    const page = frigateApp.page;
+    const playbackTime = Math.floor(Date.now() / 1000) - 300;
+    await page.route("**/api/*/recordings**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/recordings/unavailable**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+
+    const exportRequest = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        /\/api\/export\/front_door\/start\//.test(request.url()),
+    );
+
+    await frigateApp.goto(`/review?timestamp=front_door_${playbackTime}`);
+    await page
+      .getByRole("button", { name: /filters/i })
+      .first()
+      .click({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("button", { name: "Select or Export" }).click();
+
+    const [, start, end] =
+      (await exportRequest)
+        .url()
+        .match(/\/start\/(\d+(?:\.\d+)?)\/end\/(\d+(?:\.\d+)?)/) ?? [];
+    expect(Number(end) - Number(start)).toBe(3600);
+    await expect(
+      page.getByRole("button", { name: "Select or Export" }),
+    ).toHaveCount(0);
+  });
+});
