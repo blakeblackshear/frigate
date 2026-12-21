@@ -577,6 +577,23 @@ test.describe("Explore — search state in the URL (desktop) @high", () => {
     await expect(searchInput).toHaveValue("");
   });
 
+  test("retyping a number filter that is already set keeps the page", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    await frigateApp.goto("/explore");
+    const searchInput = page.locator("input").first();
+    await expect(searchInput).toBeVisible({ timeout: 10_000 });
+
+    await searchInput.pressSequentially("min_score:80 ");
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("min_score"))
+      .toBe("0.8");
+    await searchInput.pressSequentially("min_score:");
+    await expect(searchInput).toHaveValue("min_score:");
+    await expect(page.getByText("This page stopped working")).toHaveCount(0);
+  });
+
   test("More Filters Reset clears submitted and keeps the search", async ({
     frigateApp,
   }) => {

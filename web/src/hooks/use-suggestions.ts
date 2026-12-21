@@ -20,7 +20,9 @@ export default function useSuggestions(
     (value: string, currentFilterType: FilterType | null) => {
       if (currentFilterType && currentFilterType in allSuggestions) {
         const filterValue = value.split(":").pop() || "";
-        const currentFilterValues = filters[currentFilterType] || [];
+        // number and boolean filters hold a single value, not a list
+        const current = filters[currentFilterType];
+        const currentFilterValues = Array.isArray(current) ? current : [];
         setSuggestions(
           allSuggestions[currentFilterType]?.filter(
             (item) =>
