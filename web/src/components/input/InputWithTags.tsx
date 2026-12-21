@@ -166,12 +166,15 @@ export default function InputWithTags({
           (entry) => entry.name === name,
         );
         if (savedSearchEntry) {
-          setFilters(savedSearchEntry.filter!);
-          setSearch(savedSearchEntry.search);
+          // one URL update, so the query can't overwrite the filters
+          setFilters({
+            ...savedSearchEntry.filter,
+            query: savedSearchEntry.search || undefined,
+          });
         }
       }
     },
-    [searchHistory, searchHistoryLoaded, setFilters, setSearch],
+    [searchHistory, searchHistoryLoaded, setFilters],
   );
 
   const handleDeleteSearch = useCallback((name: string) => {
@@ -499,10 +502,16 @@ export default function InputWithTags({
             : trimmedValue,
         );
         setInputValue((prev) => {
-          const regex = new RegExp(
-            `${filterType}:${filterValue.trim()}[,\\s]*`,
-          );
-          const newValue = prev.replace(regex, "").trim();
+          // values are user text, so match them literally
+          const token = `${filterType}:${trimmedValue}`;
+          const start = prev.indexOf(token);
+          const newValue =
+            start == -1
+              ? prev.trim()
+              : (
+                  prev.slice(0, start) +
+                  prev.slice(start + token.length).replace(/^[,\s]*/, "")
+                ).trim();
           return newValue.endsWith(",")
             ? newValue.slice(0, -1).trim()
             : newValue;
@@ -561,12 +570,11 @@ export default function InputWithTags({
     setInputFocused(false);
     setInputValue("");
     resetSuggestions("");
-    setSearch("");
     inputRef?.current?.blur();
     setFilters({});
     setCurrentFilterType(null);
     setIsSimilaritySearch(false);
-  }, [setFilters, resetSuggestions, setSearch, setInputFocused]);
+  }, [setFilters, resetSuggestions, setInputFocused]);
 
   const handleClearSimilarity = useCallback(() => {
     const newFilters = { ...filters };
@@ -653,12 +661,22 @@ export default function InputWithTags({
         filterSuggestions(suggestions).length == 0
       ) {
         e.preventDefault();
-        handleSearch(inputValue);
+
+        if (currentFilterType) {
+          const lastWord = inputValue.trimEnd().match(/[^\s,]*$/)?.[0] ?? "";
+          handleFilterCreation(
+            currentFilterType,
+            lastWord.slice(lastWord.indexOf(":") + 1),
+          );
+        } else {
+          handleSearch(inputValue);
+        }
       }
     },
     [
       inputValue,
       handleSearch,
+      handleFilterCreation,
       filterSuggestions,
       suggestions,
       currentFilterType,
@@ -880,7 +898,8 @@ export default function InputWithTags({
                             </button>
                           </span>
                         ))
-                    : !(filterType == "event_id" && isSimilaritySearch) && (
+                    : filterType != "query" &&
+                      !(filterType == "event_id" && isSimilaritySearch) && (
                         <span
                           key={filterType}
                           className="inline-flex items-center whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-sm text-green-800 smart-capitalize"

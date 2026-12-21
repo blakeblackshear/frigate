@@ -13,7 +13,7 @@ import { SearchFilter, SearchQuery, SearchResult } from "@/types/search";
 import { ModelState } from "@/types/ws";
 import { formatSecondsToDuration } from "@/utils/dateUtil";
 import SearchView from "@/views/search/SearchView";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { isMobileOnly } from "react-device-detect";
 import { useTranslation } from "react-i18next";
 import { LuCheck, LuExternalLink, LuX } from "react-icons/lu";
@@ -37,6 +37,9 @@ const SEARCH_FILTER_ARRAY_KEYS = [
   "recognized_license_plate",
   "zones",
 ];
+
+// free text and time ranges can contain commas or look numeric
+const SEARCH_FILTER_STRING_KEYS = ["query", "time_range"];
 
 export default function Explore() {
   // search field handler
@@ -72,10 +75,11 @@ export default function Explore() {
 
   const timezone = useTimezone(config);
 
-  const [search, setSearch] = useState("");
-
   const [searchFilter, setSearchFilter, searchSearchParams] =
-    useApiFilterArgs<SearchFilter>(SEARCH_FILTER_ARRAY_KEYS);
+    useApiFilterArgs<SearchFilter>(
+      SEARCH_FILTER_ARRAY_KEYS,
+      SEARCH_FILTER_STRING_KEYS,
+    );
 
   const searchTerm = useMemo(
     () => searchSearchParams?.["query"] || "",
@@ -87,22 +91,25 @@ export default function Explore() {
     [searchSearchParams],
   );
 
-  useEffect(() => {
-    if (!searchTerm && !search) {
-      return;
-    }
+  // The URL owns the search text, so Back and Forward restore it
+  const search = similaritySearch ? "" : searchTerm;
 
-    // switch back to normal search when query is entered
-    setSearchFilter({
-      ...searchFilter,
-      search_type:
-        similaritySearch && search ? undefined : searchFilter?.search_type,
-      event_id: similaritySearch && search ? undefined : searchFilter?.event_id,
-      query: search.length > 0 ? search : undefined,
-    });
-    // only update when search is updated
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  const setSearch = useCallback(
+    (value: string) => {
+      if (value == search) {
+        return;
+      }
+
+      // a typed query leaves similarity search
+      setSearchFilter({
+        ...searchFilter,
+        search_type: similaritySearch ? undefined : searchFilter?.search_type,
+        event_id: similaritySearch ? undefined : searchFilter?.event_id,
+        query: value || undefined,
+      });
+    },
+    [search, searchFilter, setSearchFilter, similaritySearch],
+  );
 
   const searchQuery: SearchQuery = useMemo(() => {
     // no search parameters
@@ -153,10 +160,6 @@ export default function Explore() {
     }
 
     // parameters and search term
-    if (!similaritySearch) {
-      setSearch(searchTerm);
-    }
-
     return [
       "events/search",
       {

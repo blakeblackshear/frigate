@@ -1564,3 +1564,117 @@ test.describe("Export Page - Active Job Progress @medium", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Recording export (mobile) @high @mobile", () => {
+  test("the settings drawer exports the last hour and closes", async ({
+    frigateApp,
+  }) => {
+    test.skip(!frigateApp.isMobile, "Mobile-only");
+    const page = frigateApp.page;
+    const playbackTime = Math.floor(Date.now() / 1000) - 300;
+    await page.route("**/api/*/recordings**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/recordings/unavailable**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+
+    const exportRequest = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        /\/api\/export\/front_door\/start\//.test(request.url()),
+    );
+
+    await frigateApp.goto(`/review?timestamp=front_door_${playbackTime}`);
+    await page
+      .getByRole("button", { name: /filters/i })
+      .first()
+      .click({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("button", { name: "Select or Export" }).click();
+
+    const [, start, end] =
+      (await exportRequest)
+        .url()
+        .match(/\/start\/(\d+(?:\.\d+)?)\/end\/(\d+(?:\.\d+)?)/) ?? [];
+    expect(Number(end) - Number(start)).toBe(3600);
+    await expect(
+      page.getByRole("button", { name: "Select or Export" }),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("Motion search export @high", () => {
+  test("saving from the timeline keeps the export name", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    const isMobile = frigateApp.isMobile;
+    const playbackTime = Math.floor(Date.now() / 1000) - 300;
+    await page.route("**/api/*/recordings**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/recordings/unavailable**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+
+    await page.route("**/api/front_door/search/motion", (route) =>
+      route.fulfill({ json: { success: true, job_id: "job-1" } }),
+    );
+
+    await frigateApp.goto(`/review?timestamp=front_door_${playbackTime}`);
+    if (isMobile) {
+      await page
+        .getByRole("button", { name: /filters/i })
+        .first()
+        .click({ timeout: 15_000 });
+      await page.getByRole("button", { name: "Motion Search" }).click();
+    } else {
+      await page
+        .getByRole("button", { name: "Actions" })
+        .click({ timeout: 15_000 });
+      await page.getByRole("menuitem", { name: "Motion Search" }).click();
+    }
+
+    const searchDialog = page.getByRole("dialog", { name: "Motion Search" });
+    const canvas = searchDialog.locator("canvas").first();
+    await expect(canvas).toBeVisible();
+
+    const box = (await canvas.boundingBox())!;
+    const clickAt = (x: number, y: number) =>
+      canvas.click({ position: { x: box.width * x, y: box.height * y } });
+    await clickAt(0.3, 0.3);
+    await clickAt(0.7, 0.3);
+    await clickAt(0.5, 0.7);
+    await expect(searchDialog.getByText("3 points")).toBeVisible();
+    await clickAt(0.3, 0.3);
+    const startSearch = searchDialog.getByRole("button", {
+      name: "Start Search",
+    });
+    await expect(startSearch).toBeEnabled();
+    await startSearch.click();
+    await expect(searchDialog).toHaveCount(0);
+
+    if (isMobile) {
+      await page
+        .getByRole("button", { name: "Filters" })
+        .first()
+        .click({ timeout: 15_000 });
+    }
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByPlaceholder("Name the Export").fill("porch visitor");
+    await page.getByText("Select from Timeline").click();
+    await page.getByRole("button", { name: "Select or Export" }).click();
+
+    const exportRequest = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        /\/api\/export\/front_door\/start\//.test(request.url()),
+    );
+    await page.getByRole("button", { name: "Save Export" }).click();
+
+    expect((await exportRequest).postDataJSON()).toMatchObject({
+      name: "porch visitor",
+    });
+  });
+});
