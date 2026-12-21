@@ -4,6 +4,7 @@ import asyncio
 import datetime
 import os
 import tempfile
+import threading
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
@@ -16,8 +17,10 @@ from frigate.app import FrigateApp
 from frigate.camera.state import CameraState
 from frigate.comms.recordings_updater import RecordingsDataTypeEnum
 from frigate.const import BASE_DIR, CACHE_DIR, CONFIG_DIR, MODEL_CACHE_DIR
+from frigate.events.maintainer import EventProcessor
+from frigate.events.types import EventStateEnum
 from frigate.jobs.export import ExportJob, ExportJobManager, reap_stale_exports
-from frigate.models import Export, Recordings, RecordingsToDelete
+from frigate.models import Event, Export, Recordings, RecordingsToDelete
 from frigate.output.preview import FOLDER_PREVIEW_FRAMES, PreviewRecorder
 from frigate.record.cleanup import RecordingCleanup
 from frigate.record.export import PlaybackSourceEnum, RecordingExporter
@@ -31,6 +34,7 @@ from frigate.test.test_record_sub_maintainer import (
     _validate_segment,
 )
 from frigate.test.test_tracked_object_zones import CAMERA, _config, _obj_data
+from frigate.track.object_processing import TrackedObjectProcessor
 from frigate.track.tracked_object import TrackedObject
 from frigate.types import JobStatusTypesEnum
 from frigate.util.media import (
@@ -435,7 +439,103 @@ class TestTrackedObjectOffline(unittest.TestCase):
             patch("frigate.track.tracked_object.CLIPS_DIR", OFFLINE_DIR),
             patch.object(self.obj, "get_clean_webp", return_value=b"webp"),
         ):
-            self.obj.write_snapshot_to_disk()
+            self.assertFalse(self.obj.write_snapshot_to_disk())
+
+    def test_snapshot_write_reports_success(self):
+        with (
+            tempfile.TemporaryDirectory() as clips,
+            patch("frigate.track.tracked_object.CLIPS_DIR", clips),
+            patch.object(self.obj, "get_clean_webp", return_value=b"webp"),
+        ):
+            self.assertTrue(self.obj.write_snapshot_to_disk())
+            self.assertEqual(len(os.listdir(clips)), 1)
+
+    def test_snapshot_write_reports_a_frame_that_is_not_cached(self):
+        with patch.object(self.obj, "get_clean_webp", return_value=None):
+            self.assertFalse(self.obj.write_snapshot_to_disk())
+
+
+class TestSnapshotFailureReachesTheEvent(unittest.TestCase):
+    """An object that ends without a saved snapshot must not offer one."""
+
+    def setUp(self):
+        self.config = _config()
+        self.obj = TrackedObject(
+            self.config.model_for_camera(CAMERA),
+            self.config.cameras[CAMERA],
+            self.config.ui,
+            {},
+            {**_obj_data(200, 1000.0), "score_history": [0.9]},
+        )
+
+        self.processor = TrackedObjectProcessor.__new__(TrackedObjectProcessor)
+        self.processor.config = self.config
+        self.processor.frame_manager = MagicMock()
+        self.processor.ptz_autotracker_thread = MagicMock()
+        self.processor.dispatcher = MagicMock()
+        self.processor.event_sender = MagicMock()
+        self.processor.camera_states = {}
+        self.processor.camera_states_lock = threading.Lock()
+        self.processor.create_camera_state(CAMERA)
+
+    def _end(self, saved: bool) -> dict:
+        end = self.processor.camera_states[CAMERA].callbacks["end"][0]
+
+        with (
+            patch.object(self.processor, "should_save_snapshot", return_value=True),
+            patch.object(self.processor, "should_retain_recording", return_value=False),
+            patch.object(self.obj, "write_thumbnail_to_disk"),
+            patch.object(self.obj, "write_snapshot_to_disk", return_value=saved),
+        ):
+            end(CAMERA, self.obj, "frame", 1010.0)
+
+        return self.processor.event_sender.publish.call_args.args[0][4]
+
+    def test_a_saved_snapshot_is_kept(self):
+        data = self._end(saved=True)
+
+        self.assertTrue(data["has_snapshot"])
+        self.assertNotIn("snapshot_save_failed", data)
+
+    def test_a_snapshot_that_failed_is_dropped_and_flagged(self):
+        data = self._end(saved=False)
+
+        self.assertFalse(data["has_snapshot"])
+        self.assertTrue(data["snapshot_save_failed"])
+
+    def _stored_has_snapshot(self, end_data: dict) -> bool:
+        with (
+            patch("frigate.events.maintainer.EventUpdateSubscriber"),
+            patch("frigate.events.maintainer.EventEndPublisher"),
+            patch.object(Event, "insert") as insert,
+        ):
+            processor = EventProcessor(self.config, MagicMock(), MagicMock())
+            # an earlier update of this object, while it still wanted a snapshot
+            processor.events_in_process[end_data["id"]] = {
+                **end_data,
+                "end_time": None,
+                "has_snapshot": True,
+            }
+            processor.handle_object_detection(EventStateEnum.end, CAMERA, end_data)
+
+        return insert.call_args.args[0][Event.has_snapshot]
+
+    def test_the_event_keeps_an_earlier_snapshot_flag_by_default(self):
+        # long running events are kept as saved even if the setting changes
+        self.obj.obj_data["end_time"] = 1010.0
+        self.obj.has_snapshot = False
+
+        self.assertTrue(self._stored_has_snapshot(self.obj.to_dict()))
+
+    def test_the_event_drops_the_flag_when_the_snapshot_failed(self):
+        self.obj.obj_data["end_time"] = 1010.0
+        self.obj.has_snapshot = False
+
+        self.assertFalse(
+            self._stored_has_snapshot(
+                {**self.obj.to_dict(), "snapshot_save_failed": True}
+            )
+        )
 
 
 class TestOfflineReporting(unittest.TestCase):

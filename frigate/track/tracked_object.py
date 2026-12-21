@@ -510,26 +510,31 @@ class TrackedObject:
             estimated_speed=self.thumbnail_data["current_estimated_speed"],
         )
 
-    def write_snapshot_to_disk(self) -> None:
+    def write_snapshot_to_disk(self) -> bool:
+        """Save the clean snapshot and return whether it is on disk."""
         webp_bytes = self.get_clean_webp()
         if webp_bytes is None:
             logger.warning(f"Unable to save snapshot for {self.obj_data['id']}.")
-        else:
-            try:
-                with open(
-                    os.path.join(
-                        CLIPS_DIR,
-                        f"{self.camera_config.name}-{self.obj_data['id']}-clean.webp",
-                    ),
-                    "wb",
-                ) as p:
-                    p.write(webp_bytes)
-            except OSError as err:
-                # the media volume can be offline, which must not stop the
-                # thread that processes every camera's detections
-                logger.warning(
-                    "Unable to save snapshot for %s: %s", self.obj_data["id"], err
-                )
+            return False
+
+        try:
+            with open(
+                os.path.join(
+                    CLIPS_DIR,
+                    f"{self.camera_config.name}-{self.obj_data['id']}-clean.webp",
+                ),
+                "wb",
+            ) as p:
+                p.write(webp_bytes)
+        except OSError as err:
+            # the media volume can be offline, which must not stop the
+            # thread that processes every camera's detections
+            logger.warning(
+                "Unable to save snapshot for %s: %s", self.obj_data["id"], err
+            )
+            return False
+
+        return True
 
     def write_thumbnail_to_disk(self) -> None:
         if not self.camera_config.name:
