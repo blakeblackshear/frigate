@@ -293,14 +293,17 @@ class NoticeRegistry:
             if existing is None:
                 return False
 
-            # a check row or a kept mute has no active notice to show
-            if existing.kind in CHECK_KINDS or existing.count == 0:
+            if existing.kind in CHECK_KINDS:
                 Notice.delete_by_id(row_id)
                 return True
 
-            Notice.update(acknowledged_at=None, muted_at=None).where(
-                Notice.id == row_id
-            ).execute()
+            if existing.count == 0:
+                # a kept mute has no active notice to show
+                Notice.delete_by_id(row_id)
+            else:
+                Notice.update(acknowledged_at=None, muted_at=None).where(
+                    Notice.id == row_id
+                ).execute()
 
         self._notify()
         return True

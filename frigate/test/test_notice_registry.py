@@ -452,8 +452,11 @@ class TestKeptMutes(RegistryTestCase):
 
     def test_unhide_drops_a_kept_mute(self):
         self._mute_and_resolve()
+        self.listener.reset_mock()
 
         self.assertTrue(self.registry.unhide("recordings_unavailable"))
+
+        self.listener.assert_called_once()
 
         self.assertEqual(self.registry.active(include_hidden=True), [])
 

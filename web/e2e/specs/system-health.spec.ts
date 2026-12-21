@@ -308,6 +308,59 @@ test.describe("System — Health tab @medium", () => {
     await expect(row.getByRole("button", { name: "Unmute" })).toBeVisible();
   });
 
+  test("unmuting a kept mute removes its row from the hidden list", async ({
+    frigateApp,
+  }) => {
+    const keptMute = {
+      id: "recordings_unavailable",
+      kind: "recordings_unavailable",
+      severity: "critical",
+      category: "system",
+      scope: null,
+      params: {},
+      link: "/system#storage",
+      first_seen: NOW - 3600,
+      last_seen: NOW - 3000,
+      count: 0,
+      acknowledgeable: true,
+      acknowledged_at: null,
+      muted_at: NOW - 3500,
+    };
+
+    // the server deletes the row and the active list stays the same, so no
+    // websocket frame announces the change
+    let deleted = false;
+    await frigateApp.installDefaults({ stats: QUIET_STATS, notices: [] });
+    await frigateApp.page.route(
+      (url) =>
+        url.pathname.endsWith("/api/notices") &&
+        url.searchParams.get("include_hidden") === "true",
+      (route) => route.fulfill({ json: deleted ? [] : [keptMute] }),
+    );
+    await frigateApp.page.route(
+      (url) => url.pathname.endsWith("/api/notices/unhide"),
+      (route) => {
+        deleted = true;
+        return route.fulfill({ json: { success: true } });
+      },
+    );
+    await frigateApp.goto("/system#health");
+
+    await frigateApp.page.getByRole("button", { name: "Filter" }).click();
+    await frigateApp.page.getByRole("switch", { name: "Show hidden" }).click();
+    await frigateApp.page.keyboard.press("Escape");
+
+    const row = frigateApp.page.getByTestId(
+      "health-problem-notice:recordings_unavailable",
+    );
+    await row
+      .getByRole("button", { name: "Unmute" })
+      .click({ timeout: 15_000 });
+
+    await expect(row).toHaveCount(0);
+    await expect(frigateApp.page.getByText("No hidden notices")).toBeVisible();
+  });
+
   test("unmute deletes the row's hidden state", async ({ frigateApp }) => {
     await frigateApp.installDefaults({ stats: QUIET_STATS, notices: [] });
     await frigateApp.page.route(

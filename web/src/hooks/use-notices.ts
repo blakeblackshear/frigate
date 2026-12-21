@@ -55,8 +55,10 @@ export function useNotices(showHidden: boolean) {
     async (request: Promise<unknown>) => {
       await request;
       mutate();
+      // a row can leave the hidden list without the active list changing
+      mutateHidden();
     },
-    [mutate],
+    [mutate, mutateHidden],
   );
 
   const acknowledge = useCallback(
