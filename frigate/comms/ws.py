@@ -587,11 +587,10 @@ class WebSocketClient(Communicator):
     def start(self) -> None:
         """Start the websocket client."""
 
+        client = self
+
         class _WebSocketHandler(WebSocket):
             receiver = self._dispatcher
-            role_separator = self.config.proxy.separator or ","
-            roles_config = self.config.auth.roles
-            camera_names = set(self.config.cameras.keys())
 
             def received_message(self, message: WebSocket.received_message) -> None:  # type: ignore[name-defined]
                 try:
@@ -612,12 +611,15 @@ class WebSocketClient(Communicator):
                 role_header = (
                     self.environ.get("HTTP_REMOTE_ROLE") if self.environ else None
                 )
+                # Read the config on every message: runtime updates (such as
+                # role edits) rebind client.config without a restart.
+                config = client.config
                 if self.environ is not None and not _check_ws_authorization(
                     topic,
                     role_header,
-                    self.role_separator,
-                    self.roles_config,
-                    self.camera_names,
+                    config.proxy.separator or ",",
+                    config.auth.roles,
+                    set(config.cameras.keys()),
                 ):
                     logger.warning(
                         "Blocked unauthorized WebSocket message: topic=%s, role=%s",
