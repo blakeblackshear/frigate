@@ -12,6 +12,7 @@ export type Notice = {
   link: string | null;
   first_seen: number;
   last_seen: number;
+  /** occurrences; 0 for a muted notice that was resolved and stays muted for next time */
   count: number;
   /** whether the kind repeats, so acknowledging it can hide it until next time */
   acknowledgeable: boolean;

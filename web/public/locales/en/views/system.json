@@ -39,6 +39,7 @@
       "occurred_other": "Last occurred {{lastTime}} · {{count}} times since {{time}}",
       "acknowledgedAt": "Acknowledged {{time}}",
       "mutedAt": "Muted {{time}}",
+      "mutedResolved": "Muted {{time}}, not happening now",
       "filter": {
         "showHidden": "Show hidden",
         "severity": "Severity",

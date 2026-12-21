@@ -269,6 +269,45 @@ test.describe("System — Health tab @medium", () => {
     await expect(muted).toHaveCount(0);
   });
 
+  test("a mute kept after the notice resolved says it is not happening now", async ({
+    frigateApp,
+  }) => {
+    const keptMute = {
+      id: "recordings_unavailable",
+      kind: "recordings_unavailable",
+      severity: "critical",
+      category: "system",
+      scope: null,
+      params: {},
+      link: "/system#storage",
+      first_seen: NOW - 3600,
+      last_seen: NOW - 3000,
+      count: 0,
+      acknowledgeable: true,
+      acknowledged_at: null,
+      muted_at: NOW - 3500,
+    };
+
+    await frigateApp.installDefaults({ stats: QUIET_STATS, notices: [] });
+    await frigateApp.page.route(
+      (url) =>
+        url.pathname.endsWith("/api/notices") &&
+        url.searchParams.get("include_hidden") === "true",
+      (route) => route.fulfill({ json: [keptMute] }),
+    );
+    await frigateApp.goto("/system#health");
+
+    await frigateApp.page.getByRole("button", { name: "Filter" }).click();
+    await frigateApp.page.getByRole("switch", { name: "Show hidden" }).click();
+    await frigateApp.page.keyboard.press("Escape");
+
+    const row = frigateApp.page.getByTestId(
+      "health-problem-notice:recordings_unavailable",
+    );
+    await expect(row).toContainText("not happening now", { timeout: 15_000 });
+    await expect(row.getByRole("button", { name: "Unmute" })).toBeVisible();
+  });
+
   test("unmute deletes the row's hidden state", async ({ frigateApp }) => {
     await frigateApp.installDefaults({ stats: QUIET_STATS, notices: [] });
     await frigateApp.page.route(

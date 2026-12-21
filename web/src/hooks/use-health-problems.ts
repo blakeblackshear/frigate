@@ -109,10 +109,15 @@ export function useHealthProblems(
         }),
         meta:
           notice.muted_at !== null
-            ? t("health.notices.mutedAt", {
-                ns: "views/system",
-                time: formatTime(notice.muted_at),
-              })
+            ? notice.count === 0
+              ? t("health.notices.mutedResolved", {
+                  ns: "views/system",
+                  time: formatTime(notice.muted_at),
+                })
+              : t("health.notices.mutedAt", {
+                  ns: "views/system",
+                  time: formatTime(notice.muted_at),
+                })
             : notice.acknowledged_at !== null
               ? t("health.notices.acknowledgedAt", {
                   ns: "views/system",

@@ -380,6 +380,94 @@ class TestNoticeRegistry(RegistryTestCase):
         self.assertEqual(stats["skipped_detections"]["mutes"], 1)
 
 
+class TestKeptMutes(RegistryTestCase):
+    """A mute outlives the notice for the kinds that keep it."""
+
+    def _mute_and_resolve(self, kind: str = "recordings_unavailable") -> None:
+        self.registry.raise_notice(kind)
+        self.registry.mute(kind)
+        self.registry.resolve(kind)
+
+    def test_a_muted_notice_stays_as_a_row_without_occurrences(self):
+        self._mute_and_resolve()
+
+        self.assertEqual(self.registry.active(), [])
+        (row,) = self.registry.active(include_hidden=True)
+        self.assertEqual(row["count"], 0)
+        self.assertIsNotNone(row["muted_at"])
+
+    def test_the_next_occurrence_is_a_new_one_and_stays_muted(self):
+        self._mute_and_resolve()
+        (kept,) = self.registry.active(include_hidden=True)
+
+        self.registry.raise_notice("recordings_unavailable")
+
+        self.assertEqual(self.registry.active(), [])
+        (row,) = self.registry.active(include_hidden=True)
+        self.assertEqual(row["count"], 1)
+        self.assertEqual(row["muted_at"], kept["muted_at"])
+        self.assertEqual(self.registry.stats()[0]["occurrences"], 2)
+
+    def test_resolving_a_kept_mute_again_changes_nothing(self):
+        self._mute_and_resolve()
+        self.listener.reset_mock()
+
+        self.registry.resolve("recordings_unavailable")
+
+        self.listener.assert_not_called()
+        self.assertEqual(len(self.registry.active(include_hidden=True)), 1)
+
+    def test_resolve_kind_keeps_the_mute_too(self):
+        self.registry.raise_notice("recordings_unavailable")
+        self.registry.mute("recordings_unavailable")
+
+        self.registry.resolve_kind("recordings_unavailable")
+
+        (row,) = self.registry.active(include_hidden=True)
+        self.assertEqual(row["count"], 0)
+
+    def test_a_notice_that_was_never_muted_is_deleted(self):
+        self.registry.raise_notice("recordings_unavailable")
+        self.registry.resolve("recordings_unavailable")
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+        self.registry.raise_notice("recordings_unavailable")
+        self.assertEqual(len(self.registry.active()), 1)
+
+    def test_an_acknowledged_notice_is_deleted_not_kept(self):
+        self.registry.raise_notice("detector_stuck", params={})
+        self.registry.acknowledge("detector_stuck")
+        self.registry.resolve("detector_stuck")
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+    def test_a_kind_that_does_not_keep_its_mute_loses_it(self):
+        self._mute_and_resolve("shm_too_low")
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+        self.registry.raise_notice("shm_too_low")
+        self.assertEqual(len(self.registry.active()), 1)
+
+    def test_unhide_drops_a_kept_mute(self):
+        self._mute_and_resolve()
+
+        self.assertTrue(self.registry.unhide("recordings_unavailable"))
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+        self.registry.raise_notice("recordings_unavailable")
+        self.assertEqual(len(self.registry.active()), 1)
+
+    def test_show_all_drops_kept_mutes_instead_of_listing_them(self):
+        self._mute_and_resolve()
+
+        self.registry.unhide_all()
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+
 class TestAnalyticsBaseline(RegistryTestCase):
     def test_reset_counts_from_now_and_new_kinds_start_at_zero(self):
         stuck = {"scope": "ov", "params": {"detector": "ov"}}
