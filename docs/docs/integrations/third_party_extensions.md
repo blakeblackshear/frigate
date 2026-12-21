@@ -6,6 +6,8 @@ title: Third Party Extensions
 Being open source, others have the possibility to modify and extend the rich functionality Frigate already offers.
 This page is meant to be an overview over additions one can make to the home NVR setup. The list is not exhaustive and can be extended via PR to the Frigate docs. Most of these services are designed to interface with Frigate's unauthenticated api over port 5000.
 
+Projects that charge for any of their features (paid tiers, one-time upgrades, subscriptions or in-app purchases) are not listed. Projects that use a paid third-party service the author doesn't receive money from, such as an AI provider API key, are fine.
+
 :::warning
 
 This page does not recommend or rate the presented projects.
@@ -95,10 +97,6 @@ Apps and displays for viewing Frigate outside of its built-in web UI.
 ### [Tender for Frigate](https://github.com/sweebee/tender)
 
 [Tender for Frigate](https://github.com/sweebee/tender) is an open-source native app for Frigate on iPhone, iPad, Mac, Android and Android TV. It has live view through go2rtc with audio, two-way talk and PTZ, alerts and detections, motion review across all cameras, recordings with a scrubbable timeline, explore with semantic search, exports and Frigate's settings, for several servers side by side. Push notifications come from Frigate itself through a relay that cannot read them. No account, analytics or tracking.
-
-### [yuFriEye](https://apps.apple.com/app/id6832456692)
-
-[yuFriEye](https://apps.apple.com/app/id6832456692) is a free native iOS, iPadOS and macOS client for Frigate. It shows the live camera grid with low-latency go2rtc streams, alerts and detections with clip playback and motion boxes, recordings by day with continuous playback, Frigate and go2rtc logs, and supports multiple servers with local and remote addresses. Works with or without Frigate authentication; no account or data collection.
 
 ## Home Assistant
 
