@@ -560,6 +560,23 @@ test.describe("Explore — search state in the URL (desktop) @high", () => {
     await expect(searchInput).toHaveValue("");
   });
 
+  test("Enter completes a typed filter instead of searching for it", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    await frigateApp.goto("/explore");
+    const searchInput = page.locator("input").first();
+    await expect(searchInput).toBeVisible({ timeout: 10_000 });
+
+    await searchInput.pressSequentially("min_score:80");
+    await searchInput.press("Enter");
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("min_score"))
+      .toBe("0.8");
+    expect(new URL(page.url()).searchParams.has("query")).toBe(false);
+    await expect(searchInput).toHaveValue("");
+  });
+
   test("More Filters Reset clears submitted and keeps the search", async ({
     frigateApp,
   }) => {

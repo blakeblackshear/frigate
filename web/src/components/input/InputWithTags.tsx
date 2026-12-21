@@ -661,12 +661,22 @@ export default function InputWithTags({
         filterSuggestions(suggestions).length == 0
       ) {
         e.preventDefault();
-        handleSearch(inputValue);
+
+        if (currentFilterType) {
+          const lastWord = inputValue.trimEnd().match(/[^\s,]*$/)?.[0] ?? "";
+          handleFilterCreation(
+            currentFilterType,
+            lastWord.slice(lastWord.indexOf(":") + 1),
+          );
+        } else {
+          handleSearch(inputValue);
+        }
       }
     },
     [
       inputValue,
       handleSearch,
+      handleFilterCreation,
       filterSuggestions,
       suggestions,
       currentFilterType,
