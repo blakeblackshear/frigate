@@ -1604,12 +1604,12 @@ test.describe("Recording export (mobile) @high @mobile", () => {
   });
 });
 
-test.describe("Motion search export (mobile) @high @mobile", () => {
+test.describe("Motion search export @high", () => {
   test("saving from the timeline keeps the export name", async ({
     frigateApp,
   }) => {
-    test.skip(!frigateApp.isMobile, "Mobile-only");
     const page = frigateApp.page;
+    const isMobile = frigateApp.isMobile;
     const playbackTime = Math.floor(Date.now() / 1000) - 300;
     await page.route("**/api/*/recordings**", (route) =>
       route.fulfill({ json: [] }),
@@ -1618,36 +1618,49 @@ test.describe("Motion search export (mobile) @high @mobile", () => {
       route.fulfill({ json: [] }),
     );
 
-    await frigateApp.goto(`/review?timestamp=front_door_${playbackTime}`);
-    await page
-      .getByRole("button", { name: /filters/i })
-      .first()
-      .click({ timeout: 15_000 });
     await page.route("**/api/front_door/search/motion", (route) =>
       route.fulfill({ json: { success: true, job_id: "job-1" } }),
     );
-    await page.getByRole("button", { name: "Motion Search" }).click();
+
+    await frigateApp.goto(`/review?timestamp=front_door_${playbackTime}`);
+    if (isMobile) {
+      await page
+        .getByRole("button", { name: /filters/i })
+        .first()
+        .click({ timeout: 15_000 });
+      await page.getByRole("button", { name: "Motion Search" }).click();
+    } else {
+      await page
+        .getByRole("button", { name: "Actions" })
+        .click({ timeout: 15_000 });
+      await page.getByRole("menuitem", { name: "Motion Search" }).click();
+    }
 
     const searchDialog = page.getByRole("dialog", { name: "Motion Search" });
     const canvas = searchDialog.locator("canvas").first();
     await expect(canvas).toBeVisible();
+
     const box = (await canvas.boundingBox())!;
-    const corners: [number, number][] = [
-      [0.3, 0.3],
-      [0.7, 0.3],
-      [0.5, 0.7],
-      [0.3, 0.3],
-    ];
-    for (const [x, y] of corners) {
-      await canvas.tap({ position: { x: box.width * x, y: box.height * y } });
-    }
-    await searchDialog.getByRole("button", { name: "Start Search" }).click();
+    const clickAt = (x: number, y: number) =>
+      canvas.click({ position: { x: box.width * x, y: box.height * y } });
+    await clickAt(0.3, 0.3);
+    await clickAt(0.7, 0.3);
+    await clickAt(0.5, 0.7);
+    await expect(searchDialog.getByText("3 points")).toBeVisible();
+    await clickAt(0.3, 0.3);
+    const startSearch = searchDialog.getByRole("button", {
+      name: "Start Search",
+    });
+    await expect(startSearch).toBeEnabled();
+    await startSearch.click();
     await expect(searchDialog).toHaveCount(0);
 
-    await page
-      .getByRole("button", { name: "Filters" })
-      .first()
-      .click({ timeout: 15_000 });
+    if (isMobile) {
+      await page
+        .getByRole("button", { name: "Filters" })
+        .first()
+        .click({ timeout: 15_000 });
+    }
     await page.getByRole("button", { name: "Export", exact: true }).click();
     await page.getByPlaceholder("Name the Export").fill("porch visitor");
     await page.getByText("Select from Timeline").click();

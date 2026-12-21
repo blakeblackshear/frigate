@@ -318,7 +318,7 @@ export default function MotionSearchView({
     [setExportRange],
   );
 
-  const openMobileExport = useCallback(() => {
+  const openExport = useCallback(() => {
     const now = new Date(timeRange.before * 1000);
     now.setHours(now.getHours() - 1);
 
@@ -1252,6 +1252,17 @@ export default function MotionSearchView({
             </Button>
             {isDesktop ? (
               <>
+                <Button
+                  className="flex items-center gap-2"
+                  aria-label={t("menu.export", { ns: "common" })}
+                  size="sm"
+                  onClick={openExport}
+                >
+                  <FaArrowDown className="rounded-md bg-secondary-foreground fill-secondary p-1" />
+                  <div className="text-primary">
+                    {t("menu.export", { ns: "common" })}
+                  </div>
+                </Button>
                 <ExportDialog
                   camera={selectedCamera}
                   currentTime={currentTime}
@@ -1297,7 +1308,7 @@ export default function MotionSearchView({
                       <Button
                         className="flex w-full items-center justify-center gap-2"
                         aria-label={t("menu.export", { ns: "common" })}
-                        onClick={openMobileExport}
+                        onClick={openExport}
                       >
                         <FaArrowDown className="rounded-md bg-secondary-foreground fill-secondary p-1" />
                         {t("menu.export", { ns: "common" })}
