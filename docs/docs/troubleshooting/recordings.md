@@ -201,6 +201,14 @@ If playback instead fails with an explicit `PIPELINE_ERROR_DECODE` or `Media fai
 
 </FaqItem>
 
+<FaqItem id="playback-stalls-a-second-after-seeking" question="Playback stalls a second after seeking">
+
+Frigate records the stream from the input with the `record` role as it arrives. It copies the video without re-encoding and at most converts the audio to AAC. When a camera's audio drops out but its video keeps flowing, Frigate keeps saving recordings that have video and almost no audio. Browsers only play the part of a recording where both audio and video are available, so playback stalls where the audio runs out. Frigate shows a "Recordings have video but almost no audio" notice on the System page's Health tab when it detects this.
+
+Fix the audio at the source, which is usually the camera itself or go2rtc's `#audio=aac` conversion. If you don't need audio from this camera, set its record output arguments to `preset-record-generic` (shown as **Record (Generic, no audio)** in Settings). Recordings saved while the audio was broken will keep stalling until retention removes them.
+
+</FaqItem>
+
 ## Recording cache warnings and errors
 
 <FaqItem id="segments-are-only-1-second-long" question="Segments are only ~1 second long">

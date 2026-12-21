@@ -33,7 +33,7 @@
         },
         "listen": {
             "label": "监听类型",
-            "description": "要检测的音频事件类型列表（例如：bark、fire_alarm、speech、yell）。"
+            "description": "要检测的音频事件类型列表（例如：狗叫、火灾警报器、谈话、大喊）。"
         },
         "filters": {
             "label": "音频过滤器",
@@ -291,7 +291,7 @@
         "label": "实时监控观看",
         "streams": {
             "label": "实时监控流名称",
-            "description": "配置的流名称到用于实时监控播放的 restream/go2rtc 名称的映射。"
+            "description": "配置的流名称到用于实时监控播放的 转流/go2rtc 名称的映射。"
         },
         "height": {
             "label": "实时监控高度",
@@ -779,7 +779,7 @@
         "label": "时间戳样式",
         "position": {
             "label": "时间戳位置",
-            "description": "时间戳在图像上的位置（tl/tr/bl/br）。"
+            "description": "时间戳在图像上的位置（左上角、右上角、左下角、右下角）。"
         },
         "format": {
             "label": "时间戳格式",

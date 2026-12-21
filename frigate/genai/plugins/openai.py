@@ -237,7 +237,7 @@ class OpenAIClient(GenAIClient):
         # This is necessary for llama.cpp and other OpenAI-compatible servers
         # that don't expose the configured runtime context size in the API response
         if "context_size" in self.genai_config.provider_options:
-            self.context_size = self.genai_config.provider_options["context_size"]
+            self.context_size = int(self.genai_config.provider_options["context_size"])
             logger.debug(
                 f"Using context size {self.context_size} from provider_options for model {self.genai_config.model}"
             )

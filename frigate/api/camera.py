@@ -62,25 +62,17 @@ router = APIRouter(tags=[Tags.camera])
 
 def _is_valid_host(host: str) -> bool:
     """
-    Validate that the host is in a valid format.
+    Validate that the host is a bare hostname or IP with an optional port.
     Allows private IPs since cameras are typically on local networks.
-    Only blocks obviously malicious input to prevent injection attacks.
+    The whole value must be a host[:port] authority so it can't add a path,
+    query, fragment or userinfo when interpolated into a URL.
     """
-    try:
-        # Remove port if present
-        host_without_port = host.split(":")[0] if ":" in host else host
-
-        # Block whitespace, newlines, and control characters
-        if not host_without_port or re.search(r"[\s\x00-\x1f]", host_without_port):
-            return False
-
-        # Allow standard hostname/IP characters: alphanumeric, dots, hyphens
-        if not re.match(r"^[a-zA-Z0-9.-]+$", host_without_port):
-            return False
-
-        return True
-    except Exception:
+    match = re.fullmatch(r"([a-zA-Z0-9.-]+)(?::([0-9]{1,5}))?", host)
+    if not match:
         return False
+
+    port = match.group(2)
+    return port is None or 1 <= int(port) <= 65535
 
 
 def _clean_stream(request: Request, stream: dict[str, Any]) -> dict[str, Any]:
@@ -559,9 +551,9 @@ def reolink_detect(host: str = "", username: str = "", password: str = ""):
         encoded_password = quote_plus(password)
         api_url = f"http://{host}/api.cgi?cmd=GetEnc&user={encoded_user}&password={encoded_password}"
 
-        response = requests.get(api_url, timeout=5)
+        response = requests.get(api_url, timeout=5, allow_redirects=False)
 
-        if not response.ok:
+        if not response.ok or response.is_redirect:
             return JSONResponse(
                 content={
                     "success": False,

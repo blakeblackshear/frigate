@@ -1,5 +1,10 @@
 // Notifications Worker
 
+// Resolve app paths under the registration scope so a base path is kept
+const scoped = (path) =>
+  // @ts-expect-error we know this exists
+  new URL((path ?? "").replace(/^\//, ""), self.registration.scope).href;
+
 self.addEventListener("push", function (event) {
   // @ts-expect-error we know this exists
   if (event.data) {
@@ -21,11 +26,11 @@ self.addEventListener("push", function (event) {
 
     const notificationOptions = {
       body: data.message,
-      icon: "/images/maskable-icon.png",
-      image: data.image,
-      badge: "/images/maskable-badge.png",
+      icon: scoped("images/maskable-icon.png"),
+      image: data.image ? scoped(data.image) : undefined,
+      badge: scoped("images/maskable-badge.png"),
       tag: data.id,
-      data: { id: data.id, link: data.direct_url },
+      data: { id: data.id, link: scoped(data.direct_url) },
       actions,
     };
 
@@ -70,7 +75,7 @@ self.addEventListener("notificationclick", (event) => {
       case "markReviewed":
         if (event.notification.data) {
           event.waitUntil(
-            fetch("/api/reviews/viewed", {
+            fetch(scoped("api/reviews/viewed"), {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",

@@ -102,11 +102,11 @@ When reviewing code, do NOT comment on:
 ### Async Programming
 
 - **Scope**: Frigate is mostly synchronous multiprocess code, and most API handlers are plain `def` running in FastAPI's threadpool. These rules apply to code that is already `async def`.
-- **Blocking I/O**: A handler that does blocking work (peewee queries, `requests`, subprocess) should be a plain `def`, not an `async def` that blocks the event loop
+- **Blocking I/O**: An `async def` handler may run bounded, indexed peewee queries. Unbounded or heavy queries, `requests`, and subprocess calls belong in a plain `def` handler or `asyncio.to_thread()`, so they never block the event loop
 - **Best Practices** (inside `async def`):
   - Use `asyncio.sleep()`, not `time.sleep()`
   - Avoid awaiting in loops - use `asyncio.gather()` instead
-  - No blocking calls
+  - No blocking calls other than bounded, indexed peewee queries
   - Use `asyncio.create_task()` for background operations
 - **Thread Safety**: Use proper synchronization for shared state
 
@@ -183,7 +183,7 @@ Key rules enforced:
 - `react-hooks/rules-of-hooks`: error
 - `react-hooks/exhaustive-deps`: error
 - `no-console`: error (use proper logging or remove)
-- `@typescript-eslint/no-explicit-any`: warn (always use proper types instead of `any`)
+- `@typescript-eslint/no-explicit-any`: error (always use proper types instead of `any`)
 - Unused variables must be prefixed with `_`
 - Comma dangles required for multiline objects/arrays
 
@@ -243,12 +243,18 @@ ruff check frigate/
 python3 -u -m mypy --config-file frigate/mypy.ini frigate
 
 # Regenerate the OpenAPI spec after adding, changing, or removing an API
-# endpoint or its auth dependency — outputs docs/static/frigate-api.yaml,
+# endpoint or its auth dependency. Outputs docs/static/frigate-api.yaml,
 # annotated with each endpoint's auth requirement (admin / any / camera /
 # public). NEVER edit that file by hand. CI runs the --check variant and fails
 # if it is out of date. (from repo root)
 python3 generate_api_auth_spec.py
 python3 generate_api_auth_spec.py --check
+
+# Regenerate the analytics report JSON Schema after changing the report
+# models. Outputs docs/static/frigate-analytics-schema.json. NEVER edit or
+# format that file by hand. CI runs the --check variant. (from repo root)
+python3 generate_analytics_schema.py
+python3 generate_analytics_schema.py --check
 ```
 
 ### Frontend (from web/ directory)
@@ -289,7 +295,7 @@ npx playwright test --config e2e/playwright.config.ts --project=desktop
 # E2E: regenerate mock data after backend model changes (from repo root)
 PYTHONPATH=. python3 web/e2e/fixtures/mock-data/generate-mock-data.py
 
-# Regenerate config translations from Pydantic models — outputs to
+# Regenerate config translations from Pydantic models. Outputs to
 # web/public/locales/en/config/{global,cameras}.json. NEVER edit those
 # JSON files by hand; change the Pydantic field title/description and
 # re-run this script. (from repo root)
@@ -322,7 +328,7 @@ make debug
 from fastapi import APIRouter, Request
 from frigate.api.defs.tags import Tags
 
-router = APIRouter(tags=[Tags.Events])
+router = APIRouter(tags=[Tags.events])
 
 @router.get("/events")
 async def get_events(request: Request, limit: int = 100):

@@ -2,9 +2,9 @@
     "documentTitle": "聊天 - Frigate",
     "title": "Frigate 聊天",
     "subtitle": "你的攝影機管理與智慧分析 AI 助手",
-    "placeholder": "嘗試問我任何事…",
+    "placeholder": "嘗試問我任何事……",
     "error": "出現錯誤，請稍後重試。",
-    "processing": "進行中…",
+    "processing": "進行中……",
     "toolsUsed": "使用：{{tools}}",
     "showTools": "顯示工具（{{count}}）",
     "hideTools": "隱藏工具",
@@ -12,7 +12,7 @@
     "result": "結果",
     "arguments": "引數：",
     "response": "回應：",
-    "attachment_chip_label": "在 {{camera}} 的 {{label}}",
+    "attachment_chip_label": "{{camera}} 有{{label}}",
     "attachment_chip_remove": "移除附件",
     "open_in_explore": "從瀏覽中開啟",
     "attach_event_aria": "關聯事件 {{eventId}}",
@@ -20,12 +20,12 @@
     "attachment_picker_attach": "關聯",
     "attachment_picker_placeholder": "關聯一個事件",
     "quick_reply_find_similar": "尋找相似偵測結果",
-    "quick_reply_tell_me_more": "瞭解更多詳情",
+    "quick_reply_tell_me_more": "瞭解更多詳細資訊",
     "quick_reply_when_else": "還在哪些時段出現過？",
     "quick_reply_find_similar_text": "尋找與此相似的偵測紀錄。",
-    "quick_reply_tell_me_more_text": "瞭解此條更多詳情。",
+    "quick_reply_tell_me_more_text": "瞭解此則更多詳細資訊。",
     "quick_reply_when_else_text": "還在哪些時間出現過？",
-    "anchor": "來源",
+    "anchor": "參考項目",
     "similarity_score": "相似度",
     "no_similar_objects_found": "未找到相似物件。",
     "semantic_search_required": "必須啟用語意搜尋才能查詢相似物件。",
@@ -62,11 +62,11 @@
         "tokens_per_second": "{{rate}} tokens/秒"
     },
     "reasoning": {
-        "active": "推論中…",
-        "show": "顯示推論過程",
-        "hide": "隱藏推論過程"
+        "active": "推理中……",
+        "show": "顯示推理過程",
+        "hide": "隱藏推理過程"
     },
     "thinking": {
-        "toggle": "切換顯示推論"
+        "toggle": "切換思考模式"
     }
 }

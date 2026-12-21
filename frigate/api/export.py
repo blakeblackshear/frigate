@@ -18,7 +18,7 @@ import psutil
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pathvalidate import sanitize_filename
-from peewee import DatabaseError, DoesNotExist, IntegrityError
+from peewee import DatabaseError, DoesNotExist, IntegrityError, fn
 from playhouse.shortcuts import model_to_dict
 
 from frigate.api.auth import (
@@ -315,6 +315,30 @@ def _export_case_to_dict(case: ExportCase) -> dict[str, object]:
     return case_dict
 
 
+def _visible_export_cases(request: Request, allowed_cameras: list[str]):
+    """Return a query of the export cases the caller is allowed to see.
+
+    Case names and descriptions are free text that can describe footage from
+    any camera, so a caller restricted to a subset of cameras only sees cases
+    containing at least one export from a camera they can access. Callers with
+    access to every camera also see empty cases.
+    """
+    query = ExportCase.select()
+    all_camera_names = set(request.app.frigate_config.cameras.keys())
+
+    if all_camera_names.issubset(allowed_cameras):
+        return query
+
+    return query.where(
+        fn.EXISTS(
+            Export.select(Export.id).where(
+                Export.export_case == ExportCase.id,
+                Export.camera << allowed_cameras,
+            )
+        )
+    )
+
+
 @router.get(
     "/exports",
     response_model=ExportsResponse,
@@ -362,8 +386,15 @@ def get_exports(
     summary="Get export cases",
     description="Gets all export cases from the database.",
 )
-def get_export_cases():
-    cases = ExportCase.select().order_by(ExportCase.created_at.desc()).iterator()
+def get_export_cases(
+    request: Request,
+    allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+):
+    cases = (
+        _visible_export_cases(request, allowed_cameras)
+        .order_by(ExportCase.created_at.desc())
+        .iterator()
+    )
     return JSONResponse(content=[_export_case_to_dict(case) for case in cases])
 
 
@@ -386,9 +417,17 @@ def create_export_case(body: ExportCaseCreateBody):
     summary="Get a single export case",
     description="Gets a specific export case by ID.",
 )
-def get_export_case(case_id: str):
+def get_export_case(
+    request: Request,
+    case_id: str,
+    allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+):
     try:
-        case = ExportCase.get(ExportCase.id == case_id)
+        case = (
+            _visible_export_cases(request, allowed_cameras)
+            .where(ExportCase.id == case_id)
+            .get()
+        )
         return JSONResponse(content=_export_case_to_dict(case))
     except DoesNotExist:
         return JSONResponse(

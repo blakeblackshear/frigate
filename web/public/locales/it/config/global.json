@@ -183,7 +183,7 @@
             "description": "Abilita o disabilita la trascrizione audio automatica per tutte le telecamere; può essere sovrascritto per singola telecamera."
         },
         "live_enabled": {
-            "label": "Trascrizione dal vivo",
+            "label": "Trascrizione in diretta",
             "description": "Abilita la trascrizione in diretta dell'audio non appena viene ricevuto."
         },
         "model_size": {
@@ -925,18 +925,18 @@
     "live": {
         "label": "Riproduzione in diretta",
         "streams": {
-            "label": "Nomi dei flussi dal vivo",
-            "description": "Mappatura dei nomi dei flussi configurati ai nomi ritrasmissioni/go2rtc utilizzati per la riproduzione dal vivo."
+            "label": "Nomi dei flussi in diretta",
+            "description": "Mappatura dei nomi dei flussi configurati ai nomi ritrasmissioni/go2rtc utilizzati per la riproduzione in diretta."
         },
         "height": {
-            "label": "Altezza dal vivo",
-            "description": "Altezza (in pixel) per visualizzare il flusso dal vivo jsmpeg nell'interfaccia utente web; deve essere <= altezza del flusso rilevato."
+            "label": "Altezza in diretta",
+            "description": "Altezza (in pixel) per visualizzare il flusso in diretta jsmpeg nell'interfaccia utente web; deve essere <= altezza del flusso rilevato."
         },
         "quality": {
-            "label": "Qualità dal vivo",
+            "label": "Qualità in diretta",
             "description": "Qualità di codifica per il flusso jsmpeg (1 massima, 31 minima)."
         },
-        "description": "Impostazioni per controllare la risoluzione e la qualità del flusso JSMPEG dal vivo. Questo parametro non influisce sulle telecamere in ritrasmissione che utilizzano go2rtc per la visualizzazione dal vivo."
+        "description": "Impostazioni per controllare la risoluzione e la qualità del flusso JSMPEG in diretta. Questo parametro non influisce sulle telecamere in ritrasmissione che utilizzano go2rtc per la visualizzazione in diretta."
     },
     "timestamp_style": {
         "label": "Stile orario",
@@ -984,7 +984,7 @@
     },
     "go2rtc": {
         "label": "go2rtc",
-        "description": "Impostazioni per il servizio di ritrasmissione integrato go2rtc utilizzato per la ritrasmissione e la traduzione di flussi dal vivo."
+        "description": "Impostazioni per il servizio di ritrasmissione integrato go2rtc utilizzato per la ritrasmissione e la traduzione di flussi in diretta."
     },
     "camera_mqtt": {
         "label": "MQTT",
@@ -1371,8 +1371,8 @@
             "label": "Ordine Interfaccia Utente"
         },
         "dashboard": {
-            "label": "Mostra nel cruscotto Dal vivo",
-            "description": "Abilita o disabilita la visualizzazione di questa telecamera nel cruscotto dal vivo predefinito \"Tutte le telecamere\". La telecamera rimarrà comunque disponibile in qualsiasi altra sezione dell'interfaccia, inclusi i gruppi di telecamere e le impostazioni."
+            "label": "Mostra nel cruscotto in diretta",
+            "description": "Abilita o disabilita la visualizzazione di questa telecamera nel cruscotto in diretta predefinito \"Tutte le telecamere\". La telecamera rimarrà comunque disponibile in qualsiasi altra sezione dell'interfaccia, inclusi i gruppi di telecamere e le impostazioni."
         },
         "label": "Interfaccia utente telecamera",
         "review": {

@@ -79,7 +79,7 @@
       "12hour": "d MMM, yyyy",
       "24hour": "d MMM, yyyy"
     },
-    "inProgress": "Em andamento",
+    "inProgress": "Em progresso",
     "invalidStartTime": "Horário de início inválido",
     "invalidEndTime": "Horário de término inválido",
     "never": "Nunca",
@@ -164,7 +164,8 @@
     "ID": "ID",
     "none": "Nenhum",
     "all": "Todos",
-    "other": "Outros"
+    "other": "Outros",
+    "notAvailable": "N/D"
   },
   "menu": {
     "user": {

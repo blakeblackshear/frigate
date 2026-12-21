@@ -79,7 +79,7 @@
       "noCameras": "Nema dostupnih kamera",
       "noCamerasSelected": "Izaberite najmanje jednu kameru",
       "detectionCount_one": "1 praćeni objekat",
-      "detectionCount_few": "{{count}} praćena objekata",
+      "detectionCount_few": "{{count}} praćena objekta",
       "detectionCount_other": "{{count}} praćenih objekata",
       "nameLabel": "Naziv izvoza",
       "caseNameDefault": "Izvoz sa više kamera - {{date}}",
@@ -118,7 +118,7 @@
       "toast": {
         "started_one": "Pokrenut 1 izvoz.",
         "started_few": "Pokrenuto {{count}} izvoza.",
-        "started_other": "okrenuto {{count}} izvoza.",
+        "started_other": "Pokrenuto {{count}} izvoza.",
         "partial": "Pokrenuto je {{successful}} od {{total}} izvoza. Neuspešno: {{failedItems}}",
         "failed": "Pokretanje {{total}} izvoza nije uspelo. Neuspešno: {{failedItems}}"
       }
@@ -190,7 +190,7 @@
     "confirmDelete": {
       "title": "Potvrdite brisanje",
       "desc": {
-        "selected": "Da li ste sigurni da želite da obrišete sav snimljeni video povezan sa ovom stavkom pregleda?<br /><br />Držite taster <em>Shift</em> da biste ubuduće zaobišli ovaj prozor."
+        "selected": "Da li ste sigurni da želite da obrišete sav snimljeni video-snimak povezan sa ovom stavkom pregleda?<br /><br />Držite taster <em>Shift</em> da biste ubuduće zaobišli ovaj prozor."
       },
       "toast": {
         "success": "Video-snimci povezani sa izabranim stavkama pregleda su uspešno obrisani.",

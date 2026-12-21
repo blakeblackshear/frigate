@@ -284,6 +284,37 @@ class TestHttpApp(BaseTestHttp):
             assert config["go2rtc"]["streams"]["front_door"][0] == secret_path
             assert "webtorrent" in config["go2rtc"]
 
+    def test_config_response_masks_nonstandard_camera_credentials(self):
+        """Usernames outside [a-zA-Z0-9_-] and reordered query credentials."""
+        secret = "hunter2"
+        paths = [
+            f"rtsp://a.b:{secret}@10.0.0.1/live",
+            f"rtsp://a%40b:{secret}@10.0.0.1/live",
+            f"rtsp://a+b:{secret}@10.0.0.1/live",
+            f"rtsp://a$b:{secret}@10.0.0.1/live",
+            f"http://10.0.0.1/snap?password={secret}&user=a",
+        ]
+        front_door = self.minimal_config["cameras"]["front_door"]
+        front_door["ffmpeg"]["inputs"][0]["path"] = paths[0]
+        for index, path in enumerate(paths[1:]):
+            camera = copy.deepcopy(front_door)
+            camera["ffmpeg"]["inputs"][0]["path"] = path
+            self.minimal_config["cameras"][f"cam_{index}"] = camera
+        self.minimal_config["go2rtc"] = {
+            "streams": {"list": paths, "single": paths[0]},
+        }
+        app = super().create_app()
+
+        with AuthTestClient(app) as client:
+            for headers in (
+                {"remote-user": "viewer", "remote-role": "viewer"},
+                {},
+            ):
+                with self.subTest(role=headers.get("remote-role", "admin")):
+                    response = client.get("/config", headers=headers)
+                    assert response.status_code == 200
+                    assert secret not in response.text
+
     def test_config_response_hides_genai_endpoint_from_viewers(self):
         self.minimal_config["genai"] = {
             "local": {

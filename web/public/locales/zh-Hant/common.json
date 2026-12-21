@@ -39,8 +39,8 @@
       "24hour": "M 月 d 日 HH:mm:ss"
     },
     "formattedTimestamp2": {
-      "12hour": "MM/dd h:mm:ssa",
-      "24hour": "d MMM HH:mm:ss"
+      "12hour": "M 月 d 日 a h:mm:ss",
+      "24hour": "M 月 d 日 HH:mm:ss"
     },
     "formattedTimestampHourMinute": {
       "12hour": "a h:mm",
@@ -70,7 +70,8 @@
     "inProgress": "處理中",
     "invalidStartTime": "無效的起始時間",
     "invalidEndTime": "無效的結束時間",
-    "never": "永不"
+    "never": "永不",
+    "custom": "自訂……"
   },
   "unit": {
     "speed": {
@@ -108,7 +109,7 @@
     "disabled": "已停用",
     "disable": "停用",
     "save": "儲存",
-    "saving": "儲存中…",
+    "saving": "儲存中……",
     "cancel": "取消",
     "close": "關閉",
     "copy": "複製",
@@ -137,7 +138,7 @@
     "next": "下一步",
     "continue": "繼續",
     "add": "新增",
-    "applying": "應用中…",
+    "applying": "套用中……",
     "undo": "復原",
     "copiedToClipboard": "已複製到剪貼簿",
     "modified": "已修改",
@@ -145,7 +146,7 @@
     "resetToGlobal": "重設為全域設定",
     "resetToDefault": "重設為預設",
     "saveAll": "儲存全部",
-    "savingAll": "儲存全部中…",
+    "savingAll": "儲存全部中……",
     "undoAll": "復原全部",
     "retry": "重試"
   },
@@ -158,52 +159,52 @@
     "configurationEditor": "設定編輯器",
     "languages": "語言",
     "language": {
-      "en": "English (英文)",
-      "es": "Español (西班牙文)",
-      "zhCN": "简体中文 (簡體中文)",
-      "hi": "हिन्दी (印地文)",
-      "fr": "Français (法文)",
-      "ar": "العربية (阿拉伯文)",
-      "pt": "Português (葡萄牙文)",
-      "ru": "Русский (俄文)",
-      "de": "Deutsch (德文)",
-      "ja": "日本語 (日文)",
-      "tr": "Türkçe (土耳其文)",
-      "it": "Italiano (義大利文)",
-      "nl": "Nederlands (荷蘭文)",
-      "sv": "Svenska (瑞典文)",
-      "cs": "Čeština (捷克文)",
-      "nb": "Norsk Bokmål (挪威文)",
-      "ko": "한국어 (韓文)",
-      "vi": "Tiếng Việt (越南文)",
-      "fa": "فارسی (波斯文)",
-      "pl": "Polski (波蘭文)",
-      "uk": "Українська (烏克蘭文)",
-      "he": "עברית (希伯來文)",
-      "el": "Ελληνικά (希臘文)",
-      "ro": "Română (羅馬尼亞文)",
-      "hu": "Magyar (匈牙利文)",
-      "fi": "Suomi (芬蘭文)",
-      "da": "Dansk (丹麥文)",
-      "sk": "Slovenčina (斯洛伐克文)",
-      "yue": "粵語 (粵語)",
-      "th": "ไทย (泰文)",
-      "ca": "Català (加泰隆尼亞文)",
+      "en": "English（英文）",
+      "es": "Español（西班牙文）",
+      "zhCN": "简体中文（簡體中文）",
+      "hi": "हिन्दी（印地文）",
+      "fr": "Français（法文）",
+      "ar": "العربية（阿拉伯文）",
+      "pt": "Português（葡萄牙文）",
+      "ru": "Русский（俄文）",
+      "de": "Deutsch（德文）",
+      "ja": "日本語（日文）",
+      "tr": "Türkçe（土耳其文）",
+      "it": "Italiano（義大利文）",
+      "nl": "Nederlands（荷蘭文）",
+      "sv": "Svenska（瑞典文）",
+      "cs": "Čeština（捷克文）",
+      "nb": "Norsk Bokmål（挪威文）",
+      "ko": "한국어（韓文）",
+      "vi": "Tiếng Việt（越南文）",
+      "fa": "فارسی（波斯文）",
+      "pl": "Polski（波蘭文）",
+      "uk": "Українська（烏克蘭文）",
+      "he": "עברית（希伯來文）",
+      "el": "Ελληνικά（希臘文）",
+      "ro": "Română（羅馬尼亞文）",
+      "hu": "Magyar（匈牙利文）",
+      "fi": "Suomi（芬蘭文）",
+      "da": "Dansk（丹麥文）",
+      "sk": "Slovenčina（斯洛伐克文）",
+      "yue": "粵語（粵語）",
+      "th": "ไทย（泰文）",
+      "ca": "Català（加泰隆尼亞文）",
       "withSystem": {
         "label": "使用系統語言設定"
       },
-      "ptBR": "Português brasileiro (巴西葡萄牙文)",
-      "sr": "Српски (塞爾維亞文)",
-      "sl": "Slovenščina (斯洛維尼亞文)",
-      "lt": "Lietuvių (立陶宛文)",
-      "bg": "Български (保加利亞文)",
-      "gl": "Galego (加利西亞文)",
-      "id": "Bahasa Indonesia (印尼文)",
-      "ur": "اردو (烏爾都文)",
-      "hr": "Hrvatski（克羅埃西亞語）",
-      "bs": "Bosanski (波士尼亞語)",
-      "zhHant": "繁體中文 (繁體中文)",
-      "be": "Беларуская (白俄羅斯語)"
+      "ptBR": "Português brasileiro（巴西葡萄牙文）",
+      "sr": "Српски（塞爾維亞文）",
+      "sl": "Slovenščina（斯洛維尼亞文）",
+      "lt": "Lietuvių（立陶宛文）",
+      "bg": "Български（保加利亞文）",
+      "gl": "Galego（加利西亞文）",
+      "id": "Bahasa Indonesia（印尼文）",
+      "ur": "اردو（烏爾都文）",
+      "hr": "Hrvatski（克羅埃西亞文）",
+      "bs": "Bosanski（波士尼亞文）",
+      "zhHant": "繁體中文（繁體中文）",
+      "be": "Беларуская（白俄羅斯文）"
     },
     "appearance": "外觀",
     "darkMode": {
@@ -224,7 +225,7 @@
       "highcontrast": "高對比",
       "default": "預設"
     },
-    "help": "幫助",
+    "help": "說明",
     "documentation": {
       "title": "文件",
       "label": "Frigate 文件"
@@ -272,7 +273,7 @@
     "title": "角色",
     "admin": "管理員",
     "viewer": "檢視者",
-    "desc": "管理員可以存取 Frigate UI 的全部功能。檢視者僅能查看攝影機影像、審閱項目及歷史紀錄。"
+    "desc": "管理員可以存取 Frigate UI 的全部功能。檢視者僅能檢視攝影機影像、審閱項目及歷史紀錄。"
   },
   "pagination": {
     "label": "分頁",
@@ -304,7 +305,7 @@
     "separatorWithSpace": ", "
   },
   "field": {
-    "optional": "可選的",
+    "optional": "選填",
     "internalID": "在 Frigate 設定檔和資料庫使用的內部 ID"
   },
   "information": {

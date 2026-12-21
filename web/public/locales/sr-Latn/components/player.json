@@ -57,5 +57,6 @@
       "submitFrigatePlusFailed": "Slanje kadra na Frigate+ nije uspelo",
       "playRecordingsFailed": "Reprodukcija snimaka nije uspela (greška {{code}}): {{message}}"
     }
-  }
+  },
+  "videoUnavailable": "Video nije dostupan"
 }

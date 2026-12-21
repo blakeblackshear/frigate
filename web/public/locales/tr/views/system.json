@@ -303,7 +303,8 @@
         "ffmpeg_high_cpu": "FFmpeg CPU kullanımı yüksek (ortalama %{{cpu}})",
         "detect_high_cpu": "Algılama CPU kullanımı yüksek (ortalama %{{cpu}})",
         "object_processing_behind": "Takipli nesneler eş zamanlı işlenemediği için kamera kareleri atlandı. CPU kullanımını kontrol edin. Konteyner ya da sanal makine (VM) üzerindeki CPU limitleri veya sabitlemeleri (pinning) de Frigate'e çok az CPU bırakıyor olabilir",
-        "analytics_prompt": "Geliştiricilerin Frigate'i iyileştirmesine yardımcı olmak için anonim kullanım istatistiklerini paylaşmayı düşünebilirsiniz"
+        "analytics_prompt": "Geliştiricilerin Frigate'i iyileştirmesine yardımcı olmak için anonim kullanım istatistiklerini paylaşmayı düşünebilirsiniz",
+        "recording_audio_dropout": "Kayıtlarda görüntü var, ancak ses neredeyse hiç olmadığı için Geçmiş oynatımları takılabilir. Kameranın ses ayarlarını veya go2rtc'nin ses dönüşümünü kontrol edin ya da öntanımlı \"Kayıt (Jenerik, ses yok)\" ayarını kullanarak ses olmadan kayıt yapın"
       },
       "streamPrefix": "{{index}}. yayın: {{message}}",
       "streamPrefixRestream": "{{index}}. Yayın (go2rtc üzerinden): {{message}}",

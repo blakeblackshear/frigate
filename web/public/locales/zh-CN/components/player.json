@@ -57,5 +57,6 @@
     "audioRate": "{{rate}} kHz 音频",
     "audioCodecRate": "{{codec}}{{rate}} kHz",
     "noRecordings": "该时间段内无录制"
-  }
+  },
+  "videoUnavailable": "视频不可用"
 }
