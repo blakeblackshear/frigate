@@ -5,6 +5,7 @@ import datetime
 import os
 import tempfile
 import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
@@ -17,6 +18,10 @@ from frigate.app import FrigateApp
 from frigate.camera.state import CameraState
 from frigate.comms.recordings_updater import RecordingsDataTypeEnum
 from frigate.const import BASE_DIR, CACHE_DIR, CONFIG_DIR, MODEL_CACHE_DIR
+from frigate.data_processing.common.face.recognizer import (
+    ArcFaceRecognizer,
+    FaceNetRecognizer,
+)
 from frigate.events.maintainer import EventProcessor
 from frigate.events.types import EventStateEnum
 from frigate.jobs.export import ExportJob, ExportJobManager, reap_stale_exports
@@ -536,6 +541,43 @@ class TestSnapshotFailureReachesTheEvent(unittest.TestCase):
                 {**self.obj.to_dict(), "snapshot_save_failed": True}
             )
         )
+
+
+class TestFaceRecognizersOffline(unittest.TestCase):
+    """A face folder that is missing at startup must not stall recognition."""
+
+    def _check(self, recognizer_class, embedder_name):
+        module = "frigate.data_processing.common.face.recognizer"
+        detector = MagicMock(is_ready=True)
+
+        with (
+            patch(f"{module}.{embedder_name}"),
+            patch(f"{module}.FACE_DIR", OFFLINE_DIR),
+        ):
+            recognizer = recognizer_class(_config(), detector)
+            recognizer.build()
+
+            # the scan runs in a thread, which must still report a result
+            deadline = time.monotonic() + 5
+
+            while (
+                recognizer.model_builder_queue.empty() and time.monotonic() < deadline
+            ):
+                time.sleep(0.01)
+
+            recognizer.build()
+            self.assertIsNone(recognizer.model_builder_queue)
+            self.assertEqual(recognizer.mean_embs, {})
+
+            # the next call scans again, so the faces load once the storage is back
+            recognizer.build()
+            self.assertIsNotNone(recognizer.model_builder_queue)
+
+    def test_arcface_scans_again_after_a_failed_scan(self):
+        self._check(ArcFaceRecognizer, "ArcfaceEmbedding")
+
+    def test_facenet_scans_again_after_a_failed_scan(self):
+        self._check(FaceNetRecognizer, "FaceNetEmbedding")
 
 
 class TestOfflineReporting(unittest.TestCase):
