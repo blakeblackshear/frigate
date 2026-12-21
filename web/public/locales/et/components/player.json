@@ -57,5 +57,6 @@
     "audioRate": "{{rate}} kHz heliriba",
     "audioCodecRate": "{{codec}} {{rate}} kHz",
     "noRecordings": "Sellest ajavahemikust pole salvestisi"
-  }
+  },
+  "videoUnavailable": "Video pole saadaval"
 }

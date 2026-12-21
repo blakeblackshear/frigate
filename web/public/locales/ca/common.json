@@ -239,7 +239,8 @@
     "ID": "ID",
     "none": "Cap",
     "all": "Tots",
-    "other": "Altres"
+    "other": "Altres",
+    "notAvailable": "N/A"
   },
   "button": {
     "apply": "Aplicar",

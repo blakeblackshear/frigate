@@ -111,7 +111,8 @@
     "ID": "ID",
     "none": "Nenhum",
     "all": "Todos",
-    "other": "Outros"
+    "other": "Outros",
+    "notAvailable": "N/D"
   },
   "button": {
     "apply": "Aplicar",
@@ -218,7 +219,7 @@
       "bs": "Bosanski (Bósnio)",
       "zhHant": "Chinês Tradicional",
       "be": "Bielorrusso",
-      "srLatn": "Srpski (Serbian, Latin)"
+      "srLatn": "Srpski (Sérvio, latino)"
     },
     "systemLogs": "Logs de sistema",
     "settings": "Configurações",

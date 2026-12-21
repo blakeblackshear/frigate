@@ -7,7 +7,7 @@
   },
   "empty": {
     "motion": "未找到移動資料",
-    "alert": "沒有警告需要審閱",
+    "alert": "沒有警報需要審閱",
     "detection": "沒有偵測到的內容需要審閱",
     "recordingsDisabled": {
       "title": "必須啟用錄製功能",
@@ -27,8 +27,8 @@
   "allCameras": "所有攝影機",
   "recordings": {
     "documentTitle": "錄影 - Frigate",
-    "invalidSharedLink": "由於解析錯誤，無法開啟帶時間戳的錄製連結。",
-    "invalidSharedCamera": "由於攝影機未知或未獲授權，無法開啟帶時間戳的錄製連結。"
+    "invalidSharedLink": "由於解析錯誤，無法開啟帶時間戳記的錄製連結。",
+    "invalidSharedCamera": "由於攝影機未知或未獲授權，無法開啟帶時間戳記的錄製連結。"
   },
   "calendarFilter": {
     "last24Hours": "過去 24 小時"
@@ -36,7 +36,7 @@
   "markAsReviewed": "標示為已審閱",
   "markTheseItemsAsReviewed": "將這些內容標記為已審閱",
   "newReviewItems": {
-    "label": "查看新的審閱項目",
+    "label": "檢視新的審閱項目",
     "button": "有新的審閱項目"
   },
   "selected_one": "已選擇 {{count}} 個",
@@ -60,7 +60,7 @@
   },
   "objectTrack": {
     "trackedPoint": "追蹤點",
-    "clickToSeek": "點擊從此時間點尋找"
+    "clickToSeek": "點選以跳轉至此時間點"
   },
   "normalActivity": "正常",
   "needsReview": "待審閱",
@@ -74,7 +74,7 @@
     "menuItem": "檢視移動預覽",
     "title": "移動預覽：{{camera}}",
     "mobileSettingsTitle": "移動預覽設定",
-    "mobileSettingsDesc": "調整播放速度和變暗程度，並選擇日期以僅檢視移動的片段。",
+    "mobileSettingsDesc": "調整播放速度、變暗程度與裁切設定，並選擇日期以審閱僅包含移動的片段。",
     "dim": "變暗",
     "dimAria": "調整變暗強度",
     "dimDesc": "增加變暗程度可以提高移動區域的可見度。",
@@ -88,7 +88,7 @@
     "filter": "篩選",
     "filterDesc": "選擇區域以僅顯示在這些區域中有移動的片段。",
     "filterClear": "清除",
-    "crop": "裁剪過濾",
+    "crop": "裁切至篩選區域",
     "cropAria": "切換裁切預覽至已過濾區域",
     "cropDesc": "將預覽放大到選定的篩選區域，而不是顯示整個畫面。"
   }

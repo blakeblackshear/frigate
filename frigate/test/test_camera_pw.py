@@ -55,6 +55,9 @@ class TestUserPassMasking(unittest.TestCase):
         cases = {
             "rtsp://first.last@mail.com:p%40w@10.0.0.2/live": "rtsp://*:*@10.0.0.2/live",
             "rtsp://user+tag:pw@10.0.0.2/live": "rtsp://*:*@10.0.0.2/live",
+            "rtsp://user.name:pw@10.0.0.2/live": "rtsp://*:*@10.0.0.2/live",
+            "rtsp://user%40corp:pw@10.0.0.2/live": "rtsp://*:*@10.0.0.2/live",
+            "rtsp://user$x:pw@10.0.0.2/live": "rtsp://*:*@10.0.0.2/live",
             "rtsp://:pw@10.0.0.2/live": "rtsp://*:*@10.0.0.2/live",
             "tapo://cloudpassword@10.0.0.2": "tapo://*:*@10.0.0.2",
             "rtsp://u:p@ss@10.0.0.2/live": "rtsp://*:*@10.0.0.2/live",

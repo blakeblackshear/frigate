@@ -75,6 +75,13 @@ _KINDS = (
     NoticeKind(
         "detect_high_cpu", NoticeSeverity.warning, "camera", link="/system#cameras"
     ),
+    # once per run of recordings with almost no audio, which stall in browsers
+    NoticeKind(
+        "recording_audio_dropout",
+        NoticeSeverity.warning,
+        "camera",
+        link="/settings?page=cameraFfmpeg&camera={camera}",
+    ),
     NoticeKind("shm_too_low", NoticeSeverity.warning, "system", link="/system#storage"),
     NoticeKind(
         "object_processing_behind",

@@ -275,7 +275,8 @@
     "ID": "ID",
     "none": "Niciuna",
     "all": "Toate",
-    "other": "Altele"
+    "other": "Altele",
+    "notAvailable": "Indisponibil"
   },
   "selectItem": "Selectează {{item}}",
   "pagination": {

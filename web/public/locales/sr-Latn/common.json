@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "Do {{time}}",
-    "untilForRestart": "Dok se Frigate ne ponovo pokrene.",
+    "untilForRestart": "Dok se Frigate ponovo ne pokrene.",
     "untilRestart": "Do ponovnog pokretanja",
     "never": "Nikada",
     "ago": "Pre {{timeAgo}}",
@@ -53,7 +53,7 @@
       "24hour": "d. MMM, HH:mm:ss"
     },
     "formattedTimestamp2": {
-      "12hour": "dd.MM. h:mm:ssa",
+      "12hour": "dd.MM. h:mm:ss aaa",
       "24hour": "d. MMM, HH:mm:ss"
     },
     "formattedTimestampHourMinute": {
@@ -136,7 +136,8 @@
     "ID": "ID",
     "none": "Nijedno",
     "all": "Sve",
-    "other": "Ostalo"
+    "other": "Ostalo",
+    "notAvailable": "N/D"
   },
   "list": {
     "two": "{{0}} i {{1}}",
@@ -327,7 +328,7 @@
     "title": "Uloga",
     "admin": "Administrator",
     "viewer": "Posmatrač",
-    "desc": "Administratori imaju potpun pristup svim funkcijama u Frigate korisničkom interfejsu. Gledaci su ograničeni na gledanje kamera, pregled stavki i istorijskih snimaka u korisničkom interfejsu."
+    "desc": "Administratori imaju potpun pristup svim funkcijama u Frigate korisničkom interfejsu. Posmatrači su ograničeni na gledanje kamera, pregled stavki i istorijskih snimaka u korisničkom interfejsu."
   },
   "pagination": {
     "label": "straničenje",

@@ -1161,6 +1161,7 @@
         "skipped_detections",
         "ffmpeg_high_cpu",
         "detect_high_cpu",
+        "recording_audio_dropout",
         "shm_too_low",
         "object_processing_behind",
         "failed_login"

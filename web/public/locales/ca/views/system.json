@@ -303,7 +303,8 @@
         "ffmpeg_high_cpu": "L'ús de la CPU FFmpeg és alt ({{cpu}}% mitjana)",
         "detect_high_cpu": "L'ús de la CPU de detecció és alt ({{cpu}}% mitjana)",
         "object_processing_behind": "No s'ha pogut mantenir el processament d'objectes rastrejat, de manera que s'han deixat anar els fotogrames de la càmera. Comprova la utilització de la CPU, i si els límits de la CPU o la fixació al contenidor o VM estan deixant la Frigate massa poca CPU",
-        "analytics_prompt": "Considereu compartir estadístiques d'ús anònimes per ajudar els desenvolupadors a millorar Frigate"
+        "analytics_prompt": "Considereu compartir estadístiques d'ús anònimes per ajudar els desenvolupadors a millorar Frigate",
+        "recording_audio_dropout": "Les gravacions tenen vídeo però gairebé cap àudio, de manera que la reproducció a la Història es pot aturar. Comprova l'àudio de la càmera o la conversió d'àudio del go2rtc, o grava sense àudio utilitzant el predefinit Record (Genèric, sense àudio)"
       },
       "streamPrefix": "Flux {{index}}: {{message}}",
       "streamPrefixRestream": "Flux {{index}} (via go2rtc): {{message}}",

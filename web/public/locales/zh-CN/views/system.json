@@ -319,7 +319,8 @@
         "failed_login_other": "{{user}} 的多次登录尝试失败",
         "update_available": "Frigate {{version}} 已发布",
         "analytics_prompt": "考虑分享匿名使用统计，帮助开发者改进 Frigate",
-        "failed_login_one": "尝试登录 {{user}} 失败"
+        "failed_login_one": "尝试登录 {{user}} 失败",
+        "recording_audio_dropout": "录制目前有画面，但几乎没有音频，因此在“历史记录”中播放时可能卡顿。请检查摄像头的音频设置或 go2rtc 的音频转码配置，或使用“录制（通用，无音频）”预设进行无音频录制"
       },
       "streamPrefix": "视频流 {{index}}：{{message}}",
       "streamPrefixRestream": "视频流 {{index}}（通过 go2rtc）：{{message}}",

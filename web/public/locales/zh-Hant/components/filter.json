@@ -17,7 +17,7 @@
     "label": "區域"
   },
   "dates": {
-    "selectPreset": "選擇預設設定…",
+    "selectPreset": "選擇預設設定……",
     "all": {
       "title": "所有日期",
       "short": "日期"
@@ -106,7 +106,7 @@
   },
   "trackedObjectDelete": {
     "title": "確認刪除",
-    "desc": "刪除這 {{objectLength}} 個追蹤物件將會移除快照、已儲存的嵌入向量資料（embeddings），以及相關的物件生命週期紀錄。歷史檢視中的錄影檔案 <em>不會</em> 被刪除。<br /><br />您確定要繼續嗎？<br /><br />按住 <em>Shift</em> 鍵可在未來跳過此對話方塊。",
+    "desc": "刪除這 {{objectLength}} 個追蹤物件將會移除快照、已儲存的嵌入向量資料（embeddings），以及相關的物件生命週期紀錄。歷史檢視中的錄影檔案 <em>不會</em> 被刪除。<br /><br />你確定要繼續嗎？<br /><br />按住 <em>Shift</em> 鍵可在未來跳過此對話方塊。",
     "toast": {
       "success": "成功刪除追蹤物件。",
       "error": "刪除追蹤物件失敗：{{errorMessage}}"
@@ -118,8 +118,8 @@
   "recognizedLicensePlates": {
     "title": "已辨識車牌",
     "loadFailed": "讀取已辨識車牌失敗。",
-    "loading": "讀取已辨識車牌中…",
-    "placeholder": "輸入以搜尋車牌…",
+    "loading": "讀取已辨識車牌中……",
+    "placeholder": "輸入以搜尋車牌……",
     "noLicensePlatesFound": "未找到車牌。",
     "selectPlatesFromList": "從清單中選擇一個或多個車牌。",
     "selectAll": "全選",

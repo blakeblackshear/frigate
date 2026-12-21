@@ -153,7 +153,7 @@
       "aria": "为该追踪目标添加触发器"
     },
     "audioTranscription": {
-      "label": "转录",
+      "label": "转写",
       "aria": "请求音频转录"
     },
     "showObjectDetails": {

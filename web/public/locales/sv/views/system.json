@@ -303,7 +303,8 @@
         "ffmpeg_high_cpu": "FFmpeg använder mycket CPU ({{cpu}} % i genomsnitt)",
         "detect_high_cpu": "Detekteringen använder mycket CPU ({{cpu}} % i genomsnitt)",
         "object_processing_behind": "Bearbetningen av spårade objekt hann inte med, så kamerabildrutor tappades. Kontrollera CPU-användningen och om CPU-gränser eller processorbindning för behållaren eller VM:n ger Frigate för lite CPU",
-        "analytics_prompt": "Överväg att dela anonym användningsstatistik för att hjälpa utvecklarna att förbättra Frigate"
+        "analytics_prompt": "Överväg att dela anonym användningsstatistik för att hjälpa utvecklarna att förbättra Frigate",
+        "recording_audio_dropout": "Inspelningarna innehåller video men nästan inget ljud, vilket kan göra att uppspelningen i historiken (Historik) stannar av. Kontrollera kamerans ljud eller go2rtcs ljudkonvertering, eller spela in utan ljud med hjälp av förinställningen Spela in (Generisk, inget ljud)"
       },
       "streamPrefix": "Ström {{index}}: {{message}}",
       "streamPrefixRestream": "Ström {{index}} (via go2rtc): {{message}}",
