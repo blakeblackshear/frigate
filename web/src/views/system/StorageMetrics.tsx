@@ -39,8 +39,10 @@ export default function StorageMetrics({
   const timezone = useTimezone(config);
   const { getLocaleDocUrl } = useDocDomain();
 
-  // the disk totals are missing while the recordings storage is unavailable
+  // the disk totals are missing while the recordings storage cannot be read,
+  // and storage that refuses writes still reports them
   const recordingsUnavailable =
+    stats?.service.recordings_available === false ||
     stats?.service.storage["/media/frigate/recordings"]?.total === undefined;
 
   const totalStorage = useMemo(() => {

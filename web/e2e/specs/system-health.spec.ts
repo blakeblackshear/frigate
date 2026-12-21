@@ -903,6 +903,27 @@ test.describe("System — Health notices sources @medium", () => {
     await expect(frigateApp.page.getByText("Invalid number")).toHaveCount(0);
   });
 
+  test("storage page says so when the recordings storage refuses writes", async ({
+    frigateApp,
+  }) => {
+    // a read-only mount still reports disk totals, so the totals alone cannot
+    // tell the page that nothing is being recorded
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: { service: { recordings_available: false } },
+    });
+    await frigateApp.page.route("**/api/recordings/storage", (route) =>
+      route.fulfill({ json: {} }),
+    );
+    await frigateApp.goto("/system#storage");
+
+    await expect(
+      frigateApp.page.getByText("Recordings storage is unavailable", {
+        exact: true,
+      }),
+    ).toHaveCount(2, { timeout: 15_000 });
+  });
+
   // the fixture's cameras all have a record role with recording off, so
   // dropping the role isolates the gate on record.enabled
   const NO_RECORD_ROLE = {
