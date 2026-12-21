@@ -88,6 +88,10 @@ Apps and displays for viewing Frigate outside of its built-in web UI.
 
 [kiosk-monitor](https://github.com/extremeshok/kiosk-monitor) is a Raspberry Pi watchdog that runs Chromium fullscreen on a Frigate dashboard (optionally with VLC on a second monitor for an RTSP camera stream), auto-restarts on frozen screens or unreachable URLs, and ships a Birdseye-aware Chromium helper that auto-sizes the grid to the display.
 
+### [Moat](https://moatnvr.app/)
+
+[Moat](https://moatnvr.app/) is a native Frigate client for iPhone, iPad, Apple Watch, and Apple TV. The iPad app also runs on Apple Vision Pro and Macs with Apple silicon. Live view, event clips, and recordings are free for one camera. Moat Pro is a one-time purchase that adds multiple cameras, synchronized playback on iPhone and iPad, and notifications with snapshots on iPhone.
+
 ### [Periscope](https://github.com/maksz42/periscope)
 
 [Periscope](https://github.com/maksz42/periscope) is a lightweight Android app that turns old devices into live viewers for Frigate. It works on Android 2.2 and above, including Android TV. It supports authentication and HTTPS.
