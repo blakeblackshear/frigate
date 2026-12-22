@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 DETECTOR_KEY = "deepx"
 
 # Installed at first start; the wheel ships inside the libdxrt-bin package.
-DXRT_VERSION = "3.5.0"
+DXRT_VERSION = "3.5.1"
 
 # Where the host dxrtd accepts clients; a container cannot reach its abstract
 # socket, and a mounted socket file pins a stale inode after a daemon restart.
@@ -127,27 +127,27 @@ DEEPX_MANIFEST = RuntimeManifest(
     artifacts=(
         Artifact(
             url=(
-                "https://github.com/DEEPX-AI/dx_rt/raw/refs/tags/v3.5.0/"
-                "release/3.5.0/libdxrt-bin_3.5.0_arm64.deb"
+                "https://github.com/DEEPX-AI/dx_rt/raw/refs/tags/v3.5.1/"
+                "release/3.5.1/libdxrt-bin_3.5.1_arm64.deb"
             ),
-            sha256="f7c942ddfa325f435de3ab9a42b32b322f97dacff7f3468a37e32a6386a03681",
+            sha256="9ba6c9af7da6d06391172401eb6a8d0ec5204e4c76d16a45a09e27ba570a3644",
             kind=ArtifactKind.deb,
             machines=("aarch64",),
             mappings=(DEEPX_LIBS,),
-            member="dx_engine-3.5.0-cp311-cp311-*.whl",
-            member_sha256="276e1860af91ab3f937047fe8c4f59c169b4a5ed191f1c1cb606f89045c6967a",
+            member="dx_engine-3.5.1-cp311-cp311-*.whl",
+            member_sha256="7f052ef5a4c3d13c56021b7d4ea7077fd2f51b174305519e026e7cc2c3062049",
         ),
         Artifact(
             url=(
-                "https://github.com/DEEPX-AI/dx_rt/raw/refs/tags/v3.5.0/"
-                "release/3.5.0/libdxrt-bin_3.5.0_amd64.deb"
+                "https://github.com/DEEPX-AI/dx_rt/raw/refs/tags/v3.5.1/"
+                "release/3.5.1/libdxrt-bin_3.5.1_amd64.deb"
             ),
-            sha256="c1993416e43059fb4751b2fd093d4232ab2ae8e67a5ec4156c79889e66260f64",
+            sha256="d24fdd47d6791159c57bf6e93a625033acb7715e15f2c5aeedb49b747b24c0c5",
             kind=ArtifactKind.deb,
             machines=("x86_64",),
             mappings=(DEEPX_LIBS,),
-            member="dx_engine-3.5.0-cp311-cp311-*.whl",
-            member_sha256="ec5b80970271ac6d236fa4bc3277e425d6d8bcb89a977f7c236ac0431dd60558",
+            member="dx_engine-3.5.1-cp311-cp311-*.whl",
+            member_sha256="557ac07ec490f006dc7454f226d21724bc08da21f4685660ca9efcf4b8741a11",
         ),
     ),
     preload=("libonnxruntime.so.1", "libdxrt.so"),
