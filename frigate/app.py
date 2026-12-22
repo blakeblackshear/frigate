@@ -30,6 +30,7 @@ from frigate.comms.object_detector_signaler import DetectorProxy
 from frigate.comms.webpush import WebPushClient
 from frigate.comms.ws import WebSocketClient
 from frigate.comms.zmq_proxy import ZmqProxy
+from frigate.config.camera.camera import CameraTypeEnum
 from frigate.config.camera.updater import CameraConfigUpdatePublisher
 from frigate.config.config import FrigateConfig
 from frigate.config.holder import ConfigHolder
@@ -57,6 +58,7 @@ from frigate.embeddings import EmbeddingProcess, EmbeddingsContext
 from frigate.events.audio import AudioProcessor
 from frigate.events.cleanup import EventCleanup
 from frigate.events.maintainer import EventProcessor
+from frigate.falling.processor import FallingObjectProcessor
 from frigate.jobs.export import reap_stale_exports
 from frigate.jobs.motion_search import stop_all_motion_search_jobs
 from frigate.log import _stop_logging
@@ -181,6 +183,11 @@ class FrigateApp:
             )
             * 2
         )
+
+        # Queue for falling object tracks and event lifecycle messages. This is
+        # separate from detected_frames_queue, whose payload is consumed as
+        # ordinary tracked objects.
+        self.falling_object_queue: Queue = mp.Queue(maxsize=128)
 
         # Queue for timeline events
         self.timeline_queue: Queue = mp.Queue()
@@ -411,7 +418,13 @@ class FrigateApp:
             model.scene: [] for model in self.config.models
         }
 
-        for name in self.config.cameras.keys():
+        for name, camera_config in self.config.cameras.items():
+            if camera_config.type == CameraTypeEnum.falling_object:
+                # The dedicated analyzer reads the camera frame queue directly.
+                # It never submits a detector request, so no detector input or
+                # output shared memory is needed for this camera.
+                continue
+
             model = self.config.model_for_camera(name)
             model_cameras[model.scene].append(name)
 
@@ -468,6 +481,15 @@ class FrigateApp:
         )
         self.detected_frames_processor.start()
 
+    def start_falling_object_processor(self) -> None:
+        self.falling_object_processor = FallingObjectProcessor(
+            self.config,
+            self.falling_object_queue,
+            self.stop_event,
+            self.detected_frames_processor,
+        )
+        self.falling_object_processor.start()
+
     def start_video_output_processor(self) -> None:
         output_processor = OutputProcess(self.config, self.stop_event)
         self.output_processor = output_processor
@@ -483,6 +505,7 @@ class FrigateApp:
             self.ptz_metrics,
             self.stop_event,
             self.metrics_manager,
+            falling_object_queue=self.falling_object_queue,
         )
         self.camera_maintainer.start()
 
@@ -712,6 +735,7 @@ class FrigateApp:
         self.start_video_output_processor()
         self.start_ptz_autotracker()
         self.start_detected_frames_processor()
+        self.start_falling_object_processor()
         self.start_camera_processor()
         self.start_audio_processor()
         self.start_storage_maintainer()
@@ -798,6 +822,9 @@ class FrigateApp:
         empty_and_close_queue(self.detected_frames_queue)
         logger.info("Detected frames queue closed")
 
+        self.falling_object_processor.join()
+        logger.info("Falling object processor stopped")
+
         self.timeline_processor.join()
         self.event_processor.join()
         empty_and_close_queue(self.timeline_queue)
@@ -822,6 +849,7 @@ class FrigateApp:
         self.analytics_reporter.join(timeout=5)
         self.frigate_watchdog.join()
         self.camera_maintainer.join()
+        empty_and_close_queue(self.falling_object_queue)
         self.db.stop()
 
         # Save embeddings stats to disk

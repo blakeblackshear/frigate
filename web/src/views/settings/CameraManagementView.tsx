@@ -370,7 +370,7 @@ export default function CameraManagementView({
                 />
               )}
 
-            {config?.lpr?.enabled && allCameras.length > 0 && (
+            {allCameras.length > 0 && (
               <CameraTypeSection
                 cameras={allCameras}
                 config={config}
@@ -1066,7 +1066,8 @@ function CameraTypeSection({
     async (camera: string, value: string) => {
       setSavingCamera(camera);
       try {
-        const typeValue = value === "lpr" ? "lpr" : null;
+        const typeValue =
+          value === "lpr" || value === "falling_object" ? value : null;
         await axios.put("config/set", {
           requires_restart: 1,
           config_data: {
@@ -1124,7 +1125,7 @@ function CameraTypeSection({
       if (localValue) return localValue;
 
       const type = config?.cameras?.[camera]?.type;
-      return type === "lpr" ? "lpr" : "normal";
+      return type === "lpr" || type === "falling_object" ? type : "normal";
     },
     [config, localOverrides],
   );
@@ -1148,7 +1149,7 @@ function CameraTypeSection({
               ns: "views/settings",
             })}
           </p>
-          <div className="hidden items-center text-sm text-primary md:flex">
+          <div className="hidden flex-wrap items-center gap-3 text-sm text-primary md:flex">
             <Link
               to={getLocaleDocUrl(
                 "configuration/license_plate_recognition#dedicated-lpr-cameras",
@@ -1157,7 +1158,20 @@ function CameraTypeSection({
               rel="noopener noreferrer"
               className="inline"
             >
-              {t("readTheDocumentation", { ns: "common" })}
+              {t("cameraManagement.cameraType.documentation.lpr", {
+                ns: "views/settings",
+              })}
+              <LuExternalLink className="ml-2 inline-flex size-3" />
+            </Link>
+            <Link
+              to={getLocaleDocUrl("configuration/falling_object_detection")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline"
+            >
+              {t("cameraManagement.cameraType.documentation.fallingObject", {
+                ns: "views/settings",
+              })}
               <LuExternalLink className="ml-2 inline-flex size-3" />
             </Link>
           </div>
@@ -1190,8 +1204,15 @@ function CameraTypeSection({
                             ns: "views/settings",
                           })}
                         </SelectItem>
-                        <SelectItem value="lpr">
-                          {t("cameraManagement.cameraType.dedicatedLpr", {
+                        {(config?.lpr?.enabled || currentType === "lpr") && (
+                          <SelectItem value="lpr">
+                            {t("cameraManagement.cameraType.dedicatedLpr", {
+                              ns: "views/settings",
+                            })}
+                          </SelectItem>
+                        )}
+                        <SelectItem value="falling_object">
+                          {t("cameraManagement.cameraType.fallingObject", {
                             ns: "views/settings",
                           })}
                         </SelectItem>
@@ -1207,7 +1228,7 @@ function CameraTypeSection({
               ns: "views/settings",
             })}
           </p>
-          <div className="flex items-center text-sm text-primary md:hidden">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-primary md:hidden">
             <Link
               to={getLocaleDocUrl(
                 "configuration/license_plate_recognition#dedicated-lpr-cameras",
@@ -1216,7 +1237,20 @@ function CameraTypeSection({
               rel="noopener noreferrer"
               className="inline"
             >
-              {t("readTheDocumentation", { ns: "common" })}
+              {t("cameraManagement.cameraType.documentation.lpr", {
+                ns: "views/settings",
+              })}
+              <LuExternalLink className="ml-2 inline-flex size-3" />
+            </Link>
+            <Link
+              to={getLocaleDocUrl("configuration/falling_object_detection")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline"
+            >
+              {t("cameraManagement.cameraType.documentation.fallingObject", {
+                ns: "views/settings",
+              })}
               <LuExternalLink className="ml-2 inline-flex size-3" />
             </Link>
           </div>

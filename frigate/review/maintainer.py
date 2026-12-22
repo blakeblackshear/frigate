@@ -29,6 +29,7 @@ from frigate.const import (
     CLIPS_DIR,
     UPSERT_REVIEW_SEGMENT,
 )
+from frigate.falling.const import FALLING_OBJECT_LABEL
 from frigate.models import ReviewSegment
 from frigate.review.severity import get_review_severity
 from frigate.review.types import SeverityEnum
@@ -292,6 +293,8 @@ class ReviewSegmentMaintainer(threading.Thread):
 
         # manual events
         self.indefinite_events: dict[str, dict[str, Any]] = {}
+        # falling object event ids currently included in a review segment
+        self.active_falling_events: dict[str, set[str]] = {}
 
         # state classification changes seen while a camera had no review item
         self.recent_classification_state_changes: dict[str, list[dict[str, Any]]] = {}
@@ -418,15 +421,16 @@ class ReviewSegmentMaintainer(threading.Thread):
         """Forcibly end the pending segment for a camera."""
         segment = self.active_review_segments.get(camera)
         if segment:
+            getattr(self, "active_falling_events", {}).pop(camera, None)
             if self.indefinite_events.get(camera):
                 self.indefinite_events[camera] = {}
-                now = datetime.datetime.now().timestamp()
 
-                if segment.last_alert_time == sys.maxsize:
-                    segment.last_alert_time = now
+            now = datetime.datetime.now().timestamp()
+            if segment.last_alert_time == sys.maxsize:
+                segment.last_alert_time = now
 
-                if segment.last_detection_time == sys.maxsize:
-                    segment.last_detection_time = now
+            if segment.last_detection_time == sys.maxsize:
+                segment.last_detection_time = now
 
             prev_data = segment.get_data(False)
             end_time = self._publish_segment_end(segment, prev_data)
@@ -481,7 +485,119 @@ class ReviewSegmentMaintainer(threading.Thread):
         self.forcibly_end_segment(camera)
         self.frame_manager.close_camera(camera)
         self.indefinite_events.pop(camera, None)
+        getattr(self, "active_falling_events", {}).pop(camera, None)
         self.recent_classification_state_changes.pop(camera, None)
+
+    def handle_falling_object_event(
+        self,
+        camera: str,
+        frame_name: str,
+        frame_time: float,
+        info: dict[str, Any],
+    ) -> None:
+        """Add falling object activity to Review as an alert.
+
+        Falling objects do not use the tracked-object severity labels. They
+        always qualify as alerts while alert reviews are enabled, and are
+        removed from the active set when their event ends.
+        """
+        camera_config = self.config.cameras[camera]
+        if not camera_config.review.alerts.enabled:
+            return
+
+        state = info.get("state")
+        event_id = info.get("event_id")
+        if not event_id:
+            return
+
+        active_events = self.active_falling_events.setdefault(camera, set())
+        segment = self.active_review_segments.get(camera)
+
+        if state == "start":
+            if segment is None:
+                segment = PendingReviewSegment(
+                    camera,
+                    info.get("start_time", frame_time),
+                    SeverityEnum.alert,
+                    {event_id: FALLING_OBJECT_LABEL},
+                    {},
+                    [],
+                    set(),
+                )
+                self._activate_segment(segment)
+                self._set_falling_review_frame(
+                    segment, camera_config, frame_name, frame_time, info
+                )
+                self._publish_segment_start(segment)
+            else:
+                prev_data = segment.get_data(False)
+                segment.add_manual_detection(info)
+                segment.severity = SeverityEnum.alert
+                # An indefinite manual event uses the sentinel to keep its
+                # review open. Do not overwrite it with the falling frame time.
+                if not self.indefinite_events.get(camera):
+                    segment.last_alert_time = frame_time
+                self._set_falling_review_frame(
+                    segment, camera_config, frame_name, frame_time, info
+                )
+                self._publish_segment_update(
+                    segment, camera_config, None, [], prev_data
+                )
+
+            active_events.add(event_id)
+            if (
+                segment.last_alert_time is not None
+                and segment.last_alert_time != sys.maxsize
+            ):
+                # Keep the alert open across messages queued for the same
+                # frame. The matching end message carries the track end time,
+                # so no oversized sentinel is needed here.
+                segment.last_alert_time = max(segment.last_alert_time, frame_time)
+        elif state == "end":
+            active_events.discard(event_id)
+            if segment is None:
+                return
+
+            end_time = float(info.get("end_time", frame_time))
+            indefinite = bool(self.indefinite_events.get(camera))
+            if not active_events and not indefinite:
+                prev_data = segment.get_data(False)
+                segment.last_alert_time = max(
+                    segment.last_alert_time or end_time, end_time
+                )
+                segment.last_detection_time = max(segment.last_detection_time, end_time)
+                self._publish_segment_end(segment, prev_data)
+            elif (
+                not indefinite
+                and segment.last_alert_time is not None
+                and segment.last_alert_time != sys.maxsize
+            ):
+                segment.last_alert_time = max(segment.last_alert_time, end_time)
+
+    def _set_falling_review_frame(
+        self,
+        segment: PendingReviewSegment,
+        camera_config: CameraConfig,
+        frame_name: str,
+        frame_time: float,
+        info: dict[str, Any],
+    ) -> None:
+        """Set a review thumbnail from the frame that confirmed the fall."""
+        try:
+            yuv_frame = self.frame_manager.get(
+                frame_name, camera_config.frame_shape_yuv, frame_time
+            )
+        except FileNotFoundError:
+            return
+
+        if yuv_frame is None:
+            return
+
+        box = info.get("box")
+        if isinstance(box, list) and len(box) == 4:
+            segment.update_frame(camera_config, yuv_frame, [{"box": box}])
+        else:
+            segment.save_full_frame(camera_config, yuv_frame)
 
     def _track_pending_detection(
         self,
@@ -811,6 +927,13 @@ class ReviewSegmentMaintainer(threading.Thread):
                     self.indefinite_events[camera] = {}
             elif topic == DetectionTypeEnum.classification_state.value:
                 (camera, classification_change) = data
+            elif topic == DetectionTypeEnum.falling_object.value:
+                (
+                    camera,
+                    frame_name,
+                    frame_time,
+                    falling_info,
+                ) = data
             else:
                 continue
 
@@ -825,6 +948,12 @@ class ReviewSegmentMaintainer(threading.Thread):
 
             if topic == DetectionTypeEnum.classification_state:
                 self.handle_classification_state_change(camera, classification_change)
+                continue
+
+            if topic == DetectionTypeEnum.falling_object.value:
+                self.handle_falling_object_event(
+                    camera, frame_name, frame_time, falling_info
+                )
                 continue
 
             current_segment = self.active_review_segments.get(camera)

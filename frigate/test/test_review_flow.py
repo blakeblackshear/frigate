@@ -7,6 +7,7 @@ lack of a review item.
 """
 
 import json
+import sys
 import tempfile
 import threading
 import unittest
@@ -68,6 +69,7 @@ class ReviewFlowTestCase(unittest.TestCase):
         maintainer.config = FrigateConfig.parse_yaml(BASE_CONFIG % review_config)
         maintainer.active_review_segments = {}
         maintainer.indefinite_events = {}
+        maintainer.active_falling_events = {}
         maintainer.recent_classification_state_changes = {}
         maintainer.requestor = MagicMock()
         maintainer.review_publisher = MagicMock()
@@ -955,6 +957,104 @@ class TestManualEvents(ReviewFlowTestCase):
         self.assertEqual(
             self.non_update_summary(), [("end", "alert"), ("end", "alert")]
         )
+
+
+class TestFallingObjectReview(ReviewFlowTestCase):
+    def falling_message(
+        self,
+        state: str,
+        event_id: str,
+        frame_time: float,
+        *,
+        start_time: float,
+        end_time: float | None = None,
+    ) -> tuple[str, tuple[Any, ...]]:
+        info: dict[str, Any] = {
+            "state": state,
+            "event_id": event_id,
+            "label": "falling_object",
+            "sub_label": None,
+            "start_time": start_time,
+        }
+        if state == "start":
+            info["box"] = [100, 100, 200, 200]
+        else:
+            info["end_time"] = end_time
+        return (
+            DetectionTypeEnum.falling_object.value,
+            (CAMERA, "sky_frame", frame_time, info),
+        )
+
+    def test_falling_event_review_ends_at_the_track_end_time(self) -> None:
+        self.feed_messages(
+            self.falling_message("start", "fall-1", 9.5, start_time=8.0),
+            self.falling_message("end", "fall-1", 9.5, start_time=8.0, end_time=9.5),
+        )
+
+        ends = [review for review in self.reviews() if review["type"] == "end"]
+        self.assertEqual(len(ends), 1)
+        after = ends[0]["after"]
+        self.assertEqual(after["end_time"], 9.5)
+        self.assertNotEqual(after["end_time"], sys.maxsize)
+        self.assertEqual(after["data"]["objects"], ["falling_object"])
+        self.assertEqual(after["data"]["detections"], ["fall-1"])
+        self.assertIsNone(self.maintainer.active_review_segments.get(CAMERA))
+
+    def test_falling_event_during_indefinite_manual_event_keeps_review_open(
+        self,
+    ) -> None:
+        self.feed_messages(
+            (
+                DetectionTypeEnum.api.value,
+                (
+                    CAMERA,
+                    5,
+                    {
+                        "state": ManualEventState.start,
+                        "label": "person",
+                        "sub_label": None,
+                        "event_id": "m1",
+                        "end_time": None,
+                    },
+                ),
+            )
+        )
+        segment = self.maintainer.active_review_segments[CAMERA]
+        self.assertIsNotNone(segment)
+        assert segment is not None
+        self.assertEqual(segment.last_alert_time, sys.maxsize)
+
+        self.feed_messages(
+            self.falling_message("start", "fall-1", 9.5, start_time=8.0),
+            self.falling_message("end", "fall-1", 9.5, start_time=8.0, end_time=9.5),
+        )
+
+        # The indefinite manual event still owns the review. The falling end
+        # must not close it or replace the sentinel with a smaller value.
+        self.assertIs(self.maintainer.active_review_segments[CAMERA], segment)
+        self.assertEqual(segment.last_alert_time, sys.maxsize)
+        self.assertFalse(any(review["type"] == "end" for review in self.reviews()))
+
+        self.maintainer.forcibly_end_segment(CAMERA)
+        ends = [review for review in self.reviews() if review["type"] == "end"]
+        self.assertEqual(len(ends), 1)
+        self.assertNotEqual(ends[0]["after"]["end_time"], sys.maxsize)
+
+    def test_falling_event_does_not_use_the_sys_maxsize_sentinel(self) -> None:
+        self.feed_messages(self.falling_message("start", "fall-1", 9.5, start_time=8.0))
+
+        segment = self.maintainer.active_review_segments[CAMERA]
+        self.assertIsNotNone(segment)
+        assert segment is not None
+        self.assertNotEqual(segment.last_alert_time, sys.maxsize)
+
+        # A forced end (camera disabled or removed mid-event) must not persist
+        # the oversized sentinel as the review end_time.
+        self.maintainer.forcibly_end_segment(CAMERA)
+        ends = [review for review in self.reviews() if review["type"] == "end"]
+        self.assertEqual(len(ends), 1)
+        self.assertNotEqual(ends[0]["after"]["end_time"], sys.maxsize)
+        self.assertEqual(ends[0]["after"]["end_time"], 9.5)
 
 
 if __name__ == "__main__":

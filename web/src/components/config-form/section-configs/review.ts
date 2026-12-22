@@ -28,7 +28,11 @@ const review: SectionConfigOverrides = {
         },
         severity: "info",
         condition: (ctx) => {
-          if (ctx.level === "camera" && ctx.fullCameraConfig) {
+          if (
+            ctx.level === "camera" &&
+            ctx.fullCameraConfig &&
+            ctx.fullCameraConfig.type !== "falling_object"
+          ) {
             return ctx.fullCameraConfig.detect?.enabled === false;
           }
           return false;
@@ -107,6 +111,8 @@ const review: SectionConfigOverrides = {
       "alerts.enabled_in_config",
       "detections.enabled_in_config",
       "genai.enabled_in_config",
+      (ctx) =>
+        ctx.fullCameraConfig?.type === "falling_object" ? ["genai"] : [],
     ],
     advancedFields: [],
     uiSchema: {

@@ -56,7 +56,8 @@
     "CameraTypeEnum": {
       "enum": [
         "generic",
-        "lpr"
+        "lpr",
+        "falling_object"
       ],
       "title": "CameraTypeEnum",
       "type": "string"

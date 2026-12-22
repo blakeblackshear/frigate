@@ -231,6 +231,11 @@ const CameraFaceRecognitionSettingsPage = createSectionPage(
   "camera",
 );
 const CameraLprSettingsPage = createSectionPage("lpr", "camera");
+const CameraFallingObjectSettingsPage = createSectionPage(
+  "falling_object",
+  "camera",
+  { showOverrideIndicator: false },
+);
 const CameraMqttConfigSettingsPage = createSectionPage("mqtt", "camera", {
   showOverrideIndicator: false,
 });
@@ -273,6 +278,7 @@ const SECTION_VIEWS = {
   cameraNotifications: CameraNotificationsSettingsPage,
   cameraFaceRecognition: CameraFaceRecognitionSettingsPage,
   cameraLpr: CameraLprSettingsPage,
+  cameraFallingObject: CameraFallingObjectSettingsPage,
   cameraOnvif: CameraOnvifSettingsPage,
   cameraMqttConfig: CameraMqttConfigSettingsPage,
   cameraTimestampStyle: CameraTimestampStyleSettingsPage,
@@ -328,6 +334,7 @@ const CAMERA_SELECT_BUTTON_PAGES = [
   "cameraBirdseye",
   "cameraFaceRecognition",
   "cameraLpr",
+  "cameraFallingObject",
   "cameraMqttConfig",
   "cameraOnvif",
   "cameraTimestampStyle",
@@ -353,6 +360,7 @@ const CAMERA_SECTION_MAPPING: Record<string, SettingsType> = {
   birdseye: "cameraBirdseye",
   face_recognition: "cameraFaceRecognition",
   lpr: "cameraLpr",
+  falling_object: "cameraFallingObject",
   mqtt: "cameraMqttConfig",
   onvif: "cameraOnvif",
   timestamp_style: "cameraTimestampStyle",
@@ -524,10 +532,6 @@ export default function Settings() {
     go2rtc: { streams: Record<string, string | string[]> };
   }>(isAdmin ? "config/raw_paths" : null);
 
-  const visibleSettingsViews = !isAdmin
-    ? ALLOWED_VIEWS_FOR_VIEWER
-    : allSettingsViews;
-
   const [unsavedChanges, setUnsavedChanges] = useState(false);
   const [confirmationDialogOpen, setConfirmationDialogOpen] = useState(false);
 
@@ -599,6 +603,41 @@ export default function Settings() {
   const [selectedCamera, setSelectedCamera] = useState<string>(
     () => searchParams.get("camera") ?? "",
   );
+
+  const selectedCameraType = selectedCamera
+    ? config?.cameras?.[selectedCamera]?.type
+    : undefined;
+  const visibleSettingsViews = useMemo(() => {
+    const base = !isAdmin ? ALLOWED_VIEWS_FOR_VIEWER : allSettingsViews;
+    if (selectedCameraType !== "falling_object") return base;
+    return base.filter(
+      (view) =>
+        ![
+          "cameraObjects",
+          "cameraMotion",
+          "motionTuner",
+          "masksAndZones",
+          "cameraFaceRecognition",
+          "cameraLpr",
+        ].includes(view),
+    );
+  }, [isAdmin, selectedCameraType]);
+
+  useEffect(() => {
+    if (
+      isAdmin &&
+      selectedCameraType === "falling_object" &&
+      !visibleSettingsViews.includes(pageToggle as SettingsType)
+    ) {
+      setPageToggle("cameraFallingObject");
+    }
+  }, [
+    isAdmin,
+    pageToggle,
+    selectedCameraType,
+    setPageToggle,
+    visibleSettingsViews,
+  ]);
 
   // Get all camera overrides for the selected camera
   const cameraOverrides = useAllCameraOverrides(config, selectedCamera);
@@ -1445,7 +1484,9 @@ export default function Settings() {
       return (
         <div className="flex w-full min-w-0 items-center justify-between pr-4 md:pr-0">
           <div className="min-w-0 flex-1 whitespace-normal break-words">
-            {t("menu." + key)}
+            {selectedCameraType === "falling_object" && key === "cameraDetect"
+              ? t("menu.cameraFallingObjectInput")
+              : t("menu." + key)}
           </div>
           {(showOverrideDot || showUnsavedDot) && (
             <div className="ml-2 flex shrink-0 items-center gap-2">
@@ -1489,6 +1530,7 @@ export default function Settings() {
       activeProfileColor,
       activeEditingProfile,
       profileFriendlyNames,
+      selectedCameraType,
     ],
   );
 
@@ -1686,7 +1728,12 @@ export default function Settings() {
                 </div>
               }
             >
-              <MobilePageTitle>{t("menu." + page)}</MobilePageTitle>
+              <MobilePageTitle>
+                {selectedCameraType === "falling_object" &&
+                page === "cameraDetect"
+                  ? t("menu.cameraFallingObjectInput")
+                  : t("menu." + page)}
+              </MobilePageTitle>
             </MobilePageHeader>
 
             <div className="p-2">

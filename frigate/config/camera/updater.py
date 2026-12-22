@@ -18,6 +18,7 @@ class CameraConfigUpdateEnum(str, Enum):
     birdseye = "birdseye"
     detect = "detect"
     enabled = "enabled"
+    falling_object = "falling_object"
     ffmpeg = "ffmpeg"
     live = "live"
     motion = "motion"  # includes motion and motion masks
@@ -107,6 +108,8 @@ class CameraConfigUpdateSubscriber:
 
         if update_type == CameraConfigUpdateEnum.audio:
             config.audio = updated_config
+        elif update_type == CameraConfigUpdateEnum.falling_object:
+            config.falling_object = updated_config
         elif update_type == CameraConfigUpdateEnum.ffmpeg:
             config.ffmpeg = updated_config
             config.recreate_ffmpeg_cmds()
@@ -158,6 +161,12 @@ class CameraConfigUpdateSubscriber:
             config.timestamp_style = updated_config
         elif update_type == CameraConfigUpdateEnum.zones:
             config.zones = updated_config
+
+        # Re-applied after every live update as a defense in depth: no worker
+        # update should be able to enable object-detection-only features on a
+        # falling object camera.
+        if config.type == "falling_object":
+            config.enforce_falling_object_constraints()
 
     def check_for_updates(self) -> dict[str, list[str]]:
         updated_topics: dict[str, list[str]] = {}

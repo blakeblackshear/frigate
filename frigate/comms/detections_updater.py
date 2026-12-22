@@ -14,6 +14,7 @@ class DetectionTypeEnum(str, Enum):
     video = "video"
     audio = "audio"
     lpr = "lpr"
+    falling_object = "falling_object"
     classification_state = "classification_state"
 
 

@@ -69,5 +69,11 @@
     "cameras": {
       "cameraFfmpeg": "Camera-specific FFmpeg arguments"
     }
+  },
+  "falling_object": {
+    "cameras": {
+      "targets": "Detection areas",
+      "analysis": "Analysis"
+    }
   }
 }

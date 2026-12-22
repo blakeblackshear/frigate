@@ -49,6 +49,7 @@ export const settingsViewGroups = [
       "cameraNotifications",
       "cameraFaceRecognition",
       "cameraLpr",
+      "cameraFallingObject",
       "cameraOnvif",
       "cameraMqttConfig",
       "cameraTimestampStyle",

@@ -7,6 +7,20 @@ import type { SectionConfigOverrides } from "./types";
 const hideSceneWithoutChoice = (ctx: HiddenFieldContext): string[] =>
   getSceneChoices(ctx).length > 1 ? [] : ["scene"];
 
+const hideObjectDetectionFieldsForFalling = (
+  ctx: HiddenFieldContext,
+): string[] =>
+  ctx.fullCameraConfig?.type === "falling_object"
+    ? [
+        "enabled",
+        "scene",
+        "min_initialized",
+        "max_disappeared",
+        "annotation_offset",
+        "stationary",
+      ]
+    : [];
+
 const detect: SectionConfigOverrides = {
   base: {
     sectionDocs: "/configuration/camera_specific",
@@ -16,7 +30,9 @@ const detect: SectionConfigOverrides = {
         messageKey: "configMessages.detect.disabled",
         severity: "info",
         condition: (ctx) =>
-          ctx.level === "camera" && ctx.formData?.enabled === false,
+          ctx.level === "camera" &&
+          ctx.formData?.enabled === false &&
+          ctx.fullCameraConfig?.type !== "falling_object",
       },
       {
         key: "detect-resolution-not-probed",
@@ -157,10 +173,31 @@ const detect: SectionConfigOverrides = {
         docLink: "/frigate/camera_setup#choosing-a-detect-frame-rate",
         condition: (ctx) => {
           if (ctx.level !== "camera" || !ctx.fullCameraConfig) return false;
-          if (ctx.fullCameraConfig.type === "lpr") return false;
+          if (
+            ctx.fullCameraConfig.type === "lpr" ||
+            ctx.fullCameraConfig.type === "falling_object"
+          ) {
+            return false;
+          }
           const detectFps = ctx.formData?.fps as number | undefined;
           const streamFps = ctx.fullCameraConfig.detect?.fps;
           return detectFps != null && streamFps != null && detectFps > 5;
+        },
+      },
+      {
+        key: "falling-object-fps-low",
+        field: "fps",
+        messageKey: "configMessages.fallingObject.lowFps",
+        severity: "info",
+        position: "after",
+        condition: (ctx) => {
+          if (
+            ctx.level !== "camera" ||
+            ctx.fullCameraConfig?.type !== "falling_object"
+          ) {
+            return false;
+          }
+          return true;
         },
       },
       {
@@ -221,7 +258,11 @@ const detect: SectionConfigOverrides = {
         },
       },
     },
-    hiddenFields: ["enabled_in_config", hideSceneWithoutChoice],
+    hiddenFields: [
+      "enabled_in_config",
+      hideSceneWithoutChoice,
+      hideObjectDetectionFieldsForFalling,
+    ],
     advancedFields: [
       "min_initialized",
       "max_disappeared",

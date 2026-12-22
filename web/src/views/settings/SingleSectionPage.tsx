@@ -14,6 +14,8 @@ import { getProfileColor } from "@/utils/profileColors";
 import { useDocDomain } from "@/hooks/use-doc-domain";
 import { Link } from "react-router-dom";
 import { LuExternalLink } from "react-icons/lu";
+import useSWR from "swr";
+import type { FrigateConfig } from "@/types/frigateConfig";
 import Heading from "@/components/ui/heading";
 
 export type SettingsPageProps = {
@@ -125,6 +127,13 @@ export function SingleSectionPage({
     [level, onSectionStatusChange, sectionKey],
   );
 
+  const { data: configForTitle } = useSWR<FrigateConfig>("config");
+  const isFallingObjectInput =
+    level === "camera" &&
+    sectionKey === "detect" &&
+    !!selectedCamera &&
+    configForTitle?.cameras?.[selectedCamera]?.type === "falling_object";
+
   if (level === "camera" && !selectedCamera) {
     return (
       <div className="flex h-full items-center justify-center text-muted-foreground">
@@ -139,19 +148,37 @@ export function SingleSectionPage({
         <div className="flex items-center justify-between gap-4">
           <div className="flex flex-col">
             <Heading as="h4">
-              {t(`${sectionKey}.label`, { ns: sectionNamespace })}
+              {isFallingObjectInput
+                ? t("cameraFallingObjectInput.title", { ns: "views/settings" })
+                : t(`${sectionKey}.label`, { ns: sectionNamespace })}
             </Heading>
-            {i18n.exists(`${sectionKey}.description`, {
-              ns: sectionNamespace,
-            }) && (
+            {isFallingObjectInput ? (
               <div className="my-1 text-sm text-muted-foreground">
-                {t(`${sectionKey}.description`, { ns: sectionNamespace })}
+                {t("cameraFallingObjectInput.description", {
+                  ns: "views/settings",
+                })}
               </div>
+            ) : (
+              i18n.exists(`${sectionKey}.description`, {
+                ns: sectionNamespace,
+              }) && (
+                <div className="my-1 text-sm text-muted-foreground">
+                  {t(`${sectionKey}.description`, { ns: sectionNamespace })}
+                </div>
+              )
             )}
-            {sectionDocsUrl && (
+            {(isFallingObjectInput
+              ? getLocaleDocUrl("configuration/falling_object_detection")
+              : sectionDocsUrl) && (
               <div className="flex items-center text-sm text-primary-variant">
                 <Link
-                  to={sectionDocsUrl}
+                  to={
+                    isFallingObjectInput
+                      ? getLocaleDocUrl(
+                          "configuration/falling_object_detection",
+                        )
+                      : sectionDocsUrl!
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline"

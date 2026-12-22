@@ -35,6 +35,8 @@ Most users who raise `detect.fps` above the default don't need to. Increasing it
 
 :::
 
+Cameras with `type: falling_object` are an exception. They intentionally use a higher sampling rate for the dedicated falling object pipeline; see [Falling object detection](/configuration/falling_object_detection).
+
 #### Why 5 is enough for almost everyone
 
 Frigate follows an object by matching its bounding box from one detection frame to the next, which requires the object to be detected often enough while it is on screen. At 5 fps this is satisfied in normal scenes: an object crossing a yard, porch, driveway, or walkway is in view for several seconds and produces ~15 or more detections, which is more than enough for a reliable track and a good snapshot. This includes fast subjects such as a running person or a bolting pet, which on a wide-angle view remain on screen for several seconds.

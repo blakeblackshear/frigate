@@ -291,6 +291,10 @@ class DebugReplayManager:
 
         return {
             "enabled": True,
+            "type": source_config.type.value,
+            "falling_object": source_config.falling_object.model_dump(
+                exclude_defaults=True
+            ),
             "ffmpeg": {
                 "inputs": [
                     {

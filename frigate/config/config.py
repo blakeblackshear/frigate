@@ -52,6 +52,7 @@ from .base import FrigateBaseModel
 from .camera import CameraConfig, CameraLiveConfig
 from .camera.audio import AudioConfig, AudioFilterConfig
 from .camera.birdseye import BirdseyeConfig
+from .camera.camera import CameraTypeEnum
 from .camera.detect import DetectConfig
 from .camera.ffmpeg import FfmpegConfig
 from .camera.genai import GenAIConfig, GenAIRoleEnum
@@ -419,6 +420,11 @@ def verify_recording_segments_setup_with_reasonable_time(
 
 def verify_zone_objects_are_tracked(camera_config: CameraConfig) -> None:
     """Verify that user has not entered zone objects that are not in the tracking config."""
+    if camera_config.type == CameraTypeEnum.falling_object:
+        # Falling object cameras do not track objects. Their zones are not
+        # part of the pipeline, and legacy zone object filters are irrelevant.
+        return
+
     for zone_name, zone in camera_config.zones.items():
         for obj in zone.objects:
             if obj not in camera_config.objects.track:
@@ -493,8 +499,29 @@ def verify_autotrack_zones(camera_config: CameraConfig) -> ValueError | None:
         )
 
 
+def verify_falling_object_config(camera_config: CameraConfig) -> None:
+    """Log configuration problems specific to dedicated falling object cameras."""
+    if camera_config.type != CameraTypeEnum.falling_object:
+        return
+
+    if not camera_config.record.enabled:
+        logger.warning(
+            "%s uses falling object detection but recording is disabled. Review playback and event clips will not be available",
+            camera_config.name,
+        )
+
+    if camera_config.falling_object.enabled and not camera_config.falling_object.areas:
+        logger.warning(
+            "%s uses falling object detection but has no detection areas configured",
+            camera_config.name,
+        )
+
+
 def verify_motion_and_detect(camera_config: CameraConfig) -> ValueError | None:
     """Verify that motion detection is not disabled and object detection is enabled."""
+    if camera_config.type == CameraTypeEnum.falling_object:
+        return
+
     if camera_config.detect.enabled and not camera_config.motion.enabled:
         raise ValueError(
             f"Camera {camera_config.name} has motion detection disabled and object detection enabled but object detection requires motion detection."
@@ -1163,6 +1190,13 @@ class FrigateConfig(FrigateBaseModel):
                 {"name": name, **merged_config}
             )
 
+            if camera_config.type == CameraTypeEnum.falling_object:
+                # The dedicated falling object pipeline never creates a detector
+                # request or a tracked object. Disable object-dependent features
+                # that cannot run without those records, while keeping the
+                # independent record, snapshot, review, live, and audio flows.
+                camera_config.enforce_falling_object_constraints()
+
             camera_model = self._resolve_camera_model(name, camera_config.detect.scene)
             self._camera_models[name] = camera_model
 
@@ -1219,8 +1253,13 @@ class FrigateConfig(FrigateBaseModel):
                         else "default"
                     )
 
-            # Warn if detect fps > 10
-            if camera_config.detect.fps > 10 and camera_config.type != "lpr":
+            # Warn if detect fps > 10. Dedicated falling object cameras
+            # intentionally need a higher sampling rate because their targets
+            # are small and fast, so the generic guidance does not apply.
+            if camera_config.detect.fps > 10 and camera_config.type not in (
+                CameraTypeEnum.lpr,
+                CameraTypeEnum.falling_object,
+            ):
                 logger.warning(
                     f"{camera_config.name} detect fps is set to {camera_config.detect.fps}. This does NOT need to match your camera's frame rate. High values could lead to reduced performance. Recommended value is 5."
                 )
@@ -1363,6 +1402,12 @@ class FrigateConfig(FrigateBaseModel):
                     **camera_config.motion.model_dump(exclude_unset=True),
                 )
 
+            if camera_config.type == CameraTypeEnum.falling_object:
+                # Runtime motion config defaults may have restored the
+                # regular motion detector flag; enforce it again after the
+                # conversion.
+                camera_config.enforce_falling_object_constraints()
+
             # generate zone contours
             if len(camera_config.zones) > 0:
                 for zone in camera_config.zones.values():
@@ -1399,6 +1444,7 @@ class FrigateConfig(FrigateBaseModel):
             verify_motion_and_detect(camera_config)
             verify_objects_track(camera_config, camera_model.merged_labelmap.values())
             verify_lpr_and_face(self, camera_config)
+            verify_falling_object_config(camera_config)
 
         # Validate camera profiles reference top-level profile definitions
         for cam_name, cam_config in self.cameras.items():

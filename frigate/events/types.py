@@ -6,6 +6,7 @@ from enum import Enum
 class EventTypeEnum(str, Enum):
     api = "api"
     tracked_object = "tracked_object"
+    falling_object = "falling_object"
 
 
 class EventStateEnum(str, Enum):

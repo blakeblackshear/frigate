@@ -95,6 +95,21 @@ export function DebugReplayConfigSheet({
                   showOverrideIndicator={false}
                 />
               )}
+              {replayCamera &&
+                config?.cameras?.[replayCamera]?.type === "falling_object" && (
+                  <ConfigSectionTemplate
+                    sectionKey="falling_object"
+                    level="replay"
+                    cameraName={replayCamera}
+                    skipSave
+                    noStickyButtons
+                    requiresRestart={false}
+                    collapsible
+                    defaultCollapsed={false}
+                    showTitle
+                    showOverrideIndicator={false}
+                  />
+                )}
               {config?.lpr?.enabled && (
                 <ConfigSectionTemplate
                   sectionKey="lpr"

@@ -78,6 +78,7 @@ export const cameraUpdateTopicMap: Record<string, string> = {
   face_recognition: "face_recognition",
   ffmpeg: "ffmpeg",
   lpr: "lpr",
+  falling_object: "falling_object",
   semantic_search: "semantic_search",
   mqtt: "mqtt",
   onvif: "onvif",

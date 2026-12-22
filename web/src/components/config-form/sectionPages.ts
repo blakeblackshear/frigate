@@ -14,6 +14,7 @@ export const CAMERA_PAGE_BY_SECTION: Record<string, string> = {
   birdseye: "cameraBirdseye",
   face_recognition: "cameraFaceRecognition",
   lpr: "cameraLpr",
+  falling_object: "cameraFallingObject",
   timestamp_style: "cameraTimestampStyle",
   onvif: "cameraOnvif",
 };

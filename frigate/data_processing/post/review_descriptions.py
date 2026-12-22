@@ -19,6 +19,7 @@ from frigate.comms.embeddings_updater import EmbeddingsRequestEnum
 from frigate.comms.inter_process import InterProcessRequestor
 from frigate.config import FrigateConfig
 from frigate.config.camera import CameraConfig
+from frigate.config.camera.camera import CameraTypeEnum
 from frigate.config.camera.review import (
     GenAIReviewConfig,
     ImageSourceEnum,
@@ -160,6 +161,9 @@ class ReviewDescriptionProcessor(PostProcessorApi):
         camera_config = self.config.cameras.get(camera)
 
         if camera_config is None:
+            return
+
+        if camera_config.type == CameraTypeEnum.falling_object:
             return
 
         if not camera_config.review.genai.enabled:
@@ -428,6 +432,13 @@ class ReviewDescriptionProcessor(PostProcessorApi):
 
         if camera_config is None:
             logger.error("Camera %s no longer exists", review.camera)
+            return
+
+        if camera_config.type == CameraTypeEnum.falling_object:
+            logger.info(
+                "Skipping GenAI review description for falling object camera %s",
+                review.camera,
+            )
             return
 
         if not camera_config.review.genai.enabled:

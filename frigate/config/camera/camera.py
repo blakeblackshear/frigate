@@ -32,6 +32,7 @@ from ..classification import (
 from .audio import AudioConfig
 from .birdseye import BirdseyeCameraConfig
 from .detect import DetectConfig
+from .falling_object import FallingObjectConfig
 from .ffmpeg import CameraFfmpegConfig, CameraInput
 from .live import CameraLiveConfig
 from .motion import MotionConfig
@@ -53,6 +54,7 @@ __all__ = ["CameraConfig"]
 class CameraTypeEnum(str, Enum):
     generic = "generic"
     lpr = "lpr"
+    falling_object = "falling_object"
 
 
 class CameraConfig(FrigateBaseModel):
@@ -107,6 +109,11 @@ class CameraConfig(FrigateBaseModel):
     ffmpeg: CameraFfmpegConfig = Field(
         title="Streams (FFmpeg)",
         description="Camera stream inputs and FFmpeg options, including binary path, args, hwaccel, and per-role output args.",
+    )
+    falling_object: FallingObjectConfig = Field(
+        default_factory=FallingObjectConfig,
+        title="Falling object detection",
+        description="Dedicated falling object analysis settings. Only used when the camera type is falling_object.",
     )
     live: CameraLiveConfig = Field(
         default_factory=CameraLiveConfig,
@@ -265,6 +272,30 @@ class CameraConfig(FrigateBaseModel):
         if self.friendly_name:
             return self.friendly_name
         return self.name.replace("_", " ").title() if self.name else ""
+
+    def enforce_falling_object_constraints(self) -> None:
+        """Force object-detection-only features off for falling object cameras.
+
+        Falling object cameras run a dedicated analyzer with no object
+        detector, tracked objects, or standard motion detector. This must also
+        hold after profile switches and runtime MQTT changes, which can
+        otherwise re-enable fields that config parsing disabled.
+        """
+        if self.type != CameraTypeEnum.falling_object:
+            return
+
+        self.detect.enabled = False
+        if self.motion is not None:
+            self.motion.enabled = False
+        self.objects.track = []
+        self.face_recognition.enabled = False
+        self.lpr.enabled = False
+        self.onvif.autotracking.enabled = False
+        self.onvif.autotracking.enabled_in_config = False
+        self.objects.genai.enabled = False
+        self.objects.genai.enabled_in_config = False
+        self.review.genai.enabled = False
+        self.review.genai.enabled_in_config = False
 
     def create_ffmpeg_cmds(self):
         if "_ffmpeg_cmds" in self:

@@ -19,6 +19,7 @@ from frigate.config import (
     birdseye_modes_from_mqtt_payload,
     birdseye_modes_to_mqtt_payload,
 )
+from frigate.config.camera.camera import CameraTypeEnum
 from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
     CameraConfigUpdatePublisher,
@@ -640,6 +641,9 @@ class Dispatcher:
                         continue
                     camera.enabled = value
                 elif topic == "detect":
+                    if camera.type == CameraTypeEnum.falling_object:
+                        # Falling object cameras never run object detection.
+                        continue
                     camera.detect.enabled = value
                     # detection requires motion, mirror the handler coupling
                     if value and not camera.motion.enabled:
@@ -657,8 +661,16 @@ class Dispatcher:
 
     def _on_detect_command(self, camera_name: str, payload: str) -> None:
         """Callback for detect topic."""
-        detect_settings = self.config.cameras[camera_name].detect
-        motion_settings = self.config.cameras[camera_name].motion
+        camera_config = self.config.cameras[camera_name]
+        if camera_config.type == CameraTypeEnum.falling_object:
+            logger.warning(
+                "Object detection cannot be toggled for falling object camera %s",
+                camera_name,
+            )
+            self.publish(f"{camera_name}/detect/state", "OFF", retain=True)
+            return
+        detect_settings = camera_config.detect
+        motion_settings = camera_config.motion
 
         if payload == "ON":
             if not detect_settings.enabled:
@@ -716,8 +728,16 @@ class Dispatcher:
 
     def _on_motion_command(self, camera_name: str, payload: str) -> None:
         """Callback for motion topic."""
-        detect_settings = self.config.cameras[camera_name].detect
-        motion_settings = self.config.cameras[camera_name].motion
+        camera_config = self.config.cameras[camera_name]
+        if camera_config.type == CameraTypeEnum.falling_object:
+            logger.warning(
+                "Standard motion detection cannot be toggled for falling object camera %s",
+                camera_name,
+            )
+            self.publish(f"{camera_name}/motion/state", "OFF", retain=True)
+            return
+        detect_settings = camera_config.detect
+        motion_settings = camera_config.motion
 
         if payload == "ON":
             if not motion_settings.enabled:

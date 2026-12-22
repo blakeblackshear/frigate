@@ -409,6 +409,19 @@ class TrackedObjectProcessor(threading.Thread):
 
         return camera_state.get_current_frame(draw_options)
 
+    def set_falling_object_tracks(
+        self,
+        camera: str,
+        frame_name: str,
+        frame_time: float,
+        tracks: list[dict[str, Any]],
+    ) -> None:
+        """Update the live falling object analysis state for camera debugging."""
+        camera_state = self.get_camera_state(camera)
+        if camera_state is None:
+            return
+        camera_state.update_falling_object_frame(frame_name, frame_time, tracks)
+
     def get_current_frame_time(self, camera: str) -> float:
         """Returns the latest frame time for a given camera."""
         camera_state = self.get_camera_state(camera)

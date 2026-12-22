@@ -31,6 +31,7 @@ const sidebars: SidebarsConfig = {
     Configuration: [
       "configuration/config",
       "configuration/config_overrides",
+      "configuration/falling_object_detection",
       {
         type: "category",
         label: "Detectors",

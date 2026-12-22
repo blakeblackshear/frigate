@@ -25,6 +25,7 @@ import database from "./section-configs/database";
 import detect from "./section-configs/detect";
 import environmentVars from "./section-configs/environment_vars";
 import faceRecognition from "./section-configs/face_recognition";
+import fallingObject from "./section-configs/falling_object";
 import ffmpeg from "./section-configs/ffmpeg";
 import genai from "./section-configs/genai";
 import live from "./section-configs/live";
@@ -63,6 +64,7 @@ export const sectionConfigs: Record<string, SectionConfigOverrides> = {
   audio_transcription: audioTranscription,
   birdseye,
   face_recognition: faceRecognition,
+  falling_object: fallingObject,
   lpr,
   semantic_search: semanticSearch,
   mqtt,

@@ -23,6 +23,7 @@ import { getTranslatedLabel } from "@/utils/i18n";
 import EventMenu from "@/components/timeline/EventMenu";
 import { FrigatePlusDialog } from "@/components/overlay/dialog/FrigatePlusDialog";
 import { cn } from "@/lib/utils";
+import { shouldKeepDetailSelection } from "@/utils/detailSelectionUtil";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { Link } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
@@ -278,6 +279,18 @@ export default function DetailStream({
     }
   }, [effectiveTime, reviewItems]);
 
+  // Keep the selected trajectory visible briefly after the event ends (so
+  // playback does not hide the path the instant it reaches end_time), but do
+  // not let it leak into another review or time period. The selection is
+  // scoped to the reviews that contain its event IDs.
+  useEffect(() => {
+    if (
+      !shouldKeepDetailSelection(selectedObjectIds, reviewItems, effectiveTime)
+    ) {
+      setSelectedObjectIds([]);
+    }
+  }, [effectiveTime, reviewItems, selectedObjectIds, setSelectedObjectIds]);
+
   if (!config) {
     return <ActivityIndicator />;
   }
@@ -323,7 +336,13 @@ export default function DetailStream({
                     effectiveTime={effectiveTime}
                     annotationOffset={annotationOffset}
                     isActive={activeReviewId == id}
-                    onActivate={() => setActiveReviewId(id)}
+                    onActivate={() => {
+                      setActiveReviewId(id);
+                      // Replace the selection with this review's detections.
+                      // Audio-only reviews clear any previous selection instead
+                      // of leaving an unrelated trajectory on the player.
+                      setSelectedObjectIds(review.data.detections ?? []);
+                    }}
                     onOpenUpload={(e) => setUpload(e)}
                     alwaysExpandActive={alwaysExpandActive}
                   />
@@ -648,8 +667,7 @@ function EventList({
 }: EventListProps) {
   const { data: config } = useSWR<FrigateConfig>("config");
 
-  const { selectedObjectIds, setSelectedObjectIds, toggleObjectSelection } =
-    useDetailStream();
+  const { selectedObjectIds, setSelectedObjectIds } = useDetailStream();
 
   const isSelected = selectedObjectIds.includes(event.id);
 
@@ -658,7 +676,6 @@ function EventList({
 
   const handleObjectSelect = (event: Event | undefined) => {
     if (event) {
-      setSelectedObjectIds([]);
       setSelectedObjectIds([event.id]);
       // event.start_time is detect time, convert to record
       const recordTime = event.start_time + annotationOffset / 1000;
@@ -669,25 +686,9 @@ function EventList({
   };
 
   const handleTimelineClick = (ts: number, play?: boolean) => {
-    setSelectedObjectIds([]);
     setSelectedObjectIds([event.id]);
     onSeek(ts, play);
   };
-
-  // Clear selection when effectiveTime has passed this event's end_time
-  useEffect(() => {
-    if (isSelected && effectiveTime && event.end_time) {
-      if (effectiveTime >= event.end_time) {
-        toggleObjectSelection(event.id);
-      }
-    }
-  }, [
-    isSelected,
-    event.id,
-    event.end_time,
-    effectiveTime,
-    toggleObjectSelection,
-  ]);
 
   return (
     <>

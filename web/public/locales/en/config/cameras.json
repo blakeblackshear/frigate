@@ -231,6 +231,102 @@
       }
     }
   },
+  "falling_object": {
+    "label": "Falling object detection",
+    "description": "Dedicated falling object analysis settings. Only used when the camera type is falling_object.",
+    "enabled": {
+      "label": "Enable falling object detection",
+      "description": "Enable the dedicated falling object analysis for this camera."
+    },
+    "areas": {
+      "label": "Detection areas",
+      "description": "Named building polygons where falling objects are searched for. Leave empty to disable analysis without changing the camera type.",
+      "friendly_name": {
+        "label": "Building name",
+        "description": "Optional display name for the building or detection area."
+      },
+      "coordinates": {
+        "label": "Building coordinates",
+        "description": "Normalized x,y polygon coordinates that define the area where falling objects are searched for."
+      },
+      "floors": {
+        "label": "Floors",
+        "description": "Optional floor regions used to estimate the floor a detected object started falling from.",
+        "number": {
+          "label": "Floor number",
+          "description": "Floor number assigned to this region when a falling object is detected inside it."
+        },
+        "coordinates": {
+          "label": "Floor coordinates",
+          "description": "Normalized x,y polygon coordinates that cover this floor on the camera image."
+        }
+      }
+    },
+    "motion": {
+      "label": "Motion detection",
+      "description": "Motion analysis settings for falling object detection. These settings are independent from the camera's regular motion detector.",
+      "threshold": {
+        "label": "Change threshold",
+        "description": "Minimum brightness difference from the background required to form a falling object candidate."
+      },
+      "min_area": {
+        "label": "Minimum candidate area",
+        "description": "Minimum connected component area, in analysis pixels, for a falling object candidate."
+      },
+      "max_area": {
+        "label": "Maximum candidate area",
+        "description": "Maximum connected component area, in analysis pixels, for a falling object candidate. Larger changes are treated as scene changes."
+      },
+      "analysis_height": {
+        "label": "Analysis height",
+        "description": "Height used for falling object motion analysis. Keep it high enough that small objects remain several pixels wide."
+      },
+      "background_alpha": {
+        "label": "Background adaptation",
+        "description": "Background learning rate per analyzed frame. Higher values adapt faster to lighting changes."
+      },
+      "scene_change_threshold": {
+        "label": "Scene change threshold",
+        "description": "Fraction of the detection area that must change at once to reset the background and discard active candidates."
+      },
+      "min_track_points": {
+        "label": "Minimum track points",
+        "description": "Minimum number of associated candidate points required before reporting a falling object."
+      },
+      "min_track_seconds": {
+        "label": "Minimum track duration",
+        "description": "Minimum time a candidate must remain trackable before it can be confirmed."
+      },
+      "min_displacement": {
+        "label": "Minimum displacement",
+        "description": "Minimum end-to-end displacement, as a fraction of the frame diagonal, required to confirm a track."
+      },
+      "min_straightness": {
+        "label": "Minimum path straightness",
+        "description": "Minimum ratio of end-to-end displacement to total track length. Rejects wandering foliage and noise tracks."
+      },
+      "min_speedup": {
+        "label": "Minimum speed increase",
+        "description": "Optional minimum ratio between the last third and first third of track speed. Set above zero on cameras where falls reliably accelerate; 0 disables this check because sampling rate changes can make it unstable."
+      },
+      "cooldown_seconds": {
+        "label": "Event cooldown",
+        "description": "Seconds after a confirmed falling object during which new candidate tracks are not reported as additional events."
+      },
+      "min_downward_progress": {
+        "label": "Minimum downward progress",
+        "description": "Optional net movement toward the bottom of the image, as a fraction of frame height. Set above zero on downward-looking cameras to reject sideways drift; 0 disables the direction check for cameras at other angles."
+      },
+      "max_gap_seconds": {
+        "label": "Maximum track gap",
+        "description": "Time without a candidate after which an active track is discarded."
+      },
+      "max_track_seconds": {
+        "label": "Maximum track duration",
+        "description": "Longest time a falling object candidate may remain active before it is discarded."
+      }
+    }
+  },
   "live": {
     "label": "Live playback",
     "description": "Settings used by the Web UI to control live stream selection, resolution and quality.",

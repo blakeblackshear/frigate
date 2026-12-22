@@ -174,6 +174,12 @@ class ProfileManager:
                 self.config.active_profile = None
                 self._persist_active_profile(None)
 
+        # Re-applying an active profile after a config/set swap must not
+        # re-enable object-detection-only fields that falling object cameras
+        # forced off, matching the constraint enforcement in _apply_to_config.
+        for cam_config in self.config.cameras.values():
+            cam_config.enforce_falling_object_constraints()
+
     def _validate_profile_name(self, profile_name: str | None) -> str | None:
         """Return an error message if the name is not a defined profile."""
         if profile_name is not None and profile_name not in self.config.profiles:
@@ -193,12 +199,17 @@ class ProfileManager:
 
         self._reset_to_base(changed)
 
+        err = None
         if profile_name is not None:
             err = self._apply_profile_overrides(profile_name, changed)
-            if err:
-                return changed, err
 
-        return changed, None
+        # Profiles must not re-enable features that config parsing disabled
+        # for falling object cameras (object detection, standard motion, GenAI,
+        # face recognition, LPR, and autotracking).
+        for cam_config in self.config.cameras.values():
+            cam_config.enforce_falling_object_constraints()
+
+        return changed, err
 
     def apply_profile_to_config(self, profile_name: str | None) -> str | None:
         """Apply a profile to the in-memory config, without publishing it.

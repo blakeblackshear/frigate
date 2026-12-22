@@ -140,6 +140,10 @@ export default function SearchView({
         labels.add(label);
       });
 
+      if (cameraConfig.type == "falling_object") {
+        labels.add("falling_object");
+      }
+
       if (cameraConfig.audio.enabled_in_config) {
         cameraConfig.audio.listen.forEach((label) => {
           labels.add(label);

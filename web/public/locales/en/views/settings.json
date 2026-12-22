@@ -124,7 +124,9 @@
     "frigateplus": "Frigate+",
     "maintenance": "Maintenance",
     "mediaSync": "Media sync",
-    "regionGrid": "Region grid"
+    "regionGrid": "Region grid",
+    "cameraFallingObject": "Falling object detection",
+    "cameraFallingObjectInput": "Frame sampling"
   },
   "dialog": {
     "unsavedChanges": {
@@ -612,10 +614,15 @@
     "cameraType": {
       "title": "Camera Type",
       "label": "Camera type",
-      "description": "Set the type for each camera. Dedicated LPR cameras are single-purpose cameras with powerful optical zoom to capture license plates on distant vehicles. Most cameras should use the normal camera type unless the camera is specifically for LPR and has a tightly focused view on license plates.",
+      "description": "Set the type for each camera. Dedicated LPR cameras are single-purpose cameras for license plates. Falling object detection cameras analyze motion without running standard object detection. That type disables object tracking, standard motion detection, zones and masks, face recognition, LPR, ONVIF autotracking, and GenAI descriptions; recording, snapshots, review, live view, and audio remain available. Most cameras should use the normal type unless they have a dedicated purpose.",
       "normal": "Normal",
       "dedicatedLpr": "Dedicated LPR",
-      "saveSuccess": "Updated camera type for {{cameraName}}. Restart Frigate to apply the changes."
+      "saveSuccess": "Updated camera type for {{cameraName}}. Restart Frigate to apply the changes.",
+      "fallingObject": "Falling object detection",
+      "documentation": {
+        "lpr": "Dedicated LPR camera documentation",
+        "fallingObject": "Falling object detection documentation"
+      }
     },
     "clone": {
       "sectionTitle": "Clone settings",
@@ -1806,6 +1813,32 @@
     },
     "audioTranscriptionModelSize": {
       "notApplicable": "Not applicable for GenAI providers"
+    },
+    "fallingObjectAreas": {
+      "title": "Detection areas",
+      "description": "Named building polygons where falling objects are searched for. Leave empty to disable analysis without changing the camera type.",
+      "empty": "No detection areas configured.",
+      "points": "points",
+      "floorsUnit": "floors",
+      "addArea": "Add area",
+      "newTitle": "Add detection area",
+      "editTitle": "Edit detection area",
+      "drawHint": "Click the image to add vertices, then click the first vertex to close the area. Drag vertices or the whole area to adjust it, or right click a vertex to delete it.",
+      "keyHint": "Internal ID used to save the configuration. Use letters, numbers, and underscores.",
+      "keyRequired": "Enter an area ID.",
+      "keyTaken": "This area ID already exists.",
+      "buildingName": "Building name",
+      "floors": "Floors (optional)",
+      "floorHelp": "Floors estimate where a falling object came from. Add one, click Draw floor, and draw it on the image.",
+      "buildingPolygon": "Edit building outline",
+      "floorNumber": "Floor number",
+      "drawFloor": "Draw floor",
+      "addFloor": "Add floor",
+      "areaIncomplete": "Finish the building outline on the image first. It needs at least 3 vertices and must be closed by clicking the first vertex.",
+      "floorIncomplete": "Finish all floor polygons, or delete the unfinished floors.",
+      "floorDuplicate": "Floor numbers must be unique.",
+      "floorNumberRequired": "Enter an integer floor number for every floor.",
+      "buildingNamePlaceholder": "e.g. Building A"
     }
   },
   "globalConfig": {
@@ -2088,6 +2121,12 @@
     },
     "onvif": {
       "autotrackingNoZones": "Autotracking requires at least one zone. Define a zone for this camera in Masks / Zones, then set it as a required zone below."
+    },
+    "fallingObject": {
+      "wrongCameraType": "This configuration only applies to cameras with the Falling object detection type. Change the camera type in Camera management.",
+      "recordDisabled": "Recording is disabled for this camera. Falling object events will be saved, but Review playback and event clips are unavailable until recording is enabled.",
+      "noAreas": "No detection areas are configured, so falling object analysis will not run. Draw at least one building area before relying on this camera.",
+      "lowFps": "Falling object detection works best at 10-15 FPS because the target can be small and move quickly in its final seconds."
     }
   },
   "detectionModels": {
@@ -2125,5 +2164,9 @@
     "plusModel": {
       "noModelSelected": "Select a Frigate+ model"
     }
+  },
+  "cameraFallingObjectInput": {
+    "title": "Frame sampling & resolution",
+    "description": "Input frame settings for falling object detection: only the analysis resolution and frame rate are configured here. Standard object detection does not run."
   }
 }

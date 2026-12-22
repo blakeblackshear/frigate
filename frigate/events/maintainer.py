@@ -134,6 +134,8 @@ class EventProcessor(threading.Thread):
                 )
 
                 self.handle_external_detection(event_type, event_data)
+            elif source_type == EventTypeEnum.falling_object:
+                self.handle_falling_object_event(event_type, camera, event_data)
 
         self.event_receiver.stop()
         self.event_end_publisher.stop()
@@ -344,3 +346,46 @@ class EventProcessor(threading.Thread):
                 Event.update(event).where(Event.id == event_data["id"]).execute()
             except Exception:
                 logger.warning(f"Failed to update manual event: {event_data['id']}")
+
+    def handle_falling_object_event(
+        self,
+        event_type: EventStateEnum,
+        camera: str,
+        event_data: dict[str, Any],
+    ) -> None:
+        """Persist a falling object event snapshot.
+
+        Falling object detection has its own lifecycle. The tracker publishes a
+        complete snapshot when the track is confirmed and another one when it
+        ends, so the same upsert path can maintain the event without the
+        tracked-object state comparisons in ``handle_object_detection``.
+        """
+        event = {
+            Event.id: event_data["id"],
+            Event.label: event_data["label"],
+            Event.sub_label: event_data.get("sub_label"),
+            Event.camera: camera,
+            Event.start_time: event_data["start_time"],
+            Event.end_time: event_data.get("end_time"),
+            Event.top_score: event_data.get("score", 1.0),
+            Event.score: event_data.get("score", 1.0),
+            Event.false_positive: False,
+            Event.zones: [],
+            Event.thumbnail: None,
+            Event.has_clip: event_data.get("has_clip", False),
+            Event.has_snapshot: event_data.get("has_snapshot", False),
+            Event.data: event_data.get("data", {}),
+        }
+
+        try:
+            (
+                Event.insert(event)
+                .on_conflict(conflict_target=[Event.id], update=event)
+                .execute()
+            )
+        except Exception:
+            logger.exception(
+                "Failed to save falling object event %s for camera %s",
+                event_data.get("id"),
+                camera,
+            )

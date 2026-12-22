@@ -356,6 +356,16 @@ export function FieldTemplate(props: FieldTemplateProps) {
     finalDescription = schemaDescription;
   }
 
+  if (
+    formContext?.sectionPath === "detect" &&
+    formContext?.fullCameraConfig?.type === "falling_object" &&
+    translationPath === "fps"
+  ) {
+    // The generic 5 FPS advice conflicts with this dedicated analyzer and the
+    // falling-specific 10-15 FPS field message below it.
+    finalDescription = "";
+  }
+
   const uiOptions = getUiOptions(uiSchema);
   const beforeSpec = uiSchema?.["ui:before"] as FieldRenderSpec | undefined;
   const afterSpec = uiSchema?.["ui:after"] as FieldRenderSpec | undefined;

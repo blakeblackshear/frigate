@@ -53,6 +53,7 @@ class CameraState:
         self.current_frame_time = 0.0
         self.motion_boxes: list[tuple[int, int, int, int]] = []
         self.regions: list[tuple[int, int, int, int]] = []
+        self.falling_object_tracks: list[dict[str, Any]] = []
         self.previous_frame_id: str | None = None
         self.callbacks: defaultdict[str, list[Callable]] = defaultdict(list)
         self.ptz_autotracker_thread = ptz_autotracker_thread
@@ -92,6 +93,9 @@ class CameraState:
             tracked_objects = {k: v.to_dict() for k, v in self.tracked_objects.items()}
             motion_boxes = self.motion_boxes.copy()
             regions = self.regions.copy()
+            falling_object_tracks = [
+                track.copy() for track in self.falling_object_tracks
+            ]
 
         frame_copy = cv2.cvtColor(frame_copy, cv2.COLOR_YUV2BGR_I420)  # type: ignore[assignment]
         # draw on the frame
@@ -294,7 +298,66 @@ class CameraState:
                         2,
                     )
 
+        if draw_options.get("paths"):
+            for track in falling_object_tracks:
+                points = track.get("points", [])
+                if not points:
+                    continue
+                color = (0, 165, 255)
+                path_points = [
+                    (
+                        int(point[0] * self.camera_config.detect.width),
+                        int(point[1] * self.camera_config.detect.height),
+                    )
+                    for point in points
+                ]
+                for point in path_points:
+                    cv2.circle(frame_copy, point, 3, color, -1)
+                for index in range(1, len(path_points)):
+                    cv2.line(
+                        frame_copy,
+                        path_points[index - 1],
+                        path_points[index],
+                        color,
+                        2,
+                    )
+                last_box = track.get("last_box")
+                if last_box and len(last_box) == 4:
+                    cv2.rectangle(
+                        frame_copy,
+                        (
+                            int(last_box[0] * self.camera_config.detect.width),
+                            int(last_box[1] * self.camera_config.detect.height),
+                        ),
+                        (
+                            int(last_box[2] * self.camera_config.detect.width),
+                            int(last_box[3] * self.camera_config.detect.height),
+                        ),
+                        color,
+                        2,
+                    )
+
         return frame_copy
+
+    def update_falling_object_frame(
+        self,
+        frame_name: str,
+        frame_time: float,
+        tracks: list[dict[str, Any]],
+    ) -> None:
+        """Store the latest falling object analysis state for debug rendering."""
+        current_frame = self.frame_manager.get(
+            frame_name, self.camera_config.frame_shape_yuv, frame_time
+        )
+        with self.current_frame_lock:
+            self.falling_object_tracks = tracks
+            self.tracked_objects = {}
+            self.motion_boxes = []
+            self.regions = []
+            if current_frame is not None:
+                self.current_frame_time = frame_time
+                self._current_frame = np.copy(current_frame)
+            self.previous_frame_id = frame_name
 
     def finished(self, obj_id: str) -> None:
         # state rebuilt after a resolution or scene change no longer has the object

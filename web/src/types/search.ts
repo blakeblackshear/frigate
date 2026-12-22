@@ -27,7 +27,7 @@ export type SearchSource = "similarity" | "thumbnail" | "description";
 export type SearchSortType =
   "date_asc" | "date_desc" | "score_asc" | "score_desc" | "relevance";
 
-export type EventType = "object" | "audio" | "manual";
+export type EventType = "object" | "audio" | "manual" | "falling_object";
 
 export type SearchResult = {
   id: string;

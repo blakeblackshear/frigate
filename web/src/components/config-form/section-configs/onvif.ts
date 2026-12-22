@@ -21,6 +21,8 @@ const onvif: SectionConfigOverrides = {
     hiddenFields: [
       "autotracking.enabled_in_config",
       "autotracking.movement_weights",
+      (ctx) =>
+        ctx.fullCameraConfig?.type === "falling_object" ? ["autotracking"] : [],
     ],
     advancedFields: ["tls_insecure", "ignore_time_mismatch"],
     overrideFields: [],

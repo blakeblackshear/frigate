@@ -41,6 +41,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import { TrackingDetails } from "./TrackingDetails";
+import ObjectTrackOverlay from "../ObjectTrackOverlay";
 import { AnnotationSettingsPane } from "./AnnotationSettingsPane";
 import { DetailStreamProvider } from "@/context/detail-stream-context";
 import {
@@ -1865,17 +1866,35 @@ export function ObjectSnapshotTab({
               }}
             >
               {search?.id && (
-                <div className="relative mx-auto flex h-full">
-                  <img
-                    ref={imgRef}
-                    className="mx-auto max-h-[60dvh] rounded-lg bg-background object-contain"
-                    src={`${baseUrl}api/events/${search?.id}/snapshot.jpg?crop=0&bbox=1&timestamp=0`}
-                    alt={`${search?.label}`}
-                    loading={isSafari ? "eager" : "lazy"}
-                    onLoad={() => {
-                      onImgLoad();
-                    }}
-                  />
+                <div className="relative mx-auto flex h-full w-full items-center justify-center">
+                  {/* Shrink-wrap the image so the absolute overlay has exactly
+                      the rendered image bounds for landscape, portrait and
+                      zoomed layouts. */}
+                  <div className="relative inline-flex max-h-full max-w-full">
+                    <img
+                      ref={imgRef}
+                      className="block h-auto max-h-[60dvh] w-auto max-w-full rounded-lg bg-background object-contain"
+                      src={`${baseUrl}api/events/${search?.id}/snapshot.jpg?crop=0&bbox=1&timestamp=0`}
+                      alt={`${search?.label}`}
+                      loading={isSafari ? "eager" : "lazy"}
+                      onLoad={() => {
+                        onImgLoad();
+                      }}
+                    />
+                    {search.data.type === "falling_object" && imgLoaded && (
+                      <div className="pointer-events-none absolute inset-0">
+                        <ObjectTrackOverlay
+                          camera={search.camera}
+                          showBoundingBoxes={false}
+                          showCompleteTrajectory={true}
+                          currentTime={search.end_time ?? search.start_time}
+                          videoWidth={imgRef.current?.naturalWidth ?? 0}
+                          videoHeight={imgRef.current?.naturalHeight ?? 0}
+                          className="absolute inset-0"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </TransformComponent>

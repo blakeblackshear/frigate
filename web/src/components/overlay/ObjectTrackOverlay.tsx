@@ -26,6 +26,7 @@ type ObjectTrackOverlayProps = {
   videoHeight: number;
   className?: string;
   onSeekToTime?: (timestamp: number, play?: boolean) => void;
+  showCompleteTrajectory?: boolean;
 };
 
 type PathPoint = {
@@ -54,6 +55,7 @@ export default function ObjectTrackOverlay({
   videoHeight,
   className,
   onSeekToTime,
+  showCompleteTrajectory = false,
 }: ObjectTrackOverlayProps) {
   const { t } = useTranslation("views/events");
   const { data: config } = useSWR<FrigateConfig>("config");
@@ -179,6 +181,10 @@ export default function ObjectTrackOverlay({
 
   const getObjectColor = useCallback(
     (label: string, objectId: string) => {
+      if (label === "falling_object") {
+        return "rgb(255, 165, 0)";
+      }
+
       const objectColor = getPrimaryModel(config)?.colormap?.[label];
       if (objectColor) {
         const reversed = [...objectColor].reverse();
@@ -214,11 +220,26 @@ export default function ObjectTrackOverlay({
         const timelineData = timelineResults[index];
 
         // get saved path points from event
+        // Falling objects have their own ordered trajectory. The mirrored
+        // path_data field exists for the older path plotter; do not draw both.
         const savedPathPoints: PathPoint[] =
-          eventData?.data?.path_data?.map(
-            ([coords, timestamp]: [number[], number]) => ({
-              x: coords[0],
-              y: coords[1],
+          eventData?.data?.falling_object?.trajectory || []
+            ? []
+            : eventData?.data?.path_data?.map(
+                ([coords, timestamp]: [number[], number]) => ({
+                  x: coords[0],
+                  y: coords[1],
+                  timestamp,
+                  lifecycle_item: undefined,
+                  objectId,
+                }),
+              ) || [];
+
+        const fallingObjectPathPoints: PathPoint[] =
+          eventData?.data?.falling_object?.trajectory?.map(
+            ([x, y, timestamp]: [number, number, number]) => ({
+              x,
+              y,
               timestamp,
               lifecycle_item: undefined,
               objectId,
@@ -247,14 +268,19 @@ export default function ObjectTrackOverlay({
         const eventStartTimeRecord =
           (eventData?.start_time ?? 0) + annotationOffset / 1000;
 
-        const allPoints = [...savedPathPoints, ...eventSequencePoints].sort(
-          (a, b) => a.timestamp - b.timestamp,
-        );
-        const combinedPoints = allPoints.filter(
-          (point) =>
-            currentTime >= eventStartTimeRecord - TOLERANCE &&
-            point.timestamp <= effectiveCurrentTime + TOLERANCE,
-        );
+        const allPoints = [
+          ...savedPathPoints,
+          ...fallingObjectPathPoints,
+          ...eventSequencePoints,
+        ].sort((a, b) => a.timestamp - b.timestamp);
+        const combinedPoints =
+          showCompleteTrajectory && fallingObjectPathPoints.length > 0
+            ? allPoints
+            : allPoints.filter(
+                (point) =>
+                  currentTime >= eventStartTimeRecord - TOLERANCE &&
+                  point.timestamp <= effectiveCurrentTime + TOLERANCE,
+              );
 
         // Get color for this object
         const label = eventData?.label || "unknown";
@@ -310,6 +336,7 @@ export default function ObjectTrackOverlay({
     config,
     camera,
     annotationOffset,
+    showCompleteTrajectory,
   ]);
 
   // Collect all zones across all objects

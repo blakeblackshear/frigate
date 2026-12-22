@@ -137,12 +137,14 @@ class SegmentInfo:
         region_count: int,
         average_dBFS: int,
         motion_heatmap: dict[str, int] | None = None,
+        falling_object_count: int = 0,
     ) -> None:
         self.motion_count = motion_count
         self.active_object_count = active_object_count
         self.region_count = region_count
         self.average_dBFS = average_dBFS
         self.motion_heatmap = motion_heatmap
+        self.falling_object_count = falling_object_count
 
     def should_discard_segment(self, retain_mode: RetainModeEnum) -> bool:
         keep = False
@@ -161,6 +163,13 @@ class SegmentInfo:
 
         # active objects mode should keep if any active objects are detected
         if not keep and self.active_object_count > 0:
+            keep = True
+
+        # falling object activity is reported through its own analysis rather
+        # than standard motion or tracked object messages. Keep those segments
+        # in every retention mode, matching how active object activity is
+        # treated in motion and active_objects modes.
+        if not keep and self.falling_object_count > 0:
             keep = True
 
         return not keep
@@ -188,6 +197,11 @@ class RecordingMaintainer(threading.Thread):
         self.stop_event = stop_event
         self.object_recordings_info: dict[str, list] = defaultdict(list)
         self.audio_recordings_info: dict[str, list] = defaultdict(list)
+        # Falling object state updates count as activity without producing
+        # tracked objects or standard motion boxes for a segment.
+        self.falling_object_recordings_info: dict[str, list[tuple[float, int]]] = (
+            defaultdict(list)
+        )
         # cache_path -> (end_time, duration, has_audio, audio_rate,
         # audio_codec, video_codec, keyframes, audio_duration)
         self.end_time_cache: dict[
@@ -508,6 +522,13 @@ class RecordingMaintainer(threading.Thread):
             ):
                 self.audio_recordings_info[camera].pop(0)
 
+            # clear out falling object activity for old frames
+            falling_info = getattr(self, "falling_object_recordings_info", {}).get(
+                camera
+            )
+            while falling_info and falling_info[0][0] < min_start:
+                falling_info.pop(0)
+
         tasks = []
         reviews_by_camera: dict[str, Any] = {}
         for key, recordings in grouped_recordings.items():
@@ -600,6 +621,7 @@ class RecordingMaintainer(threading.Thread):
         for recordings_info in (
             self.object_recordings_info,
             self.audio_recordings_info,
+            getattr(self, "falling_object_recordings_info", {}),
         ):
             for camera in list(recordings_info.keys()):
                 if camera in cameras_with_cache:
@@ -985,6 +1007,20 @@ class RecordingMaintainer(threading.Thread):
 
         average_dBFS = 0 if not audio_values else np.average(audio_values)
 
+        falling_object_count = 0
+        for frame in getattr(self, "falling_object_recordings_info", {}).get(
+            camera, []
+        ):
+            # frame is after end time of segment
+            if frame[0] > end_time.timestamp():
+                break
+
+            # frame is before start time of segment
+            if frame[0] < start_time.timestamp():
+                continue
+
+            falling_object_count += frame[1]
+
         motion_heatmap = self._compute_motion_heatmap(camera, all_motion_boxes)
 
         return SegmentInfo(
@@ -993,6 +1029,7 @@ class RecordingMaintainer(threading.Thread):
             region_count,
             round(average_dBFS),
             motion_heatmap,
+            falling_object_count=falling_object_count,
         )
 
     async def move_segment(
@@ -1182,11 +1219,40 @@ class RecordingMaintainer(threading.Thread):
                                 audio_detections,
                             )
                         )
-                elif (
-                    topic == DetectionTypeEnum.api.value
-                    or topic == DetectionTypeEnum.lpr.value
-                    or topic == DetectionTypeEnum.classification_state.value
-                ):
+                elif topic == DetectionTypeEnum.falling_object.value:
+                    camera, _, frame_time, falling_info = data
+                    camera_config = self.config.cameras.get(camera)
+
+                    if (
+                        camera_config is not None
+                        and camera_config.record.enabled
+                        and falling_info.get("state") == "update"
+                    ):
+                        # The falling object pipeline does not produce tracked
+                        # objects. Supply frame progress so its recording
+                        # segments can be moved out of cache normally.
+                        self.object_recordings_info[camera].append(
+                            (frame_time, [], [], [])
+                        )
+                        active_count = falling_info.get("active_count", 0)
+                        if isinstance(active_count, (int, float)) and active_count > 0:
+                            # Track falling activity separately from tracked
+                            # objects so it keeps segments under both motion
+                            # and active object retention without changing the
+                            # statistics of ordinary cameras.
+                            falling_info = getattr(
+                                self, "falling_object_recordings_info", None
+                            )
+                            if falling_info is not None:
+                                falling_info[camera].append(
+                                    (frame_time, int(active_count))
+                                )
+                    continue
+                elif topic in {
+                    DetectionTypeEnum.api.value,
+                    DetectionTypeEnum.lpr.value,
+                    DetectionTypeEnum.classification_state.value,
+                }:
                     continue
 
                 if frame_time < run_start - stale_frame_count_threshold:

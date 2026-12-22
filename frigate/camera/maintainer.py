@@ -10,6 +10,7 @@ from multiprocessing.synchronize import Event as MpEvent
 from frigate.camera import CameraMetrics, PTZMetrics
 from frigate.config import FrigateConfig
 from frigate.config.camera import CameraConfig
+from frigate.config.camera.camera import CameraTypeEnum
 from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
     CameraConfigUpdateSubscriber,
@@ -22,6 +23,7 @@ from frigate.util.image import SharedMemoryFrameManager, UntrackedSharedMemory
 from frigate.util.object import get_camera_regions_grid
 from frigate.util.services import calculate_shm_requirements
 from frigate.video import CameraCapture, CameraTracker
+from frigate.video.falling import FallingObjectTracker
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +38,7 @@ class CameraMaintainer(threading.Thread):
         ptz_metrics: dict[str, PTZMetrics],
         stop_event: MpEvent,
         metrics_manager: SyncManager,
+        falling_object_queue: "Queue | None" = None,
     ):
         super().__init__(name="camera_processor")
         self.config = config
@@ -60,6 +63,7 @@ class CameraMaintainer(threading.Thread):
         self.capture_processes: dict[str, mp.Process] = {}
         self.camera_stop_events: dict[str, MpEvent] = {}
         self.metrics_manager = metrics_manager
+        self.falling_object_queue = falling_object_queue
 
     def __ensure_camera_stop_event(self, camera: str) -> MpEvent:
         camera_stop_event = self.camera_stop_events.get(camera)
@@ -77,9 +81,13 @@ class CameraMaintainer(threading.Thread):
         cameras = list(self.config.cameras.keys())
         Regions.delete().where(~(Regions.camera << cameras)).execute()
 
-        # create or update region grids for each camera
+        # create or update region grids for each object detection camera
         for camera in self.config.cameras.values():
             assert camera.name is not None
+            if camera.type == CameraTypeEnum.falling_object:
+                Regions.delete().where(Regions.camera == camera.name).execute()
+                continue
+
             model = self.config.model_for_camera(camera.name)
             self.region_grids[camera.name] = get_camera_regions_grid(
                 camera.name,
@@ -116,6 +124,34 @@ class CameraMaintainer(threading.Thread):
             return
 
         camera_stop_event = self.__ensure_camera_stop_event(name)
+
+        camera_process: FallingObjectTracker | CameraTracker
+        if config.type == CameraTypeEnum.falling_object:
+            if self.falling_object_queue is None:
+                logger.error(
+                    "Falling object tracker not started for %s: no event queue", name
+                )
+                return
+
+            if runtime:
+                self.camera_metrics[name] = CameraMetrics(self.metrics_manager)
+                self.ptz_metrics[name] = PTZMetrics()
+
+            camera_process = FallingObjectTracker(
+                config,
+                self.camera_metrics[name],
+                self.falling_object_queue,
+                camera_stop_event,
+                self.config.logger,
+            )
+            self.camera_processes[name] = camera_process
+            camera_process.start()
+            self.camera_metrics[name].process_pid.value = camera_process.pid
+            logger.info(
+                "Falling object processor started for %s: %s", name, camera_process.pid
+            )
+            return
+
         model = self.config.model_for_camera(name)
 
         if runtime:

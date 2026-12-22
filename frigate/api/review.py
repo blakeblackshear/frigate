@@ -34,6 +34,7 @@ from frigate.api.defs.response.review_response import (
     ReviewSummaryResponse,
 )
 from frigate.api.defs.tags import Tags
+from frigate.config.camera.camera import CameraTypeEnum
 from frigate.const import STREAM_TYPE_MAIN
 from frigate.embeddings import EmbeddingsContext
 from frigate.models import Recordings, ReviewSegment, UserReviewStatus
@@ -785,7 +786,10 @@ async def regenerate_review_description(request: Request, review_id: str):
 
     camera_config = request.app.frigate_config.cameras.get(review.camera)
 
-    if camera_config is None or not camera_config.review.genai.enabled:
+    if camera_config is None or (
+        camera_config.type == CameraTypeEnum.falling_object
+        or not camera_config.review.genai.enabled
+    ):
         return JSONResponse(
             content={
                 "success": False,

@@ -49,6 +49,35 @@ export type LiveTranscodeConfig = {
   qualities: LiveTranscodeQuality[];
 };
 
+export type FallingObjectFloorConfig = {
+  number: number;
+  coordinates: string | string[];
+};
+
+export type FallingObjectAreaConfig = {
+  friendly_name: string | null;
+  coordinates: string | string[];
+  floors: FallingObjectFloorConfig[];
+};
+
+export type FallingObjectMotionConfig = {
+  threshold: number;
+  min_area: number;
+  max_area: number;
+  analysis_height: number;
+  background_alpha: number;
+  scene_change_threshold: number;
+  min_track_points: number;
+  min_track_seconds: number;
+  min_displacement: number;
+  min_downward_progress: number;
+  min_straightness: number;
+  min_speedup: number;
+  cooldown_seconds: number;
+  max_gap_seconds: number;
+  max_track_seconds: number;
+};
+
 export interface CameraConfig {
   friendly_name: string;
   audio: {
@@ -118,6 +147,11 @@ export interface CameraConfig {
     cmd: string;
     roles: string[];
   }[];
+  falling_object: {
+    enabled: boolean;
+    areas: Record<string, FallingObjectAreaConfig>;
+    motion: FallingObjectMotionConfig;
+  };
   detect_resolution_source?: DetectResolutionSource;
   live: {
     height: number;

@@ -13,6 +13,7 @@ from peewee import DoesNotExist
 
 from frigate.comms.inter_process import InterProcessRequestor
 from frigate.config import CameraConfig, FrigateConfig
+from frigate.config.camera.camera import CameraTypeEnum
 from frigate.const import CLIPS_DIR, UPDATE_EVENT_DESCRIPTION
 from frigate.data_processing.post.semantic_trigger import SemanticTriggerProcessor
 from frigate.data_processing.types import PostProcessDataEnum
@@ -63,7 +64,10 @@ class ObjectDescriptionProcessor(PostProcessorApi):
         """Handle an update to a frame for an object."""
         camera_config = self.config.cameras[camera]
 
-        if not camera_config.objects.genai.enabled:
+        if (
+            camera_config.type == CameraTypeEnum.falling_object
+            or not camera_config.objects.genai.enabled
+        ):
             return
 
         # no need to save our own thumbnails if the object has become stationary
@@ -159,6 +163,13 @@ class ObjectDescriptionProcessor(PostProcessorApi):
 
         if camera_config is None:
             logger.error("Camera %s no longer exists", event.camera)
+            return
+
+        if camera_config.type == CameraTypeEnum.falling_object:
+            logger.info(
+                "Skipping GenAI object description for falling object camera %s",
+                event.camera,
+            )
             return
 
         if not camera_config.objects.genai.enabled and not force:

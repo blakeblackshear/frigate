@@ -20,11 +20,27 @@ export interface Event {
     box: number[];
     area: number;
     ratio: number;
-    type: "object" | "audio" | "manual";
+    type: "object" | "audio" | "manual" | "falling_object";
     recognized_license_plate?: string;
     path_data: [number[], number][];
+    falling_object?: {
+      area: string;
+      building: string;
+      floor: number | null;
+      trajectory: [number, number, number][];
+    };
     // Allow arbitrary keys for attributes (e.g., model_name, model_name_score)
     [key: string]:
-      number | number[] | string | [number[], number][] | undefined;
+      | number
+      | number[]
+      | string
+      | [number[], number][]
+      | {
+          area: string;
+          building: string;
+          floor: number | null;
+          trajectory: [number, number, number][];
+        }
+      | undefined;
   };
 }

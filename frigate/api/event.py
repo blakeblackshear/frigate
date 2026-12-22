@@ -55,6 +55,7 @@ from frigate.api.defs.response.generic_response import GenericResponse
 from frigate.api.defs.tags import Tags
 from frigate.api.plus_util import plus_rate_limited_response
 from frigate.comms.event_metadata_updater import EventMetadataTypeEnum
+from frigate.config.camera.camera import CameraTypeEnum
 from frigate.config.classification import ObjectClassificationType
 from frigate.const import CLIPS_DIR
 from frigate.embeddings import EmbeddingsContext
@@ -467,6 +468,7 @@ def events_explore(
                         "average_estimated_speed",
                         "velocity_angle",
                         "path_data",
+                        "falling_object",
                         "recognized_license_plate",
                         "recognized_license_plate_score",
                     ]
@@ -852,6 +854,7 @@ def events_search(
                 "average_estimated_speed",
                 "velocity_angle",
                 "path_data",
+                "falling_object",
                 "recognized_license_plate",
                 "recognized_license_plate_score",
             ]
@@ -1560,6 +1563,15 @@ async def regenerate_description(
         )
 
     camera_config = request.app.frigate_config.cameras[event.camera]
+
+    if camera_config.type == CameraTypeEnum.falling_object:
+        return JSONResponse(
+            content={
+                "success": False,
+                "message": "GenAI is not available for falling object cameras",
+            },
+            status_code=400,
+        )
 
     if camera_config.objects.genai.enabled or params.force:
         request.app.event_metadata_updater.publish(

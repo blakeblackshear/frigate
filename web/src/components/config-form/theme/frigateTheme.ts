@@ -57,6 +57,7 @@ import { CameraInputsField } from "./fields/CameraInputsField";
 import { DictAsYamlField } from "./fields/DictAsYamlField";
 import { KnownPlatesField } from "./fields/KnownPlatesField";
 import { LiveStreamsField } from "./fields/LiveStreamsField";
+import { FallingObjectAreasField } from "./fields/FallingObjectAreasField";
 import { LiveTranscodeField } from "./fields/LiveTranscodeField";
 
 export interface FrigateTheme {
@@ -122,6 +123,7 @@ export const frigateTheme: FrigateTheme = {
     DictAsYamlField: DictAsYamlField,
     KnownPlatesField: KnownPlatesField,
     LiveStreamsField: LiveStreamsField,
+    FallingObjectAreasField: FallingObjectAreasField,
     LiveTranscodeField: LiveTranscodeField,
   },
 };
