@@ -94,7 +94,7 @@ paths:
       description: |-
         **Access:** Any authenticated user.
 
-        Returns the current authenticated user's profile including username, role, and allowed cameras. This endpoint requires authentication and returns information about the user's permissions.
+        Returns the current authenticated user's profile including username, role, allowed cameras, and whether the user can access every enabled camera. This endpoint requires authentication and returns information about the user's permissions.
       operationId: profile_profile_get
       responses:
         '200':

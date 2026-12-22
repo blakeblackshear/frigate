@@ -111,7 +111,12 @@ test.describe("setup wizard account @high @mobile", () => {
     page,
   }) => {
     await installFirstRun(frigateApp, page, {
-      profile: { username: "anonymous", role: "admin", allowed_cameras: null },
+      profile: {
+        username: "anonymous",
+        role: "admin",
+        allowed_cameras: null,
+        full_camera_access: true,
+      },
     });
     await captureUserCalls(page);
 

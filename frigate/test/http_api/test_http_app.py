@@ -346,6 +346,31 @@ class TestHttpApp(BaseTestHttp):
                         "standalone",
                     }
 
+    def test_profile_reports_full_camera_access(self):
+        back_yard = copy.deepcopy(self.minimal_config["cameras"]["front_door"])
+        self.minimal_config["cameras"]["back_yard"] = back_yard
+        self.minimal_config["auth"] = {
+            "roles": {
+                "front_only": ["front_door"],
+                "both": ["front_door", "back_yard"],
+            }
+        }
+        app = super().create_app()
+
+        with AuthTestClient(app) as client:
+            for role, expected in (
+                ("front_only", False),
+                ("both", True),
+                ("viewer", True),
+                ("admin", True),
+            ):
+                with self.subTest(role=role):
+                    profile = client.get(
+                        "/profile",
+                        headers={"remote-user": "user", "remote-role": role},
+                    ).json()
+                    assert profile["full_camera_access"] is expected
+
     def test_config_response_hides_genai_endpoint_from_viewers(self):
         self.minimal_config["genai"] = {
             "local": {
