@@ -8504,6 +8504,13 @@ components:
                 minItems: 2
               type: array
               maxItems: 1000
+              examples:
+                -   -   -   - 0.42
+                            - 0.1
+                        - 1797946943.0
+                    -   -   - 0.43
+                            - 0.55
+                        - 1797946943.4
             - type: 'null'
           title: Object path
           description: Points the object passed through, in chronological order.

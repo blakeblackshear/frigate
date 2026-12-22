@@ -44,9 +44,17 @@ class EventsCreateBody(BaseModel):
     include_recording: bool | None = True
     draw: dict | None = {}
     pre_capture: int | None = None
-    path_data: list[PathPoint] | None = Field(
+    path_data: (
+        Annotated[
+            list[PathPoint],
+            Field(
+                max_length=1000,
+                examples=[[[[0.42, 0.1], 1797946943.0], [[0.43, 0.55], 1797946943.4]]],
+            ),
+        ]
+        | None
+    ) = Field(
         default=None,
-        max_length=1000,
         title="Object path",
         description="Points the object passed through, in chronological order. Each point is [[x, y], timestamp], with x and y normalized to the frame (0 to 1) and timestamp in Unix seconds.",
     )
