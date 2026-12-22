@@ -580,6 +580,7 @@ class TrackedObjectProcessor(threading.Thread):
             source_type,
             draw,
             pre_capture,
+            path_data,
         ) = payload
 
         camera_state = self.camera_states.get(camera_name)
@@ -619,6 +620,7 @@ class TrackedObjectProcessor(threading.Thread):
                     "snapshot_frame_time": frame_time,
                     "type": source_type,
                     "draw": draw,
+                    "path_data": path_data,
                 },
                 None,
             )

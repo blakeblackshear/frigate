@@ -1,6 +1,12 @@
+from typing import Annotated
+
 from pydantic import BaseModel, Field
 
 from frigate.config.classification import TriggerType
+
+NormalizedCoordinate = Annotated[float, Field(ge=0.0, le=1.0)]
+UnixTimestamp = Annotated[float, Field(ge=0.0, allow_inf_nan=False)]
+PathPoint = tuple[tuple[NormalizedCoordinate, NormalizedCoordinate], UnixTimestamp]
 
 
 class EventsSubLabelBody(BaseModel):
@@ -38,6 +44,12 @@ class EventsCreateBody(BaseModel):
     include_recording: bool | None = True
     draw: dict | None = {}
     pre_capture: int | None = None
+    path_data: list[PathPoint] | None = Field(
+        default=None,
+        max_length=1000,
+        title="Object path",
+        description="Points the object passed through, in chronological order. Each point is [[x, y], timestamp], with x and y normalized to the frame (0 to 1) and timestamp in Unix seconds.",
+    )
 
 
 class EventsEndBody(BaseModel):

@@ -1757,6 +1757,7 @@ def create_event(
             "api",
             body.draw,
             body.pre_capture,
+            body.path_data,
         ),
         EventMetadataTypeEnum.manual_event_create.value,
     )
