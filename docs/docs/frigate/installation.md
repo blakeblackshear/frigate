@@ -398,10 +398,10 @@ A DEEPX install has several separately versioned pieces, and they all have to ag
 
 | Component      | Version  | Installed on | Installed by              |
 | -------------- | -------- | ------------ | ------------------------- |
-| Kernel driver  | `v2.7.0` | Host  | `user_installation.sh`    |
-| DX-RT runtime  | `v3.5.0` | Host  | `user_installation.sh`    |
-| NPU firmware   | `v2.7.6` | The module   | Flashed from the host     |
-| DX-RT bindings | `v3.5.0` | Frigate      | Downloaded at first start |
+| Kernel driver  | `v2.7.1` | Host  | `user_installation.sh`    |
+| DX-RT runtime  | `v3.5.1` | Host  | `user_installation.sh`    |
+| NPU firmware   | `v2.8.1` | The module   | Flashed from the host     |
+| DX-RT bindings | `v3.5.1` | Frigate      | Downloaded at first start |
 
 :::warning
 

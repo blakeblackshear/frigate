@@ -14,11 +14,11 @@
 
 set -euo pipefail
 
-driver_version="v2.7.0"
+driver_version="v2.7.1"
 # the commit the tag resolves to, since DEEPX signs neither tags nor releases
 # and this is compiled and installed as root. Update both together
-driver_commit="8455be625439e005d7b3a375cc79087f4b570404"
-firmware_version="v2.7.6"
+driver_commit="815a0383a823e92592a2c0e5016d954ac59f5627"
+firmware_version="v2.8.1"
 
 sudo apt-get update
 sudo apt-get install -y git build-essential "linux-headers-$(uname -r)" pciutils wget
@@ -69,10 +69,10 @@ if ! compgen -G "/dev/dxrt*" > /dev/null; then
     exit 1
 fi
 
-runtime_version="v3.5.0"
+runtime_version="v3.5.1"
 declare -A runtime_sha256=(
-    [amd64]="c1993416e43059fb4751b2fd093d4232ab2ae8e67a5ec4156c79889e66260f64"
-    [arm64]="f7c942ddfa325f435de3ab9a42b32b322f97dacff7f3468a37e32a6386a03681"
+    [amd64]="d24fdd47d6791159c57bf6e93a625033acb7715e15f2c5aeedb49b747b24c0c5"
+    [arm64]="9ba6c9af7da6d06391172401eb6a8d0ec5204e4c76d16a45a09e27ba570a3644"
 )
 
 runtime_release="${runtime_version#v}"
