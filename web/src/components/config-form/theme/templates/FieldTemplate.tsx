@@ -361,8 +361,7 @@ export function FieldTemplate(props: FieldTemplateProps) {
     formContext?.fullCameraConfig?.type === "falling_object" &&
     translationPath === "fps"
   ) {
-    // The generic 5 FPS advice conflicts with this dedicated analyzer and the
-    // falling-specific 10-15 FPS field message below it.
+    // The falling-specific FPS guidance is shown as a field message instead.
     finalDescription = "";
   }
 

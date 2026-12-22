@@ -62,13 +62,7 @@ class FallingObjectTracker(FrigateProcess):
         track: dict[str, Any],
         has_clip: bool,
     ) -> bool:
-        """Save the event snapshot and thumbnail and return whether the snapshot was saved.
-
-        The clean snapshot follows the camera snapshot settings, including
-        quality and required zones. Thumbnail generation is independent: it is
-        still needed for event cards when recording is enabled even if
-        snapshots are disabled.
-        """
+        """Save the event snapshot and thumbnail and return whether the snapshot was saved."""
         camera_config = self.config
         save_snapshot = should_save_falling_object_snapshot(
             camera_config, str(track.get("area_name", ""))
@@ -109,9 +103,7 @@ class FallingObjectTracker(FrigateProcess):
     ) -> None:
         """Save the event card thumbnail, centered on the detected object."""
         try:
-            # Match regular tracked-object thumbnails: center the crop on the
-            # detected object so a small falling item is actually visible
-            # instead of being a few pixels in a full-frame thumbnail.
+            # Center the crop so a small falling item is visible in the thumbnail.
             frame_height, frame_width = image.shape[:2]
             x1, y1, x2, y2 = track.get("last_box", [0.0, 0.0, 1.0, 1.0])
             box = (
@@ -315,7 +307,6 @@ class FallingObjectTracker(FrigateProcess):
                 for track in update.ended:
                     last_seen_frames.pop(track["id"], None)
 
-                # Also drop candidates that expired without being confirmed.
                 active_track_ids = {track["id"] for track in update.tracks}
                 for track_id in list(last_seen_frames):
                     if track_id not in active_track_ids:

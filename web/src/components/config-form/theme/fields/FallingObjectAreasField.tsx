@@ -38,12 +38,7 @@ function normalizedPoints(value: string | string[] | undefined): number[][] {
   return points.filter((point) => point.every(Number.isFinite));
 }
 
-/**
- * Polygon editor for falling-object building areas.
- *
- * It deliberately reuses the same PolygonCanvas as the masks and zones page,
- * instead of making the user type normalized coordinates by hand.
- */
+/** Polygon editor for named falling-object detection areas and their floors. */
 export function FallingObjectAreasField(props: FieldProps) {
   const { formData, onChange, disabled, readonly, registry } = props;
   const formContext = registry?.formContext as ConfigFormContext | undefined;

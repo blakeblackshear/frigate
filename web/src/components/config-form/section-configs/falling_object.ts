@@ -59,9 +59,8 @@ const falling_object: SectionConfigOverrides = {
     hideReset: true,
     restartRequired: [],
     uiSchema: {
-      // Building areas are drawn on the camera image rather than typed as
-      // normalized coordinates. This field manages both area polygons and
-      // their optional floor polygons.
+      // Areas and floors are drawn on the camera image instead of typed as
+      // normalized coordinates.
       areas: {
         "ui:field": "FallingObjectAreasField",
       },

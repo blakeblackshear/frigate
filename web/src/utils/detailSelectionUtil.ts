@@ -1,18 +1,10 @@
 import { REVIEW_PADDING, type ReviewSegment } from "@/types/review";
 
 /**
- * Decide whether the detail stream selection is still in context.
- *
- * The selection is intentionally kept after its event ends so the full
- * trajectory does not vanish the moment playback reaches end_time. It is,
- * however, scoped to the review that contains the selected event IDs:
- * once playback enters a later review or moves past the padded review window
- * the old selection would be stale and is cleared.
- *
- * Selecting an event may seek to its detect-stream start, which can be earlier
- * than the review start when the object was tracked before the review began
- * (for example while aligning the annotation offset), so earlier times are
- * not treated as stale on their own.
+ * Return whether the selected detail-stream events still belong to the current
+ * review context. Selection survives the event's end so its trajectory is not
+ * cleared immediately, but is removed after the padded review window or when a
+ * later review begins.
  */
 export function shouldKeepDetailSelection(
   selectedObjectIds: string[],
@@ -36,9 +28,7 @@ export function shouldKeepDetailSelection(
     // current playback time until the backend closes it and sends an end.
     if (review.end_time != null && effectiveTime > review.end_time)
       return false;
-    // Ignore reviews that started earlier than the selected one (for example
-    // an overlapping significant motion item). A review that starts later is
-    // a new context and must not show the old trajectory.
+    // Ignore earlier overlapping reviews; a later-starting review is a new context.
     return selectedReviews.every(
       (selected) => start >= (selected.start_time ?? 0),
     );

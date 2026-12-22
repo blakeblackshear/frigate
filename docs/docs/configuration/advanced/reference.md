@@ -965,7 +965,7 @@ cameras:
     # (except Camera Management). Re-enabling requires a Frigate restart.
     enabled: True
     # Optional: camera type used for some Frigate features (default: shown below)
-    # Options are "generic" and "lpr"
+    # Options are "generic", "lpr", and "falling_object"
     type: "generic"
     # Required: ffmpeg settings for the camera
     ffmpeg:
@@ -1042,6 +1042,62 @@ cameras:
             min_area: 5000
             max_area: 100000
             threshold: 0.7
+
+    # Optional: Dedicated falling object detection settings.
+    # Only used when type is "falling_object".
+    # This camera type disables standard object detection, tracked objects,
+    # standard motion detection, face recognition, LPR, ONVIF autotracking,
+    # and object/review GenAI descriptions.
+    falling_object:
+      # Optional: Enable the dedicated falling object analyzer (default: shown below)
+      enabled: True
+      # Optional: Named detection areas. Draw where falling objects are actually
+      # observed; areas may extend outside the building outline.
+      areas:
+        building_a:
+          # Optional: Friendly name for the area
+          friendly_name: ""
+          # Required: Polygon coordinates normalized to the detect frame
+          coordinates: "0.15,0.35,0.85,0.35,0.85,1.0,0.15,1.0"
+          # Optional: Floor regions used to estimate the floor a fall started from
+          floors:
+            - number: 8
+              coordinates: "0.2,0.55,0.8,0.55,0.8,0.6,0.2,0.6"
+      # Optional: Motion analysis settings for the dedicated analyzer
+      motion:
+        # Optional: Minimum brightness difference from the background (default: shown below)
+        threshold: 18
+        # Optional: Minimum candidate area in analysis pixels (default: shown below)
+        min_area: 4
+        # Optional: Maximum candidate area in analysis pixels (default: shown below)
+        # Larger changes are treated as scene changes.
+        max_area: 8000
+        # Optional: Height used for motion analysis, in pixels (default: shown below)
+        analysis_height: 540
+        # Optional: Background learning rate per analyzed frame (default: shown below)
+        background_alpha: 0.05
+        # Optional: Fraction of the area that triggers a background reset (default: shown below)
+        scene_change_threshold: 0.1
+        # Optional: Minimum associated points before an event can be confirmed (default: shown below)
+        min_track_points: 10
+        # Optional: Minimum time a candidate must remain trackable, in seconds (default: shown below)
+        min_track_seconds: 0.15
+        # Optional: Minimum end-to-end displacement as a fraction of the frame diagonal (default: shown below)
+        min_displacement: 0.12
+        # Optional: Minimum ratio of displacement to total track length (default: shown below)
+        min_straightness: 0.75
+        # Optional: Minimum ratio between last-third and first-third track speed (default: shown below)
+        # 0 disables this check.
+        min_speedup: 0.0
+        # Optional: Delay before another event can be reported, in seconds (default: shown below)
+        cooldown_seconds: 5.0
+        # Optional: Minimum net movement toward the bottom of the image, as a fraction of frame height (default: shown below)
+        # 0 disables the direction check.
+        min_downward_progress: 0.0
+        # Optional: Time without a candidate before a track is discarded, in seconds (default: shown below)
+        max_gap_seconds: 0.5
+        # Optional: Maximum duration of a candidate track, in seconds (default: shown below)
+        max_track_seconds: 20.0
 
     # Optional: Configuration for the jpg snapshots published via MQTT
     mqtt:

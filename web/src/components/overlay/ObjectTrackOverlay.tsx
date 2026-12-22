@@ -220,8 +220,7 @@ export default function ObjectTrackOverlay({
         const timelineData = timelineResults[index];
 
         // get saved path points from event
-        // Falling objects have their own ordered trajectory. The mirrored
-        // path_data field exists for the older path plotter; do not draw both.
+        // Use falling_object.trajectory when present; path_data mirrors it.
         const savedPathPoints: PathPoint[] =
           eventData?.data?.falling_object?.trajectory || []
             ? []

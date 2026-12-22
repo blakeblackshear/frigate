@@ -7,7 +7,7 @@ and reports one event when the trajectory has enough evidence.
 
 ## Configuration
 
-Set the camera type and configure at least one building area:
+Set the camera type and configure at least one detection area:
 
 ```yaml
 cameras:
@@ -68,9 +68,14 @@ high frame rate main stream.
 
 ## Areas and floors
 
-`falling_object.areas` contains named polygons for the building regions to
-search. This is the most important false-positive control: keep the polygon
-on the building and away from clouds, roads, trees, and other busy areas.
+`falling_object.areas` contains named polygons for the image regions to
+search. Depending on the camera angle and framing, a falling object may appear
+outside the building outline, and a false positive can occur close to a
+genuine falling path.
+Draw areas to cover the air space where falls are actually observed instead
+of only tracing the facade. Areas can help avoid obviously irrelevant busy
+regions, but they cannot reliably separate birds or foliage from a real fall
+that passes through the same region.
 
 Floors are optional. Draw a normalized polygon and give it a floor number.
 When a track is confirmed, the highest configured floor that any of its
@@ -96,11 +101,21 @@ better than a single frame difference.
 `min_downward_progress` is optional. Leave it at `0` for camera angles where
 the image direction of a fall is not predictable. On cameras where objects
 always move toward the bottom of the image, a small positive value can add
-another rejection gate.
+another rejection gate. Do not infer that direction from the camera angle
+alone: validate it against several real falls first, because a genuine
+trajectory that moves upward or mostly sideways will be rejected.
 
 After a confirmed event, a camera-wide cooldown suppresses duplicate fragments
 from the same fall. The event start time is backfilled to the first point of
 the confirmed trajectory.
+
+The detector uses motion and trajectory geometry, not an object classifier.
+Birds, insects, moving foliage, and reflections can therefore form a
+plausible track. Tightening gates such as `min_speedup`, `min_displacement`,
+or `min_track_points` may reject some of these, but the same settings can
+also reject genuine falls depending on camera angle and sampling rate. Keep
+those optional gates off initially, use Debug Replay with real examples, and
+prefer small, validated changes over a single global tuning profile.
 
 ## Events, review, and GenAI
 

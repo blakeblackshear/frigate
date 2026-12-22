@@ -279,10 +279,6 @@ export default function DetailStream({
     }
   }, [effectiveTime, reviewItems]);
 
-  // Keep the selected trajectory visible briefly after the event ends (so
-  // playback does not hide the path the instant it reaches end_time), but do
-  // not let it leak into another review or time period. The selection is
-  // scoped to the reviews that contain its event IDs.
   useEffect(() => {
     if (
       !shouldKeepDetailSelection(selectedObjectIds, reviewItems, effectiveTime)
@@ -338,9 +334,7 @@ export default function DetailStream({
                     isActive={activeReviewId == id}
                     onActivate={() => {
                       setActiveReviewId(id);
-                      // Replace the selection with this review's detections.
-                      // Audio-only reviews clear any previous selection instead
-                      // of leaving an unrelated trajectory on the player.
+                      // Replace any previous selection with this review's detections.
                       setSelectedObjectIds(review.data.detections ?? []);
                     }}
                     onOpenUpload={(e) => setUpload(e)}

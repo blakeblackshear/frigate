@@ -1403,9 +1403,7 @@ class FrigateConfig(FrigateBaseModel):
                 )
 
             if camera_config.type == CameraTypeEnum.falling_object:
-                # Runtime motion config defaults may have restored the
-                # regular motion detector flag; enforce it again after the
-                # conversion.
+                # Re-apply after runtime motion conversion.
                 camera_config.enforce_falling_object_constraints()
 
             # generate zone contours

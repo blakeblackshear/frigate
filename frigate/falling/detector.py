@@ -478,22 +478,18 @@ class FallingObjectDetector:
         confirmed: list[dict[str, Any]] = []
 
         if scene_reset:
-            # Discard truncated tracks without confirming them. A scene-wide
-            # lighting change can make a partial trajectory look like a fall,
-            # so even an expired candidate that would pass the confirmation
-            # gates must not become an event on this frame.
-            # Already confirmed tracks still end normally so their events close.
+            # A scene-wide lighting change can make a truncated track pass the
+            # confirmation gates. Discard candidates but close confirmed tracks
+            # normally.
             ended = [track for track in expired if track.confirmed]
             ended.extend(track for track in self._tracks if track.confirmed)
             self._tracks = []
         else:
             self._associate(candidates, frame_time)
 
-            # A trajectory is confirmed only after the full track has been
-            # seen. Shorter prefixes can transiently look like an accelerating
-            # fall and then turn into slow foliage drift, so judging the
-            # settled track avoids leaving an event that later evidence
-            # contradicts.
+            # Confirm a track only after it expires. A shorter prefix can
+            # transiently look like an accelerating fall before later evidence
+            # contradicts it.
             for track in expired:
                 if (
                     not track.confirmed

@@ -43,9 +43,7 @@ class FallingObjectProcessor(threading.Thread):
         )
         self.tracks_in_process: dict[str, dict[str, Any]] = {}
         self.event_cameras: dict[str, str] = {}
-        # Last known camera config per camera. Unlike self.config.cameras this
-        # keeps entries for removed cameras long enough to finish a queued end
-        # message and resolve its event metadata.
+        # Keep removed cameras' configs long enough to finish queued events.
         self.camera_configs: dict[str, CameraConfig] = {
             camera: camera_config
             for camera, camera_config in self.config.cameras.items()
@@ -61,8 +59,6 @@ class FallingObjectProcessor(threading.Thread):
                 CameraConfigUpdateEnum.remove,
             ],
         )
-        # Only a recently confirmed trajectory is drawn in the debug view.
-        # Raw candidate tracks are intentionally never sent to the image.
         self.recent_debug_tracks: dict[str, tuple[dict[str, Any], float]] = {}
 
     def _camera_config(self, camera: str) -> CameraConfig | None:
@@ -299,9 +295,8 @@ class FallingObjectProcessor(threading.Thread):
     ) -> None:
         """Update the latest frame and show only recently confirmed tracks.
 
-        Candidate tracks are useful for the detector but drawing all of them
-        during a camera shake produces a misleading wall of fragments. They
-        remain active internally; only the debug visualization is limited.
+        Per-frame candidate tracks are not exposed: camera shake can produce
+        hundreds of fragments that would obscure the image.
         """
         display_tracks: list[dict[str, Any]] = []
         recent = self.recent_debug_tracks.get(camera)
@@ -315,9 +310,7 @@ class FallingObjectProcessor(threading.Thread):
         self.tracked_object_processor.set_falling_object_tracks(
             camera, frame_name, frame_time, display_tracks
         )
-        # Recording maintenance needs to know that frame analysis is alive even
-        # though no ordinary detection messages exist for this camera type.
-        # active_count carries the falling activity needed for retention.
+        # Recording maintenance uses this update as progress and falling activity.
         self.detection_publisher.publish(
             (
                 camera,
@@ -329,9 +322,7 @@ class FallingObjectProcessor(threading.Thread):
 
     def run(self) -> None:
         while not self.stop_event.is_set():
-            # Keep event metadata (building names and floor mappings) aligned
-            # with live edited falling object settings. Add and remove updates
-            # keep this worker in sync with replay and dynamically added cameras.
+            # Keep camera configs and event metadata aligned with live updates.
             updates = self.config_subscriber.check_for_updates()
 
             for camera in updates.get(CameraConfigUpdateEnum.add.name, []):
@@ -353,9 +344,7 @@ class FallingObjectProcessor(threading.Thread):
             if not camera:
                 continue
             if camera not in self.camera_configs:
-                # Another subscriber may already have installed a newly added
-                # camera in the shared config before this worker's add update
-                # is consumed. Adopt it rather than dropping its first tracks.
+                # Adopt cameras another subscriber already added to the config.
                 camera_config = self.config.cameras.get(camera)
                 if camera_config is None:
                     continue

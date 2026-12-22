@@ -165,10 +165,7 @@ class SegmentInfo:
         if not keep and self.active_object_count > 0:
             keep = True
 
-        # falling object activity is reported through its own analysis rather
-        # than standard motion or tracked object messages. Keep those segments
-        # in every retention mode, matching how active object activity is
-        # treated in motion and active_objects modes.
+        # Falling object activity qualifies for retention in every mode.
         if not keep and self.falling_object_count > 0:
             keep = True
 
@@ -197,8 +194,7 @@ class RecordingMaintainer(threading.Thread):
         self.stop_event = stop_event
         self.object_recordings_info: dict[str, list] = defaultdict(list)
         self.audio_recordings_info: dict[str, list] = defaultdict(list)
-        # Falling object state updates count as activity without producing
-        # tracked objects or standard motion boxes for a segment.
+        # Falling activity is counted separately from tracked objects.
         self.falling_object_recordings_info: dict[str, list[tuple[float, int]]] = (
             defaultdict(list)
         )
@@ -1228,18 +1224,15 @@ class RecordingMaintainer(threading.Thread):
                         and camera_config.record.enabled
                         and falling_info.get("state") == "update"
                     ):
-                        # The falling object pipeline does not produce tracked
-                        # objects. Supply frame progress so its recording
-                        # segments can be moved out of cache normally.
+                        # The analyzer produces no tracked objects; still advance
+                        # recording progress.
                         self.object_recordings_info[camera].append(
                             (frame_time, [], [], [])
                         )
                         active_count = falling_info.get("active_count", 0)
                         if isinstance(active_count, (int, float)) and active_count > 0:
-                            # Track falling activity separately from tracked
-                            # objects so it keeps segments under both motion
-                            # and active object retention without changing the
-                            # statistics of ordinary cameras.
+                            # Keep falling activity separate from ordinary object
+                            # statistics.
                             falling_info = getattr(
                                 self, "falling_object_recordings_info", None
                             )

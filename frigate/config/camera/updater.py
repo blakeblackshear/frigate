@@ -162,9 +162,7 @@ class CameraConfigUpdateSubscriber:
         elif update_type == CameraConfigUpdateEnum.zones:
             config.zones = updated_config
 
-        # Re-applied after every live update as a defense in depth: no worker
-        # update should be able to enable object-detection-only features on a
-        # falling object camera.
+        # Keep object-detection-only features disabled after every live update.
         if config.type == "falling_object":
             config.enforce_falling_object_constraints()
 
