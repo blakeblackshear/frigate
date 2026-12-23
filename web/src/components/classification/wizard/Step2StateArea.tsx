@@ -353,7 +353,7 @@ export default function Step2StateArea({
               >
                 <img
                   ref={imageRef}
-                  src={`${apiHost}api/${selectedCamera.camera}/latest.jpg?h=500`}
+                  src={`${apiHost}api/${selectedCamera.camera}/latest.jpg?height=500`}
                   alt={resolveCameraName(config, selectedCamera.camera)}
                   className="h-full w-full object-contain"
                   onLoad={() => setImageLoaded(true)}
