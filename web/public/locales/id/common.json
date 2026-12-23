@@ -129,7 +129,8 @@
         "label": "Gunakan pengaturan sistem untuk bahasa"
       },
       "zhHant": "繁體中文 (Tionghoa Tradisional)",
-      "be": "Bahasa Belarusia"
+      "be": "Bahasa Belarusia",
+      "srLatn": "Srpski (Serbian, Latin)"
     },
     "appearance": "Tampilan",
     "darkMode": {
@@ -207,7 +208,8 @@
     "ID": "ID",
     "none": "Tidak ada",
     "all": "Semua",
-    "other": "Lainnya"
+    "other": "Lainnya",
+    "notAvailable": "N/A"
   },
   "list": {
     "two": "{{0}} dan {{1}}",
@@ -350,5 +352,9 @@
     "action": {
       "toggleTheme": "Beralih antara mode terang dan gelap"
     }
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ sedang membatasi laju permintaan. Coba lagi dalam {{duration}}.",
+    "retryLater": "Frigate+ sedang membatasi laju permintaan. Coba lagi nanti."
   }
 }

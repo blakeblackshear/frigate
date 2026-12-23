@@ -1,7 +1,7 @@
 {
-  "documentTitle.withCamera": "{{camera}} - Live - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Langsung - Frigate",
   "documentTitle": {
-    "default": "Live - Frigate"
+    "default": "Langsung - Frigate"
   },
   "lowBandwidthMode": "Mode bandwidth rendah",
   "twoWayTalk": {
@@ -162,7 +162,8 @@
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
-        "jsmpeg": "JSMpeg"
+        "jsmpeg": "JSMpeg",
+        "debug": "Debug"
       },
       "tips": {
         "mse": "Default yang direkomendasikan, kompatibilitas luas dan pemutaran lancar",
@@ -170,12 +171,29 @@
       },
       "unavailable": {
         "browser": "Browser Anda tidak mendukung WebRTC.",
-        "not-configured": "WebRTC belum dikonfigurasi. Atur candidates WebRTC go2rtc atau ice_servers.",
+        "not-configured": "Untuk mengaktifkan, tambahkan IP:8555 server ini di bawah go2rtc → webrtc → candidates.",
         "unreachable": "WebRTC tidak dapat terhubung. Pastikan port 8555 dapat dijangkau dan server STUN/TURN telah dikonfigurasi dengan benar.",
         "video-codec": "Codec video stream ini tidak didukung oleh WebRTC pada browser ini.",
         "audio-codec": "Codec audio stream ini tidak didukung oleh WebRTC. Lakukan transcoding ke Opus atau G.711 menggunakan go2rtc.",
-        "checking": "Memeriksa ketersediaan WebRTC…"
+        "checking": "Memeriksa ketersediaan WebRTC…",
+        "notConfiguredOptional": "Opsional: tampilan langsung tetap berfungsi tanpanya. WebRTC terutama diperlukan untuk komunikasi dua arah."
       }
+    },
+    "auto": {
+      "label": "Otomatis",
+      "tips": "Mengalihkan stream agar sesuai dengan koneksi Anda",
+      "selected": "Otomatis · {{stream}}",
+      "floorLabel": "Bandwidth rendah",
+      "retry": "Coba kualitas tertinggi",
+      "reason": {
+        "bandwidth": "Memutar {{stream}} karena koneksi tidak mampu mengimbangi stream berkualitas lebih tinggi",
+        "codec": "Memutar {{stream}} karena browser ini tidak dapat memutar stream berkualitas lebih tinggi",
+        "saveData": "Memutar {{stream}} karena Penghemat Data aktif",
+        "floor": "Memutar feed bandwidth rendah karena tidak ada stream yang mampu mengimbangi"
+      }
+    },
+    "metadata": {
+      "loading": "Mengambil metadata stream…"
     }
   },
   "cameraSettings": {

@@ -119,17 +119,24 @@
       "liveFallbackTimeout": {
         "label": "Batas Waktu Fallback Pemutar Langsung",
         "desc": "Saat stream langsung kualitas tinggi kamera tidak tersedia, alihkan ke mode bandwidth rendah setelah sekian detik. Default: 3."
+      },
+      "naturalAspectLayout": {
+        "label": "Gunakan Rasio Aspek Asli",
+        "desc": "Pada dasbor tampilan langsung grup kamera, sesuaikan ukuran tiap panel dengan rasio aspek asli kameranya. Saat dinonaktifkan, kamera dipaskan ke bentuk panel standar lebar, lanskap, atau tinggi.",
+        "descNote": "Mengaktifkan atau menonaktifkan pengaturan ini akan menghapus tata letak tersimpan untuk semua dasbor langsung grup kamera. Konfigurasi ulang manual akan diperlukan."
       }
     },
     "storedLayouts": {
       "title": "Tata Letak Tersimpan",
       "desc": "Tata letak kamera dalam grup kamera dapat diseret/diubah ukurannya. Posisi disimpan di penyimpanan lokal browser Anda.",
-      "clearAll": "Hapus Semua Tata Letak"
+      "clearAll": "Hapus Semua Tata Letak",
+      "clearConfirm": "Ini akan menghapus tata letak tersimpan untuk setiap grup kamera di peramban ini. Tindakan ini tidak dapat dibatalkan."
     },
     "cameraGroupStreaming": {
       "title": "Pengaturan Streaming Grup Kamera",
       "desc": "Pengaturan streaming untuk setiap grup kamera disimpan di penyimpanan lokal browser Anda.",
-      "clearAll": "Hapus Semua Pengaturan Streaming"
+      "clearAll": "Hapus Semua Pengaturan Streaming",
+      "clearConfirm": "Ini akan menghapus pengaturan stream untuk setiap grup kamera di peramban ini. Tindakan ini tidak dapat dibatalkan."
     },
     "recordingsViewer": {
       "title": "Penampil Rekaman",
@@ -183,7 +190,10 @@
         "preferences_other": "Preferensi UI ({{count}} pengaturan)",
         "unknownGroups_other": "Grup kamera {{groups}} tidak ada di server ini. Pengaturannya akan disimpan tetapi tidak digunakan.",
         "unknownCameras_other": "Kamera {{cameras}} tidak ada di server ini. Pengaturan streamingnya akan diabaikan.",
-        "confirm": "Impor"
+        "confirm": "Impor",
+        "layoutsPhone": "Tata letak grup kamera tidak diimpor di ponsel, yang selalu menggunakan grid standar.",
+        "layoutsModeOn": "Tata letak ini menggunakan penyesuaian ukuran panel berdasarkan rasio aspek kamera, jadi mengimpornya juga akan mengaktifkan \"Gunakan Rasio Aspek Bawaan\".",
+        "layoutsModeOff": "Tata letak ini menggunakan penyesuaian ukuran panel standar, jadi mengimpornya juga akan menonaktifkan \"Gunakan Rasio Aspek Bawaan\"."
       }
     }
   },
@@ -203,7 +213,8 @@
       "resolutionHigh": "Resolusi deteksi ini lebih tinggi daripada yang direkomendasikan dan dapat meningkatkan penggunaan sumber daya tanpa meningkatkan akurasi deteksi. Resolusi deteksi 1080p atau lebih rendah direkomendasikan untuk sebagian besar kamera.",
       "globalResolutionMultipleCameras": "Resolusi deteksi global ditetapkan saat beberapa kamera dikonfigurasi. Kecuali semua kamera memiliki resolusi dan rasio aspek yang sama, lebar dan tinggi deteksi sebaiknya ditentukan per kamera agar sesuai dengan rasio aspek asli masing-masing kamera.",
       "runtimeDisabled": "Deteksi objek diaktifkan dalam konfigurasi Anda, tetapi saat ini dinonaktifkan untuk kamera ini. Snapshot, item tinjauan, dan pengayaan seperti pengenalan wajah, pengenalan pelat nomor, serta Generative AI tidak akan berfungsi hingga fitur tersebut diaktifkan kembali dari tampilan langsung kamera, atau hingga profil aktif berhenti menonaktifkannya.",
-      "sceneWithoutModel": "Tidak ada model deteksi yang dikonfigurasi untuk scene ini, sehingga kamera ini menggunakan model dengan scene “All cameras” sebagai cadangan. Tambahkan model untuk scene ini agar kamera memiliki modelnya sendiri."
+      "sceneWithoutModel": "Tidak ada model deteksi yang dikonfigurasi untuk adegan ini, sehingga kamera ini kembali menggunakan model Bawaan. Tambahkan model untuk adegan ini agar kamera memiliki modelnya sendiri.",
+      "resolutionNotProbed": "Frigate tidak dapat memeriksa resolusi aliran deteksi kamera ini, sehingga menggunakan resolusi bawaan 1280x720, yang mungkin tidak sesuai dengan kamera. Atur lebar dan tinggi deteksi agar sesuai dengan stream."
     },
     "faceRecognition": {
       "globalDisabled": "Pengayaan pengenalan wajah harus diaktifkan agar fitur pengenalan wajah berfungsi pada kamera ini.",
@@ -232,7 +243,8 @@
     },
     "record": {
       "noRecordRole": "Tidak ada stream yang memiliki peran record yang didefinisikan. Perekaman tidak akan berfungsi.",
-      "noRecordSubRole": "Tidak ada stream yang memiliki peran record_sub. Perekaman sub stream tidak akan berfungsi."
+      "noRecordSubRole": "Tidak ada stream yang memiliki peran record_sub. Perekaman sub stream tidak akan berfungsi.",
+      "profileBaseDisabled": "Perekaman dinonaktifkan di konfigurasi dasar kamera ini, sehingga mengaktifkannya di profil tidak akan berpengaruh. Aktifkan perekaman di konfigurasi dasar lalu gunakan profil untuk menonaktifkannya."
     },
     "snapshots": {
       "detectDisabled": "Deteksi objek dinonaktifkan. Cuplikan dihasilkan dari objek yang terlacak dan tidak akan dibuat.",
@@ -255,6 +267,13 @@
     "birdseye": {
       "objectTrackingDetectDisabled": "Birdseye mencakup objek yang dilacak, tetapi deteksi objek dinonaktifkan untuk kamera ini. Kamera tidak akan muncul di Birdseye.",
       "objectTrackingDetectRuntimeDisabled": "Birdseye mencakup objek yang dilacak, tetapi deteksi objek saat ini dinonaktifkan untuk kamera ini meskipun konfigurasi Anda mengaktifkannya. Kamera tidak akan muncul di Birdseye hingga deteksi objek diaktifkan kembali dari tampilan langsung kamera, atau hingga profil aktif berhenti menonaktifkannya."
+    },
+    "live": {
+      "noGo2rtcStream": "Tampilan langsung untuk kamera ini menggunakan pemutar dasar dengan frame rate lebih rendah dan tanpa audio. Atur aliran go2rtc untuk kamera ini agar mendapatkan video dan audio yang lebih mulus."
+    },
+    "notifications": {
+      "profileBaseDisabled": "Tidak ada kamera yang mengaktifkan notifikasi di konfigurasi dasarnya, sehingga mengaktifkannya di profil tidak akan berpengaruh. Aktifkan notifikasi di konfigurasi dasar setidaknya satu kamera.",
+      "ttlDelay": "Notifikasi dapat tiba hingga 30 detik terlambat dan tetap menautkan ke tampilan langsung setelah item tinjauan berakhir."
     }
   },
   "button": {
@@ -416,7 +435,8 @@
         "nameLength": "Nama kamera harus 64 karakter atau kurang",
         "invalidCharacters": "Nama kamera mengandung karakter yang tidak valid",
         "nameExists": "Nama kamera sudah ada",
-        "customUrlRtspRequired": "URL kustom harus diawali dengan \"rtsp://\" atau \"rtsps://\". Konfigurasi manual diperlukan untuk stream kamera non-RTSP."
+        "customUrlRtspRequired": "URL kustom harus diawali dengan \"rtsp://\" atau \"rtsps://\". Konfigurasi manual diperlukan untuk stream kamera non-RTSP.",
+        "onvifPortInvalid": "Port ONVIF harus berupa bilangan bulat dari 1 hingga 65535"
       }
     },
     "step2": {
@@ -1084,7 +1104,8 @@
     "title": "Pengguna",
     "management": {
       "title": "Manajemen Pengguna",
-      "desc": "Kelola akun pengguna untuk instance Frigate ini."
+      "desc": "Kelola akun pengguna untuk instance Frigate ini.",
+      "authDisabled": "Autentikasi bawaan dinonaktifkan. Akun-akun ini hanya digunakan untuk masuk setelah fitur tersebut diaktifkan."
     },
     "addUser": "Tambah Pengguna",
     "updatePassword": "Atur Ulang Kata Sandi",
@@ -1152,7 +1173,8 @@
         "title": "Buat Pengguna Baru",
         "desc": "Tambahkan akun pengguna baru dan tentukan peran untuk akses ke area UI Frigate.",
         "usernameOnlyInclude": "Nama pengguna hanya boleh berisi huruf, angka, . atau _",
-        "confirmPassword": "Harap konfirmasi kata sandi Anda"
+        "confirmPassword": "Harap konfirmasi kata sandi Anda",
+        "usernameOnlyDots": "Nama pengguna tidak boleh hanya berisi titik"
       },
       "deleteUser": {
         "title": "Hapus Pengguna",
@@ -1198,7 +1220,9 @@
       "actions": "Tindakan",
       "noRoles": "Tidak ada peran kustom ditemukan.",
       "editCameras": "Edit Kamera",
-      "deleteRole": "Hapus Peran"
+      "deleteRole": "Hapus Peran",
+      "cameraCount_one": "{{count}} camera",
+      "cameraCount_other": "{{count}} kamera"
     },
     "toast": {
       "success": {
@@ -1253,7 +1277,7 @@
       "desc": "Frigate dapat secara native mengirim notifikasi push ke perangkat Anda saat berjalan di browser atau diinstal sebagai PWA."
     },
     "notificationUnavailable": {
-      "desc": "Notifikasi push web memerlukan konteks aman ([https://…](https://…)). Ini merupakan batasan browser. Akses Frigate secara aman untuk menggunakan notifikasi.",
+      "desc": "Notifikasi push web memerlukan konteks aman (https://…). Ini merupakan batasan peramban. Akses Frigate secara aman untuk menggunakan notifikasi.",
       "descPwa": "Di iOS, notifikasi push web hanya tersedia jika Frigate dipasang ke Layar Utama. Buka menu Bagikan, pilih Tambahkan ke Layar Utama, lalu buka Frigate dari ikon baru untuk mendaftarkan perangkat ini untuk notifikasi."
     },
     "globalSettings": {
@@ -1286,7 +1310,8 @@
       "1hour": "Tangguhkan selama 1 jam",
       "12hours": "Tangguhkan selama 12 jam",
       "24hours": "Tangguhkan selama 24 jam",
-      "untilRestart": "Tangguhkan hingga dimulai ulang"
+      "untilRestart": "Tangguhkan hingga dimulai ulang",
+      "custom": "Tangguhkan hingga..."
     },
     "cancelSuspension": "Batalkan Penangguhan",
     "toast": {
@@ -1297,6 +1322,12 @@
       "error": {
         "registerFailed": "Gagal menyimpan pendaftaran notifikasi."
       }
+    },
+    "customSuspension": {
+      "title": "Waktu penangguhan kustom",
+      "description": "Tangguhkan notifikasi untuk kamera ini hingga waktu yang dipilih.",
+      "untilLabel": "Tangguhkan hingga",
+      "invalidTime": "Pilih waktu di masa mendatang."
     }
   },
   "frigatePlus": {
@@ -1311,7 +1342,14 @@
     "apiKey": {
       "title": "Kunci API Frigate+",
       "desc": "Kunci API Frigate+ memungkinkan integrasi dengan layanan Frigate+.",
-      "plusLink": "Baca lebih lanjut tentang Frigate+"
+      "plusLink": "Baca lebih lanjut tentang Frigate+",
+      "formatValid": "Kunci API Frigate+ terdeteksi dan sesuai dengan format yang diharapkan",
+      "formatInvalid": "Kunci API Frigate+ tidak terdeteksi atau tidak sesuai dengan format yang diharapkan",
+      "validate": "Validasi dengan Frigate+",
+      "validating": "Memvalidasi…",
+      "serverValid": "Frigate+ menerima kunci API ini",
+      "serverInvalid": "Frigate+ menolak kunci API ini",
+      "serverUnreachable": "Tidak dapat menjangkau Frigate+ untuk memvalidasi kunci API ini"
     },
     "snapshotConfig": {
       "title": "Konfigurasi Cuplikan",
@@ -1345,7 +1383,8 @@
         "baseModels": "Model Dasar",
         "fineTunedModels": "Model yang Disetel Halus"
       },
-      "modelSelect": "Model Frigate+ Anda yang tersedia dapat dipilih di sini. Perlu dicatat bahwa hanya model yang kompatibel dengan konfigurasi detektor Anda saat ini yang dapat dipilih."
+      "modelSelect": "Model Frigate+ Anda yang tersedia dapat dipilih di sini. Perlu dicatat bahwa hanya model yang kompatibel dengan konfigurasi detektor Anda saat ini yang dapat dipilih.",
+      "showIncompatible": "Tampilkan model yang tidak kompatibel"
     },
     "changeInDetectorsAndModel": "Ubah model",
     "unsavedChanges": "Perubahan pengaturan Frigate+ yang belum disimpan",
@@ -1547,8 +1586,8 @@
       "description": "Pengaturan ini hanya berlaku untuk kamera ini dan menimpa pengaturan global.",
       "noCameras": "Tidak ada kamera tersedia"
     },
-    "advancedSettingsCount": "Pengaturan Lanjutan ({{count}})",
-    "advancedCount": "Lanjutan ({{count}})",
+    "advancedSettingsCount_other": "Pengaturan Lanjutan ({{count}})",
+    "advancedCount_other": "Lanjutan ({{count}})",
     "showAdvanced": "Tampilkan Pengaturan Lanjutan",
     "tabs": {
       "sharedDefaults": "Default Bersama",
@@ -1618,9 +1657,16 @@
         "preset-record-generic-audio-aac": "Rekam (Generik + Audio ke AAC)",
         "preset-record-mjpeg": "Rekam - Kamera MJPEG",
         "preset-record-jpeg": "Rekam - Kamera JPEG",
-        "preset-record-ubiquiti": "Rekam - Kamera Ubiquiti"
+        "preset-record-ubiquiti": "Rekam - Kamera Ubiquiti",
+        "preset-apple-silicon-h264": "Apple Silicon (H.264)",
+        "preset-apple-silicon-h265": "Apple Silicon (H.265)"
       },
-      "sameAsRecord": "Sama seperti argumen keluaran rekaman"
+      "sameAsRecord": "Sama seperti argumen keluaran rekaman",
+      "default": "Bawaan",
+      "auto": "Otomatis",
+      "autoDescription": "Frigate mendeteksi perangkat keras Nvidia atau VAAPI. Setelah disimpan, kolom ini menampilkan preset yang terdeteksi, atau Dinonaktifkan jika tidak ada yang ditemukan. Perangkat keras lain memerlukan preset.",
+      "disabled": "Dinonaktifkan",
+      "sameAsFfmpeg": "Sama seperti akselerasi perangkat keras FFmpeg"
     },
     "cameraInputs": {
       "itemTitle": "Stream {{index}}",
@@ -1760,7 +1806,15 @@
       "noGo2rtcStreams": "Tidak ada stream go2rtc yang dikonfigurasi",
       "availableStreams": "Stream yang tersedia",
       "useCustom": "Gunakan \"{{value}}\"",
-      "addStream": "Tambahkan stream"
+      "addStream": "Tambahkan stream",
+      "reorderHandle": "Seret untuk menyusun ulang",
+      "transcodedBadge": "Ditranskode",
+      "autoOrder": "Urutan otomatis",
+      "autoOrderTips": "Ukur bitrate tiap aliran dan urutkan dari tertinggi ke terendah",
+      "measuring": "Mengukur…",
+      "rate": "{{kbps}} kbps",
+      "rateSet": "{{kbps}} kbps (diatur)",
+      "rateFailed": "Tidak dapat mengukur"
     },
     "semanticSearchModelSize": {
       "notApplicable": "Tidak berlaku untuk penyedia GenAI"
@@ -1794,6 +1848,18 @@
     },
     "audioTranscriptionModelSize": {
       "notApplicable": "Tidak berlaku untuk penyedia GenAI"
+    },
+    "liveTranscode": {
+      "title": "Stream transkode",
+      "description": "Menambahkan stream berkualitas lebih rendah yang ditranskode oleh go2rtc secara real time saat seseorang menonton.",
+      "unavailable": "Stream transkode memerlukan stream go2rtc sebagai sumber. Tambahkan terlebih dahulu di bawah stream go2rtc.",
+      "enable": "Aktifkan stream transkode",
+      "source": "Stream sumber",
+      "height": "Tinggi",
+      "heightOption": "{{height}}p",
+      "bitrate": "Bitrate (kbps)",
+      "addQuality": "Tambah kualitas",
+      "removeQuality": "Hapus kualitas"
     }
   },
   "globalConfig": {
@@ -1826,7 +1892,8 @@
     "saveAllSuccess_other": "Semua {{count}} bagian berhasil disimpan.",
     "saveAllSuccessRestartRequired_other": "Semua {{count}} bagian berhasil disimpan. Mulai ulang Frigate untuk menerapkan perubahan Anda.",
     "saveAllPartial_other": "{{successCount}} dari {{totalCount}} bagian berhasil disimpan. {{failCount}} gagal.",
-    "saveAllFailure": "Gagal menyimpan semua bagian."
+    "saveAllFailure": "Gagal menyimpan semua bagian.",
+    "go2rtcSyncFailed": "Tersimpan, tetapi go2rtc tidak dapat diperbarui. Mulai ulang Frigate untuk menerapkan."
   },
   "profiles": {
     "title": "Profil",
@@ -1992,12 +2059,13 @@
   },
   "detectionModels": {
     "title": "Model deteksi",
-    "description": "Konfigurasikan model deteksi objek dan perangkat keras yang digunakan oleh setiap model. Kamera memilih model berdasarkan scene dalam pengaturan deteksi kamera.",
+    "description": "Konfigurasi model deteksi objek dan perangkat keras tempat masing-masing dijalankan. Tambahkan model untuk sebuah adegan hanya jika beberapa kamera memerlukan model yang dilatih secara berbeda, seperti kamera termal. Kamera memilih model berdasarkan adegannya di pengaturan deteksi kamera.",
     "addModel": "Tambahkan model",
     "cameras_other": "{{count}} kamera",
     "scene": {
       "label": "Scene",
-      "description": "Lingkungan yang menjadi tujuan model ini. Kamera memilih model dengan menetapkan scene yang sama dalam pengaturan deteksinya, sedangkan model dengan scene “all” digunakan oleh setiap kamera yang tidak menetapkan scene."
+      "description": "Nama untuk kamera-kamera yang ditujukan bagi model ini. Kamera memilih model dengan mengatur adegan yang sama di pengaturan deteksinya, dan model Bawaan digunakan oleh kamera mana pun yang tidak mengaturnya. Gunakan adegan untuk menjalankan model yang berbeda, bukan untuk membagi satu model ke beberapa perangkat keras, karena model yang menggunakan file model yang sama akan digabungkan.",
+      "placeholder": "termal"
     },
     "hardware": {
       "label": "Perangkat keras",
@@ -2010,7 +2078,7 @@
       "unrecognized": "Model ini dikonfigurasi untuk perangkat keras yang tidak ditemukan pada sistem ini: {{devices}}",
       "description": "Perangkat keras tempat model ini menjalankan proses deteksi.",
       "detectorCountDescription": "Jumlah proses deteksi yang dijalankan pada perangkat keras ini. Lebih banyak detektor dapat menangani lebih banyak kamera, dengan konsekuensi penggunaan memori perangkat tambahan.",
-      "unitsDescription": "Setiap unit menjalankan proses deteksinya sendiri. Unit yang sudah digunakan oleh model lain tidak dapat dipilih."
+      "unitsDescription": "Setiap unit menjalankan proses deteksinya sendiri. Unit yang tidak dapat dibagikan, seperti Coral, hanya dapat digunakan oleh satu model."
     },
     "tabs": {
       "plus": "Frigate+",
@@ -2018,6 +2086,18 @@
     },
     "plusModel": {
       "noModelSelected": "Pilih model Frigate+"
+    },
+    "scenes": {
+      "default": "Bawaan"
     }
+  },
+  "analyticsPreview": {
+    "show": "Pratinjau laporan",
+    "desc": "Frigate mengirim laporan ini sekali sehari saat fitur berbagi aktif. Laporan ini tidak pernah menyertakan nama kamera, zona, label, atau alamat.",
+    "error": "Tidak dapat membuat pratinjau"
+  },
+  "notificationTtl": {
+    "immediate": "Segera",
+    "reliable": "Andal"
   }
 }

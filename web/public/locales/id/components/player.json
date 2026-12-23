@@ -29,8 +29,10 @@
         "value": "{{droppedFrames}} frame"
       }
     },
-    "decodedFrames": "Bingkai yang Didekode:",
-    "droppedFrameRate": "Frame Rate Terbuang:"
+    "decodedFrames": "Frame yang didekode:",
+    "droppedFrameRate": "Frame Rate Terbuang:",
+    "stream": "Stream:",
+    "streamAuto": "{{stream}} (otomatis)"
   },
   "toast": {
     "success": {
@@ -55,5 +57,6 @@
     "audioRate": "Audio {{rate}} kHz",
     "audioCodecRate": "{{codec}} {{rate}} kHz",
     "noRecordings": "Tidak ada rekaman dalam rentang waktu ini"
-  }
+  },
+  "videoUnavailable": "Video tidak tersedia"
 }
