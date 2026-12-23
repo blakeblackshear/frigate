@@ -1,1 +1,205 @@
-{}
+{
+  "train": {
+    "titleShort": "Recentes",
+    "title": "Clasificacións recentes",
+    "aria": "Seleccionar clasificacións recentes"
+  },
+  "documentTitle": "Modelos de clasificación - Frigate",
+  "disabled": "Desactivado",
+  "details": {
+    "scoreInfo": "A puntuación é a confianza media da clasificación en todas as deteccións deste obxecto.",
+    "none": "Ningún",
+    "unknown": "Descoñecido"
+  },
+  "button": {
+    "deleteClassificationAttempts": "Eliminar imaxes de clasificación",
+    "renameCategory": "Cambiar o nome da clase",
+    "deleteCategory": "Eliminar a clase",
+    "deleteImages": "Eliminar imaxes",
+    "trainModel": "Adestrar o modelo",
+    "addClassification": "Engadir clasificación",
+    "deleteModels": "Eliminar modelos",
+    "editModel": "Editar o modelo"
+  },
+  "tooltip": {
+    "trainingInProgress": "O modelo está en adestramento",
+    "noNewImages": "Non hai imaxes novas para adestrar. Clasifica antes máis imaxes do conxunto de datos.",
+    "noChanges": "Non houbo cambios no conxunto de datos desde o último adestramento.",
+    "modelNotReady": "O modelo non está listo para adestrar"
+  },
+  "toast": {
+    "success": {
+      "deletedModel_one": "Eliminouse correctamente {{count}} modelo",
+      "categorizedImage": "A imaxe clasificouse correctamente",
+      "reclassifiedImage": "A imaxe reclasificouse correctamente",
+      "trainedModel": "O modelo adestrouse correctamente.",
+      "trainingModel": "O adestramento do modelo iniciouse correctamente.",
+      "updatedModel": "A configuración do modelo actualizouse correctamente",
+      "renamedCategory": "O nome da clase cambiou correctamente a {{name}}",
+      "deletedCategory_one": "Eliminouse {{count}} clase",
+      "deletedImage_one": "Eliminouse {{count}} imaxe"
+    },
+    "error": {
+      "deleteImageFailed": "Non se puido eliminar: {{errorMessage}}",
+      "deleteCategoryFailed": "Non se puido eliminar a clase: {{errorMessage}}",
+      "deleteModelFailed": "Non se puido eliminar o modelo: {{errorMessage}}",
+      "categorizeFailed": "Non se puido clasificar a imaxe: {{errorMessage}}",
+      "trainingFailed": "O adestramento do modelo fallou. Consulta os detalles nos rexistros de Frigate.",
+      "trainingFailedToStart": "Non se puido iniciar o adestramento do modelo: {{errorMessage}}",
+      "updateModelFailed": "Non se puido actualizar o modelo: {{errorMessage}}",
+      "renameCategoryFailed": "Non se puido cambiar o nome da clase: {{errorMessage}}",
+      "reclassifyFailed": "Non se puido reclasificar a imaxe: {{errorMessage}}"
+    }
+  },
+  "deleteCategory": {
+    "title": "Eliminar a clase",
+    "desc": "Seguro que queres eliminar a clase {{name}}? Eliminaranse definitivamente todas as imaxes asociadas e haberá que adestrar o modelo de novo.",
+    "minClassesTitle": "Non se pode eliminar a clase",
+    "minClassesDesc": "Un modelo de clasificación debe ter polo menos 2 clases. Engade outra antes de eliminar esta."
+  },
+  "deleteModel": {
+    "title": "Eliminar o modelo de clasificación",
+    "single": "Seguro que queres eliminar {{name}}? Eliminaranse definitivamente todos os datos asociados, incluídos as imaxes e os datos de adestramento. Esta acción non se pode desfacer.",
+    "desc_one": "Seguro que queres eliminar {{count}} modelo? Eliminaranse definitivamente todos os datos asociados, incluídos as imaxes e os datos de adestramento. Esta acción non se pode desfacer."
+  },
+  "edit": {
+    "title": "Editar o modelo de clasificación",
+    "descriptionState": "Edita as clases deste modelo de clasificación de estados. Os cambios obrigarán a adestrar o modelo de novo.",
+    "descriptionObject": "Edita o tipo de obxecto e o tipo de clasificación deste modelo de clasificación de obxectos.",
+    "enabled": "Activado",
+    "enabledDesc": "Executa este modelo. Se se desactiva, deixa de executarse e de clasificar.",
+    "saveAttempts": "Intentos gardados",
+    "saveAttemptsDesc": "Número de imaxes de intentos de clasificación que se conservan para a interface de clasificacións recentes.",
+    "motion": "Executar con movemento",
+    "motionDesc": "Executa a clasificación cando se detecta movemento no recorte configurado.",
+    "interval": "Intervalo",
+    "intervalDesc": "Segundos entre execucións periódicas da clasificación. Déixao baleiro para executala só con movemento.",
+    "intervalPlaceholder": "Sen intervalo",
+    "stateClassesInfo": "O modelo actualizouse. Adéstrao de novo para que se apliquen os cambios de clases.",
+    "errors": {
+      "saveAttemptsInvalid": "Os intentos gardados deben ser un número enteiro igual ou maior que 0",
+      "intervalInvalid": "O intervalo debe ser un número enteiro maior que 0"
+    }
+  },
+  "deleteDatasetImages": {
+    "title": "Eliminar imaxes do conxunto de datos",
+    "desc_one": "Seguro que queres eliminar {{count}} imaxe de {{dataset}}? Esta acción non se pode desfacer e haberá que adestrar o modelo de novo."
+  },
+  "deleteTrainImages": {
+    "title": "Eliminar imaxes de adestramento",
+    "desc_one": "Seguro que queres eliminar {{count}} imaxe? Esta acción non se pode desfacer."
+  },
+  "renameCategory": {
+    "title": "Cambiar o nome da clase",
+    "desc": "Introduce un nome novo para {{name}}. Terás que adestrar o modelo de novo para que se aplique o cambio."
+  },
+  "description": {
+    "invalidName": "Nome non válido. Os nomes só poden incluír letras, números, espazos, apóstrofos, guións baixos e guións."
+  },
+  "categories": "Clases",
+  "createCategory": {
+    "new": "Crear unha clase nova"
+  },
+  "categorizeImageAs": "Clasificar a imaxe como:",
+  "categorizeImage": "Clasificar a imaxe",
+  "reclassifyImageAs": "Reclasificar a imaxe como:",
+  "reclassifyImage": "Reclasificar a imaxe",
+  "menu": {
+    "objects": "Obxectos",
+    "states": "Estados"
+  },
+  "noModels": {
+    "object": {
+      "title": "Non hai modelos de clasificación de obxectos",
+      "description": "Crea un modelo personalizado para clasificar os obxectos detectados.",
+      "buttonText": "Crear un modelo de obxectos"
+    },
+    "state": {
+      "title": "Non hai modelos de clasificación de estados",
+      "description": "Crea un modelo personalizado para vixiar e clasificar os cambios de estado en zonas concretas das cámaras.",
+      "buttonText": "Crear un modelo de estados"
+    }
+  },
+  "wizard": {
+    "title": "Crear unha clasificación nova",
+    "steps": {
+      "nameAndDefine": "Nome e definición",
+      "stateArea": "Zona do estado",
+      "chooseExamples": "Escoller exemplos"
+    },
+    "step1": {
+      "description": "Os modelos de estados vixían zonas fixas das cámaras para detectar cambios (p. ex., porta aberta ou pechada). Os modelos de obxectos engaden clasificacións aos obxectos detectados (p. ex., animais coñecidos, repartidores, etc.).",
+      "name": "Nome",
+      "namePlaceholder": "Introduce o nome do modelo...",
+      "type": "Tipo",
+      "typeState": "Estado",
+      "typeObject": "Obxecto",
+      "objectLabel": "Etiqueta do obxecto",
+      "objectLabelPlaceholder": "Selecciona o tipo de obxecto...",
+      "classificationType": "Tipo de clasificación",
+      "classificationTypeTip": "Máis información sobre os tipos de clasificación",
+      "classificationTypeDesc": "As subetiquetas engaden texto á etiqueta do obxecto (p. ex., «Persoa: UPS»). Os atributos son metadatos polos que se pode pesquisar e gárdanse á parte nos metadatos do obxecto.",
+      "classificationSubLabel": "Subetiqueta",
+      "classificationAttribute": "Atributo",
+      "classes": "Clases",
+      "states": "Estados",
+      "classesTip": "Máis información sobre as clases",
+      "classesStateDesc": "Define os estados nos que pode estar a zona da cámara. Por exemplo: «aberta» e «pechada» para unha porta de garaxe.",
+      "classesObjectDesc": "Define as categorías nas que se clasificarán os obxectos detectados. Por exemplo: «repartidor», «residente» e «descoñecido» para clasificar persoas.",
+      "classPlaceholder": "Introduce o nome da clase...",
+      "errors": {
+        "nameRequired": "O nome do modelo é obrigatorio",
+        "nameLength": "O nome do modelo debe ter 64 caracteres ou menos",
+        "nameOnlyNumbers": "O nome do modelo non pode conter só números",
+        "classRequired": "Precísase polo menos 1 clase",
+        "classesUnique": "Os nomes das clases non se poden repetir",
+        "noneNotAllowed": "Non se permite a clase «none»",
+        "stateRequiresTwoClasses": "Os modelos de estados precisan polo menos 2 clases",
+        "objectLabelRequired": "Selecciona unha etiqueta de obxecto",
+        "objectTypeRequired": "Selecciona un tipo de clasificación"
+      }
+    },
+    "step2": {
+      "description": "Selecciona cámaras e define a zona que se vai vixiar en cada unha. O modelo clasificará o estado desas zonas.",
+      "cameras": "Cámaras",
+      "selectCamera": "Seleccionar cámara",
+      "noCameras": "Fai clic en + para engadir cámaras",
+      "selectCameraPrompt": "Selecciona unha cámara da lista para definir a zona que se vai vixiar"
+    },
+    "step3": {
+      "selectImagesPrompt": "Selecciona todas as imaxes con: {{className}}",
+      "selectImagesDescription": "Fai clic nas imaxes para seleccionalas. Fai clic en Continuar cando remates con esta clase.",
+      "allImagesRequired_one": "Clasifica todas as imaxes. Queda {{count}} imaxe.",
+      "generating": {
+        "title": "Xerando imaxes de mostra",
+        "description": "Frigate está extraendo imaxes representativas das túas gravacións. Pode tardar un momento..."
+      },
+      "training": {
+        "title": "Adestrando o modelo",
+        "description": "O modelo estase adestrando en segundo plano. Pecha este diálogo e o modelo comezará a funcionar en canto remate o adestramento."
+      },
+      "retryGenerate": "Tentar xerar de novo",
+      "noImages": "Non se xeraron imaxes de mostra",
+      "classifying": "Clasificando e adestrando...",
+      "trainingStarted": "O adestramento iniciouse correctamente",
+      "modelCreated": "O modelo creouse correctamente. Usa a vista Clasificacións recentes para engadir imaxes dos estados que faltan e despois adestra o modelo.",
+      "errors": {
+        "noCameras": "Non hai cámaras configuradas",
+        "noObjectLabel": "Non hai ningunha etiqueta de obxecto seleccionada",
+        "generateFailed": "Non se puideron xerar os exemplos: {{error}}",
+        "generationFailed": "Non se puideron xerar. Téntao de novo.",
+        "classifyFailed": "Non se puideron clasificar as imaxes: {{error}}"
+      },
+      "generateSuccess": "As imaxes de mostra xeráronse correctamente",
+      "refreshExamples": "Xerar exemplos novos",
+      "refreshConfirm": {
+        "title": "Queres xerar exemplos novos?",
+        "description": "Xerarase un conxunto novo de imaxes e borraranse todas as seleccións, incluídas as das clases anteriores. Terás que seleccionar de novo os exemplos de todas as clases."
+      },
+      "missingStatesWarning": {
+        "title": "Faltan exemplos dalgunha clase",
+        "description": "Non todas as clases teñen exemplos. Proba a xerar exemplos novos para atopar a clase que falta, ou continúa e usa a vista Clasificacións recentes para engadir imaxes máis tarde."
+      }
+    }
+  }
+}

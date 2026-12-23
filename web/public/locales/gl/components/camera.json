@@ -12,9 +12,79 @@
     "name": {
       "placeholder": "Introduce un nome…",
       "errorMessage": {
-        "nameMustNotPeriod": "Grupo de Cámaras non debe conter un punto."
-      }
+        "nameMustNotPeriod": "Grupo de Cámaras non debe conter un punto.",
+        "mustLeastCharacters": "O nome do grupo de cámaras debe ter polo menos 2 caracteres.",
+        "exists": "Xa existe un grupo de cámaras con ese nome.",
+        "invalid": "O nome do grupo de cámaras non é válido."
+      },
+      "label": "Nome"
     },
-    "edit": "Editar o Grupo de Cámaras"
+    "edit": "Editar o Grupo de Cámaras",
+    "showAll": "Mostrar todos os grupos de cámaras",
+    "showLess": "Mostrar menos",
+    "editGroups": "Editar os grupos de cámaras",
+    "cameras": {
+      "label": "Cámaras",
+      "desc": "Selecciona as cámaras deste grupo."
+    },
+    "icon": "Icona",
+    "success": "Gardouse o grupo de cámaras ({{name}}).",
+    "camera": {
+      "birdseye": "Birdseye",
+      "setting": {
+        "label": "Configuración da emisión das cámaras",
+        "title": "Configuración da emisión de {{cameraName}}",
+        "desc": "Cambia as opcións de emisión en directo do panel deste grupo de cámaras. <em>Esta configuración é propia de cada dispositivo ou navegador.</em>",
+        "audioIsAvailable": "Esta emisión ten audio dispoñible",
+        "audioIsUnavailable": "Esta emisión non ten audio",
+        "audio": {
+          "tips": {
+            "title": "O audio debe saír da túa cámara e estar configurado en go2rtc para esta emisión."
+          }
+        },
+        "stream": "Emisión",
+        "placeholder": "Escolle unha emisión",
+        "streamMethod": {
+          "label": "Método de emisión",
+          "placeholder": "Escolle un método de emisión",
+          "method": {
+            "noStreaming": {
+              "label": "Sen emisión",
+              "desc": "As imaxes da cámara só se actualizarán unha vez por minuto e non haberá emisión en directo."
+            },
+            "smartStreaming": {
+              "label": "Emisión intelixente (recomendada)",
+              "desc": "A emisión intelixente actualiza a imaxe da cámara unha vez por minuto cando non hai actividade detectable, para aforrar largura de banda e recursos. Cando se detecta actividade, a imaxe pasa sen cortes á emisión en directo."
+            },
+            "continuousStreaming": {
+              "label": "Emisión continua",
+              "desc": {
+                "title": "A imaxe da cámara será sempre unha emisión en directo cando se vexa no panel, aínda que non se detecte actividade.",
+                "warning": "A emisión continua pode consumir moita largura de banda e causar problemas de rendemento. Úsaa con precaución."
+              }
+            }
+          }
+        },
+        "compatibilityMode": {
+          "label": "Modo de compatibilidade",
+          "desc": "Activa esta opción só se a emisión en directo da cámara mostra defectos de cor e unha liña diagonal no lado dereito da imaxe."
+        }
+      }
+    }
+  },
+  "debug": {
+    "options": {
+      "label": "Configuración",
+      "title": "Opcións",
+      "showOptions": "Mostrar opcións",
+      "hideOptions": "Ocultar opcións"
+    },
+    "boundingBox": "Caixa delimitadora",
+    "timestamp": "Marca de tempo",
+    "zones": "Zonas",
+    "mask": "Máscara",
+    "motion": "Movemento",
+    "regions": "Rexións",
+    "paths": "Traxectorias"
   }
 }

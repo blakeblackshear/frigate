@@ -3,7 +3,132 @@
   "search": "Pesquisar",
   "deleteExport.desc": "Seguro que queres borrar {{exportName}}?",
   "editExport": {
-    "saveExport": "Garda exportación"
+    "saveExport": "Garda exportación",
+    "title": "Cambiar o nome da exportación",
+    "desc": "Introduce un nome novo para esta exportación."
   },
-  "noExports": "Non se atoparon exportacións"
+  "noExports": "Non se atoparon exportacións",
+  "selected_one": "{{count}} seleccionados",
+  "selected_other": "{{count}} seleccionados",
+  "headings": {
+    "cases": "Casos",
+    "uncategorizedExports": "Exportacións sen categoría"
+  },
+  "deleteExport": {
+    "label": "Eliminar a exportación"
+  },
+  "tooltip": {
+    "shareExport": "Compartir a exportación",
+    "downloadVideo": "Descargar o vídeo",
+    "editName": "Editar o nome",
+    "deleteExport": "Eliminar a exportación",
+    "assignToCase": "Engadir ao caso",
+    "removeFromCase": "Quitar do caso",
+    "caseOptions": "Opcións do caso",
+    "shareCase": "Compartir o caso",
+    "downloadCase": "Descargar o caso",
+    "editCase": "Editar o caso",
+    "deleteCase": "Eliminar o caso"
+  },
+  "toolbar": {
+    "newCase": "Caso novo",
+    "addExport": "Engadir exportación",
+    "editCase": "Editar o caso",
+    "deleteCase": "Eliminar o caso"
+  },
+  "toast": {
+    "error": {
+      "renameExportFailed": "Non se puido cambiar o nome da exportación: {{errorMessage}}",
+      "assignCaseFailed": "Non se puido actualizar a asignación do caso: {{errorMessage}}",
+      "caseSaveFailed": "Non se puido gardar o caso: {{errorMessage}}",
+      "caseDeleteFailed": "Non se puido eliminar o caso: {{errorMessage}}"
+    }
+  },
+  "deleteCase": {
+    "label": "Eliminar o caso",
+    "desc": "Seguro que queres eliminar {{caseName}}?",
+    "descKeepExports": "As exportacións seguirán dispoñibles sen categoría.",
+    "descDeleteExports": "Todas as exportacións deste caso eliminaranse definitivamente.",
+    "deleteExports": "Eliminar tamén as exportacións"
+  },
+  "caseDialog": {
+    "title": "Engadir ao caso",
+    "description": "Escolle un caso existente ou crea un novo.",
+    "selectLabel": "Caso",
+    "newCaseOption": "Crear un caso novo",
+    "nameLabel": "Nome do caso",
+    "descriptionLabel": "Descrición"
+  },
+  "caseCard": {
+    "emptyCase": "Aínda non hai exportacións"
+  },
+  "jobCard": {
+    "defaultName": "Exportación de {{camera}}",
+    "queued": "Na cola",
+    "running": "En execución",
+    "preparing": "Preparando",
+    "copying": "Copiando",
+    "encoding": "Codificando",
+    "encodingRetry": "Codificando (novo intento)",
+    "merging": "Combinando",
+    "finalizing": "Finalizando"
+  },
+  "caseView": {
+    "noDescription": "Sen descrición",
+    "createdAt": "Creado {{value}}",
+    "exportCount_one": "1 exportación",
+    "exportCount_other": "{{count}} exportacións",
+    "cameraCount_one": "1 cámara",
+    "cameraCount_other": "{{count}} cámaras",
+    "showMore": "Mostrar máis",
+    "showLess": "Mostrar menos",
+    "emptyTitle": "Este caso está baleiro",
+    "emptyDescription": "Engade exportacións sen categoría para manter o caso organizado.",
+    "emptyDescriptionNoExports": "Aínda non hai exportacións sen categoría que engadir."
+  },
+  "caseEditor": {
+    "createTitle": "Crear caso",
+    "editTitle": "Editar o caso",
+    "namePlaceholder": "Nome do caso",
+    "descriptionPlaceholder": "Engade notas ou contexto para este caso"
+  },
+  "addExportDialog": {
+    "title": "Engadir exportación a {{caseName}}",
+    "searchPlaceholder": "Pesquisar exportacións sen categoría",
+    "empty": "Ningunha exportación sen categoría coincide con esta pesquisa.",
+    "addButton_one": "Engadir 1 exportación",
+    "addButton_other": "Engadir {{count}} exportacións",
+    "adding": "Engadindo..."
+  },
+  "bulkActions": {
+    "addToCase": "Engadir ao caso",
+    "moveToCase": "Mover ao caso",
+    "removeFromCase": "Quitar do caso",
+    "delete": "Eliminar",
+    "deleteNow": "Eliminar agora"
+  },
+  "bulkDelete": {
+    "title": "Eliminar as exportacións",
+    "desc_one": "Seguro que queres eliminar {{count}} exportación?",
+    "desc_other": "Seguro que queres eliminar {{count}} exportacións?"
+  },
+  "bulkRemoveFromCase": {
+    "title": "Quitar do caso",
+    "desc_one": "Queres quitar {{count}} exportación deste caso?",
+    "desc_other": "Queres quitar {{count}} exportacións deste caso?",
+    "descKeepExports": "As exportacións pasarán a non ter categoría.",
+    "descDeleteExports": "As exportacións eliminaranse definitivamente.",
+    "deleteExports": "Eliminar as exportacións en lugar diso"
+  },
+  "bulkToast": {
+    "success": {
+      "delete": "As exportacións elimináronse correctamente",
+      "reassign": "A asignación do caso actualizouse correctamente",
+      "remove": "As exportacións quitáronse do caso correctamente"
+    },
+    "error": {
+      "deleteFailed": "Non se puideron eliminar as exportacións: {{errorMessage}}",
+      "reassignFailed": "Non se puido actualizar a asignación do caso: {{errorMessage}}"
+    }
+  }
 }
