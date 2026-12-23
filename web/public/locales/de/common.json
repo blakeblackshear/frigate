@@ -140,7 +140,8 @@
     "ID": "ID",
     "none": "Nichts",
     "all": "Alle",
-    "other": "andere"
+    "other": "andere",
+    "notAvailable": "N/A"
   },
   "menu": {
     "configurationEditor": "Konfigurationseditor",
