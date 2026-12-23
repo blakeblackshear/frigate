@@ -303,7 +303,8 @@
         "ffmpeg_high_cpu": "Utilizarea CPU FFmpeg este ridicată (medie {{cpu}}%)",
         "detect_high_cpu": "Utilizarea CPU pentru detecție este ridicată (medie {{cpu}}%)",
         "object_processing_behind": "Procesarea obiectelor urmărite nu a făcut față, așa că au fost omise cadre de la cameră. Verifică utilizarea CPU-ului și dacă limitele sau fixarea (pinning) CPU-ului pe container sau VM lasă prea puține resurse de procesare pentru Frigate",
-        "analytics_prompt": "Consideră partajarea statisticilor anonime de utilizare pentru a ajuta dezvoltatorii să îmbunătățească Frigate"
+        "analytics_prompt": "Consideră partajarea statisticilor anonime de utilizare pentru a ajuta dezvoltatorii să îmbunătățească Frigate",
+        "recording_audio_dropout": "Înregistrările au video, dar aproape deloc audio, așa că redarea în Istoric se poate bloca. Verifică audio-ul camerei sau conversia audio din go2rtc, sau înregistrează fără audio folosind presetarea Record (Generic, no audio)"
       },
       "streamPrefix": "Stream {{index}}: {{message}}",
       "streamPrefixRestream": "Stream {{index}} (via go2rtc): {{message}}",
