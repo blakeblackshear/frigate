@@ -112,8 +112,12 @@ class TestEmbeddingsLoop(unittest.TestCase):
     def _queue(self, publisher: Any, subscriber: Any, message: tuple) -> None:
         """Queue messages, once the subscription has reached the publisher."""
         self.addCleanup(publisher.stop)
+        deadline = time.monotonic() + 5
 
         while not zmq.select([subscriber.socket], [], [], IDLE_WAIT)[0]:
+            if time.monotonic() > deadline:
+                self.fail("subscription never reached the publisher")
+
             publisher.publish(message)
 
         for _ in range(MESSAGES):
