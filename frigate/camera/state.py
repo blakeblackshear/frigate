@@ -18,13 +18,13 @@ from frigate.config import (
 from frigate.const import CLIPS_DIR, THUMB_DIR
 from frigate.ptz.autotrack import PtzAutoTracker, calculate_max_target_box
 from frigate.track.tracked_object import TrackedObject
+from frigate.util.file import write_file
 from frigate.util.image import (
     SharedMemoryFrameManager,
     draw_box_with_label,
     draw_timestamp,
     is_better_thumbnail,
     is_label_printable,
-    write_image,
 )
 
 logger = logging.getLogger(__name__)
@@ -626,29 +626,45 @@ class CameraState:
         event_id: str,
         label: str,
         draw: dict[str, list[dict]],
-    ) -> None:
+    ) -> bool:
+        """Write the snapshot and thumbnail of a manual or dedicated LPR event.
+
+        Args:
+            frame: Image to save, or None for the camera's current frame
+            event_id: ID of the event
+            label: Label of the event
+            draw: What to draw on the snapshot
+
+        Returns:
+            Whether the snapshot was written
+        """
         img_frame = frame if frame is not None else self.get_current_frame()
+        snapshot_written = False
 
         ret, webp = cv2.imencode(
             ".webp", img_frame, [int(cv2.IMWRITE_WEBP_QUALITY), 80]
         )
 
         if ret:
-            with open(
+            snapshot_written = write_file(
                 os.path.join(
                     CLIPS_DIR,
                     f"{self.name}-{event_id}-clean.webp",
                 ),
-                "wb",
-            ) as p:
-                p.write(webp.tobytes())
+                webp.tobytes(),
+            )
 
         # create thumbnail with max height of 175 and save
         width = int(175 * img_frame.shape[1] / img_frame.shape[0])
         thumb = cv2.resize(img_frame, dsize=(width, 175), interpolation=cv2.INTER_AREA)
-        thumb_path = os.path.join(THUMB_DIR, self.name)
-        os.makedirs(thumb_path, exist_ok=True)
-        write_image(os.path.join(thumb_path, f"{event_id}.webp"), thumb)
+        ret, webp = cv2.imencode(".webp", thumb)
+
+        if ret:
+            write_file(
+                os.path.join(THUMB_DIR, self.name, f"{event_id}.webp"), webp.tobytes()
+            )
+
+        return snapshot_written
 
     def shutdown(self) -> None:
         for obj in self.tracked_objects.values():

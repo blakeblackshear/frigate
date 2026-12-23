@@ -188,7 +188,7 @@ class TrackedObjectProcessor(threading.Thread):
 
             # write the snapshot to disk
             if obj.has_snapshot:
-                obj.write_snapshot_to_disk()
+                obj.has_snapshot = obj.write_snapshot_to_disk()
 
             if not obj.false_positive:
                 message = {
@@ -590,7 +590,7 @@ class TrackedObjectProcessor(threading.Thread):
             return
 
         # save the snapshot image
-        camera_state.save_manual_event_image(None, event_id, label, draw)
+        has_snapshot = camera_state.save_manual_event_image(None, event_id, label, draw)
         end_time = frame_time + duration if duration is not None else None
         start_time = (
             frame_time - camera_state.camera_config.record.event_pre_capture
@@ -615,7 +615,7 @@ class TrackedObjectProcessor(threading.Thread):
                     "end_time": end_time,
                     "has_clip": camera_state.camera_config.record.enabled
                     and include_recording,
-                    "has_snapshot": True,
+                    "has_snapshot": has_snapshot,
                     "snapshot_clean": True,
                     "snapshot_frame_time": frame_time,
                     "type": source_type,
