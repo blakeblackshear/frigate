@@ -91,5 +91,6 @@
     "crop": "Recortar para filtrar",
     "cropAria": "Alternar las vistas previas de recorte a las áreas filtradas",
     "cropDesc": "La vista previa con zoom se centra en las áreas de filtro seleccionadas en lugar de mostrar el fotograma completo."
-  }
+  },
+  "subOnlyQuality": "En este intervalo de tiempo solo hay grabaciones de baja calidad"
 }
