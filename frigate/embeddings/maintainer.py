@@ -513,7 +513,9 @@ class EmbeddingMaintainer(threading.Thread):
             except Exception as e:
                 logger.exception(f"Unable to handle embeddings request {e}")
 
-        self.embeddings_responder.check_for_request(_handle_request)
+        self.embeddings_responder.check_for_request(
+            _handle_request, (self.event_subscriber, self.detection_subscriber)
+        )
 
     def _process_updates(self) -> None:
         """Process event updates"""
