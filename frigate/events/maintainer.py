@@ -326,6 +326,8 @@ class EventProcessor(threading.Thread):
             }
             if event_data.get("draw") is not None:
                 event[Event.data]["draw"] = event_data["draw"]
+            if event_data.get("path_data") is not None:
+                event[Event.data]["path_data"] = event_data["path_data"]
             if event_data.get("recognized_license_plate") is not None:
                 event[Event.data]["recognized_license_plate"] = event_data[
                     "recognized_license_plate"
