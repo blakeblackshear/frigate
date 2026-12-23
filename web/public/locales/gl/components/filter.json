@@ -11,7 +11,130 @@
   },
   "zones": {
     "all": {
-      "title": "Tódalas zonas"
+      "title": "Tódalas zonas",
+      "short": "Zonas"
+    },
+    "label": "Zonas"
+  },
+  "classes": {
+    "label": "Clases",
+    "all": {
+      "title": "Todas as clases"
+    },
+    "count_one": "{{count}} clase",
+    "count_other": "{{count}} clases"
+  },
+  "dates": {
+    "selectPreset": "Selecciona un preaxuste…",
+    "all": {
+      "title": "Todas as datas",
+      "short": "Datas"
     }
+  },
+  "more": "Máis filtros",
+  "reset": {
+    "label": "Restablecer os filtros aos valores predeterminados"
+  },
+  "timeRange": "Intervalo de tempo",
+  "subLabels": {
+    "label": "Subetiquetas",
+    "all": "Todas as subetiquetas"
+  },
+  "attributes": {
+    "label": "Atributos de clasificación",
+    "all": "Todos os atributos"
+  },
+  "score": "Puntuación",
+  "estimatedSpeed": "Velocidade estimada ({{unit}})",
+  "features": {
+    "label": "Funcións",
+    "hasSnapshot": "Ten unha instantánea",
+    "hasVideoClip": "Ten un clip de vídeo",
+    "submittedToFrigatePlus": {
+      "label": "Enviado a Frigate+",
+      "tips": "Primeiro tes que filtrar os obxectos seguidos que teñan unha instantánea.<br /><br />Os obxectos seguidos sen instantánea non se poden enviar a Frigate+."
+    }
+  },
+  "sort": {
+    "label": "Ordenar",
+    "dateAsc": "Data (ascendente)",
+    "dateDesc": "Data (descendente)",
+    "scoreAsc": "Puntuación do obxecto (ascendente)",
+    "scoreDesc": "Puntuación do obxecto (descendente)",
+    "speedAsc": "Velocidade estimada (ascendente)",
+    "speedDesc": "Velocidade estimada (descendente)",
+    "relevance": "Relevancia"
+  },
+  "cameras": {
+    "label": "Filtro de cámaras",
+    "all": {
+      "title": "Todas as cámaras",
+      "short": "Cámaras"
+    }
+  },
+  "review": {
+    "showReviewed": "Mostrar os revisados"
+  },
+  "motion": {
+    "showMotionOnly": "Mostrar só o movemento"
+  },
+  "explore": {
+    "settings": {
+      "title": "Configuración",
+      "defaultView": {
+        "title": "Vista predeterminada",
+        "desc": "Cando non hai filtros seleccionados, mostra un resumo dos obxectos seguidos máis recentes por etiqueta ou unha grade sen filtrar.",
+        "summary": "Resumo",
+        "unfilteredGrid": "Grade sen filtrar"
+      },
+      "gridColumns": {
+        "title": "Columnas da grade",
+        "desc": "Selecciona o número de columnas da vista de grade."
+      },
+      "searchSource": {
+        "label": "Orixe da pesquisa",
+        "desc": "Escolle se queres pesquisar nas miniaturas ou nas descricións dos obxectos seguidos.",
+        "options": {
+          "thumbnailImage": "Miniatura",
+          "description": "Descrición"
+        }
+      }
+    },
+    "date": {
+      "selectDateBy": {
+        "label": "Selecciona unha data para filtrar"
+      }
+    }
+  },
+  "logSettings": {
+    "label": "Filtrar o nivel de rexistro",
+    "filterBySeverity": "Filtrar os rexistros por gravidade",
+    "loading": {
+      "title": "Carga",
+      "desc": "Cando o panel de rexistros está desprazado ata o final, os rexistros novos aparecen automaticamente."
+    },
+    "disableLogStreaming": "Desactivar a emisión de rexistros",
+    "allLogs": "Todos os rexistros"
+  },
+  "trackedObjectDelete": {
+    "title": "Confirmar a eliminación",
+    "desc": "Ao eliminar estes {{objectLength}} obxectos seguidos elimínanse a instantánea, os embeddings gardados e as entradas do ciclo de vida asociadas. As gravacións destes obxectos na vista Historial <em>NON</em> se eliminarán.<br /><br />Seguro que queres continuar?<br /><br />Mantén premida a tecla <em>Maiús</em> para omitir este diálogo no futuro.",
+    "toast": {
+      "success": "Os obxectos seguidos elimináronse correctamente.",
+      "error": "Non se puideron eliminar os obxectos seguidos: {{errorMessage}}"
+    }
+  },
+  "zoneMask": {
+    "filterBy": "Filtrar por máscara de zona"
+  },
+  "recognizedLicensePlates": {
+    "title": "Matrículas recoñecidas",
+    "loadFailed": "Non se puideron cargar as matrículas recoñecidas.",
+    "loading": "Cargando as matrículas recoñecidas…",
+    "placeholder": "Escribe para pesquisar matrículas…",
+    "noLicensePlatesFound": "Non se atoparon matrículas.",
+    "selectPlatesFromList": "Selecciona unha ou máis matrículas da lista.",
+    "selectAll": "Seleccionar todo",
+    "clearAll": "Borrar todo"
   }
 }

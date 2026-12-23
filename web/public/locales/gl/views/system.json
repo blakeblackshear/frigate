@@ -5,13 +5,377 @@
     "general": "Estatísticas Xerais - Frigate",
     "enrichments": "Estatísticas complementarias - Frigate",
     "logs": {
-      "frigate": "Rexistros de Frigate - Frigate"
-    }
+      "frigate": "Rexistros de Frigate - Frigate",
+      "go2rtc": "Rexistros de Go2RTC - Frigate",
+      "nginx": "Rexistros de Nginx - Frigate",
+      "websocket": "Rexistros de mensaxes - Frigate"
+    },
+    "health": "Estado - Frigate"
   },
   "title": "Sistema",
   "logs": {
     "download": {
       "label": "Descargar logs"
+    },
+    "websocket": {
+      "label": "Mensaxes",
+      "pause": "Pausar",
+      "resume": "Continuar",
+      "clear": "Borrar",
+      "filter": {
+        "all": "Todos os temas",
+        "topics": "Temas",
+        "events": "Eventos",
+        "reviews": "Revisións",
+        "classification": "Clasificación",
+        "face_recognition": "Recoñecemento facial",
+        "lpr": "LPR",
+        "camera_activity": "Actividade das cámaras",
+        "system": "Sistema",
+        "camera": "Cámara",
+        "all_cameras": "Todas as cámaras",
+        "cameras_count_one": "{{count}} cámara",
+        "cameras_count_other": "{{count}} cámaras"
+      },
+      "empty": "Aínda non se capturaron mensaxes",
+      "count_one": "{{count}} mensaxe",
+      "count_other": "{{count}} mensaxes",
+      "expanded": {
+        "payload": "Contido"
+      }
+    },
+    "copy": {
+      "label": "Copiar no portapapeis",
+      "success": "Rexistros copiados no portapapeis",
+      "error": "Non se puideron copiar os rexistros no portapapeis"
+    },
+    "type": {
+      "label": "Tipo",
+      "timestamp": "Marca de tempo",
+      "tag": "Etiqueta",
+      "message": "Mensaxe"
+    },
+    "tips": "Os rexistros están chegando en directo desde o servidor",
+    "toast": {
+      "error": {
+        "fetchingLogsFailed": "Erro ao obter os rexistros: {{errorMessage}}",
+        "whileStreamingLogs": "Erro durante a emisión dos rexistros: {{errorMessage}}"
+      }
+    }
+  },
+  "metrics": "Métricas do sistema",
+  "showAllTabs": "Mostrar todas as lapelas",
+  "showLessTabs": "Mostrar menos",
+  "health": {
+    "title": "Estado",
+    "notices": {
+      "title": "Avisos",
+      "empty": "A túa instalación de Frigate funciona correctamente",
+      "acknowledge": "Marcar como visto",
+      "acknowledgeHint": "Ocultar ata que volva ocorrer",
+      "mute": "Silenciar",
+      "muteHint": "Non volver mostrar nunca",
+      "unmute": "Deixar de silenciar",
+      "showAgain": "Volver mostrar",
+      "openSettings": "Abrir a configuración",
+      "openLink": "Abrir a ligazón",
+      "noMatches": "Ningún aviso coincide co filtro",
+      "hiddenTitle": "Ocultos",
+      "noneHidden": "Non hai avisos ocultos",
+      "showAll": "Volver mostrar todos",
+      "showAllTitle": "Queres mostrar todos os avisos ocultos?",
+      "showAllDesc": "Todos os avisos vistos e silenciados volverán á lista de avisos, incluídas as comprobacións da configuración e das emisións.",
+      "occurred_one": "Ocorreu {{time}}",
+      "occurred_other": "Última vez: {{lastTime}} · {{count}} veces desde {{time}}",
+      "acknowledgedAt": "Visto {{time}}",
+      "mutedAt": "Silenciado {{time}}",
+      "filter": {
+        "showHidden": "Mostrar os ocultos",
+        "severity": "Gravidade",
+        "error": "Erro",
+        "warning": "Advertencia",
+        "info": "Información"
+      },
+      "kinds": {
+        "detector_stuck": "O detector {{detector}} reiniciouse porque deixou de responder",
+        "model_download_failed": "Non se puido descargar {{file}} para {{model}}: {{error}}",
+        "skipped_detections": "A detección non deu abasto e omitiu o {{pct}}% dos fotogramas durante máis dun minuto",
+        "ffmpeg_high_cpu": "O uso de CPU de FFmpeg é alto (media do {{cpu}}%)",
+        "detect_high_cpu": "O uso de CPU da detección é alto (media do {{cpu}}%)",
+        "recording_audio_dropout": "As gravacións teñen vídeo pero case nada de audio, así que a reprodución no Historial pode pararse. Revisa o audio da cámara ou a conversión de audio de go2rtc, ou grava sen audio co preaxuste Record (Generic, no audio)",
+        "shm_too_low": "A asignación de /dev/shm ({{total}} MB) debería aumentarse polo menos a {{min}} MB",
+        "object_processing_behind": "O procesamento de obxectos seguidos non deu abasto, así que se descartaron fotogramas da cámara. Revisa o uso de CPU e se os límites ou a asignación de núcleos do contedor ou da máquina virtual deixan a Frigate con moi pouca CPU",
+        "failed_login_one": "Intento de inicio de sesión errado de {{user}}",
+        "failed_login_other": "Intentos de inicio de sesión errados de {{user}}",
+        "update_available": "Frigate {{version}} está dispoñible",
+        "analytics_prompt": "Considera compartir estatísticas de uso anónimas para axudar os desenvolvedores a mellorar Frigate"
+      },
+      "streamPrefix": "Emisión {{index}}: {{message}}",
+      "streamPrefixRestream": "Emisión {{index}} (mediante go2rtc): {{message}}",
+      "streamProbeFailed": "Non se puido analizar a emisión {{index}}: {{error}}",
+      "cameraProbeFailed": "Non se puideron analizar as emisións: {{error}}"
+    },
+    "hardware": {
+      "title": "Hardware",
+      "objectDetection": "Detección de obxectos",
+      "hardwareAcceleration": "Aceleración por hardware",
+      "enrichments": {
+        "title": "Enriquecementos",
+        "semantic_search": "Pesquisa semántica",
+        "face_recognition": "Recoñecemento facial",
+        "lpr": "Recoñecemento de matrículas",
+        "audio_transcription": "Transcrición de audio"
+      },
+      "cameraConnections": "Conexións das cámaras",
+      "allCamerasExcellent": "Todas as cámaras teñen unha conexión excelente.",
+      "fps": "{{camera}} / {{expected}} fps",
+      "nothingConfigured": "Nada configurado",
+      "allCameras": "Todas as cámaras",
+      "probeUnavailable": "A detección de hardware non está dispoñible",
+      "justStarted": "Frigate acaba de iniciarse",
+      "deviceNotFound": "Non se atopou {{devices}} neste sistema",
+      "detectorNotRunning": "O proceso do detector non está en execución",
+      "inferenceVerySlow": "A inferencia é moi lenta ({{speed}} ms)",
+      "inferenceSlow": "A inferencia é lenta ({{speed}} ms)",
+      "inferenceMs": "{{speed}} ms",
+      "customArgs": "Argumentos de ffmpeg personalizados",
+      "customArgsNotVerified": "Argumentos de ffmpeg personalizados, sen verificar",
+      "hwaccelNotConfigured": "Non se está usando a decodificación por hardware, pero {{family}} está dispoñible. Selecciónaa na configuración de ffmpeg",
+      "hwaccelHardwareMissing": "{{family}} está configurado, pero a análise do hardware non o detectou",
+      "unrecognizedDevice": "Dispositivo sobrescrito non recoñecido, sen verificar",
+      "decoderUsage": "decodificador {{usage}}",
+      "remoteProvider": "Provedor remoto",
+      "acceleratorMissing": "Configurado para {{device}}, pero non se atopou ningún acelerador compatible",
+      "modelNotRunYet": "O modelo aínda non se executou; o dispositivo verifícase despois do primeiro uso",
+      "fellBackToCpu": "Configurado para {{device}}, pero execútase na CPU",
+      "cpuDespiteAccelerator": "Execútase na CPU aínda que hai un acelerador dispoñible",
+      "probed": "Analizado",
+      "probing": "Analizando...",
+      "recheck": "Comprobar de novo o hardware",
+      "cameraStreams": "Emisións das cámaras",
+      "streamsNotChecked": "Aínda sen comprobar",
+      "streamsChecking": "Comprobando {{done}} de {{total}}",
+      "streamsClean": "Sen problemas nas emisións",
+      "checked": "Comprobado",
+      "runAgain": "Executar de novo",
+      "runStreamChecks": "Comprobar as emisións",
+      "streamsChecked_one": "{{count}} cámara comprobada",
+      "streamsChecked_other": "{{count}} cámaras comprobadas",
+      "streamsFlagged_one": "{{count}} con problemas, na lista de Avisos",
+      "streamsFlagged_other": "{{count}} con problemas, na lista de Avisos"
+    }
+  },
+  "general": {
+    "title": "Xeral",
+    "detector": {
+      "title": "Detectores",
+      "inferenceSpeed": "Velocidade de inferencia do detector",
+      "temperature": "Temperatura do detector",
+      "cpuUsage": "Uso de CPU do detector",
+      "cpuUsageInformation": "CPU usada para preparar os datos de entrada e saída dos modelos de detección. Este valor non mide o uso da inferencia, aínda que se use unha GPU ou un acelerador.",
+      "memoryUsage": "Uso de memoria do detector"
+    },
+    "hardwareInfo": {
+      "title": "Información do hardware",
+      "gpuUsage": "Uso da GPU",
+      "gpuMemory": "Memoria da GPU",
+      "gpuEncoder": "Codificador da GPU",
+      "gpuCompute": "Cálculo / codificación da GPU",
+      "gpuDecoder": "Decodificador da GPU",
+      "gpuTemperature": "Temperatura da GPU",
+      "gpuInfo": {
+        "vainfoOutput": {
+          "title": "Saída de Vainfo",
+          "returnCode": "Código de retorno: {{code}}",
+          "processOutput": "Saída do proceso:",
+          "processError": "Erro do proceso:"
+        },
+        "nvidiaSMIOutput": {
+          "title": "Saída de Nvidia SMI",
+          "name": "Nome: {{name}}",
+          "driver": "Controlador: {{driver}}",
+          "cudaComputerCapability": "Capacidade de cálculo CUDA: {{cuda_compute}}",
+          "vbios": "Información da VBios: {{vbios}}"
+        },
+        "closeInfo": {
+          "label": "Pechar a información da GPU"
+        },
+        "copyInfo": {
+          "label": "Copiar a información da GPU"
+        },
+        "toast": {
+          "success": "Información da GPU copiada no portapapeis"
+        }
+      },
+      "npuUsage": "Uso da NPU",
+      "npuMemory": "Memoria da NPU",
+      "npuTemperature": "Temperatura da NPU"
+    },
+    "otherProcesses": {
+      "title": "Outros procesos",
+      "processCpuUsage": "Uso de CPU do proceso",
+      "processMemoryUsage": "Uso de memoria do proceso",
+      "series": {
+        "go2rtc": "go2rtc",
+        "recording": "gravación",
+        "review_segment": "segmento de revisión",
+        "embeddings": "embeddings",
+        "audio_detector": "detector de audio"
+      }
+    }
+  },
+  "storage": {
+    "title": "Almacenamento",
+    "overview": "Resumo",
+    "recordings": {
+      "title": "Gravacións",
+      "tips": "Este valor é o almacenamento total que usan as gravacións na base de datos de Frigate. Frigate non mide o uso de todos os ficheiros do disco.",
+      "earliestRecording": "Gravación máis antiga dispoñible:"
+    },
+    "shm": {
+      "title": "Asignación de SHM (memoria compartida)",
+      "warning": "O tamaño actual de SHM, {{total}}MB, é demasiado pequeno. Auméntao polo menos a {{min_shm}}MB.",
+      "frameLifetime": {
+        "title": "Duración dos fotogramas",
+        "description": "Cada cámara ten {{frames}} espazos para fotogramas na memoria compartida. Coa taxa de fotogramas da cámara máis rápida, cada fotograma está dispoñible uns {{lifetime}}s antes de sobrescribirse."
+      }
+    },
+    "cameraStorage": {
+      "title": "Almacenamento das cámaras",
+      "camera": "Cámara",
+      "unusedStorageInformation": "Información do almacenamento sen usar",
+      "storageUsed": "Almacenamento",
+      "percentageOfTotalUsed": "Porcentaxe do total",
+      "bandwidth": "Largura de banda",
+      "unused": {
+        "title": "Sen usar",
+        "tips": "Este valor pode non reflectir con exactitude o espazo libre para Frigate se tes no disco outros ficheiros ademais das súas gravacións. Frigate só mide o almacenamento que usan as súas gravacións."
+      },
+      "subStream": {
+        "information": "Información do almacenamento da emisión secundaria",
+        "tips": "As cámaras que gravan unha emisión secundaria mostran por separado o uso en calidade Orixinal e Baixa, cos mesmos nomes que as opcións de calidade da reprodución de gravacións. As gravacións de baixa calidade seguen no disco ata que vence o seu período de retención, así que este desglose pode seguir aparecendo despois de desactivar a gravación da emisión secundaria."
+      }
+    }
+  },
+  "cameras": {
+    "title": "Cámaras",
+    "overview": "Resumo",
+    "info": {
+      "aspectRatio": "proporción",
+      "cameraProbeInfo": "Información da análise da cámara {{camera}}",
+      "streamDataFromFFPROBE": "Os datos da emisión obtéñense con <code>ffprobe</code>.",
+      "fetching": "Obtendo os datos da cámara",
+      "stream": "Emisión {{idx}}",
+      "video": "Vídeo:",
+      "codec": "Códec:",
+      "resolution": "Resolución:",
+      "fps": "FPS:",
+      "unknown": "Descoñecido",
+      "audio": "Audio:",
+      "error": "Erro: {{error}}",
+      "tips": {
+        "title": "Información da análise da cámara"
+      },
+      "keyframes": {
+        "title": "Análise de fotogramas clave",
+        "analyzing": "Analizando os fotogramas clave... Quedan {{seconds}} segundos",
+        "stillAnalyzing": "Aínda se están analizando os fotogramas clave...",
+        "recordStream": "Emisión de gravación:",
+        "keyframeCount": "Fotogramas clave observados:",
+        "observedDuration": "Duración observada:",
+        "gap": "Separación entre fotogramas clave (mín. / media / máx.):",
+        "segmentLength": "Duración dos segmentos de gravación:",
+        "ok": "Un fotograma clave cada ~{{seconds}}s, axeitado para gravar e reproducir.",
+        "warningFixed": "Os fotogramas clave están espazados de xeito uniforme, pero son escasos (cada ~{{seconds}}s). A gravación segue funcionando, pero a reprodución en directo e os saltos no vídeo tardan máis en comezar. Axusta o intervalo de fotogramas I (fotogramas clave) da cámara para que coincida coa súa taxa de fotogramas.",
+        "warningVariable": "A separación entre fotogramas clave é irregular (de {{minSeconds}}s a {{maxSeconds}}s), o que adoita significar que hai un códec intelixente (H.264+/H.265+) activado. Non se recomenda.",
+        "errorFixed": "Un fotograma clave cada ~{{seconds}}s supera a duración dos segmentos de gravación ({{segmentTime}}s), así que algúns segmentos non teñen ningún e non se poderán reproducir. Reduce o intervalo de fotogramas I (fotogramas clave) da cámara para que coincida coa súa taxa de fotogramas.",
+        "errorVariable": "A separación entre fotogramas clave chega a ~{{seconds}}s, máis que a duración dos segmentos de gravación ({{segmentTime}}s). Algúns segmentos non terán ningún fotograma clave, o que impide reproducilos. Desactiva o códec intelixente (+) na cámara ou reduce o seu intervalo de fotogramas clave.",
+        "unknown": "Non se puido determinar a separación entre fotogramas clave.",
+        "recordDisabled": "A gravación está desactivada para esta cámara."
+      }
+    },
+    "framesAndDetections": "Fotogramas / Deteccións",
+    "noCameras": {
+      "title": "Non se atoparon cámaras"
+    },
+    "label": {
+      "camera": "cámara",
+      "detect": "detección",
+      "skipped": "omitidos",
+      "ffmpeg": "FFmpeg",
+      "capture": "captura",
+      "overallFramesPerSecond": "fotogramas por segundo totais",
+      "overallDetectionsPerSecond": "deteccións por segundo totais",
+      "overallSkippedDetectionsPerSecond": "deteccións omitidas por segundo totais",
+      "cameraFfmpeg": "FFmpeg de {{camName}}",
+      "cameraCapture": "captura de {{camName}}",
+      "cameraDetect": "detección de {{camName}}",
+      "cameraGpu": "GPU de {{camName}}",
+      "cameraFramesPerSecond": "fotogramas por segundo de {{camName}}",
+      "cameraDetectionsPerSecond": "deteccións por segundo de {{camName}}",
+      "cameraSkippedDetectionsPerSecond": "deteccións omitidas por segundo de {{camName}}"
+    },
+    "connectionQuality": {
+      "title": "Calidade da conexión",
+      "excellent": "Excelente",
+      "fair": "Aceptable",
+      "poor": "Mala",
+      "unusable": "Inservible",
+      "fps": "FPS",
+      "expectedFps": "FPS esperados",
+      "reconnectsLastHour": "Reconexións (última hora)",
+      "stallsLastHour": "Paradas (última hora)"
+    },
+    "toast": {
+      "success": {
+        "copyToClipboard": "Datos da análise copiados no portapapeis."
+      },
+      "error": {
+        "unableToProbeCamera": "Non se puido analizar a cámara: {{errorMessage}}"
+      }
+    }
+  },
+  "lastRefreshed": "Última actualización: ",
+  "stats": {
+    "cameraSkippedDetections": "{{camera}} está omitindo a detección no {{pct}}% dos fotogramas",
+    "healthy": "O sistema funciona correctamente",
+    "systemNotices_one": "{{count}} aviso do sistema",
+    "systemNotices_other": "{{count}} avisos do sistema",
+    "moreMessages_one": "+{{count}}",
+    "moreMessages_other": "+{{count}}",
+    "reindexingEmbeddings": "Reindexando os embeddings ({{processed}}% completado)",
+    "reindexEmbeddingsFailed": "Non se puideron reindexar os embeddings; revisa os rexistros",
+    "cameraIsOffline": "{{camera}} está sen conexión",
+    "detectIsSlow": "{{detect}} vai lento ({{speed}} ms)",
+    "detectIsVerySlow": "{{detect}} vai moi lento ({{speed}} ms)",
+    "retentionUnmet": "Estanse eliminando gravacións antes de que remate o seu período de retención para liberar espazo",
+    "debugReplayActive": "Hai unha reprodución de depuración activa"
+  },
+  "enrichments": {
+    "title": "Enriquecementos",
+    "infPerSecond": "Inferencias por segundo",
+    "averageInf": "Tempo medio de inferencia",
+    "embeddings": {
+      "image_embedding": "Embedding de imaxes",
+      "text_embedding": "Embedding de texto",
+      "face_recognition": "Recoñecemento facial",
+      "plate_recognition": "Recoñecemento de matrículas",
+      "image_embedding_speed": "Velocidade do embedding de imaxes",
+      "face_embedding_speed": "Velocidade do embedding de rostros",
+      "face_recognition_speed": "Velocidade do recoñecemento facial",
+      "plate_recognition_speed": "Velocidade do recoñecemento de matrículas",
+      "text_embedding_speed": "Velocidade do embedding de texto",
+      "yolov9_plate_detection_speed": "Velocidade da detección de matrículas con YOLOv9",
+      "yolov9_plate_detection": "Detección de matrículas con YOLOv9",
+      "review_description": "Descrición da revisión",
+      "review_description_speed": "Velocidade da descrición da revisión",
+      "review_description_events_per_second": "Descrición da revisión",
+      "object_description": "Descrición de obxectos",
+      "object_description_speed": "Velocidade da descrición de obxectos",
+      "object_description_events_per_second": "Descrición de obxectos",
+      "classification": "Clasificación de {{name}}",
+      "classification_speed": "Velocidade da clasificación de {{name}}",
+      "classification_events_per_second": "Eventos de clasificación de {{name}} por segundo"
     }
   }
 }
