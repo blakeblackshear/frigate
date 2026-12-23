@@ -25,7 +25,12 @@
     "editName": "Editar nombre",
     "deleteExport": "Eliminar exportación",
     "assignToCase": "Añadir al caso",
-    "removeFromCase": "Eliminar del caso"
+    "removeFromCase": "Eliminar del caso",
+    "caseOptions": "Opciones del caso",
+    "shareCase": "Compartir caso",
+    "downloadCase": "Descargar caso",
+    "editCase": "Editar caso",
+    "deleteCase": "Eliminar caso"
   },
   "headings": {
     "cases": "casos",
@@ -63,7 +68,8 @@
     "copying": "Copiando",
     "encoding": "Codificando",
     "encodingRetry": "Codificando (reintento)",
-    "finalizing": "Finalizando"
+    "finalizing": "Finalizando",
+    "merging": "Combinando"
   },
   "caseView": {
     "noDescription": "Sin descripción",

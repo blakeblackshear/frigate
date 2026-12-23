@@ -149,7 +149,8 @@
       "hr": "Hrvatski (Croata)",
       "bs": "Bosanski (Bosnio)",
       "zhHant": "繁體中文 (Chino Tradicional)",
-      "be": "Bielorruso"
+      "be": "Bielorruso",
+      "srLatn": "Srpski (serbio, latino)"
     },
     "appearance": "Apariencia",
     "darkMode": {
@@ -285,7 +286,8 @@
     "ID": "ID",
     "none": "Ninguno",
     "all": "Todas",
-    "other": "Otro"
+    "other": "Otro",
+    "notAvailable": "N/D"
   },
   "role": {
     "title": "Rol",

@@ -5,7 +5,12 @@
   "documentTitle.withCamera": "{{camera}} - Directo - Frigate",
   "twoWayTalk": {
     "enable": "Habilitar conversación bidireccional",
-    "disable": "Deshabilitar conversación bidireccional"
+    "disable": "Deshabilitar conversación bidireccional",
+    "requiresWebRTC": "La conversación bidireccional requiere WebRTC, que no está disponible",
+    "error": {
+      "microphone": "La conversación bidireccional no pudo acceder a tu micrófono",
+      "refused": "No se pudo iniciar la conversación bidireccional. Consulta los detalles en la consola del navegador."
+    }
   },
   "cameraAudio": {
     "enable": "Habilitar audio de la cámara",
@@ -131,14 +136,58 @@
     },
     "lowBandwidth": {
       "tips": "La vista en vivo está en modo de bajo ancho de banda debido a problemas de almacenamiento en búfer o errores de transmisión.",
-      "resetStream": "Restablecer transmisión"
+      "resetStream": "Restablecer transmisión",
+      "force": {
+        "label": "Forzar el modo de ancho de banda bajo",
+        "desc": "Reproduce siempre la transmisión de ancho de banda bajo integrada de Frigate en lugar de la seleccionada. Funciona con cualquier conexión, pero tiene menor calidad y no incluye audio."
+      }
     },
     "playInBackground": {
       "label": "Reproducir en segundo plano",
       "tips": "Habilita esta opción para continuar la transmisión cuando el reproductor esté oculto."
     },
     "debug": {
-      "picker": "Selección de transmisión no disponible en mode de debug. La vista de debug siempre usa la transmisión con el rol de deteccción asignado."
+      "picker": "Selección de transmisión no disponible en mode de debug. La vista de debug siempre usa la transmisión con el rol de deteccción asignado.",
+      "technology": "No se puede seleccionar la tecnología de transmisión en el modo de depuración."
+    },
+    "auto": {
+      "label": "Automático",
+      "tips": "Cambia de transmisión para adaptarse a tu conexión",
+      "selected": "Automático · {{stream}}",
+      "floorLabel": "Ancho de banda bajo",
+      "retry": "Probar la calidad más alta",
+      "reason": {
+        "bandwidth": "Se reproduce {{stream}} porque la conexión no podía con una transmisión de mayor calidad",
+        "codec": "Se reproduce {{stream}} porque este navegador no puede reproducir una transmisión de mayor calidad",
+        "saveData": "Se reproduce {{stream}} porque el ahorro de datos está activado",
+        "floor": "Se reproduce la transmisión de ancho de banda bajo porque la conexión no podía con ninguna otra"
+      }
+    },
+    "metadata": {
+      "loading": "Obteniendo los metadatos de la transmisión…"
+    },
+    "mode": "Tecnología de transmisión",
+    "technology": {
+      "description": "Elige la tecnología de transmisión que prefieras. Aun así, Frigate puede pasar al modo de ancho de banda bajo si hay errores de reproducción o de red.",
+      "name": {
+        "mse": "MSE",
+        "webrtc": "WebRTC",
+        "jsmpeg": "JSMpeg",
+        "debug": "Depuración"
+      },
+      "tips": {
+        "mse": "Opción predeterminada recomendada, con amplia compatibilidad y reproducción fluida",
+        "webrtc": "Necesita configuración adicional y no es compatible con todos los dispositivos"
+      },
+      "unavailable": {
+        "browser": "Tu navegador no es compatible con WebRTC.",
+        "not-configured": "Para habilitarlo, añade IP:8555 de este servidor en go2rtc → webrtc → candidates.",
+        "notConfiguredOptional": "Opcional: la vista en directo funciona sin él. WebRTC se necesita sobre todo para la conversación bidireccional.",
+        "unreachable": "No se pudo establecer la conexión WebRTC. Comprueba que se puede acceder al puerto 8555 y que los servidores STUN/TURN, si los hay, son correctos.",
+        "video-codec": "WebRTC no admite el códec de vídeo de esta transmisión en este navegador.",
+        "audio-codec": "WebRTC no admite el códec de audio de esta transmisión. Transcodifícalo a opus o G.711 con go2rtc.",
+        "checking": "Comprobando si WebRTC está disponible…"
+      }
     }
   },
   "cameraSettings": {

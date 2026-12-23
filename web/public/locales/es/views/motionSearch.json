@@ -59,7 +59,9 @@
         "invalidTimeRange": "La hora de fin debe ser posterior a la hora de inicio",
         "searchFailed": "La búsqueda falló: {{message}}",
         "polygonTooSmall": "El polígono debe tener al menos 3 puntos",
-        "unknown": "Error desconocido"
+        "unknown": "Error desconocido",
+        "alreadyRunning": "Ya tienes una búsqueda de movimiento en curso. Espera a que termine o cancélala.",
+        "tooManySearches": "Hay demasiadas búsquedas de movimiento en curso. Inténtalo de nuevo cuando termine alguna."
     },
     "changePercentage": "{{percentage}}% cambiado",
     "metrics": {

@@ -80,7 +80,7 @@
         },
         "cookie_secure": {
             "label": "Flag de cookie segura",
-            "description": "Establece el flag de seguridad en la cookie de autenticación; debe ser 'true' cuando se utilice TLS."
+            "description": "Establece siempre el atributo secure en la cookie de autenticación. Frigate lo establece automáticamente cuando sirve TLS; habilítalo cuando un proxy inverso termine TLS delante de Frigate. Un proxy que se conecte al puerto TLS debe servir Frigate a los navegadores por HTTPS."
         },
         "failed_login_rate_limit": {
             "label": "Limite de intento de acceso fallidos",
@@ -498,6 +498,10 @@
         "network_interfaces": {
             "label": "Interfaces de red",
             "description": "Lista de prefijos de nombres de interfaces de red que se monitorizarán para estadísticas de ancho de banda."
+        },
+        "analytics": {
+            "label": "Compartir estadísticas de uso anónimas",
+            "description": "Envía un informe de uso anónimo al día para ayudar a los responsables de Frigate a decidir qué deben admitir. No se envía nada hasta que se activa esta opción."
         }
     },
     "ui": {
@@ -538,6 +542,10 @@
         "model_size": {
             "label": "Tamaño del modelo",
             "description": "Tamaño del modelo que se usará para la transcripción sin conexión de eventos de audio."
+        },
+        "model": {
+            "label": "Modelo de transcripción de audio o nombre del proveedor de GenAI",
+            "description": "Motor de transcripción: 'whisper' para los modelos locales integrados de Frigate o el nombre de un proveedor de GenAI con el rol transcribe."
         }
     },
     "motion": {
@@ -1499,5 +1507,57 @@
     "active_profile": {
         "label": "Perfil activo",
         "description": "Nombre del perfil activo actualmente. Solo en tiempo de ejecución, no se conserva en YAML."
+    },
+    "models": {
+        "label": "Modelos de detección",
+        "description": "Modelos de detección de objetos y el hardware en el que se ejecuta cada uno. Las cámaras eligen un modelo comparando su detect.scene con la escena del modelo; si ninguna coincide, se usa el modelo 'default'.",
+        "scene": {
+            "label": "Escena del modelo",
+            "description": "Nombre del entorno de cámara para el que se usa este modelo, por ejemplo 'thermal'. Las cámaras seleccionan un modelo asignando el mismo valor a detect.scene; las que no asignan ninguno usan el modelo 'default'."
+        },
+        "devices": {
+            "label": "Hardware de detección",
+            "description": "Hardware en el que se ejecuta este modelo, como '<detector>' o '<detector>:<device>' (por ejemplo, 'edgetpu:pci:0' u 'openvino:GPU'). Si se indica el mismo dispositivo más de una vez, se ejecutan procesos de inferencia adicionales en él."
+        },
+        "path": {
+            "label": "Ruta del modelo personalizado de detección de objetos",
+            "description": "Ruta a un archivo de modelo de detección personalizado (o plus://<model_id> para modelos de Frigate+)."
+        },
+        "labelmap_path": {
+            "label": "Mapa de etiquetas para el detector de objetos personalizado",
+            "description": "Ruta a un archivo de mapa de etiquetas que asocia las clases numéricas con etiquetas de texto para el detector."
+        },
+        "width": {
+            "label": "Ancho de entrada del modelo de detección de objetos",
+            "description": "Ancho del tensor de entrada del modelo, en píxeles."
+        },
+        "height": {
+            "label": "Alto de entrada del modelo de detección de objetos",
+            "description": "Alto del tensor de entrada del modelo, en píxeles."
+        },
+        "labelmap": {
+            "label": "Personalización del mapa de etiquetas",
+            "description": "Entradas que sobrescriben o reasignan etiquetas y que se combinan con el mapa de etiquetas estándar."
+        },
+        "attributes_map": {
+            "label": "Mapa de etiquetas de objetos a sus etiquetas de atributos",
+            "description": "Correspondencia entre etiquetas de objetos y etiquetas de atributos, usada para adjuntar metadatos (por ejemplo, 'car' -> ['license_plate'])."
+        },
+        "input_tensor": {
+            "label": "Forma del tensor de entrada del modelo",
+            "description": "Formato de tensor que espera el modelo: 'nhwc' o 'nchw'."
+        },
+        "input_pixel_format": {
+            "label": "Formato de color de los píxeles de entrada del modelo",
+            "description": "Espacio de color de los píxeles que espera el modelo: 'rgb', 'bgr' o 'yuv'."
+        },
+        "input_dtype": {
+            "label": "Tipo de datos de entrada del modelo",
+            "description": "Tipo de datos del tensor de entrada del modelo (por ejemplo, 'float32')."
+        },
+        "model_type": {
+            "label": "Tipo de modelo de detección de objetos",
+            "description": "Tipo de arquitectura del modelo del detector (ssd, yolox, yolonas, yolo-generic, rfdetr, dfine), que algunos detectores usan para optimizar."
+        }
     }
 }
