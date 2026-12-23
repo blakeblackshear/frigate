@@ -118,7 +118,7 @@
   "type": {
     "details": "detail",
     "snapshot": "snapshot",
-    "thumbnail": "thumbnail",
+    "thumbnail": "gambar mini",
     "video": "video",
     "tracking_details": "detail pelacakan"
   },
@@ -161,7 +161,7 @@
       },
       "offset": {
         "label": "Offset Anotasi",
-        "desc": "Data ini berasal dari feed deteksi kamera Anda tetapi ditumpangkan pada gambar dari feed rekaman. Sangat mungkin kedua stream tersebut tidak sinkron sepenuhnya. Akibatnya, kotak pembatas dan rekaman tidak akan sejajar dengan sempurna. Anda dapat menggunakan pengaturan ini untuk menggeser anotasi maju atau mundur dalam waktu agar lebih selaras dengan rekaman video.",
+        "desc": "Data ini berasal dari feed deteksi kamera Anda tetapi dilapiskan ke gambar dari feed rekaman. Kecil kemungkinan kedua aliran tersebut benar-benar sinkron. Akibatnya, bounding box dan cuplikannya tidak akan sejajar sempurna. Anda dapat menggunakan pengaturan ini untuk menggeser anotasinya maju atau mundur secara waktu agar lebih selaras dengan rekaman yang tersimpan.",
         "millisecondsToOffset": "Milidetik untuk menggeser anotasi deteksi. <em>Default: 0</em>",
         "tips": "Turunkan nilainya jika pemutaran video berada di depan kotak dan titik jalur, dan naikkan nilainya jika pemutaran video berada di belakangnya. Nilai ini bisa negatif.",
         "toast": {

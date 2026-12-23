@@ -67,14 +67,14 @@
   "needsReview": "Perlu ditinjau",
   "securityConcern": "Kendala keamanan",
   "motionSearch": {
-    "menuItem": "Pencarian gerakan",
+    "menuItem": "Pencarian Gerakan",
     "openMenu": "Opsi kamera"
   },
   "motionPreviews": {
     "menuItem": "Lihat pratinjau gerakan",
     "title": "Pratinjau gerakan: {{camera}}",
     "mobileSettingsTitle": "Setelan Pratinjau Gerakan",
-    "mobileSettingsDesc": "Sesuaikan kecepatan pemutaran dan peredupan, serta pilih tanggal untuk meninjau klip hanya gerakan.",
+    "mobileSettingsDesc": "Sesuaikan kecepatan pemutaran, peredupan, dan pemangkasan, lalu pilih tanggal untuk meninjau klip yang hanya berisi gerakan.",
     "dim": "Redup",
     "dimAria": "Sesuaikan intensitas peredupan",
     "dimDesc": "Tingkatkan peredupan untuk meningkatkan visibilitas area gerakan.",
@@ -87,6 +87,10 @@
     "seekAria": "Pindahkan {{camera}} pemain ke {{time}}",
     "filter": "Filter",
     "filterDesc": "Pilih area untuk hanya menampilkan klip dengan gerakan di wilayah tersebut.",
-    "filterClear": "Hapus"
-  }
+    "filterClear": "Hapus",
+    "crop": "Pangkas untuk memfilter",
+    "cropAria": "Alihkan pemangkasan pratinjau ke area yang difilter",
+    "cropDesc": "Perbesar pratinjau ke area filter yang dipilih alih-alih menampilkan bingkai penuh."
+  },
+  "subOnlyQuality": "Hanya rekaman berkualitas rendah yang tersedia dalam rentang waktu ini"
 }

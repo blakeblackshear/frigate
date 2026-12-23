@@ -23,14 +23,15 @@
   },
   "toast": {
     "success": {
-      "deletedCategory_other": "Class Dihapus",
-      "deletedImage_other": "Image dihapus",
+      "deletedCategory_other": "Menghapus {{count}} kelas",
+      "deletedImage_other": "Menghapus {{count}} gambar",
       "deletedModel_other": "Berhasil menghapus {{count}} model",
       "categorizedImage": "Berhasil Mengklasifikasikan Gambar",
       "trainedModel": "Berhasil melatih model.",
       "trainingModel": "Berhasil memulai pelatihan model.",
       "updatedModel": "Berhasil memperbarui konfigurasi model",
-      "renamedCategory": "Berhasil mengganti nama class ke {{name}}"
+      "renamedCategory": "Berhasil mengganti nama class ke {{name}}",
+      "reclassifiedImage": "Gambar berhasil diklasifikasi ulang"
     },
     "error": {
       "updateModelFailed": "Gagal update model: {{errorMessage}}",
@@ -40,7 +41,8 @@
       "deleteModelFailed": "Gagal menghapus model: {{errorMessage}}",
       "categorizeFailed": "Gagal mengkategorikan gambar: {{errorMessage}}",
       "trainingFailed": "Gagal melakukan training model. Cek log Frigate untuk rinciannya.",
-      "trainingFailedToStart": "Gagal memulai training model: {{errorMessage}}"
+      "trainingFailedToStart": "Gagal memulai training model: {{errorMessage}}",
+      "reclassifyFailed": "Gagal mengklasifikasi ulang gambar: {{errorMessage}}"
     }
   },
   "deleteCategory": {
@@ -50,7 +52,9 @@
     "minClassesDesc": "Model klasifikasi harus memiliki setidaknya 2 class. Tambahkan class lain sebelum menghapus yang ini."
   },
   "train": {
-    "titleShort": "Terkini"
+    "titleShort": "Terkini",
+    "title": "Klasifikasi Terbaru",
+    "aria": "Pilih Klasifikasi Terbaru"
   },
   "wizard": {
     "title": "Buat Klasifikasi Baru",
@@ -71,7 +75,7 @@
       "classificationType": "Pilih Klasifikasi",
       "classificationTypeTip": "Pelajari tentang tipe klasifikasi",
       "classificationTypeDesc": "Sub Label menambahkan teks tambahan pada label objek (contoh: 'Orang: UPS'). Atribut adalah metadata yang dapat dicari dan disimpan secara terpisah di dalam metadata objek.",
-      "classificationSubLabel": "Sub Label",
+      "classificationSubLabel": "Sub-Label",
       "classificationAttribute": "Atribut",
       "classes": "Class",
       "classesTip": "Pelajari tentang class",
@@ -86,8 +90,120 @@
         "classesUnique": "Nama class harus unik",
         "stateRequiresTwoClasses": "State model memerlukan minimal 2 class",
         "objectLabelRequired": "Silakan pilih label objek",
-        "objectTypeRequired": "Silakan pilih tipe klasifikasi"
+        "objectTypeRequired": "Silakan pilih tipe klasifikasi",
+        "noneNotAllowed": "Kelas 'none' tidak diizinkan"
+      },
+      "states": "Status"
+    },
+    "step2": {
+      "description": "Pilih kamera dan tentukan area yang akan dipantau untuk setiap kamera. Model akan mengklasifikasi status dari area tersebut.",
+      "cameras": "Kamera",
+      "selectCamera": "Pilih Kamera",
+      "noCameras": "Klik + untuk menambahkan kamera",
+      "selectCameraPrompt": "Pilih kamera dari daftar untuk menentukan area pemantauannya"
+    },
+    "step3": {
+      "selectImagesPrompt": "Pilih semua gambar dengan: {{className}}",
+      "selectImagesDescription": "Klik pada gambar untuk memilihnya. Klik Lanjutkan setelah selesai dengan kelas ini.",
+      "allImagesRequired_one": "Please classify all images. {{count}} image remaining.",
+      "allImagesRequired_other": "Harap klasifikasikan semua gambar. Tersisa {{count}} gambar.",
+      "generating": {
+        "title": "Membuat Gambar Sampel",
+        "description": "Frigate sedang mengambil gambar representatif dari rekaman Anda. Ini mungkin memakan waktu sejenak..."
+      },
+      "training": {
+        "title": "Melatih Model",
+        "description": "Model Anda sedang dilatih di latar belakang. Tutup dialog ini, dan model Anda akan mulai berjalan segera setelah pelatihan selesai."
+      },
+      "retryGenerate": "Coba Buat Ulang",
+      "noImages": "Tidak ada gambar sampel yang dibuat",
+      "classifying": "Mengklasifikasi & Melatih...",
+      "trainingStarted": "Pelatihan berhasil dimulai",
+      "modelCreated": "Model berhasil dibuat. Gunakan tampilan Klasifikasi Terbaru untuk menambahkan gambar bagi status yang hilang, lalu latih model.",
+      "errors": {
+        "noCameras": "Tidak ada kamera yang dikonfigurasi",
+        "noObjectLabel": "Tidak ada label objek yang dipilih",
+        "generateFailed": "Gagal membuat contoh: {{error}}",
+        "generationFailed": "Pembuatan gagal. Silakan coba lagi.",
+        "classifyFailed": "Gagal mengklasifikasi gambar: {{error}}"
+      },
+      "generateSuccess": "Gambar sampel berhasil dibuat",
+      "refreshExamples": "Buat contoh baru",
+      "refreshConfirm": {
+        "title": "Buat contoh baru?",
+        "description": "Ini akan membuat rangkaian gambar baru dan menghapus semua pilihan, termasuk kelas sebelumnya. Anda perlu memilih ulang contoh untuk semua kelas."
+      },
+      "missingStatesWarning": {
+        "title": "Contoh Kelas Hilang",
+        "description": "Tidak semua kelas memiliki contoh. Coba buat contoh baru untuk menemukan kelas yang hilang, atau lanjutkan dan gunakan tampilan Klasifikasi Terbaru untuk menambahkan gambar nanti."
       }
+    }
+  },
+  "disabled": "Dinonaktifkan",
+  "deleteModel": {
+    "title": "Hapus Model Klasifikasi",
+    "single": "Apakah Anda yakin ingin menghapus {{name}}? Ini akan menghapus secara permanen semua data terkait termasuk gambar dan data pelatihan. Tindakan ini tidak dapat dibatalkan.",
+    "desc_one": "Are you sure you want to delete {{count}} model? This will permanently delete all associated data including images and training data. This action cannot be undone.",
+    "desc_other": "Apakah Anda yakin ingin menghapus {{count}} model? Ini akan menghapus secara permanen semua data terkait termasuk gambar dan data pelatihan. Tindakan ini tidak dapat dibatalkan."
+  },
+  "edit": {
+    "title": "Edit Model Klasifikasi",
+    "descriptionState": "Edit kelas untuk model klasifikasi status ini. Perubahan akan memerlukan pelatihan ulang model.",
+    "descriptionObject": "Edit jenis objek dan jenis klasifikasi untuk model klasifikasi objek ini.",
+    "enabled": "Diaktifkan",
+    "enabledDesc": "Jalankan model ini. Saat dinonaktifkan, model berhenti berjalan dan tidak lagi mengklasifikasi.",
+    "saveAttempts": "Simpan Percobaan",
+    "saveAttemptsDesc": "Jumlah gambar percobaan klasifikasi yang dipertahankan untuk UI klasifikasi terbaru.",
+    "motion": "Jalankan saat Gerakan",
+    "motionDesc": "Jalankan klasifikasi saat gerakan terdeteksi di dalam area potong yang dikonfigurasi.",
+    "interval": "Interval",
+    "intervalDesc": "Detik di antara proses klasifikasi berkala. Biarkan kosong untuk menjalankan hanya saat ada gerakan.",
+    "intervalPlaceholder": "Tanpa interval",
+    "stateClassesInfo": "Model diperbarui. Latih ulang model agar perubahan kelas berlaku.",
+    "errors": {
+      "saveAttemptsInvalid": "Jumlah percobaan simpan harus berupa bilangan bulat 0 atau lebih besar",
+      "intervalInvalid": "Interval harus berupa bilangan bulat lebih besar dari 0"
+    }
+  },
+  "deleteDatasetImages": {
+    "title": "Hapus Gambar Dataset",
+    "desc_one": "Are you sure you want to delete {{count}} image from {{dataset}}? This action cannot be undone and will require re-training the model.",
+    "desc_other": "Apakah Anda yakin ingin menghapus {{count}} gambar dari {{dataset}}? Tindakan ini tidak dapat dibatalkan dan akan memerlukan pelatihan ulang model."
+  },
+  "deleteTrainImages": {
+    "title": "Hapus Gambar Latih",
+    "desc_one": "Are you sure you want to delete {{count}} image? This action cannot be undone.",
+    "desc_other": "Apakah Anda yakin ingin menghapus {{count}} gambar? Tindakan ini tidak dapat dibatalkan."
+  },
+  "renameCategory": {
+    "title": "Ganti Nama Kelas",
+    "desc": "Masukkan nama baru untuk {{name}}. Anda perlu melatih ulang model agar perubahan nama berlaku."
+  },
+  "description": {
+    "invalidName": "Nama tidak valid. Nama hanya boleh berisi huruf, angka, spasi, tanda petik tunggal, garis bawah, dan tanda hubung."
+  },
+  "categories": "Kelas",
+  "createCategory": {
+    "new": "Buat Kelas Baru"
+  },
+  "categorizeImageAs": "Klasifikasikan Gambar Sebagai:",
+  "categorizeImage": "Klasifikasikan Gambar",
+  "reclassifyImageAs": "Klasifikasi Ulang Gambar Sebagai:",
+  "reclassifyImage": "Klasifikasi Ulang Gambar",
+  "menu": {
+    "objects": "Objek",
+    "states": "Status"
+  },
+  "noModels": {
+    "object": {
+      "title": "Tidak Ada Model Klasifikasi Objek",
+      "description": "Buat model kustom untuk mengklasifikasi objek yang terdeteksi.",
+      "buttonText": "Buat Model Objek"
+    },
+    "state": {
+      "title": "Tidak Ada Model Klasifikasi Status",
+      "description": "Buat model kustom untuk memantau dan mengklasifikasi perubahan status di area kamera tertentu.",
+      "buttonText": "Buat Model Status"
     }
   }
 }
