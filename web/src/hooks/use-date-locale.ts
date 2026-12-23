@@ -40,8 +40,10 @@ const localeMap: Record<string, () => Promise<Locale>> = {
   lt: () => import("date-fns/locale/lt").then((module) => module.lt),
   th: () => import("date-fns/locale/th").then((module) => module.th),
   ca: () => import("date-fns/locale/ca").then((module) => module.ca),
+  gl: () => import("date-fns/locale/gl").then((module) => module.gl),
   hr: () => import("date-fns/locale/hr").then((module) => module.hr),
   bs: () => import("date-fns/locale/bs").then((module) => module.bs),
+  sr: () => import("date-fns/locale/sr").then((module) => module.sr),
   "sr-Latn": () =>
     import("date-fns/locale/sr-Latn").then((module) => module.srLatn),
   sl: () => import("date-fns/locale/sl").then((module) => module.sl),
