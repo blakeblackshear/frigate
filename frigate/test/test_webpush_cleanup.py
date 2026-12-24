@@ -28,6 +28,7 @@ class TestCleanupRegistrations(unittest.TestCase):
         self.client.expired_subs = {}
         self.client.expired_subs_lock = threading.Lock()
         self.client.cleanup_lock = threading.Lock()
+        self.client.registration_lock = threading.RLock()
 
     def tearDown(self):
         self.db.close()

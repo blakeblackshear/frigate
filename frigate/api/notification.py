@@ -11,7 +11,10 @@ from py_vapid import Vapid01, utils
 
 from frigate.api.auth import allow_any_authenticated
 from frigate.api.defs.tags import Tags
-from frigate.comms.webpush import validate_push_endpoint
+from frigate.comms.webpush import (
+    NOTIFICATION_SUBSCRIPTIONS_TOPIC,
+    validate_push_endpoint,
+)
 from frigate.const import CONFIG_DIR
 from frigate.models import User
 
@@ -122,6 +125,11 @@ def register_notifications(request: Request, body: dict = None):
             content=({"success": False, "message": "Could not find user."}),
             status_code=404,
         )
+
+    # let the running push client load the new subscription
+    request.app.config_publisher.publisher.publish(
+        NOTIFICATION_SUBSCRIPTIONS_TOPIC, username
+    )
 
     return JSONResponse(
         content=({"success": True, "message": "Successfully saved token."}),
