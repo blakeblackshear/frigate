@@ -33,7 +33,7 @@ segment.m4s
 #EXT-X-ENDLIST
 `;
 
-test("muted playback continues into the next hour @high", async ({
+test("muted playback continues into the next hour @high @mobile", async ({
   frigateApp,
 }) => {
   const { page } = frigateApp;
