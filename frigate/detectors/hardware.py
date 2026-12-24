@@ -331,6 +331,16 @@ def detect_synaptics() -> DetectionHardware | None:
     return _hardware("synaptics", "synaptics", "Synaptics NPU", units)
 
 
+def detect_qualcomm() -> DetectionHardware | None:
+    """Find a Qualcomm Hexagon NPU by its compute DSP FastRPC node."""
+    if not os.path.exists(f"{DEV_ROOT}/fastrpc-cdsp"):
+        return None
+
+    # the QNN delegate opens the default compute DSP itself, so one unit covers it
+    units = [HardwareUnit(device="qualcomm_tfl", label="Hexagon NPU")]
+    return _hardware("qualcomm", "qualcomm_tfl", "Qualcomm Hexagon NPU", units)
+
+
 def detect_lighter_ane() -> DetectionHardware | None:
     """Find a Mac's Neural Engine by the provider library lighter's device places."""
     library = os.environ.get(
@@ -366,6 +376,7 @@ PROBES = (
     detect_rockchip,
     detect_axengine,
     detect_synaptics,
+    detect_qualcomm,
     detect_lighter_ane,
     detect_cpu,
 )
