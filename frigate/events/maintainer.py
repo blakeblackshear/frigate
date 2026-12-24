@@ -218,7 +218,13 @@ class EventProcessor(threading.Thread):
             # this would be an issue for long running events
             if self.events_in_process[event_data["id"]]["has_clip"]:
                 event_data["has_clip"] = True
-            if self.events_in_process[event_data["id"]]["has_snapshot"]:
+
+            # the snapshot is only written once the object ends, so the end
+            # message knows whether there is one
+            if (
+                event_type != EventStateEnum.end
+                and self.events_in_process[event_data["id"]]["has_snapshot"]
+            ):
                 event_data["has_snapshot"] = True
 
             event = {

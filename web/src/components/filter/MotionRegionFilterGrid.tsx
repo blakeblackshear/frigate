@@ -135,7 +135,7 @@ export default function MotionRegionFilterGrid({
         onPointerLeave={handlePointerUp}
       >
         <img
-          src={`${baseUrl}api/${camera.name}/latest.jpg?h=500`}
+          src={`${baseUrl}api/${camera.name}/latest.jpg?height=500`}
           className="absolute inset-0 size-full object-contain"
           draggable={false}
           alt=""

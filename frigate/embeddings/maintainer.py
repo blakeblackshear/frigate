@@ -513,7 +513,9 @@ class EmbeddingMaintainer(threading.Thread):
             except Exception as e:
                 logger.exception(f"Unable to handle embeddings request {e}")
 
-        self.embeddings_responder.check_for_request(_handle_request)
+        self.embeddings_responder.check_for_request(
+            _handle_request, (self.event_subscriber, self.detection_subscriber)
+        )
 
     def _process_updates(self) -> None:
         """Process event updates"""
@@ -915,9 +917,9 @@ class EmbeddingMaintainer(threading.Thread):
                             ),
                         )
 
-    def _embed_thumbnail(self, event_id: str, thumbnail: bytes) -> None:
-        """Embed the thumbnail for an event."""
-        if not self.config.semantic_search.enabled:
+    def _embed_thumbnail(self, event_id: str, thumbnail: bytes | None) -> None:
+        """Embed the thumbnail for an event, if it has a usable one."""
+        if not self.config.semantic_search.enabled or thumbnail is None:
             return
 
         try:
