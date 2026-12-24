@@ -11,6 +11,8 @@ import {
   SearchSource,
 } from "@/types/search";
 import { FrigateConfig } from "@/types/frigateConfig";
+import { getTranslatedSubLabel } from "@/utils/i18n";
+import { isAttributeLabel } from "@/utils/modelUtil";
 import {
   Popover,
   PopoverContent,
@@ -137,6 +139,7 @@ export default function SearchFilterDialog({
         }
       />
       <SubFilterContent
+        config={config}
         allSubLabels={allSubLabels}
         subLabels={currentFilter.sub_labels}
         setSubLabels={(newSubLabels) =>
@@ -483,11 +486,13 @@ type SubFilterContentProps = {
   allSubLabels: string[];
   subLabels: string[] | undefined;
   setSubLabels: (labels: string[] | undefined) => void;
+  config?: FrigateConfig;
 };
 export function SubFilterContent({
   allSubLabels,
   subLabels,
   setSubLabels,
+  config,
 }: SubFilterContentProps) {
   const { t } = useTranslation(["components/filter"]);
   const sortedSubLabels = useMemo(
@@ -520,7 +525,11 @@ export function SubFilterContent({
         {sortedSubLabels.map((item) => (
           <FilterSwitch
             key={item}
-            label={item.replaceAll("_", " ")}
+            label={getTranslatedSubLabel(
+              item,
+              undefined,
+              isAttributeLabel(config, item),
+            )}
             isChecked={subLabels?.includes(item) ?? false}
             onCheckedChange={(isChecked) => {
               if (isChecked) {

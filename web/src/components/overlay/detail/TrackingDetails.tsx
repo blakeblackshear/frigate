@@ -42,7 +42,8 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { getLifecycleItemDescription } from "@/utils/lifecycleUtil";
 import { useTranslation } from "react-i18next";
-import { getTranslatedLabel } from "@/utils/i18n";
+import { getTranslatedLabel, getTranslatedSubLabel } from "@/utils/i18n";
+import { isAttributeOfLabel } from "@/utils/modelUtil";
 import { resolveZoneName } from "@/hooks/use-zone-friendly-name";
 import { Badge } from "@/components/ui/badge";
 import { HiDotsHorizontal } from "react-icons/hi";
@@ -360,7 +361,11 @@ export function TrackingDetails({
   }, [config, event, fullResolution]);
 
   const label = event.sub_label
-    ? event.sub_label
+    ? getTranslatedSubLabel(
+        event.sub_label,
+        undefined,
+        isAttributeOfLabel(config, event.label, event.sub_label),
+      )
     : getTranslatedLabel(event.label, event.data.type);
 
   const getZoneColor = useCallback(
@@ -1084,7 +1089,7 @@ function LifecycleIconRow({
         <div className="ml-2 flex w-full min-w-0 flex-1">
           <div className="flex flex-col">
             <div className="flex items-start break-words text-left">
-              {getLifecycleItemDescription(item)}
+              {getLifecycleItemDescription(item, config)}
             </div>
             {/* Only show Score/Ratio/Area for object events, not for audio (heard) or manual API (external) events */}
             {item.class_type !== "heard" && item.class_type !== "external" && (

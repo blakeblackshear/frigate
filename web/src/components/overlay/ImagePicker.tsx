@@ -11,6 +11,9 @@ import { IoClose } from "react-icons/io5";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Heading from "@/components/ui/heading";
+import { getTranslatedSubLabel } from "@/utils/i18n";
+import { isAttributeOfLabel } from "@/utils/modelUtil";
+import { FrigateConfig } from "@/types/frigateConfig";
 import { cn } from "@/lib/utils";
 import { Event } from "@/types/event";
 import { useApiHost } from "@/api";
@@ -46,15 +49,22 @@ export default function ImagePicker({
       revalidateOnFocus: false,
     },
   );
+  const { data: config } = useSWR<FrigateConfig>("config");
   const apiHost = useApiHost();
 
   const images = useMemo(() => {
     if (!events) return [];
+    const query = searchTerm.toLowerCase();
     return events.filter(
       (event) =>
-        (event.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (event.label.toLowerCase().includes(query) ||
           (event.sub_label &&
-            event.sub_label.toLowerCase().includes(searchTerm.toLowerCase())) ||
+            (event.sub_label.toLowerCase().includes(query) ||
+              // bird species display as the local common name, so match that
+              // name too; the sub label value itself stays unchanged
+              getTranslatedSubLabel(event.sub_label)
+                .toLowerCase()
+                .includes(query))) ||
           searchTerm === "") &&
         event.camera === camera,
     );
@@ -194,7 +204,15 @@ export default function ImagePicker({
                   <div className="text-sm smart-capitalize">
                     {selectedImage?.label || t("imagePicker.unknownLabel")}
                     {selectedImage?.sub_label
-                      ? ` (${selectedImage.sub_label})`
+                      ? ` (${getTranslatedSubLabel(
+                          selectedImage.sub_label,
+                          undefined,
+                          isAttributeOfLabel(
+                            config,
+                            selectedImage.label,
+                            selectedImage.sub_label,
+                          ),
+                        )})`
                       : ""}
                   </div>
                 </div>
