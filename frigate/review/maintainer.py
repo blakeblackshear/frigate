@@ -1,5 +1,6 @@
 """Maintain review segments in db."""
 
+import contextlib
 import copy
 import datetime
 import json
@@ -150,7 +151,8 @@ class PendingReviewSegment:
         if self._frame is not None:
             self.thumb_time = datetime.datetime.now().timestamp()
             self.has_frame = True
-            Path(self.frame_path).parent.mkdir(parents=True, exist_ok=True)
+            with contextlib.suppress(OSError):
+                Path(self.frame_path).parent.mkdir(parents=True, exist_ok=True)
             if not write_image(
                 self.frame_path, self._frame, [int(cv2.IMWRITE_WEBP_QUALITY), 60]
             ):
@@ -165,7 +167,8 @@ class PendingReviewSegment:
 
         if self._frame is not None:
             self.has_frame = True
-            Path(self.frame_path).parent.mkdir(parents=True, exist_ok=True)
+            with contextlib.suppress(OSError):
+                Path(self.frame_path).parent.mkdir(parents=True, exist_ok=True)
             if not write_image(
                 self.frame_path, self._frame, [int(cv2.IMWRITE_WEBP_QUALITY), 60]
             ):
@@ -296,8 +299,9 @@ class ReviewSegmentMaintainer(threading.Thread):
         # state classification changes seen while a camera had no review item
         self.recent_classification_state_changes: dict[str, list[dict[str, Any]]] = {}
 
-        # ensure dirs
-        Path(os.path.join(CLIPS_DIR, "review")).mkdir(exist_ok=True)
+        # ensure dirs, the media volume can be offline
+        with contextlib.suppress(OSError):
+            Path(os.path.join(CLIPS_DIR, "review")).mkdir(exist_ok=True)
 
         self.stop_event = stop_event
 

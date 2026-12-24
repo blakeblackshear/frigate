@@ -41,9 +41,13 @@ from frigate.const import (
     SUB_CACHE_TAG,
 )
 from frigate.models import Recordings, ReviewSegment
-from frigate.notices import raise_notice
+from frigate.notices import raise_notice, resolve_notice
 from frigate.review.types import SeverityEnum
-from frigate.util.media import REMUX_FFMPEG_PATH, get_playback_index
+from frigate.util.media import (
+    REMUX_FFMPEG_PATH,
+    get_playback_index,
+    recordings_available,
+)
 from frigate.util.ownership import chown_to_runtime
 from frigate.util.services import get_video_properties
 
@@ -170,6 +174,13 @@ class RecordingMaintainer(threading.Thread):
     # move_files replaces this per cycle: an asyncio primitive binds to the
     # first event loop that contends it, and every cycle runs in a new loop
     probe_semaphore = asyncio.Semaphore(MAX_CONCURRENT_SEGMENT_PROBES)
+
+    # run refreshes this each cycle; segments are discarded when moving while it
+    # is false, after validating them so the camera watchdog sees them as valid
+    storage_available = True
+
+    # false until the first check, which also clears a notice an earlier run left
+    storage_checked = False
 
     def __init__(self, config: FrigateConfig, stop_event: MpEvent):
         super().__init__(name="recording_maintainer")
@@ -624,6 +635,29 @@ class RecordingMaintainer(threading.Thread):
         finally:
             start_resolved.set()
 
+    def _refresh_storage_available(self) -> None:
+        available = recordings_available()
+
+        if available == self.storage_available and self.storage_checked:
+            return
+
+        if available != self.storage_available:
+            if available:
+                logger.info("Recordings storage is available again, recording resumed")
+            else:
+                logger.error(
+                    "Recordings storage is unavailable, discarding recording "
+                    "segments until it is writable again"
+                )
+
+        self.storage_available = available
+        self.storage_checked = True
+
+        if available:
+            resolve_notice("recordings_unavailable")
+        else:
+            raise_notice("recordings_unavailable")
+
     def drop_segment(self, cache_path: str) -> None:
         Path(cache_path).unlink(missing_ok=True)
         self.end_time_cache.pop(cache_path, None)
@@ -1011,6 +1045,10 @@ class RecordingMaintainer(threading.Thread):
         keyframes: list[int] | None = None,
         audio_duration: float | None = None,
     ) -> dict[str, Any] | None:
+        if not self.storage_available:
+            self.drop_segment(cache_path)
+            return None
+
         path_time = segment_path_time(cache_path) or start_time
 
         # directory will be in utc due to path_time being in utc
@@ -1194,6 +1232,8 @@ class RecordingMaintainer(threading.Thread):
 
             if stale_frame_count > 0:
                 logger.debug(f"Found {stale_frame_count} old frames.")
+
+            self._refresh_storage_available()
 
             try:
                 asyncio.run(self.move_files())

@@ -2,8 +2,9 @@
 
 A notice records something worth seeing later, such as an event or a setup
 problem only the backend can detect. A condition that comes and goes belongs in
-stats and the status bar, and a config problem belongs in a settings message
-flagged for health.
+stats and the status bar, unless a part of the system is down while it lasts:
+that is a critical notice, raised when it starts and resolved when it ends. A
+config problem belongs in a settings message flagged for health.
 """
 
 import logging

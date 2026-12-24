@@ -510,11 +510,14 @@ class TrackedObject:
             estimated_speed=self.thumbnail_data["current_estimated_speed"],
         )
 
-    def write_snapshot_to_disk(self) -> None:
+    def write_snapshot_to_disk(self) -> bool:
+        """Save the clean snapshot and return whether it is on disk."""
         webp_bytes = self.get_clean_webp()
         if webp_bytes is None:
             logger.warning(f"Unable to save snapshot for {self.obj_data['id']}.")
-        else:
+            return False
+
+        try:
             with open(
                 os.path.join(
                     CLIPS_DIR,
@@ -523,6 +526,15 @@ class TrackedObject:
                 "wb",
             ) as p:
                 p.write(webp_bytes)
+        except OSError as err:
+            # the media volume can be offline, which must not stop the
+            # thread that processes every camera's detections
+            logger.warning(
+                "Unable to save snapshot for %s: %s", self.obj_data["id"], err
+            )
+            return False
+
+        return True
 
     def write_thumbnail_to_disk(self) -> None:
         if not self.camera_config.name:
@@ -532,16 +544,20 @@ class TrackedObject:
             return
 
         directory = os.path.join(THUMB_DIR, self.camera_config.name)
-
-        os.makedirs(directory, exist_ok=True)
-
         thumb_bytes = self.get_thumbnail("webp")
 
-        if thumb_bytes:
-            with open(
-                os.path.join(directory, f"{self.obj_data['id']}.webp"), "wb"
-            ) as f:
-                f.write(thumb_bytes)
+        try:
+            os.makedirs(directory, exist_ok=True)
+
+            if thumb_bytes:
+                with open(
+                    os.path.join(directory, f"{self.obj_data['id']}.webp"), "wb"
+                ) as f:
+                    f.write(thumb_bytes)
+        except OSError as err:
+            logger.warning(
+                "Unable to save thumbnail for %s: %s", self.obj_data["id"], err
+            )
 
 
 def zone_filtered(obj: TrackedObject, object_config: dict[str, FilterConfig]) -> bool:

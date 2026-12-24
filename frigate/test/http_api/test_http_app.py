@@ -667,3 +667,17 @@ class TestHttpApp(BaseTestHttp):
             payload = response.json()
             assert payload["success"] is False
             assert "message" in payload
+
+    def test_media_sync_is_refused_while_recordings_are_unavailable(self):
+        app = super().create_app()
+
+        with (
+            AuthTestClient(app) as client,
+            patch("frigate.api.app.recordings_available", return_value=False),
+            patch("frigate.api.app.start_media_sync_job") as start_job,
+        ):
+            response = client.post("/media/sync", json={})
+
+        assert response.status_code == 400
+        assert response.json()["error"] == "Recordings storage is unavailable"
+        start_job.assert_not_called()

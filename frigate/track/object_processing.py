@@ -186,9 +186,11 @@ class TrackedObjectProcessor(threading.Thread):
             if obj.has_snapshot or obj.has_clip:
                 obj.write_thumbnail_to_disk()
 
-            # write the snapshot to disk
-            if obj.has_snapshot:
-                obj.write_snapshot_to_disk()
+            # write the snapshot to disk, and don't offer one that was not saved
+            snapshot_failed = obj.has_snapshot and not obj.write_snapshot_to_disk()
+
+            if snapshot_failed:
+                obj.has_snapshot = False
 
             if not obj.false_positive:
                 message = {
@@ -199,13 +201,20 @@ class TrackedObjectProcessor(threading.Thread):
                 self.dispatcher.publish("events", json.dumps(message), retain=False)
                 self.ptz_autotracker_thread.end_object(camera, obj)
 
+            event_data = obj.to_dict()
+
+            if snapshot_failed:
+                # keeps the event processor from restoring has_snapshot from an
+                # earlier update of this object
+                event_data["snapshot_save_failed"] = True
+
             self.event_sender.publish(
                 (
                     EventTypeEnum.tracked_object,
                     EventStateEnum.end,
                     camera,
                     frame_name,
-                    obj.to_dict(),
+                    event_data,
                     frame_time,
                 )
             )

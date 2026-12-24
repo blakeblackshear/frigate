@@ -35,6 +35,7 @@ from frigate.config.config import FrigateConfig
 from frigate.config.holder import ConfigHolder
 from frigate.config.profile_manager import ProfileManager
 from frigate.const import (
+    BASE_DIR,
     CACHE_DIR,
     CLIPS_DIR,
     CONFIG_DIR,
@@ -151,13 +152,34 @@ class FrigateApp:
         if self.config.semantic_search.enabled:
             dirs.append(TRIGGER_DIR)
 
+        unavailable = []
+
         for d in dirs:
             if not os.path.exists(d) and not os.path.islink(d):
                 logger.info(f"Creating directory: {d}")
-                os.makedirs(d, exist_ok=True)
+
+                try:
+                    os.makedirs(d, exist_ok=True)
+                except OSError as err:
+                    # the media volume can be offline; live view and detection
+                    # do not need it, so only /config and the cache are fatal
+                    if not d.startswith(f"{BASE_DIR}/"):
+                        raise
+
+                    unavailable.append(f"{d} ({err})")
+                    continue
+
                 chown_to_runtime(d)
             else:
                 logger.debug(f"Skipping directory: {d}")
+
+        if unavailable:
+            logger.error(
+                "Unable to create directories in %s, recording, exports and "
+                "snapshots resume once it is writable: %s",
+                BASE_DIR,
+                ", ".join(unavailable),
+            )
 
     def init_debug_replay_manager(self) -> None:
         self.replay_manager = DebugReplayManager()
@@ -332,7 +354,13 @@ class FrigateApp:
             except PermissionError:
                 logger.error("Unable to write to /config to save export state")
 
-            migrate_exports(self.config.ffmpeg, list(self.config.cameras.keys()))
+            try:
+                migrate_exports(self.config.ffmpeg, list(self.config.cameras.keys()))
+            except OSError as err:
+                logger.warning(
+                    "Skipping the migration of old exports, the exports directory is unavailable: %s",
+                    err,
+                )
 
     def install_notice_registry(self) -> None:
         self.notice_registry = NoticeRegistry()

@@ -23,7 +23,7 @@ from frigate.const import (
 )
 from frigate.models import Previews, Recordings, ReviewSegment, UserReviewStatus
 from frigate.util.builtin import clear_and_unlink
-from frigate.util.media import remove_empty_directories
+from frigate.util.media import recordings_available, remove_empty_directories
 
 logger = logging.getLogger(__name__)
 
@@ -525,8 +525,17 @@ class RecordingCleanup(threading.Thread):
 
                 if counter == 0:
                     self.clean_tmp_clips()
-                    maybe_empty_dirs = self.expire_recordings()
-                    remove_empty_directories(Path(RECORD_DIR), maybe_empty_dirs)
+
+                    # an offline volume holds no files to expire; the rows wait
+                    # until it is back so retention catches up
+                    if recordings_available():
+                        maybe_empty_dirs = self.expire_recordings()
+                        remove_empty_directories(Path(RECORD_DIR), maybe_empty_dirs)
+                    else:
+                        logger.warning(
+                            "Skipping recording expiry because the recordings storage is unavailable"
+                        )
+
                     self.truncate_wal()
             except Exception:
                 logger.exception("Recording cleanup pass failed")

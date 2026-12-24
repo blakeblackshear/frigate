@@ -1158,6 +1158,7 @@
       "enum": [
         "detector_stuck",
         "model_download_failed",
+        "recordings_unavailable",
         "skipped_detections",
         "ffmpeg_high_cpu",
         "detect_high_cpu",

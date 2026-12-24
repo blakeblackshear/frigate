@@ -6,15 +6,17 @@ from typing import Any
 
 
 class NoticeSeverity(str, Enum):
+    critical = "critical"
     error = "error"
     warning = "warning"
     info = "info"
 
 
 SEVERITY_ORDER: dict[NoticeSeverity, int] = {
-    NoticeSeverity.error: 0,
-    NoticeSeverity.warning: 1,
-    NoticeSeverity.info: 2,
+    NoticeSeverity.critical: 0,
+    NoticeSeverity.error: 1,
+    NoticeSeverity.warning: 2,
+    NoticeSeverity.info: 3,
 }
 
 
@@ -24,7 +26,8 @@ class NoticeKind:
 
     Attributes:
         key: Stable machine-readable name, also the translation key suffix
-        severity: error, warning, or info
+        severity: critical when a part of the system is down, otherwise
+            error, warning, or info
         category: camera, detector, model, or system; a camera scope is a
             camera name, and the UI shows it
         link: app route or absolute URL for the row, filled in from params
@@ -32,6 +35,8 @@ class NoticeKind:
             occurrence, which also shows an acknowledged notice again
         batch_repeats: whether repeats wait in memory for the next flush
         keep_latest: rows of this kind to keep; a new row drops the oldest
+        keeps_mute: whether a mute outlives the notice, so a muted notice stays
+            hidden when it happens again; it stays in the hidden list until shown
         reportable: whether a future analytics reporter may send this kind's counts
     """
 
@@ -42,6 +47,7 @@ class NoticeKind:
     counts_repeats: bool = True
     batch_repeats: bool = False
     keep_latest: int | None = None
+    keeps_mute: bool = False
     reportable: bool = True
 
     def link_for(self, params: dict[str, Any]) -> str | None:
@@ -60,6 +66,15 @@ _KINDS = (
         "detector_stuck", NoticeSeverity.warning, "detector", link="/system#general"
     ),
     NoticeKind("model_download_failed", NoticeSeverity.error, "model"),
+    # raised when the outage starts and resolved when the storage returns; a
+    # mute lasts, so a drive that drops out now and then is not muted again
+    NoticeKind(
+        "recordings_unavailable",
+        NoticeSeverity.critical,
+        "system",
+        link="/system#storage",
+        keeps_mute=True,
+    ),
     NoticeKind(
         "skipped_detections",
         NoticeSeverity.warning,

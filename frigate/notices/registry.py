@@ -116,6 +116,17 @@ class NoticeRegistry:
 
                 if definition.keep_latest is not None:
                     self._prune(kind, definition.keep_latest)
+            elif existing.count == 0:
+                # a mute kept after the notice was resolved: a new occurrence that
+                # stays muted
+                Notice.update(
+                    params=params,
+                    first_seen=now,
+                    last_seen=now,
+                    count=1,
+                    acknowledged_at=None,
+                ).where(Notice.id == row_id).execute()
+                self._bump_occurrences(kind, 1, now)
             elif not definition.counts_repeats:
                 return
             elif definition.batch_repeats:
@@ -138,22 +149,38 @@ class NoticeRegistry:
             self._notify()
 
     def resolve(self, kind: str, scope: str | None = None) -> None:
-        """Delete a notice if present. Safe to call when it is absent."""
-        with self._lock:
-            deleted = (
-                Notice.delete().where(Notice.id == notice_id(kind, scope)).execute()
-            )
+        """Delete a notice if present. Safe to call when it is absent.
 
-        if deleted:
+        A muted notice of a keeps_mute kind stays as a row with no occurrences.
+        """
+        with self._lock:
+            changed = self._clear(kind, Notice.id == notice_id(kind, scope))
+
+        if changed:
             self._notify()
 
     def resolve_kind(self, kind: str) -> None:
-        """Delete every notice of a kind."""
+        """Delete every notice of a kind, apart from the mutes it keeps."""
         with self._lock:
-            deleted = Notice.delete().where(Notice.kind == kind).execute()
+            changed = self._clear(kind, Notice.kind == kind)
 
-        if deleted:
+        if changed:
             self._notify()
+
+    def _clear(self, kind: str, where: Any) -> bool:
+        # called with the lock held
+        definition = NOTICE_KINDS.get(kind)
+        changed = 0
+
+        if definition is not None and definition.keeps_mute:
+            muted = Notice.muted_at.is_null(False)
+            changed += (
+                Notice.update(count=0).where(where, muted, Notice.count > 0).execute()
+            )
+            where = where & ~muted
+
+        deleted = Notice.delete().where(where).execute()
+        return bool(changed or deleted)
 
     def resolve_camera(self, camera: str) -> None:
         """Drop the notices and check mutes of a camera being deleted."""
@@ -270,9 +297,13 @@ class NoticeRegistry:
                 Notice.delete_by_id(row_id)
                 return True
 
-            Notice.update(acknowledged_at=None, muted_at=None).where(
-                Notice.id == row_id
-            ).execute()
+            if existing.count == 0:
+                # a kept mute has no active notice to show
+                Notice.delete_by_id(row_id)
+            else:
+                Notice.update(acknowledged_at=None, muted_at=None).where(
+                    Notice.id == row_id
+                ).execute()
 
         self._notify()
         return True
@@ -282,6 +313,8 @@ class NoticeRegistry:
         with self._lock:
             for check in self.muted_checks():
                 Notice.delete_by_id(check["id"])
+
+            Notice.delete().where(Notice.count == 0).execute()
 
             shown = (
                 Notice.update(acknowledged_at=None, muted_at=None)

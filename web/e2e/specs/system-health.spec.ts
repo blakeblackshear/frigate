@@ -8,6 +8,7 @@
 import { test, expect } from "../fixtures/frigate-test";
 import { systemTab } from "../helpers/system-tabs";
 import { viewerProfile } from "../fixtures/mock-data/profile";
+import { statsFactory } from "../fixtures/mock-data/stats";
 
 const NOW = Math.floor(Date.now() / 1000);
 
@@ -56,6 +57,8 @@ const EVENT_NOTICE = {
   acknowledged_at: null,
   muted_at: null,
 };
+
+const CRITICAL_NOTICE = { ...EVENT_NOTICE, severity: "critical" };
 
 // nginx would merge the slashes if this id went in the URL path
 const ZMQ_NOTICE = {
@@ -266,6 +269,98 @@ test.describe("System — Health tab @medium", () => {
     await expect(muted).toHaveCount(0);
   });
 
+  test("a mute kept after the notice resolved says it is not happening now", async ({
+    frigateApp,
+  }) => {
+    const keptMute = {
+      id: "recordings_unavailable",
+      kind: "recordings_unavailable",
+      severity: "critical",
+      category: "system",
+      scope: null,
+      params: {},
+      link: "/system#storage",
+      first_seen: NOW - 3600,
+      last_seen: NOW - 3000,
+      count: 0,
+      acknowledgeable: true,
+      acknowledged_at: null,
+      muted_at: NOW - 3500,
+    };
+
+    await frigateApp.installDefaults({ stats: QUIET_STATS, notices: [] });
+    await frigateApp.page.route(
+      (url) =>
+        url.pathname.endsWith("/api/notices") &&
+        url.searchParams.get("include_hidden") === "true",
+      (route) => route.fulfill({ json: [keptMute] }),
+    );
+    await frigateApp.goto("/system#health");
+
+    await frigateApp.page.getByRole("button", { name: "Filter" }).click();
+    await frigateApp.page.getByRole("switch", { name: "Show hidden" }).click();
+    await frigateApp.page.keyboard.press("Escape");
+
+    const row = frigateApp.page.getByTestId(
+      "health-problem-notice:recordings_unavailable",
+    );
+    await expect(row).toContainText("not happening now", { timeout: 15_000 });
+    await expect(row.getByRole("button", { name: "Unmute" })).toBeVisible();
+  });
+
+  test("unmuting a kept mute removes its row from the hidden list", async ({
+    frigateApp,
+  }) => {
+    const keptMute = {
+      id: "recordings_unavailable",
+      kind: "recordings_unavailable",
+      severity: "critical",
+      category: "system",
+      scope: null,
+      params: {},
+      link: "/system#storage",
+      first_seen: NOW - 3600,
+      last_seen: NOW - 3000,
+      count: 0,
+      acknowledgeable: true,
+      acknowledged_at: null,
+      muted_at: NOW - 3500,
+    };
+
+    // the server deletes the row and the active list stays the same, so no
+    // websocket frame announces the change
+    let deleted = false;
+    await frigateApp.installDefaults({ stats: QUIET_STATS, notices: [] });
+    await frigateApp.page.route(
+      (url) =>
+        url.pathname.endsWith("/api/notices") &&
+        url.searchParams.get("include_hidden") === "true",
+      (route) => route.fulfill({ json: deleted ? [] : [keptMute] }),
+    );
+    await frigateApp.page.route(
+      (url) => url.pathname.endsWith("/api/notices/unhide"),
+      (route) => {
+        deleted = true;
+        return route.fulfill({ json: { success: true } });
+      },
+    );
+    await frigateApp.goto("/system#health");
+
+    await frigateApp.page.getByRole("button", { name: "Filter" }).click();
+    await frigateApp.page.getByRole("switch", { name: "Show hidden" }).click();
+    await frigateApp.page.keyboard.press("Escape");
+
+    const row = frigateApp.page.getByTestId(
+      "health-problem-notice:recordings_unavailable",
+    );
+    await row
+      .getByRole("button", { name: "Unmute" })
+      .click({ timeout: 15_000 });
+
+    await expect(row).toHaveCount(0);
+    await expect(frigateApp.page.getByText("No hidden notices")).toBeVisible();
+  });
+
   test("unmute deletes the row's hidden state", async ({ frigateApp }) => {
     await frigateApp.installDefaults({ stats: QUIET_STATS, notices: [] });
     await frigateApp.page.route(
@@ -373,6 +468,53 @@ test.describe("System — Health tab @medium", () => {
     await expect(
       frigateApp.page.getByText("No notices match the filter"),
     ).toBeVisible();
+  });
+
+  test("a critical notice is listed first and can be filtered", async ({
+    frigateApp,
+  }) => {
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: QUIET_STATS,
+      notices: [ERROR_NOTICE, CRITICAL_NOTICE],
+    });
+    await frigateApp.goto("/system#health");
+
+    const rows = frigateApp.page.locator("[data-testid^='health-problem-']");
+    await expect(rows).toHaveCount(2, { timeout: 15_000 });
+    await expect(rows.first()).toHaveAttribute("data-severity", "critical");
+    await expect(rows.first()).toContainText("Detector ov was restarted");
+
+    await frigateApp.page.getByRole("button", { name: "Filter" }).click();
+    await frigateApp.page.getByRole("switch", { name: "Critical" }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toHaveAttribute("data-severity", "error");
+  });
+
+  test("the recordings outage is a critical notice", async ({ frigateApp }) => {
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: QUIET_STATS,
+      notices: [
+        {
+          ...EVENT_NOTICE,
+          id: "recordings_unavailable",
+          kind: "recordings_unavailable",
+          severity: "critical",
+          category: "system",
+          params: {},
+          link: "/system#storage",
+        },
+      ],
+    });
+    await frigateApp.goto("/system#health");
+
+    const row = frigateApp.page.locator("[data-testid^='health-problem-']");
+    await expect(row).toHaveCount(1, { timeout: 15_000 });
+    await expect(row).toHaveAttribute("data-severity", "critical");
+    await expect(row).toContainText(
+      "Recordings storage is unavailable, nothing is being recorded",
+    );
   });
 
   test("failed login bursts are per user and show their attempt count", async ({
@@ -809,6 +951,69 @@ test.describe("System — Health notices sources @medium", () => {
     await expect(
       frigateApp.page.getByText("Your Frigate installation is healthy"),
     ).toBeVisible();
+  });
+
+  test("status bar warns when the recordings storage is unavailable", async ({
+    frigateApp,
+  }) => {
+    test.skip(frigateApp.isMobile, "Status bar is desktop-only");
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: { service: { recordings_available: false } },
+    });
+    await frigateApp.goto("/system#health");
+
+    await expect(
+      frigateApp.page.getByText("Recordings storage is unavailable"),
+    ).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("storage page says so when the recordings storage is unavailable", async ({
+    frigateApp,
+  }) => {
+    await frigateApp.installDefaults({ config: RESTREAMED });
+
+    // the backend reports no disk totals for a path it cannot read, which a
+    // deep merge over the base stats cannot express
+    const stats = JSON.parse(JSON.stringify(statsFactory()));
+    stats.service.recordings_available = false;
+    stats.service.storage["/media/frigate/recordings"] = {};
+    await frigateApp.page.route("**/api/stats", (route) =>
+      route.fulfill({ json: stats }),
+    );
+    await frigateApp.page.route("**/api/recordings/storage", (route) =>
+      route.fulfill({ json: {} }),
+    );
+    await frigateApp.goto("/system#storage");
+
+    await expect(
+      frigateApp.page
+        .getByText("Recordings storage is unavailable", { exact: true })
+        .first(),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(frigateApp.page.getByText("NaN")).toHaveCount(0);
+    await expect(frigateApp.page.getByText("Invalid number")).toHaveCount(0);
+  });
+
+  test("storage page says so when the recordings storage refuses writes", async ({
+    frigateApp,
+  }) => {
+    // a read-only mount still reports disk totals, so the totals alone cannot
+    // tell the page that nothing is being recorded
+    await frigateApp.installDefaults({
+      config: RESTREAMED,
+      stats: { service: { recordings_available: false } },
+    });
+    await frigateApp.page.route("**/api/recordings/storage", (route) =>
+      route.fulfill({ json: {} }),
+    );
+    await frigateApp.goto("/system#storage");
+
+    await expect(
+      frigateApp.page.getByText("Recordings storage is unavailable", {
+        exact: true,
+      }),
+    ).toHaveCount(2, { timeout: 15_000 });
   });
 
   // the fixture's cameras all have a record role with recording off, so

@@ -18,7 +18,8 @@ from frigate.test.const import TEST_DB, TEST_DB_CLEANUPS, TEST_DB_PRAGMAS
 # values the real catalog picks
 BATCHED = NoticeKind("batched", NoticeSeverity.warning, "system", batch_repeats=True)
 PRUNED = NoticeKind("pruned", NoticeSeverity.info, "system", keep_latest=2)
-TEST_KINDS = {kind.key: kind for kind in (BATCHED, PRUNED)}
+OUTAGE = NoticeKind("outage", NoticeSeverity.critical, "system")
+TEST_KINDS = {kind.key: kind for kind in (BATCHED, PRUNED, OUTAGE)}
 
 
 class TestNoticeKinds(unittest.TestCase):
@@ -52,6 +53,12 @@ class TestNoticeKinds(unittest.TestCase):
         self.assertEqual(kind.link_for({}), "/settings?page=systemTelemetry")
         self.assertFalse(kind.counts_repeats)
         self.assertFalse(kind.reportable)
+
+    def test_the_recordings_outage_is_critical_and_links_to_storage(self):
+        kind = NOTICE_KINDS["recordings_unavailable"]
+
+        self.assertEqual(kind.severity, NoticeSeverity.critical)
+        self.assertEqual(kind.link_for({}), "/system#storage")
 
     def test_update_available_is_not_reported(self):
         self.assertFalse(NOTICE_KINDS["update_available"].reportable)
@@ -293,6 +300,22 @@ class TestNoticeRegistry(RegistryTestCase):
             ids, ["model_download_failed:yolo/model.onnx", "detector_stuck:ov"]
         )
 
+    @patch.dict(NOTICE_KINDS, TEST_KINDS)
+    def test_a_critical_notice_sorts_above_an_error(self):
+        # the newer notice sorts first on a tie, so it has to be the error
+        self.registry.raise_notice("outage")
+        self.registry.raise_notice(
+            "model_download_failed", scope="yolo/model.onnx", params={}
+        )
+
+        active = self.registry.active()
+
+        self.assertEqual(
+            [n["id"] for n in active],
+            ["outage", "model_download_failed:yolo/model.onnx"],
+        )
+        self.assertEqual(active[0]["severity"], "critical")
+
     def test_listener_exception_does_not_propagate(self):
         self.registry.subscribe(MagicMock(side_effect=RuntimeError("boom")))
 
@@ -355,6 +378,97 @@ class TestNoticeRegistry(RegistryTestCase):
         stats = {s["kind"]: s for s in self.registry.stats()}
         self.assertEqual(stats["detector_stuck"]["acknowledgements"], 1)
         self.assertEqual(stats["skipped_detections"]["mutes"], 1)
+
+
+class TestKeptMutes(RegistryTestCase):
+    """A mute outlives the notice for the kinds that keep it."""
+
+    def _mute_and_resolve(self, kind: str = "recordings_unavailable") -> None:
+        self.registry.raise_notice(kind)
+        self.registry.mute(kind)
+        self.registry.resolve(kind)
+
+    def test_a_muted_notice_stays_as_a_row_without_occurrences(self):
+        self._mute_and_resolve()
+
+        self.assertEqual(self.registry.active(), [])
+        (row,) = self.registry.active(include_hidden=True)
+        self.assertEqual(row["count"], 0)
+        self.assertIsNotNone(row["muted_at"])
+
+    def test_the_next_occurrence_is_a_new_one_and_stays_muted(self):
+        self._mute_and_resolve()
+        (kept,) = self.registry.active(include_hidden=True)
+
+        self.registry.raise_notice("recordings_unavailable")
+
+        self.assertEqual(self.registry.active(), [])
+        (row,) = self.registry.active(include_hidden=True)
+        self.assertEqual(row["count"], 1)
+        self.assertEqual(row["muted_at"], kept["muted_at"])
+        self.assertEqual(self.registry.stats()[0]["occurrences"], 2)
+
+    def test_resolving_a_kept_mute_again_changes_nothing(self):
+        self._mute_and_resolve()
+        self.listener.reset_mock()
+
+        self.registry.resolve("recordings_unavailable")
+
+        self.listener.assert_not_called()
+        self.assertEqual(len(self.registry.active(include_hidden=True)), 1)
+
+    def test_resolve_kind_keeps_the_mute_too(self):
+        self.registry.raise_notice("recordings_unavailable")
+        self.registry.mute("recordings_unavailable")
+
+        self.registry.resolve_kind("recordings_unavailable")
+
+        (row,) = self.registry.active(include_hidden=True)
+        self.assertEqual(row["count"], 0)
+
+    def test_a_notice_that_was_never_muted_is_deleted(self):
+        self.registry.raise_notice("recordings_unavailable")
+        self.registry.resolve("recordings_unavailable")
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+        self.registry.raise_notice("recordings_unavailable")
+        self.assertEqual(len(self.registry.active()), 1)
+
+    def test_an_acknowledged_notice_is_deleted_not_kept(self):
+        self.registry.raise_notice("detector_stuck", params={})
+        self.registry.acknowledge("detector_stuck")
+        self.registry.resolve("detector_stuck")
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+    def test_a_kind_that_does_not_keep_its_mute_loses_it(self):
+        self._mute_and_resolve("shm_too_low")
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+        self.registry.raise_notice("shm_too_low")
+        self.assertEqual(len(self.registry.active()), 1)
+
+    def test_unhide_drops_a_kept_mute(self):
+        self._mute_and_resolve()
+        self.listener.reset_mock()
+
+        self.assertTrue(self.registry.unhide("recordings_unavailable"))
+
+        self.listener.assert_called_once()
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
+
+        self.registry.raise_notice("recordings_unavailable")
+        self.assertEqual(len(self.registry.active()), 1)
+
+    def test_show_all_drops_kept_mutes_instead_of_listing_them(self):
+        self._mute_and_resolve()
+
+        self.registry.unhide_all()
+
+        self.assertEqual(self.registry.active(include_hidden=True), [])
 
 
 class TestAnalyticsBaseline(RegistryTestCase):

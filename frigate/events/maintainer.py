@@ -218,7 +218,10 @@ class EventProcessor(threading.Thread):
             # this would be an issue for long running events
             if self.events_in_process[event_data["id"]]["has_clip"]:
                 event_data["has_clip"] = True
-            if self.events_in_process[event_data["id"]]["has_snapshot"]:
+            # unless the snapshot could not be saved when the object ended
+            if self.events_in_process[event_data["id"]][
+                "has_snapshot"
+            ] and not event_data.get("snapshot_save_failed"):
                 event_data["has_snapshot"] = True
 
             event = {
