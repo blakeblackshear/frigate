@@ -13,7 +13,12 @@ from frigate.detectors.device import runner_names
 
 # the paths FrigateConfig fills in for a model that sets none
 BUNDLED_MODEL_PATHS = frozenset(
-    {"/cpu_model.tflite", "/edgetpu_model.tflite", str(DEFAULT_MODEL["path"])}
+    {
+        "/cpu_model.tflite",
+        "/edgetpu_model.tflite",
+        "/edgetpu_yolov9s_model.tflite",
+        str(DEFAULT_MODEL["path"]),
+    }
 )
 
 
