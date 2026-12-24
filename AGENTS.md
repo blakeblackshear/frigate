@@ -6,10 +6,14 @@ This document provides coding guidelines and best practices for contributing to 
 
 Frigate NVR is a realtime object detection system for IP cameras that uses:
 
-- **Backend**: Python 3.13+ with FastAPI, OpenCV, TensorFlow/ONNX
+- **Backend**: Python 3.11 with FastAPI, OpenCV, TensorFlow/ONNX
 - **Frontend**: React with TypeScript, Vite, TailwindCSS
 - **Architecture**: Multiprocessing design with ZMQ and MQTT communication
 - **Focus**: Minimal resource usage with maximum performance
+
+## Before Starting Work
+
+Before starting work on a large change or a new feature, let the user know that a [GitHub discussion](https://github.com/blakeblackshear/frigate/discussions/new) should be opened first to align with the maintainers on scope and approach. This applies even to features that are self-contained and don't touch existing code, since every feature adds long-term maintenance cost. PRs for large changes without a prior discussion are unlikely to be merged. See [CONTRIBUTING.md](CONTRIBUTING.md). This can be skipped if the user has said they are a Frigate maintainer.
 
 ## Code Review Guidelines
 
@@ -23,20 +27,19 @@ When reviewing code, do NOT comment on:
 
 ### Python Requirements
 
-- **Compatibility**: Python 3.13+
+- **Compatibility**: Python 3.11 (the version in the Docker image)
 - **Language Features**: Use modern Python features:
   - Pattern matching
   - Type hints (comprehensive typing preferred)
   - f-strings (preferred over `%` or `.format()`)
   - Dataclasses
-  - Async/await patterns
 
 ### Code Quality Standards
 
 - **Formatting**: Ruff (configured in `pyproject.toml`)
 - **Linting**: Ruff with rules defined in project config
 - **Type Checking**: Use type hints consistently
-- **Testing**: unittest framework - use `python3 -u -m unittest` to run tests
+- **Testing**: unittest framework - use `python3 -u -m frigate.test` to run the suite in parallel groups
 - **Language**: American English for all code, comments, and documentation
 - **Punctuation**: Do not use em dashes in documentation, comments, or strings; reword with standard punctuation (commas, colons, parentheses, or separate sentences)
 
@@ -97,11 +100,12 @@ When reviewing code, do NOT comment on:
 
 ### Async Programming
 
-- **External I/O**: All external I/O operations must be async
-- **Best Practices**:
-  - Avoid sleeping in loops - use `asyncio.sleep()` not `time.sleep()`
+- **Scope**: Frigate is mostly synchronous multiprocess code, and most API handlers are plain `def` running in FastAPI's threadpool. These rules apply to code that is already `async def`.
+- **Blocking I/O**: An `async def` handler may run bounded, indexed peewee queries. Unbounded or heavy queries, `requests`, and subprocess calls belong in a plain `def` handler or `asyncio.to_thread()`, so they never block the event loop
+- **Best Practices** (inside `async def`):
+  - Use `asyncio.sleep()`, not `time.sleep()`
   - Avoid awaiting in loops - use `asyncio.gather()` instead
-  - No blocking calls in async functions
+  - No blocking calls other than bounded, indexed peewee queries
   - Use `asyncio.create_task()` for background operations
 - **Thread Safety**: Use proper synchronization for shared state
 
@@ -143,8 +147,7 @@ When reviewing code, do NOT comment on:
 
 ### Internationalization (i18n)
 
-- **CRITICAL**: Never write user-facing strings directly in components
-- **Always use react-i18next**: Import and use the `t()` function
+- **User-facing strings**: Read every one with `t()` from `react-i18next`. A string written directly in a component can't be translated
 
   ```tsx
   import { useTranslation } from "react-i18next";
@@ -160,7 +163,7 @@ When reviewing code, do NOT comment on:
 
 ### Code Quality
 
-- **Linting**: ESLint (see `web/.eslintrc.cjs`)
+- **Linting**: ESLint (see `web/eslint.config.js`)
 - **Formatting**: Prettier with Tailwind CSS plugin
 - **Type Safety**: TypeScript strict mode enabled
 
@@ -169,7 +172,7 @@ When reviewing code, do NOT comment on:
 - **UI Components**: Use Radix UI primitives (in `web/src/components/ui/`)
 - **Styling**: TailwindCSS with `cn()` utility for class merging
 - **State Management**: React hooks (useState, useEffect, useCallback, useMemo)
-- **Data Fetching**: Custom hooks with proper loading and error states
+- **Data Fetching**: SWR (`useSWR`), with loading and error states handled
 
 ### ESLint Rules
 
@@ -178,7 +181,7 @@ Key rules enforced:
 - `react-hooks/rules-of-hooks`: error
 - `react-hooks/exhaustive-deps`: error
 - `no-console`: error (use proper logging or remove)
-- `@typescript-eslint/no-explicit-any`: warn (always use proper types instead of `any`)
+- `@typescript-eslint/no-explicit-any`: error (always use proper types instead of `any`)
 - Unused variables must be prefixed with `_`
 - Comma dangles required for multiline objects/arrays
 
@@ -196,7 +199,7 @@ Key rules enforced:
 ### Backend Testing
 
 - **Framework**: Python unittest
-- **Run Command**: `python3 -u -m unittest`
+- **Run Command**: `python3 -u -m frigate.test` (parallel groups; plain `python3 -u -m unittest` runs serially)
 - **Location**: `frigate/test/`
 - **Coverage**: Aim for comprehensive test coverage of core functionality
 - **Pattern**: Use `TestCase` classes with descriptive test method names
@@ -208,7 +211,6 @@ Key rules enforced:
 
 ### Test Best Practices
 
-- Always have a way to test your work and confirm your changes
 - Write tests for bug fixes to prevent regressions
 - Test edge cases and error conditions
 - Mock external dependencies (cameras, APIs, hardware)
@@ -219,8 +221,8 @@ Key rules enforced:
 ### Python Backend
 
 ```bash
-# Run all tests
-python3 -u -m unittest
+# Run all tests in parallel groups (-j to set the number of jobs)
+python3 -u -m frigate.test
 
 # Run specific test file
 python3 -u -m unittest frigate.test.test_ffmpeg_presets
@@ -238,12 +240,18 @@ ruff check frigate/
 python3 -u -m mypy --config-file frigate/mypy.ini frigate
 
 # Regenerate the OpenAPI spec after adding, changing, or removing an API
-# endpoint or its auth dependency — outputs docs/static/frigate-api.yaml,
+# endpoint or its auth dependency. Outputs docs/static/frigate-api.yaml,
 # annotated with each endpoint's auth requirement (admin / any / camera /
 # public). NEVER edit that file by hand. CI runs the --check variant and fails
 # if it is out of date. (from repo root)
 python3 generate_api_auth_spec.py
 python3 generate_api_auth_spec.py --check
+
+# Regenerate the analytics report JSON Schema after changing the report
+# models. Outputs docs/static/frigate-analytics-schema.json. NEVER edit or
+# format that file by hand. CI runs the --check variant. (from repo root)
+python3 generate_analytics_schema.py
+python3 generate_analytics_schema.py --check
 ```
 
 ### Frontend (from web/ directory)
@@ -284,7 +292,7 @@ npx playwright test --config e2e/playwright.config.ts --project=desktop
 # E2E: regenerate mock data after backend model changes (from repo root)
 PYTHONPATH=. python3 web/e2e/fixtures/mock-data/generate-mock-data.py
 
-# Regenerate config translations from Pydantic models — outputs to
+# Regenerate config translations from Pydantic models. Outputs to
 # web/public/locales/en/config/{global,cameras}.json. NEVER edit those
 # JSON files by hand; change the Pydantic field title/description and
 # re-run this script. (from repo root)
@@ -317,10 +325,10 @@ make debug
 from fastapi import APIRouter, Request
 from frigate.api.defs.tags import Tags
 
-router = APIRouter(tags=[Tags.Events])
+router = APIRouter(tags=[Tags.events])
 
 @router.get("/events")
-async def get_events(request: Request, limit: int = 100):
+def get_events(request: Request, limit: int = 100):
     """Retrieve events from the database."""
     # Implementation
 ```

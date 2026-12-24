@@ -6,7 +6,7 @@ import { getIconForLabel } from "@/utils/iconUtil";
 import { isDesktop, isIOS, isSafari } from "react-device-detect";
 import useSWR from "swr";
 import TimeAgo from "../dynamic/TimeAgo";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import useImageLoaded from "@/hooks/use-image-loaded";
 import ImageLoadingIndicator from "../indicators/ImageLoadingIndicator";
 import { FaCompactDisc } from "react-icons/fa";
@@ -66,7 +66,7 @@ export default function ReviewCard({
 
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const bypassDialogRef = useRef(false);
+  const [bypassDialog, setBypassDialog] = useState(false);
 
   const onMarkAsReviewed = useCallback(async () => {
     await axios.post(`reviews/viewed`, { ids: [event.id] });
@@ -122,17 +122,21 @@ export default function ReviewCard({
   }, [event]);
 
   useKeyboardListener(["Shift"], (_, modifiers) => {
-    bypassDialogRef.current = modifiers.shift;
+    setBypassDialog(modifiers.shift);
     return false;
   });
 
-  const handleDelete = useCallback(() => {
-    if (bypassDialogRef.current) {
-      onDelete();
-    } else {
-      setDeleteDialogOpen(true);
-    }
-  }, [bypassDialogRef, onDelete]);
+  const handleDelete = useCallback(
+    (e: React.MouseEvent) => {
+      // skip the dialog only while the menu reads "Delete Now"
+      if (bypassDialog && e.shiftKey) {
+        onDelete();
+      } else {
+        setDeleteDialogOpen(true);
+      }
+    },
+    [bypassDialog, onDelete],
+  );
 
   const getEventType = (text: string) => {
     if (event.data.sub_labels?.includes(text)) return "manual";
@@ -318,7 +322,7 @@ export default function ReviewCard({
               >
                 <HiTrash className="text-secondary-foreground" />
                 <div className="text-primary">
-                  {bypassDialogRef.current
+                  {bypassDialog
                     ? t("recording.button.deleteNow")
                     : t("button.delete", { ns: "common" })}
                 </div>
@@ -387,7 +391,7 @@ export default function ReviewCard({
           >
             <HiTrash className="text-secondary-foreground" />
             <div className="text-primary">
-              {bypassDialogRef.current
+              {bypassDialog
                 ? t("recording.button.deleteNow")
                 : t("button.delete", { ns: "common" })}
             </div>

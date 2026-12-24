@@ -1,7 +1,73 @@
 {
     "audio": {
         "global": {
-            "detection": "Deteksi Global"
+            "detection": "Deteksi Global",
+            "sensitivity": "Sensitivitas Global"
+        },
+        "cameras": {
+            "detection": "Deteksi",
+            "sensitivity": "Sensitivitas"
+        }
+    },
+    "timestamp_style": {
+        "global": {
+            "appearance": "Penampilan Global"
+        },
+        "cameras": {
+            "appearance": "Penampilan"
+        }
+    },
+    "motion": {
+        "global": {
+            "sensitivity": "Sensitivitas Global",
+            "algorithm": "Algoritma Global"
+        },
+        "cameras": {
+            "sensitivity": "Sensitivitas",
+            "algorithm": "Algoritma"
+        }
+    },
+    "snapshots": {
+        "global": {
+            "display": "Tampilan Global"
+        },
+        "cameras": {
+            "display": "Tampilan"
+        }
+    },
+    "detect": {
+        "global": {
+            "resolution": "Resolusi Global",
+            "tracking": "Pelacakan Global"
+        },
+        "cameras": {
+            "resolution": "Resolusi",
+            "tracking": "Pelacakan"
+        }
+    },
+    "objects": {
+        "global": {
+            "tracking": "Pelacakan Global",
+            "filtering": "Pemfilteran Global"
+        },
+        "cameras": {
+            "tracking": "Pelacakan",
+            "filtering": "Pemfilteran"
+        }
+    },
+    "record": {
+        "global": {
+            "retention": "Retensi Global",
+            "events": "Peristiwa Global"
+        },
+        "cameras": {
+            "retention": "Retensi",
+            "events": "Peristiwa"
+        }
+    },
+    "ffmpeg": {
+        "cameras": {
+            "cameraFfmpeg": "Argumen FFmpeg khusus kamera"
         }
     }
 }

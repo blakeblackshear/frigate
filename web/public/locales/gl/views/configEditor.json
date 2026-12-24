@@ -5,8 +5,15 @@
   "toast": {
     "error": {
       "savingError": "Erro gardando configuración"
+    },
+    "success": {
+      "copyToClipboard": "Configuración copiada no portapapeis.",
+      "saved": "A configuración gardouse correctamente."
     }
   },
   "saveAndRestart": "Gardar e Reiniciar",
-  "copyConfig": "Copiar Configuración"
+  "copyConfig": "Copiar Configuración",
+  "safeConfigEditor": "Editor de configuración (modo seguro)",
+  "safeModeDescription": "Frigate está en modo seguro por un erro de validación da configuración.",
+  "confirm": "Queres saír sen gardar?"
 }

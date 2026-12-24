@@ -55,6 +55,12 @@
         "auto_scroll": {
             "title": "Desplazamiento automático",
             "desc": "Seguir los mensajes nuevos a medida que llegan."
+        },
+        "always_allow": {
+            "title": "Acciones siempre permitidas",
+            "desc": "Acciones que el asistente puede ejecutar sin preguntar antes.",
+            "none": "Ninguna",
+            "reset": "Restablecer"
         }
     },
     "stats": {
@@ -68,5 +74,15 @@
     },
     "thinking": {
         "toggle": "Alternar razonamiento"
+    },
+    "approval": {
+        "title": "¿Aprobar {{tool}}?",
+        "desc": "Esta acción cambia algo en Frigate. Revisa los detalles antes de aprobarla.",
+        "approve": "Aprobar",
+        "always_allow": "Permitir siempre",
+        "reject": "Rechazar",
+        "approved": "Aprobada",
+        "rejected": "Rechazada",
+        "placeholder": "Aprueba o rechaza la acción pendiente para continuar"
     }
 }

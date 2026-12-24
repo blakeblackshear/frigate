@@ -6,7 +6,258 @@
     "title": "Explorar non está Dispoñible",
     "embeddingsReindexing": {
       "finishingShortly": "Rematando ceo",
-      "startingUp": "Comezando…"
+      "startingUp": "Comezando…",
+      "context": "Poderás usar Explorar cando remate a reindexación dos embeddings dos obxectos seguidos.",
+      "estimatedTime": "Tempo restante estimado:",
+      "step": {
+        "thumbnailsEmbedded": "Miniaturas procesadas: ",
+        "descriptionsEmbedded": "Descricións procesadas: ",
+        "trackedObjectsProcessed": "Obxectos seguidos procesados: "
+      }
+    },
+    "downloadingModels": {
+      "context": "Frigate está descargando os modelos de embeddings necesarios para a pesquisa semántica. Pode tardar varios minutos segundo a velocidade da túa conexión.",
+      "setup": {
+        "visionModel": "Modelo de visión",
+        "visionModelFeatureExtractor": "Extractor de características do modelo de visión",
+        "textModel": "Modelo de texto",
+        "textTokenizer": "Tokenizador de texto"
+      },
+      "tips": {
+        "context": "Cando se descarguen os modelos, quizais che interese reindexar os embeddings dos obxectos seguidos."
+      },
+      "error": "Produciuse un erro. Revisa os rexistros de Frigate."
     }
+  },
+  "details": {
+    "timestamp": "Marca de tempo",
+    "item": {
+      "title": "Detalles do elemento de revisión",
+      "desc": "Detalles do elemento de revisión",
+      "button": {
+        "share": "Compartir este elemento de revisión",
+        "viewInExplore": "Ver en Explorar"
+      },
+      "tips": {
+        "mismatch_one": "Detectouse {{count}} obxecto non dispoñible e incluíuse neste elemento de revisión. Ese obxecto non cumpriu os requisitos para ser alerta ou detección, ou xa se eliminou.",
+        "hasMissingObjects": "Axusta a configuración se queres que Frigate garde os obxectos seguidos destas etiquetas: <em>{{objects}}</em>"
+      },
+      "toast": {
+        "success": {
+          "regenerate": "Solicitouse unha descrición nova a {{provider}}. Segundo a velocidade do provedor, pode tardar un pouco en xerarse.",
+          "updatedSublabel": "A subetiqueta actualizouse correctamente.",
+          "updatedLPR": "A matrícula actualizouse correctamente.",
+          "updatedAttributes": "Os atributos actualizáronse correctamente.",
+          "audioTranscription": "A transcrición de audio solicitouse correctamente. Segundo a velocidade do teu servidor de Frigate, pode tardar un pouco en completarse."
+        },
+        "error": {
+          "regenerate": "Non se puido solicitar unha descrición nova a {{provider}}: {{errorMessage}}",
+          "updatedSublabelFailed": "Non se puido actualizar a subetiqueta: {{errorMessage}}",
+          "updatedLPRFailed": "Non se puido actualizar a matrícula: {{errorMessage}}",
+          "updatedAttributesFailed": "Non se puideron actualizar os atributos: {{errorMessage}}",
+          "audioTranscription": "Non se puido solicitar a transcrición de audio: {{errorMessage}}"
+        }
+      }
+    },
+    "label": "Etiqueta",
+    "editSubLabel": {
+      "title": "Editar a subetiqueta",
+      "desc": "Introduce unha subetiqueta nova para: {{label}}",
+      "descNoLabel": "Introduce unha subetiqueta nova para este obxecto seguido"
+    },
+    "editLPR": {
+      "title": "Editar a matrícula",
+      "desc": "Introduce unha matrícula nova para: {{label}}",
+      "descNoLabel": "Introduce unha matrícula nova para este obxecto seguido"
+    },
+    "editAttributes": {
+      "title": "Editar os atributos",
+      "desc": "Selecciona os atributos de clasificación para: {{label}}"
+    },
+    "snapshotScore": {
+      "label": "Puntuación da instantánea"
+    },
+    "topScore": {
+      "label": "Puntuación máxima",
+      "info": "A puntuación máxima é a mediana máis alta do obxecto seguido, así que pode non coincidir coa que aparece na miniatura do resultado da pesquisa."
+    },
+    "score": {
+      "label": "Puntuación"
+    },
+    "recognizedLicensePlate": "Matrícula recoñecida",
+    "attributes": "Atributos de clasificación",
+    "estimatedSpeed": "Velocidade estimada",
+    "objects": "Obxectos",
+    "camera": "Cámara",
+    "zones": "Zonas",
+    "button": {
+      "findSimilar": "Buscar semellantes",
+      "regenerate": {
+        "title": "Xerar de novo",
+        "label": "Xerar de novo a descrición do obxecto seguido"
+      }
+    },
+    "description": {
+      "label": "Descrición",
+      "placeholder": "Descrición do obxecto seguido",
+      "aiTips": "Frigate non solicitará unha descrición ao teu provedor de IA xenerativa ata que remate o ciclo de vida do obxecto seguido."
+    },
+    "expandRegenerationMenu": "Expandir o menú para xerar de novo",
+    "regenerateFromSnapshot": "Xerar de novo a partir da instantánea",
+    "regenerateFromThumbnails": "Xerar de novo a partir das miniaturas",
+    "tips": {
+      "descriptionSaved": "A descrición gardouse correctamente",
+      "saveDescriptionFailed": "Non se puido actualizar a descrición: {{errorMessage}}"
+    },
+    "title": {
+      "label": "Título"
+    },
+    "scoreInfo": "Información da puntuación"
+  },
+  "trackedObjectDetails": "Detalles do obxecto seguido",
+  "type": {
+    "details": "detalles",
+    "snapshot": "instantánea",
+    "thumbnail": "miniatura",
+    "video": "vídeo",
+    "tracking_details": "detalles do seguimento"
+  },
+  "trackingDetails": {
+    "title": "Detalles do seguimento",
+    "noImageFound": "Non se atopou ningunha imaxe para esta marca de tempo.",
+    "createObjectMask": "Crear unha máscara de obxecto",
+    "adjustAnnotationSettings": "Axustar a configuración das anotacións",
+    "scrollViewTips": "Fai clic para ver os momentos importantes do ciclo de vida deste obxecto.",
+    "autoTrackingTips": "A posición das caixas delimitadoras non será exacta nas cámaras con seguimento automático.",
+    "count": "{{first}} de {{second}}",
+    "trackedPoint": "Punto seguido",
+    "lifecycleItemDesc": {
+      "visible": "Detectouse {{label}}",
+      "entered_zone": "{{label}} entrou en {{zones}}",
+      "active": "{{label}} pasou a estar activo",
+      "stationary": "{{label}} pasou a estar inmóbil",
+      "attribute": {
+        "faceOrLicense_plate": "Detectouse {{attribute}} en {{label}}",
+        "other": "{{label}} recoñecido como {{attribute}}"
+      },
+      "gone": "{{label}} marchou",
+      "heard": "Escoitouse {{label}}",
+      "external": "Detectouse {{label}}",
+      "header": {
+        "zones": "Zonas",
+        "ratio": "Proporción",
+        "area": "Área",
+        "score": "Puntuación",
+        "computedScore": "Puntuación calculada",
+        "topScore": "Puntuación máxima",
+        "toggleAdvancedScores": "Mostrar ou ocultar as puntuacións avanzadas"
+      }
+    },
+    "annotationSettings": {
+      "title": "Configuración das anotacións",
+      "showAllZones": {
+        "title": "Mostrar todas as zonas",
+        "desc": "Mostra sempre as zonas nos fotogramas nos que un obxecto entrou nunha zona."
+      },
+      "offset": {
+        "label": "Desprazamento das anotacións",
+        "desc": "Estes datos proceden da emisión de detección da cámara, pero superpóñense ás imaxes da emisión de gravación. É pouco probable que as dúas estean perfectamente sincronizadas, así que a caixa delimitadora e o vídeo non coincidirán con exactitude. Con esta opción podes adiantar ou atrasar as anotacións para axustalas mellor ao vídeo gravado.",
+        "millisecondsToOffset": "Milisegundos que se desprazan as anotacións de detección. <em>Predeterminado: 0</em>",
+        "tips": "Reduce o valor se o vídeo vai por diante das caixas e dos puntos da traxectoria, e auméntao se vai por detrás. O valor pode ser negativo.",
+        "toast": {
+          "success": "O desprazamento das anotacións de {{camera}} gardouse no ficheiro de configuración."
+        }
+      }
+    },
+    "carousel": {
+      "previous": "Diapositiva anterior",
+      "next": "Diapositiva seguinte"
+    }
+  },
+  "itemMenu": {
+    "downloadVideo": {
+      "label": "Descargar o vídeo",
+      "aria": "Descargar o vídeo"
+    },
+    "downloadSnapshot": {
+      "label": "Descargar a instantánea",
+      "aria": "Descargar a instantánea"
+    },
+    "downloadCleanSnapshot": {
+      "label": "Descargar a instantánea limpa",
+      "aria": "Descargar a instantánea limpa"
+    },
+    "viewTrackingDetails": {
+      "label": "Ver os detalles do seguimento",
+      "aria": "Mostrar os detalles do seguimento"
+    },
+    "findSimilar": {
+      "label": "Buscar semellantes",
+      "aria": "Buscar obxectos seguidos semellantes"
+    },
+    "addTrigger": {
+      "label": "Engadir un activador",
+      "aria": "Engadir un activador para este obxecto seguido"
+    },
+    "audioTranscription": {
+      "label": "Transcribir",
+      "aria": "Solicitar a transcrición do audio"
+    },
+    "submitToPlus": {
+      "label": "Enviar a Frigate+",
+      "aria": "Enviar a Frigate Plus"
+    },
+    "viewInHistory": {
+      "label": "Ver no historial",
+      "aria": "Ver no historial"
+    },
+    "deleteTrackedObject": {
+      "label": "Eliminar este obxecto seguido"
+    },
+    "showObjectDetails": {
+      "label": "Mostrar a traxectoria do obxecto"
+    },
+    "hideObjectDetails": {
+      "label": "Ocultar a traxectoria do obxecto"
+    },
+    "debugReplay": {
+      "label": "Reprodución de depuración",
+      "aria": "Ver este obxecto seguido na reprodución de depuración"
+    },
+    "more": {
+      "aria": "Máis"
+    }
+  },
+  "dialog": {
+    "confirmDelete": {
+      "title": "Confirmar a eliminación",
+      "desc": "Ao eliminar este obxecto seguido elimínanse a instantánea, os embeddings gardados e os detalles de seguimento asociados. As gravacións deste obxecto na vista Historial <em>NON</em> se eliminarán.<br /><br />Seguro que queres continuar?"
+    },
+    "toast": {
+      "error": "Erro ao eliminar este obxecto seguido: {{errorMessage}}"
+    }
+  },
+  "noTrackedObjects": "Non se atoparon obxectos seguidos",
+  "fetchingTrackedObjectsFailed": "Erro ao obter os obxectos seguidos: {{errorMessage}}",
+  "trackedObjectsCount_one": "{{count}} obxecto seguido ",
+  "searchResult": {
+    "tooltip": "Coincidencia de {{type}} ao {{confidence}}%",
+    "previousTrackedObject": "Obxecto seguido anterior",
+    "nextTrackedObject": "Obxecto seguido seguinte",
+    "deleteTrackedObject": {
+      "toast": {
+        "success": "O obxecto seguido eliminouse correctamente.",
+        "error": "Non se puido eliminar o obxecto seguido: {{errorMessage}}"
+      }
+    }
+  },
+  "aiAnalysis": {
+    "title": "Análise con IA"
+  },
+  "concerns": {
+    "label": "Preocupacións"
+  },
+  "objectLifecycle": {
+    "noImageFound": "Non se atopou ningunha imaxe deste obxecto seguido."
   }
 }

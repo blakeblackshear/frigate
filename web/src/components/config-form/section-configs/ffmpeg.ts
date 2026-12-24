@@ -15,10 +15,18 @@ const ffmpegArgsWidget = (
   "ui:widget": "FfmpegArgsWidget",
   "ui:options": {
     suppressMultiSchema: true,
+    // A list value renders through a different anyOf branch and layout
+    forceSplitLayout: true,
     ffmpegPresetField: presetField,
     ...extraOptions,
   },
 });
+
+const recordSubArgsWidget = () =>
+  ffmpegArgsWidget("output_args.record_sub", {
+    allowInherit: true,
+    unsetLabelKey: "configForm.ffmpegArgs.sameAsRecord",
+  });
 
 const ffmpeg: SectionConfigOverrides = {
   base: {
@@ -38,13 +46,16 @@ const ffmpeg: SectionConfigOverrides = {
             return value.length > 0;
           }
           if (typeof value === "string") {
-            return !value.startsWith("preset-");
+            return (
+              value !== "" && value !== "auto" && !value.startsWith("preset-")
+            );
           }
           return false;
         },
       },
       {
         key: "inputs-missing-go2rtc-stream",
+        health: true,
         field: "inputs",
         position: "before",
         messageKey: "configMessages.ffmpeg.inputsMissingGo2rtcStream",
@@ -75,6 +86,8 @@ const ffmpeg: SectionConfigOverrides = {
       output_args: "/configuration/ffmpeg_presets#output-args-presets",
       "inputs.output_args": "/configuration/ffmpeg_presets#output-args-presets",
       "output_args.record": "/configuration/ffmpeg_presets#output-args-presets",
+      "output_args.record_sub":
+        "/configuration/ffmpeg_presets#output-args-presets",
       "inputs.roles": "/configuration/cameras/#setting-up-camera-inputs",
       apple_compatibility:
         "/configuration/camera_specific#h265-cameras-via-safari",
@@ -93,7 +106,6 @@ const ffmpeg: SectionConfigOverrides = {
     hiddenFields: ["retry_interval"],
     advancedFields: ["path", "global_args", "gpu"],
     overrideFields: [
-      "inputs",
       "path",
       "global_args",
       "input_args",
@@ -112,9 +124,11 @@ const ffmpeg: SectionConfigOverrides = {
       output_args: {
         detect: arrayAsTextWidget,
         record: ffmpegArgsWidget("output_args.record"),
+        record_sub: recordSubArgsWidget(),
         items: {
           detect: arrayAsTextWidget,
           record: ffmpegArgsWidget("output_args.record"),
+          record_sub: recordSubArgsWidget(),
         },
       },
       inputs: {
@@ -135,19 +149,18 @@ const ffmpeg: SectionConfigOverrides = {
           hwaccel_args: ffmpegArgsWidget("hwaccel_args", {
             allowInherit: true,
             hideDescription: true,
-            forceSplitLayout: true,
             showArrayItemDescription: true,
           }),
           input_args: ffmpegArgsWidget("input_args", {
             allowInherit: true,
             hideDescription: true,
-            forceSplitLayout: true,
             showArrayItemDescription: true,
           }),
           output_args: {
             items: {
               detect: arrayAsTextWidget,
               record: ffmpegArgsWidget("output_args.record"),
+              record_sub: recordSubArgsWidget(),
             },
           },
         },
@@ -156,6 +169,7 @@ const ffmpeg: SectionConfigOverrides = {
   },
   global: {
     restartRequired: [],
+    runtimeFields: ["hwaccel_args"],
     fieldOrder: [
       "hwaccel_args",
       "path",
@@ -176,10 +190,13 @@ const ffmpeg: SectionConfigOverrides = {
       output_args: {
         detect: arrayAsTextWidget,
         record: ffmpegArgsWidget("output_args.record"),
+        record_sub: recordSubArgsWidget(),
       },
     },
   },
   camera: {
+    // reset would delete the camera's inputs along with its overrides
+    hideReset: true,
     fieldGroups: {
       cameraFfmpeg: ["input_args", "hwaccel_args", "output_args"],
     },

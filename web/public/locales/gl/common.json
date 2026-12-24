@@ -8,10 +8,360 @@
     "thisWeek": "Esta semana",
     "today": "Hoxe",
     "untilRestart": "Ata o reinicio",
-    "ago": "Fai {{timeAgo}}"
+    "ago": "Fai {{timeAgo}}",
+    "never": "Nunca",
+    "yesterday": "Onte",
+    "last30": "Últimos 30 días",
+    "lastWeek": "A semana pasada",
+    "thisMonth": "Este mes",
+    "lastMonth": "O mes pasado",
+    "5minutes": "5 minutos",
+    "10minutes": "10 minutos",
+    "30minutes": "30 minutos",
+    "1hour": "1 hora",
+    "12hours": "12 horas",
+    "24hours": "24 horas",
+    "custom": "Personalizado...",
+    "pm": "p. m.",
+    "am": "a. m.",
+    "yr": "{{time}} a",
+    "year_one": "{{time}} ano",
+    "year_other": "{{time}} anos",
+    "mo": "{{time}} mes",
+    "month_one": "{{time}} mes",
+    "month_other": "{{time}} meses",
+    "d": "{{time}} d",
+    "day_one": "{{time}} día",
+    "day_other": "{{time}} días",
+    "h": "{{time}} h",
+    "hour_one": "{{time}} hora",
+    "hour_other": "{{time}} horas",
+    "m": "{{time}} min",
+    "minute_one": "{{time}} minuto",
+    "minute_other": "{{time}} minutos",
+    "s": "{{time}} s",
+    "second_one": "{{time}} segundo",
+    "second_other": "{{time}} segundos",
+    "formattedTimestamp": {
+      "12hour": "d MMM, h:mm:ss aaa",
+      "24hour": "d MMM, HH:mm:ss"
+    },
+    "formattedTimestamp2": {
+      "12hour": "dd/MM h:mm:ssa",
+      "24hour": "d MMM HH:mm:ss"
+    },
+    "formattedTimestampHourMinute": {
+      "12hour": "h:mm aaa",
+      "24hour": "HH:mm"
+    },
+    "formattedTimestampHourMinuteSecond": {
+      "12hour": "h:mm:ss aaa",
+      "24hour": "HH:mm:ss"
+    },
+    "formattedTimestampMonthDayHourMinute": {
+      "12hour": "d MMM, h:mm aaa",
+      "24hour": "d MMM, HH:mm"
+    },
+    "formattedTimestampMonthDayYear": {
+      "12hour": "d MMM yyyy",
+      "24hour": "d MMM yyyy"
+    },
+    "formattedTimestampMonthDayYearHourMinute": {
+      "12hour": "d MMM yyyy, h:mm aaa",
+      "24hour": "d MMM yyyy, HH:mm"
+    },
+    "formattedTimestampMonthDay": "d MMM",
+    "formattedTimestampFilename": {
+      "12hour": "dd-MM-yy-h-mm-ss-a",
+      "24hour": "dd-MM-yy-HH-mm-ss"
+    },
+    "inProgress": "En curso",
+    "invalidStartTime": "Hora de inicio non válida",
+    "invalidEndTime": "Hora de fin non válida"
   },
   "readTheDocumentation": "Ler a documentación",
   "button": {
-    "save": "Gardar"
+    "save": "Gardar",
+    "add": "Engadir",
+    "apply": "Aplicar",
+    "applying": "Aplicando…",
+    "reset": "Restablecer",
+    "undo": "Desfacer",
+    "done": "Feito",
+    "enabled": "Activado",
+    "enable": "Activar",
+    "disabled": "Desactivado",
+    "disable": "Desactivar",
+    "saving": "Gardando…",
+    "cancel": "Cancelar",
+    "close": "Pechar",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "clear": "Borrar",
+    "copy": "Copiar",
+    "copiedToClipboard": "Copiado no portapapeis",
+    "back": "Atrás",
+    "history": "Historial",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Saír da pantalla completa",
+    "pictureInPicture": "Imaxe en imaxe",
+    "twoWayTalk": "Conversa bidireccional",
+    "cameraAudio": "Audio da cámara",
+    "on": "ACENDIDO",
+    "off": "APAGADO",
+    "edit": "Editar",
+    "copyCoordinates": "Copiar as coordenadas",
+    "delete": "Eliminar",
+    "yes": "Si",
+    "no": "Non",
+    "download": "Descargar",
+    "info": "Información",
+    "suspended": "Suspendido",
+    "unsuspended": "Reactivar",
+    "play": "Reproducir",
+    "unselect": "Deseleccionar",
+    "export": "Exportar",
+    "deleteNow": "Eliminar agora",
+    "next": "Seguinte",
+    "continue": "Continuar",
+    "modified": "Modificado",
+    "overridden": "Sobrescrito",
+    "resetToGlobal": "Restablecer ao valor global",
+    "resetToDefault": "Restablecer ao predeterminado",
+    "saveAll": "Gardar todo",
+    "savingAll": "Gardando todo…",
+    "undoAll": "Desfacer todo",
+    "retry": "Tentar de novo",
+    "reload": "Recargar"
+  },
+  "unit": {
+    "speed": {
+      "mph": "mph",
+      "kph": "km/h"
+    },
+    "length": {
+      "feet": "pés",
+      "meters": "metros"
+    },
+    "data": {
+      "kbps": "kB/s",
+      "mbps": "MB/s",
+      "gbps": "GB/s",
+      "kbph": "kB/hora",
+      "mbph": "MB/hora",
+      "gbph": "GB/hora"
+    }
+  },
+  "label": {
+    "back": "Volver",
+    "hide": "Ocultar {{item}}",
+    "show": "Mostrar {{item}}",
+    "ID": "ID",
+    "none": "Ningún",
+    "all": "Todo",
+    "other": "Outro",
+    "notAvailable": "N/D"
+  },
+  "list": {
+    "two": "{{0}} e {{1}}",
+    "many": "{{items}} e {{last}}",
+    "separatorWithSpace": ", "
+  },
+  "field": {
+    "optional": "Opcional",
+    "internalID": "O ID interno que usa Frigate na configuración e na base de datos"
+  },
+  "menu": {
+    "system": "Sistema",
+    "systemMetrics": "Estado e métricas",
+    "configuration": "Configuración",
+    "systemLogs": "Rexistros",
+    "profiles": "Perfís",
+    "settings": "Configuración",
+    "configurationEditor": "Editor de configuración",
+    "languages": "Idiomas",
+    "language": {
+      "en": "English (inglés)",
+      "es": "Español (castelán)",
+      "zhCN": "简体中文 (chinés simplificado)",
+      "zhHant": "繁體中文 (chinés tradicional)",
+      "hi": "हिन्दी (hindi)",
+      "fr": "Français (francés)",
+      "ar": "العربية (árabe)",
+      "pt": "Português (portugués)",
+      "ptBR": "Português brasileiro (portugués do Brasil)",
+      "ru": "Русский (ruso)",
+      "de": "Deutsch (alemán)",
+      "ja": "日本語 (xaponés)",
+      "tr": "Türkçe (turco)",
+      "it": "Italiano (italiano)",
+      "nl": "Nederlands (neerlandés)",
+      "sv": "Svenska (sueco)",
+      "cs": "Čeština (checo)",
+      "nb": "Norsk Bokmål (noruegués bokmål)",
+      "ko": "한국어 (coreano)",
+      "vi": "Tiếng Việt (vietnamita)",
+      "fa": "فارسی (persa)",
+      "pl": "Polski (polaco)",
+      "uk": "Українська (ucraíno)",
+      "be": "Беларуская (bielorruso)",
+      "he": "עברית (hebreo)",
+      "el": "Ελληνικά (grego)",
+      "ro": "Română (romanés)",
+      "hu": "Magyar (húngaro)",
+      "fi": "Suomi (finés)",
+      "da": "Dansk (dinamarqués)",
+      "sk": "Slovenčina (eslovaco)",
+      "yue": "粵語 (cantonés)",
+      "th": "ไทย (tailandés)",
+      "ca": "Català (catalán)",
+      "hr": "Hrvatski (croata)",
+      "bs": "Bosanski (bosníaco)",
+      "sr": "Српски (serbio)",
+      "srLatn": "Srpski (serbio, latino)",
+      "sl": "Slovenščina (esloveno)",
+      "lt": "Lietuvių (lituano)",
+      "bg": "Български (búlgaro)",
+      "gl": "Galego (galego)",
+      "id": "Bahasa Indonesia (indonesio)",
+      "ur": "اردو (urdú)",
+      "withSystem": {
+        "label": "Usar o idioma do sistema"
+      }
+    },
+    "appearance": "Aparencia",
+    "darkMode": {
+      "label": "Modo escuro",
+      "light": "Claro",
+      "dark": "Escuro",
+      "withSystem": {
+        "label": "Usar o modo claro ou escuro do sistema"
+      }
+    },
+    "withSystem": "Sistema",
+    "theme": {
+      "label": "Tema",
+      "blue": "Azul",
+      "green": "Verde",
+      "nord": "Nord",
+      "red": "Vermello",
+      "highcontrast": "Alto contraste",
+      "default": "Predeterminado"
+    },
+    "help": "Axuda",
+    "documentation": {
+      "title": "Documentación",
+      "label": "Documentación de Frigate"
+    },
+    "restart": "Reiniciar Frigate",
+    "live": {
+      "title": "En directo",
+      "allCameras": "Todas as cámaras",
+      "cameras": {
+        "title": "Cámaras",
+        "count_one": "{{count}} cámara",
+        "count_other": "{{count}} cámaras"
+      }
+    },
+    "review": "Revisión",
+    "explore": "Explorar",
+    "export": "Exportar",
+    "actions": "Accións",
+    "uiPlayground": "Zona de probas da interface",
+    "features": "Funcións",
+    "faceLibrary": "Biblioteca de rostros",
+    "classification": "Clasificación",
+    "chat": "Chat",
+    "user": {
+      "title": "Usuario",
+      "account": "Conta",
+      "current": "Usuario actual: {{user}}",
+      "anonymous": "anónimo",
+      "logout": "Pechar sesión",
+      "setPassword": "Establecer contrasinal"
+    }
+  },
+  "toast": {
+    "copyUrlToClipboard": "URL copiado no portapapeis.",
+    "save": {
+      "title": "Gardar",
+      "error": {
+        "title": "Non se puideron gardar os cambios de configuración: {{errorMessage}}",
+        "noMessage": "Non se puideron gardar os cambios de configuración"
+      },
+      "success": "Os cambios de configuración gardáronse correctamente."
+    }
+  },
+  "role": {
+    "title": "Rol",
+    "admin": "Administrador",
+    "viewer": "Espectador",
+    "desc": "Os administradores teñen acceso completo a todas as funcións da interface de Frigate. Os espectadores só poden ver as cámaras, os elementos de revisión e as gravacións anteriores."
+  },
+  "pagination": {
+    "label": "paxinación",
+    "previous": {
+      "title": "Anterior",
+      "label": "Ir á páxina anterior"
+    },
+    "next": {
+      "title": "Seguinte",
+      "label": "Ir á páxina seguinte"
+    },
+    "more": "Máis páxinas"
+  },
+  "accessDenied": {
+    "documentTitle": "Acceso denegado - Frigate",
+    "title": "Acceso denegado",
+    "desc": "Non tes permiso para ver esta páxina."
+  },
+  "notFound": {
+    "documentTitle": "Non atopada - Frigate",
+    "title": "404",
+    "desc": "Páxina non atopada"
+  },
+  "error": {
+    "title": "Esta páxina deixou de funcionar",
+    "desc": "A páxina atopou un erro inesperado. Normalmente resólvese recargando. Se segue pasando, copia os detalles e achégaos nun debate en GitHub.",
+    "staleTitle": "Hai que recargar",
+    "staleDesc": "Non se puido cargar unha parte da interface. Normalmente significa que Frigate se actualizou mentres esta lapela estaba aberta. Recarga para usar a versión nova.",
+    "partial": "Unha parte da interface deixou de funcionar.",
+    "copyDetails": "Copiar os detalles",
+    "copyFailed": "Non se puideron copiar os detalles no portapapeis"
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ está limitando as solicitudes. Téntao de novo en {{duration}}.",
+    "retryLater": "Frigate+ está limitando as solicitudes. Téntao de novo máis tarde."
+  },
+  "selectItem": "Seleccionar {{item}}",
+  "information": {
+    "pixels": "{{area}}px"
+  },
+  "no_items": "Non hai elementos",
+  "validation_errors": "Erros de validación",
+  "credentialField": {
+    "savedPlaceholder": "Gardado: déixao baleiro para manter o actual"
+  },
+  "commandMenu": {
+    "title": "Menú de comandos",
+    "description": "Pesquisa páxinas, cámaras, opcións de configuración e accións",
+    "placeholder": "Pesquisa páxinas, cámaras, opcións de configuración e accións",
+    "empty": "Sen coincidencias",
+    "hint": "{{key}} ou / para abrir, Intro para executar",
+    "section": {
+      "recent": "Recentes",
+      "pages": "Páxinas",
+      "cameras": "Cámaras",
+      "cameraGroups": "Grupos de cámaras",
+      "settings": "Configuración",
+      "actions": "Accións"
+    },
+    "camera": {
+      "live": "En directo",
+      "review": "Revisión"
+    },
+    "action": {
+      "toggleTheme": "Cambiar entre o modo claro e o escuro"
+    }
   }
 }

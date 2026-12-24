@@ -2,11 +2,13 @@
 
 import logging
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from enum import Enum
 from typing import Any
 
 import zmq
+
+from .zmq_proxy import Subscriber
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +35,7 @@ class EmbeddingsRequestEnum(Enum):
     reprocess_plate = "reprocess_plate"
     # Review Descriptions
     summarize_review = "summarize_review"
+    regenerate_review_description = "regenerate_review_description"
 
 
 class EmbeddingsResponder:
@@ -41,11 +44,22 @@ class EmbeddingsResponder:
         self.socket = self.context.socket(zmq.REP)
         self.socket.bind(SOCKET_REP_REQ)
 
-    def check_for_request(self, process: Callable) -> None:
-        while True:  # load all messages that are queued
-            has_message, _, _ = zmq.select([self.socket], [], [], 0.01)
+    def check_for_request(
+        self, process: Callable, subscribers: Sequence[Subscriber] = ()
+    ) -> None:
+        """Handle queued requests, waiting briefly for one to arrive.
 
-            if not has_message:
+        Args:
+            process: Handles the topic and data of a request
+            subscribers: Subscribers whose messages end the wait early, so a
+                caller that also reads them isn't held up
+        """
+        sockets = [self.socket, *(subscriber.socket for subscriber in subscribers)]
+
+        while True:  # load all messages that are queued
+            ready, _, _ = zmq.select(sockets, [], [], 0.01)
+
+            if self.socket not in ready:
                 break
 
             try:

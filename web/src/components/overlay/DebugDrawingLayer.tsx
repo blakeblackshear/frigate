@@ -153,7 +153,9 @@ function DebugDrawingLayer({
           <PopoverContent className="w-auto p-5 text-center">
             <div className="flex flex-col gap-2">
               <div className="flex flex-col text-primary">
-                Area:{" "}
+                {t("debug.objectShapeFilterDrawing.area", {
+                  ns: "views/settings",
+                })}
                 <span className="text-sm text-primary-variant">
                   {t("information.pixels", {
                     ns: "common",
@@ -165,7 +167,9 @@ function DebugDrawingLayer({
                 </span>
               </div>
               <div className="flex flex-col text-primary">
-                Ratio:{" "}
+                {t("debug.objectShapeFilterDrawing.ratio", {
+                  ns: "views/settings",
+                })}
                 <span className="text-sm text-primary-variant">
                   {" "}
                   {calculateRatio().toFixed(2)}

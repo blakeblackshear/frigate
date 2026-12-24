@@ -136,6 +136,8 @@ export function CalendarRangeFilterButton({
   const content = (
     <>
       <DateRangePicker
+        // remount on reset so the calendar drops the cleared range
+        key={range ? "range" : "none"}
         initialDateFrom={range?.from}
         initialDateTo={range?.to}
         timezone={timezone}

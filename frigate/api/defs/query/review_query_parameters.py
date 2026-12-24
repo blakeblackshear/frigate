@@ -13,13 +13,14 @@ class ReviewQueryParams(BaseModel):
     severity: SeverityEnum | SkipJsonSchema[None] = None
     before: float | SkipJsonSchema[None] = None
     after: float | SkipJsonSchema[None] = None
+    sort: str | SkipJsonSchema[None] = None
 
 
 class ReviewSummaryQueryParams(BaseModel):
     cameras: str = "all"
     labels: str = "all"
     zones: str = "all"
-    timezone: str = "utc"
+    timezone: str = "UTC"
 
 
 class ReviewActivityMotionQueryParams(BaseModel):

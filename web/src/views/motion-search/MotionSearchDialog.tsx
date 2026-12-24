@@ -288,7 +288,7 @@ export default function MotionSearchDialog({
                             alt={t("dialog.previewAlt", {
                               camera: selectedCamera,
                             })}
-                            src={`${apiHost}api/${selectedCamera}/latest.jpg?h=500`}
+                            src={`${apiHost}api/${selectedCamera}/latest.jpg`}
                             className="h-full w-full object-contain"
                             onLoad={() => setImageLoaded(true)}
                             ref={(node) => {

@@ -1,11 +1,11 @@
 {
     "label": "Pengaturan Kamera",
     "name": {
-        "label": "Nama Kamera",
-        "description": "Nama Kamera diwajibkan"
+        "label": "Nama kamera",
+        "description": "Nama kamera wajib diisi"
     },
     "friendly_name": {
-        "label": "Nama Singkat",
+        "label": "Nama tampilan",
         "description": "Nama Singkat kamera digunakan pada tampilan UI Frigate"
     },
     "audio": {
@@ -17,36 +17,114 @@
         },
         "filters": {
             "threshold": {
-                "label": "Keyakinan-Suara Minimum"
-            }
+                "label": "Keyakinan-Suara Minimum",
+                "description": "Ambang batas keyakinan minimum agar peristiwa audio dapat dihitung."
+            },
+            "label": "Filter audio",
+            "description": "Pengaturan filter per-tipe-audio seperti ambang batas keyakinan yang digunakan untuk mengurangi hasil positif palsu."
         },
         "min_volume": {
-            "label": "Volume-Suara Minimum"
+            "label": "Volume-Suara Minimum",
+            "description": "Ambang batas volume RMS minimum yang diperlukan untuk menjalankan deteksi audio; nilai yang lebih rendah meningkatkan sensitivitas (misalnya, 200 tinggi, 500 sedang, 1000 rendah)."
+        },
+        "max_not_heard": {
+            "label": "Waktu habis berakhir",
+            "description": "Jumlah detik tanpa tipe audio yang dikonfigurasi sebelum peristiwa audio diakhiri."
+        },
+        "listen": {
+            "label": "Tipe pendengaran",
+            "description": "Daftar jenis peristiwa audio yang akan dideteksi (misalnya: bark, fire_alarm, speech, yell)."
+        },
+        "labelmap": {
+            "label": "Kustomisasi peta label audio",
+            "description": "Entri penimpaan atau pemetaan ulang untuk digabungkan ke dalam peta label audio standar."
+        },
+        "enabled_in_config": {
+            "label": "Status audio asli",
+            "description": "Menunjukkan apakah deteksi audio pada awalnya diaktifkan dalam berkas konfigurasi statis."
+        },
+        "num_threads": {
+            "label": "Utas deteksi",
+            "description": "Jumlah utas yang digunakan untuk pemrosesan deteksi audio."
         }
     },
     "audio_transcription": {
         "label": "Transkripsi Suara",
         "enabled": {
-            "label": "Nyalakan Transkripsi"
+            "label": "Nyalakan Transkripsi",
+            "description": "Aktifkan atau nonaktifkan transkripsi peristiwa audio yang dipicu secara manual."
         },
         "live_enabled": {
-            "label": "Transkripsi Langsung (Live)"
+            "label": "Transkripsi Langsung (Live)",
+            "description": "Aktifkan streaming transkripsi langsung untuk audio saat diterima."
+        },
+        "description": "Pengaturan untuk transkripsi audio langsung dan ucapan yang digunakan untuk peristiwa dan teks langsung.",
+        "enabled_in_config": {
+            "label": "Status transkripsi asli"
         }
     },
     "detect": {
         "label": "Deteksi Objek",
         "enabled": {
-            "label": "Nyalakan Deteksi Objek"
+            "label": "Nyalakan Deteksi Objek",
+            "description": "Aktifkan atau nonaktifkan deteksi objek untuk kamera ini."
         },
         "stationary": {
             "classifier": {
                 "label": "Nyalakan Klasifikasi-Visual",
                 "description": "Menggunakan pengklasifikasi visual untuk membedakan objek-objek diam (benar-benar tidak bergerak), meskipun bounding-box kurang stabil atau bergetar (jitter)."
+            },
+            "label": "Konfigurasi objek diam",
+            "description": "Pengaturan untuk mendeteksi dan mengelola objek yang tetap diam selama jangka waktu tertentu.",
+            "interval": {
+                "label": "Interval objek diam",
+                "description": "Seberapa sering (dalam bingkai) untuk menjalankan pemeriksaan deteksi guna mengonfirmasi objek yang diam."
+            },
+            "threshold": {
+                "label": "Ambang batas objek diam",
+                "description": "Jumlah bingkai tanpa perubahan posisi yang diperlukan untuk menandai suatu objek sebagai objek diam."
+            },
+            "max_frames": {
+                "label": "Maksimum bingkai",
+                "description": "Membatasi berapa lama objek diam dilacak sebelum dibuang.",
+                "default": {
+                    "label": "Maksimum bingkai bawaan (*default*)",
+                    "description": "Jumlah maksimum bingkai bawaan (*default*) untuk melacak objek diam sebelum dihentikan."
+                },
+                "objects": {
+                    "label": "Maksimum bingkai objek",
+                    "description": "Pengecualian (*override*) per-objek untuk maksimum bingkai guna melacak objek diam."
+                }
             }
         },
         "fps": {
             "label": "Kecepatan (FPS) Deteksi",
             "description": "Kecepatan yang ditargetkan untuk menjalankan Deteksi Objek, dalam satuan frame per second (FPS); nilai lebih rendah mengurangi intensitas proses dan dapat meringangkan beban kerja CPU. Nilai 5 direkomendasikan, sedangakan nilai 10 dianggap sangat tinggi dan hanya digunakan untuk pelacakan (tracking) benda yang bergerak dengan benar-benar cepat."
+        },
+        "description": "Pengaturan untuk peran deteksi/detect yang digunakan untuk menjalankan deteksi objek dan menginisialisasi pelacak.",
+        "height": {
+            "label": "Tinggi deteksi",
+            "description": "Tinggi (piksel) bingkai yang digunakan untuk alur deteksi; biarkan kosong untuk menggunakan resolusi alur asli."
+        },
+        "width": {
+            "label": "Lebar deteksi",
+            "description": "Lebar (piksel) bingkai yang digunakan untuk alur deteksi; biarkan kosong untuk menggunakan resolusi alur asli."
+        },
+        "scene": {
+            "label": "Deteksi adegan",
+            "description": "Lingkungan yang ditampakkan oleh kamera ini, digunakan untuk memilih model mana konfigurasi mana yang digunakan. Kamera dengan konfigurasi 'default' akan menjalankan model yang dikonfigurasi dengan skenario 'default'."
+        },
+        "min_initialized": {
+            "label": "Jumlah minimum bingkai inisialisasi",
+            "description": "Jumlah *detection hit* berturut-turut yang diperlukan sebelum membuat objek yang dilacak. Tingkatkan untuk mengurangi inisialisasi palsu. Nilai bawaan (*default*) adalah fps dibagi 2."
+        },
+        "max_disappeared": {
+            "label": "Jumlah maksimum bingkai yang hilang",
+            "description": "Jumlah bingkai tanpa deteksi sebelum objek yang dilacak dianggap hilang."
+        },
+        "annotation_offset": {
+            "label": "Persetan anotasi (*annotation offset*)",
+            "description": "Milisikron (milidetik) untuk menggeser anotasi deteksi agar kotak pembatas (*bounding box*) pada garis waktu lebih sejajar dengan rekaman; dapat bernilai positif atau negatif."
         }
     },
     "enabled": {
@@ -57,6 +135,665 @@
         "enabled": {
             "description": "Nyalakan atau matikan fitur Penglihatan Atas (Birdseye View).",
             "label": "Nyalakan Birdseye"
+        },
+        "label": "Pandangan mata burung",
+        "description": "Pengaturan untuk tampilan komposit Birdseye yang menggabungkan beberapa umpan kamera ke dalam satu tata letak.",
+        "modes": {
+            "label": "Tipe aktivitas",
+            "description": "Tipe aktivitas yang mencakup kamera dalam pandangan Birdseye."
+        },
+        "order": {
+            "label": "Posisi",
+            "description": "Posisi numerik yang mengatur urutan kamera dalam tata letak Birdseye."
+        }
+    },
+    "face_recognition": {
+        "label": "Pengenalan wajah (*face recognition*)",
+        "description": "Pengaturan untuk deteksi dan pengenalan wajah pada kamera ini.",
+        "enabled": {
+            "label": "Aktifkan pengenalan wajah (*enable face recognition*)",
+            "description": "Mengaktifkan atau mematikan pengenalan wajah."
+        },
+        "min_area": {
+            "label": "Area wajah minimum",
+            "description": "Luas minimum (dalam piksel) dari kotak wajah yang terdeteksi yang diperlukan untuk mencoba pengenalan."
+        }
+    },
+    "ffmpeg": {
+        "label": "Stream (FFmpeg)",
+        "description": "Input stream kamera dan opsi FFmpeg, termasuk path binary, parameter, hwaccel, dan parameter output per-role.",
+        "path": {
+            "label": "Path FFmpeg",
+            "description": "Path ke binary FFmpeg yang digunakan atau alias versi (\"7.0\" or \"8.0\")."
+        },
+        "global_args": {
+            "label": "Parameter global FFmpeg",
+            "description": "Parameter global yang dikirim ke proses FFmpeg."
+        },
+        "hwaccel_args": {
+            "label": "Parameter akselerasi hardware",
+            "description": "Parameter akselerasi hardware untuk FFmpeg. Preset khusus provider direkomendasikan."
+        },
+        "input_args": {
+            "label": "Parameter input",
+            "description": "Parameter input yang diterapkan ke stream input FFmpeg."
+        },
+        "output_args": {
+            "label": "Parameter output",
+            "description": "Parameter output default yang digunakan untuk berbagai role FFmpeg seperti detect dan record.",
+            "detect": {
+                "label": "Parameter output detect",
+                "description": "Parameter output default untuk stream role detect."
+            },
+            "record": {
+                "label": "Parameter output record",
+                "description": "Parameter output default untuk stream role record."
+            },
+            "record_sub": {
+                "label": "Parameter output record sub stream",
+                "description": "Parameter output untuk stream peran record_sub. Parameter output record akan digunakan jika opsi ini tidak diatur."
+            }
+        },
+        "retry_interval": {
+            "label": "Waktu coba ulang FFmpeg",
+            "description": "Jumlah detik untuk menunggu sebelum mencoba menghubungkan ulang stream kamera setelah gagal. Default adalah 10."
+        },
+        "apple_compatibility": {
+            "label": "Kompatibilitas Apple",
+            "description": "Aktifkan penandaan HEVC untuk kompatibilitas player Apple yang lebih baik saat merekam H.265."
+        },
+        "gpu": {
+            "label": "Index GPU",
+            "description": "Index GPU default yang digunakan untuk akselerasi hardware jika tersedia."
+        },
+        "inputs": {
+            "label": "Input kamera",
+            "description": "Daftar definisi stream input (path dan peran) untuk kamera ini.",
+            "path": {
+                "label": "Path input",
+                "description": "URL atau path stream input kamera."
+            },
+            "roles": {
+                "label": "Peran input",
+                "description": "Peran untuk stream input ini."
+            },
+            "global_args": {
+                "label": "Parameter global FFmpeg",
+                "description": "Parameter global FFmpeg untuk stream input ini."
+            },
+            "hwaccel_args": {
+                "label": "Argument akselerasi hardware",
+                "description": "Parameter akselerasi hardware untuk stream input ini."
+            },
+            "input_args": {
+                "label": "Parameter input",
+                "description": "Parameter input khusus untuk stream ini."
+            }
+        }
+    },
+    "live": {
+        "label": "Pemutaran langsung",
+        "description": "Pengaturan yang digunakan oleh Web UI untuk mengontrol pemilihan, resolusi, dan kualitas live stream.",
+        "streams": {
+            "label": "Nama stream langsung",
+            "description": "Pemetaan nama stream terkonfigurasi ke nama restream/go2rtc yang digunakan untuk pemutaran langsung."
+        },
+        "height": {
+            "label": "Tinggi pemutaran langsung",
+            "description": "Tinggi (piksel) untuk merender live stream jsmpeg di Web UI; harus <= tinggi stream detect."
+        },
+        "quality": {
+            "label": "Kualitas pemutaran langsung",
+            "description": "Kualitas encoding untuk stream jsmpeg (1 tertinggi, 31 terendah)."
+        },
+        "transcode": {
+            "source": {
+                "label": "Stream sumber",
+                "description": "Stream go2rtc yang akan ditranskode. Bawaannya adalah live stream pertama."
+            },
+            "qualities": {
+                "label": "Kualitas",
+                "height": {
+                    "label": "Tinggi",
+                    "description": "Tinggi keluaran dalam piksel; lebar mengikuti rasio aspek sumber."
+                },
+                "bitrate": {
+                    "label": "Bitrate",
+                    "description": "Bitrate video target dan maksimum dalam kbps."
+                },
+                "description": "Satu stream transkode ditambahkan untuk setiap kualitas."
+            },
+            "label": "Stream transkode",
+            "description": "Live stream berkualitas lebih rendah yang ditranskode sesuai permintaan oleh go2rtc.",
+            "enabled": {
+                "label": "Aktifkan stream transkode",
+                "description": "Menambahkan live stream berkualitas lebih rendah yang ditranskode oleh go2rtc secara real time saat ada yang menonton."
+            }
+        }
+    },
+    "lpr": {
+        "label": "Pengenalan Plat Nomor",
+        "description": "Pengaturan pengenalan plat nomor termasuk ambang batas deteksi, format, dan plat yang dikenal.",
+        "enabled": {
+            "label": "Aktifkan LPR",
+            "description": "Aktifkan atau nonaktifkan LPR pada kamera ini."
+        },
+        "expire_time": {
+            "label": "Waktu kadaluarsa dalam detik",
+            "description": "Waktu dalam detik setelah plat yang tidak terlihat kadaluarsa dari pelacak (hanya untuk kamera LPR khusus)."
+        },
+        "min_area": {
+            "label": "Luas area plat minimum",
+            "description": "Luas area plat minimum (piksel) yang diperlukan untuk mencoba pengenalan."
+        },
+        "enhancement": {
+            "label": "Level peningkatan",
+            "description": "Tingkat peningkatan (0–10) yang diterapkan pada potongan gambar plat sebelum OCR. Nilai yang lebih tinggi tidak selalu memberikan hasil yang lebih baik; level di atas 5 umumnya hanya efektif untuk plat di malam hari dan sebaiknya digunakan secara hati-hati."
+        }
+    },
+    "motion": {
+        "label": "Deteksi gerakan",
+        "description": "Pengaturan deteksi gerakan bawaan untuk kamera ini.",
+        "enabled": {
+            "label": "Aktifkan deteksi gerakan",
+            "description": "Aktifkan atau nonaktifkan deteksi gerakan untuk kamera ini."
+        },
+        "threshold": {
+            "label": "Ambang batas gerakan",
+            "description": "Ambang batas perbedaan piksel yang digunakan oleh detektor gerakan; nilai yang lebih tinggi akan mengurangi sensitivitas (rentang 1–255)."
+        },
+        "lightning_threshold": {
+            "label": "Ambang batas pencahayaan",
+            "description": "Ambang batas untuk mendeteksi dan mengabaikan lonjakan pencahayaan singkat (nilai lebih rendah berarti lebih sensitif, rentang antara 0,3 hingga 1,0). Hal ini tidak menghentikan deteksi gerakan secara total, melainkan hanya membuat detektor berhenti menganalisis bingkai (frame) tambahan setelah ambang batas terlampaui. Rekaman berbasis gerakan akan tetap dibuat selama peristiwa ini terjadi."
+        },
+        "skip_motion_threshold": {
+            "label": "Lewati ambang batas gerakan",
+            "description": "Jika diatur ke nilai antara 0.0 dan 1.0, dan perubahan dalam satu bingkai (frame) melebihi fraksi ini, detektor tidak akan menampilkan kotak gerakan dan langsung melakukan kalibrasi ulang. Hal ini dapat menghemat CPU serta mengurangi hasil positif palsu saat terjadi petir, badai, dll., namun berisiko melewatkan kejadian nyata seperti kamera PTZ yang memantau objek secara otomatis. Pilihan ini adalah kompromi antara kehilangan beberapa megabita rekaman versus memeriksa beberapa klip pendek. Biarkan kosong (None) untuk menonaktifkan fitur ini."
+        },
+        "improve_contrast": {
+            "label": "Tingkatkan kontras",
+            "description": "Terapkan peningkatan kontras pada bingkai (frame) sebelum analisis gerakan untuk membantu proses deteksi."
+        },
+        "contour_area": {
+            "label": "Area kontur",
+            "description": "Area kontur minimum dalam piksel yang diperlukan agar kontur gerakan dapat terhitung."
+        },
+        "delta_alpha": {
+            "label": "motion.delta_alpha.label",
+            "description": "Faktor pembauran alfa (*alpha blending*) yang digunakan dalam komparasi bingkai (*frame differencing*) untuk kalkulasi gerakan."
+        },
+        "frame_alpha": {
+            "label": "Frame alfa",
+            "description": "Nilai alfa yang digunakan saat membaurkan bingkai (*frame blending*) untuk pra-pemrosesan gerakan."
+        },
+        "frame_height": {
+            "label": "Tinggi bingkai",
+            "description": "Tinggi dalam piksel untuk mengubah skala bingkai (*frame*) saat menghitung gerakan."
+        },
+        "mask": {
+            "label": "Tandai Koordinat",
+            "description": "Koordinat x,y terurut yang menentukan poligon motion mask untuk menyertakan atau mengecualikan area."
+        },
+        "mqtt_off_delay": {
+            "label": "Jeda mati MQTT",
+            "description": "Detik menunggu setelah gerakan terakhir sebelum menerbitkan status 'off' MQTT."
+        },
+        "enabled_in_config": {
+            "label": "Status gerakan awal",
+            "description": "Menunjukkan apakah deteksi gerakan aktif di konfigurasi statis awal."
+        },
+        "raw_mask": {
+            "label": "Mask Mentah"
+        }
+    },
+    "objects": {
+        "label": "Obyek",
+        "track": {
+            "label": "Obyek untuk dilacak",
+            "description": "Daftar label objek yang dilacak untuk kamera ini."
+        },
+        "filters": {
+            "label": "Filter Obyek",
+            "min_area": {
+                "label": "Area minimum obyek",
+                "description": "Luas bounding box minimum (piksel atau persentase) yang diperlukan untuk jenis objek ini. Bisa berupa piksel (int) atau persentase (float antara 0.000001 dan 0.99)."
+            },
+            "max_area": {
+                "label": "Area maksimum obyek",
+                "description": "Luas bounding box maksimum (piksel atau persentase) yang diizinkan untuk jenis objek ini. Bisa berupa piksel (int) atau persentase (float antara 0.000001 dan 0.99)."
+            },
+            "min_ratio": {
+                "label": "Aspek rasio minimum",
+                "description": "Rasio lebar/tinggi minimum yang diperlukan agar bounding box memenuhi syarat."
+            },
+            "max_ratio": {
+                "label": "Aspek rasio maksimum",
+                "description": "Rasio lebar/tinggi maksimum yang diizinkan agar bounding box memenuhi syarat."
+            },
+            "threshold": {
+                "label": "Ambang batas keyakinan",
+                "description": "Ambang batas keyakinan deteksi rata-rata agar objek dianggap sebagai true positive."
+            },
+            "min_score": {
+                "label": "Kepercayaan minimum",
+                "description": "Keyakinan deteksi satu frame minimum agar objek dihitung."
+            },
+            "description": "Filter yang diterapkan pada objek terdeteksi untuk mengurangi false positive (area, rasio, keyakinan).",
+            "mask": {
+                "label": "Mask filter",
+                "description": "Koordinat poligon yang menentukan di mana filter ini berlaku di dalam frame."
+            },
+            "raw_mask": {
+                "label": "Mask Mentah"
+            }
+        },
+        "genai": {
+            "required_zones": {
+                "label": "Zona wajib",
+                "description": "Zona yang harus dimasuki agar objek memenuhi syarat untuk pembuatan deskripsi GenAI."
+            },
+            "debug_save_thumbnails": {
+                "label": "Simpan gambar mini",
+                "description": "Simpan gambar mini yang dikirim ke GenAI untuk keperluan debugging dan peninjauan."
+            },
+            "label": "Konfigurasi objek GenAI",
+            "description": "Opsi GenAI untuk mendeskripsikan objek terlacak dan mengirim frame untuk diproses AI.",
+            "enabled": {
+                "label": "Aktifkan GenAI",
+                "description": "Aktifkan pembuatan deskripsi GenAI untuk objek terlacak secara bawaan."
+            },
+            "use_snapshot": {
+                "label": "Gunakan snapshot",
+                "description": "Gunakan snapshot objek alih-alih miniatur untuk pembuatan deskripsi GenAI."
+            },
+            "prompt": {
+                "label": "Prompt keterangan",
+                "description": "Templat prompt bawaan saat membuat deskripsi dengan GenAI."
+            },
+            "object_prompts": {
+                "label": "Prompt objek",
+                "description": "Prompt per objek untuk menyesuaikan output GenAI pada label tertentu."
+            },
+            "objects": {
+                "label": "Objek GenAI",
+                "description": "Daftar label objek yang dikirim ke GenAI secara bawaan."
+            },
+            "send_triggers": {
+                "label": "Pemicu GenAI",
+                "description": "Menentukan kapan frame harus dikirim ke GenAI (saat objek berakhir, setelah pembaruan, dll.).",
+                "tracked_object_end": {
+                    "label": "Kirim saat berakhir",
+                    "description": "Kirim permintaan ke GenAI saat pelacakan objek berakhir."
+                },
+                "after_significant_updates": {
+                    "label": "Pemicu GenAI awal",
+                    "description": "Kirim permintaan ke GenAI setelah sejumlah pembaruan signifikan pada objek yang dilacak."
+                }
+            },
+            "enabled_in_config": {
+                "label": "Status GenAI awal",
+                "description": "Menunjukkan apakah GenAI aktif di konfigurasi statis awal."
+            }
+        },
+        "description": "Nilai bawaan pelacakan objek termasuk label mana yang dilacak dan filter per objek.",
+        "mask": {
+            "label": "Mask objek",
+            "description": "Poligon mask yang digunakan untuk mencegah deteksi objek di area tertentu."
+        },
+        "raw_mask": {
+            "label": "Mask Mentah"
+        }
+    },
+    "record": {
+        "label": "Rekaman",
+        "description": "Pengaturan perekaman dan retensi untuk kamera ini.",
+        "enabled": {
+            "label": "Aktifkan perekaman",
+            "description": "Aktifkan atau nonaktifkan perekaman untuk kamera ini."
+        },
+        "expire_interval": {
+            "label": "Interval pembersihan rekaman",
+            "description": "Menit jeda antar proses pembersihan yang menghapus segmen rekaman kedaluwarsa."
+        },
+        "continuous": {
+            "label": "Retensi berkelanjutan",
+            "description": "Jumlah hari penyimpanan rekaman terlepas dari adanya objek terlacak atau gerakan. Atur ke 0 jika Anda hanya ingin menyimpan rekaman peringatan dan deteksi.",
+            "days": {
+                "label": "Hari retensi",
+                "description": "Jumlah hari untuk menyimpan rekaman."
+            }
+        },
+        "motion": {
+            "label": "Retensi gerakan",
+            "description": "Jumlah hari penyimpanan rekaman yang dipicu oleh gerakan terlepas dari adanya objek terlacak. Atur ke 0 jika Anda hanya ingin menyimpan rekaman peringatan dan deteksi.",
+            "days": {
+                "label": "Hari retensi",
+                "description": "Jumlah hari untuk menyimpan rekaman."
+            }
+        },
+        "detections": {
+            "label": "Retensi deteksi",
+            "description": "Pengaturan retensi rekaman untuk peristiwa deteksi termasuk durasi sebelum/sesudah tangkapan.",
+            "pre_capture": {
+                "label": "Detik pra-tangkapan",
+                "description": "Jumlah detik sebelum peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "post_capture": {
+                "label": "Detik pasca-tangkapan",
+                "description": "Jumlah detik setelah peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "retain": {
+                "label": "Retensi peristiwa",
+                "description": "Pengaturan retensi untuk rekaman peristiwa deteksi.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            }
+        },
+        "alerts": {
+            "label": "Retensi peringatan",
+            "description": "Pengaturan retensi rekaman untuk peristiwa peringatan termasuk durasi sebelum/sesudah tangkapan.",
+            "pre_capture": {
+                "label": "Detik pra-tangkapan",
+                "description": "Jumlah detik sebelum peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "post_capture": {
+                "label": "Detik pasca-tangkapan",
+                "description": "Jumlah detik setelah peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "retain": {
+                "label": "Retensi peristiwa",
+                "description": "Pengaturan retensi untuk rekaman peristiwa deteksi.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            }
+        },
+        "export": {
+            "label": "Konfigurasi ekspor",
+            "description": "Pengaturan yang digunakan saat mengekspor rekaman seperti timelapse dan akselerasi perangkat keras.",
+            "hwaccel_args": {
+                "label": "Argumen hwaccel ekspor",
+                "description": "Argumen akselerasi perangkat keras yang digunakan untuk operasi ekspor/transkode."
+            },
+            "max_concurrent": {
+                "label": "Ekspor bersamaan maksimum",
+                "description": "Jumlah maksimum tugas ekspor yang diproses secara bersamaan."
+            },
+            "chapters": {
+                "label": "Metadata chapter yang disematkan dalam rekaman yang diekspor"
+            }
+        },
+        "preview": {
+            "label": "Konfigurasi pratinjau",
+            "description": "Pengaturan yang mengontrol kualitas pratinjau rekaman yang ditampilkan di UI.",
+            "quality": {
+                "label": "Kualitas pratinjau",
+                "description": "Tingkat kualitas pratinjau (very_low, low, medium, high, very_high)."
+            }
+        },
+        "sub": {
+            "label": "Perekaman sub stream",
+            "description": "Pengaturan untuk merekam stream kedua dengan kualitas lebih rendah.",
+            "enabled": {
+                "label": "Aktifkan perekaman sub stream",
+                "description": "Aktifkan perekaman stream kedua dengan kualitas lebih rendah untuk pemutaran kualitas adaptif dan retensi yang lebih lama."
+            },
+            "continuous": {
+                "label": "Retensi berkelanjutan sub stream",
+                "description": "Jumlah hari untuk menyimpan rekaman sub stream terlepas dari adanya objek terlacak atau gerakan.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman."
+                }
+            },
+            "motion": {
+                "label": "Retensi gerakan sub stream",
+                "description": "Jumlah hari untuk menyimpan rekaman sub stream yang dipicu oleh gerakan.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman."
+                }
+            },
+            "alerts": {
+                "label": "Retensi peringatan sub stream",
+                "description": "Pengaturan retensi untuk rekaman peringatan sub stream.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            },
+            "detections": {
+                "label": "Retensi deteksi sub stream",
+                "description": "Pengaturan retensi untuk rekaman deteksi pada sub stream.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            }
+        },
+        "enabled_in_config": {
+            "label": "Status perekaman awal",
+            "description": "Menunjukkan apakah perekaman aktif di konfigurasi statis awal."
+        }
+    },
+    "mqtt": {
+        "label": "MQTT"
+    },
+    "notifications": {
+        "label": "Notifikasi",
+        "enabled": {
+            "label": "Aktifkan notifikasi"
+        },
+        "email": {
+            "label": "Email notifikasi",
+            "description": "Alamat email yang digunakan untuk push notifikasi atau yang diperlukan oleh penyedia notifikasi tertentu."
+        },
+        "cooldown": {
+            "label": "Masa jeda",
+            "description": "Masa jeda (detik) antar notifikasi untuk menghindari spam ke penerima."
+        },
+        "ttl": {
+            "label": "TTL notifikasi",
+            "description": "Cara layanan push menangani notifikasi yang dikirim saat peringatan aktif jika perangkat Anda tidak dapat dijangkau. Immediate mengirimkannya langsung atau mengabaikannya. Reliable terus mencoba ulang hingga 30 detik. Notifikasi yang dikirim saat peringatan berakhir selalu disimpan hingga satu jam."
+        },
+        "enabled_in_config": {
+            "label": "Status notifikasi awal",
+            "description": "Menunjukkan apakah notifikasi aktif di konfigurasi statis awal."
+        }
+    },
+    "review": {
+        "label": "Tinjauan",
+        "description": "Pengaturan yang mengontrol peringatan, deteksi, dan ringkasan review GenAI yang digunakan oleh UI dan penyimpanan untuk kamera ini.",
+        "alerts": {
+            "label": "Konfigurasi peringatan",
+            "description": "Pengaturan objek terlacak mana yang memicu peringatan dan cara penyimpanannya.",
+            "enabled": {
+                "label": "Aktifkan peringatan",
+                "description": "Aktifkan atau nonaktifkan pembuatan peringatan untuk kamera ini."
+            },
+            "labels": {
+                "label": "Label peringatan",
+                "description": "Daftar label objek yang dianggap sebagai peringatan (misalnya: car, person)."
+            },
+            "required_zones": {
+                "label": "Zona wajib",
+                "description": "Zona yang harus dimasuki objek agar dianggap sebagai peringatan; kosongkan untuk mengizinkan zona mana pun."
+            },
+            "enabled_in_config": {
+                "label": "Status peringatan awal",
+                "description": "Mencatat apakah peringatan awalnya aktif di konfigurasi statis."
+            },
+            "cutoff_time": {
+                "label": "Batas waktu peringatan",
+                "description": "Durasi (detik) untuk menunggu tanpa adanya aktivitas pemicu sebelum mengakhiri peringatan."
+            }
+        },
+        "detections": {
+            "label": "Konfigurasi deteksi",
+            "description": "Pengaturan objek terlacak mana yang memicu deteksi (non-peringatan) dan cara penyimpanannya.",
+            "enabled": {
+                "label": "Aktifkan deteksi",
+                "description": "Aktifkan atau nonaktifkan peristiwa deteksi untuk kamera ini."
+            },
+            "labels": {
+                "label": "Label deteksi",
+                "description": "Daftar label objek yang dianggap sebagai peristiwa deteksi."
+            },
+            "required_zones": {
+                "label": "Zona wajib",
+                "description": "Zona yang harus dimasuki objek agar dianggap sebagai deteksi; kosongkan untuk mengizinkan zona mana pun."
+            },
+            "cutoff_time": {
+                "label": "Batas waktu deteksi",
+                "description": "Durasi (detik) untuk menunggu tanpa adanya aktivitas pemicu sebelum mengakhiri deteksi."
+            },
+            "enabled_in_config": {
+                "label": "Status deteksi awal",
+                "description": "Mencatat apakah deteksi awalnya aktif di konfigurasi statis."
+            }
+        },
+        "genai": {
+            "label": "Konfigurasi GenAI",
+            "description": "Mengontrol penggunaan AI generatif untuk pembuatan deskripsi dan ringkasan item review.",
+            "enabled": {
+                "label": "Aktifkan deskripsi GenAI",
+                "description": "Aktifkan atau nonaktifkan deskripsi dan ringkasan buatan GenAI untuk item review."
+            },
+            "alerts": {
+                "label": "Aktifkan GenAI untuk peringatan",
+                "description": "Gunakan GenAI untuk membuat deskripsi bagi item peringatan."
+            },
+            "detections": {
+                "label": "Aktifkan GenAI untuk deteksi",
+                "description": "Gunakan GenAI untuk membuat deskripsi bagi item deteksi."
+            },
+            "image_source": {
+                "label": "Sumber gambar review",
+                "description": "Sumber gambar yang dikirim ke GenAI ('preview' atau 'recordings'); 'recordings' menggunakan frame berkualitas lebih tinggi tetapi memakan lebih banyak token."
+            },
+            "additional_concerns": {
+                "label": "Perhatian tambahan",
+                "description": "Daftar catatan atau hal tambahan yang harus dipertimbangkan GenAI saat mengevaluasi aktivitas pada kamera ini."
+            },
+            "debug_save_thumbnails": {
+                "label": "Simpan thumbnail",
+                "description": "Simpan thumbnail yang dikirim ke penyedia GenAI untuk debug dan review."
+            },
+            "enabled_in_config": {
+                "label": "Status GenAI awal",
+                "description": "Mencatat apakah review GenAI awalnya aktif di konfigurasi statis."
+            },
+            "preferred_language": {
+                "label": "Bahasa pilihan",
+                "description": "Bahasa pilihan yang diminta dari penyedia GenAI untuk respons yang dibuat."
+            },
+            "frame_mode": {
+                "label": "Mode frame",
+                "description": "Cara frame disajikan ke model. 'frames' mengirim prompt diikuti oleh frame, cocok untuk model yang dapat melacak urutan dengan baik secara mandiri. 'annotated_frames' memberi label pada setiap frame dan menyisipkan catatan dari pelacakan objek, membantu model yang sering kehilangan jejak pada aktivitas yang berulang atau berbalik arah."
+            },
+            "response_style": {
+                "label": "Gaya respons",
+                "description": "Preset gaya penulisan untuk deskripsi review yang dibuat. Preset menyesuaikan nada dan tingkat detail pada judul, ringkasan, dan deskripsi adegan yang ditampilkan ke pengguna; 'default' membiarkan prompt bawaan tidak berubah."
+            },
+            "activity_context_prompt": {
+                "label": "Prompt konteks aktivitas",
+                "description": "Prompt kustom yang menjelaskan aktivitas mana yang mencurigakan dan mana yang tidak sebagai konteks untuk ringkasan GenAI."
+            }
+        }
+    },
+    "semantic_search": {
+        "label": "Pencarian Semantik",
+        "description": "Pengaturan untuk pencarian semantik yang membangun dan mengkueri embedding objek guna menemukan item serupa.",
+        "triggers": {
+            "label": "Pemicu",
+            "description": "Tindakan dan kriteria pencocokan untuk pemicu pencarian semantik khusus kamera.",
+            "friendly_name": {
+                "label": "Nama tampilan",
+                "description": "Nama tampilan opsional yang ditampilkan di UI untuk pemicu ini."
+            },
+            "enabled": {
+                "label": "Aktifkan pemicu ini",
+                "description": "Aktifkan atau nonaktifkan pemicu pencarian semantik ini."
+            },
+            "type": {
+                "label": "Jenis pemicu",
+                "description": "Jenis pemicu: 'thumbnail' (cocokkan dengan gambar) atau 'description' (cocokkan dengan teks)."
+            },
+            "data": {
+                "label": "Konten pemicu",
+                "description": "Frasa teks atau ID thumbnail yang dicocokkan dengan objek terlacak."
+            },
+            "threshold": {
+                "label": "Ambang batas pemicu",
+                "description": "Skor kemiripan minimum (0-1) yang diperlukan untuk mengaktifkan pemicu ini."
+            },
+            "actions": {
+                "label": "Tindakan pemicu",
+                "description": "Daftar tindakan yang dijalankan saat pemicu cocok (notification, sub_label, attribute)."
+            }
+        }
+    },
+    "snapshots": {
+        "label": "Snapshot",
+        "description": "Pengaturan untuk snapshot objek terlacak yang dibuat oleh API untuk kamera ini.",
+        "enabled": {
+            "label": "Aktifkan snapshot",
+            "description": "Aktifkan atau nonaktifkan penyimpanan snapshot untuk kamera ini."
+        },
+        "timestamp": {
+            "label": "Overlay timestamp",
+            "description": "Tampilkan timestamp di atas snapshot dari API."
+        },
+        "bounding_box": {
+            "label": "Overlay bounding box",
+            "description": "Gambar bounding box untuk objek terlacak pada snapshot dari API."
+        },
+        "crop": {
+            "label": "Pangkas snapshot",
+            "description": "Pangkas snapshot dari API mengikuti bounding box objek yang terdeteksi."
+        },
+        "required_zones": {
+            "label": "Zona wajib",
+            "description": "Zona yang harus dimasuki objek agar snapshot disimpan."
+        },
+        "height": {
+            "label": "Tinggi snapshot",
+            "description": "Tinggi (piksel) untuk mengubah ukuran snapshot dari API; kosongkan untuk mempertahankan ukuran asli."
+        },
+        "retain": {
+            "label": "Retensi snapshot",
+            "description": "Pengaturan retensi untuk snapshot termasuk jumlah hari bawaan dan penimpaan per objek.",
+            "default": {
+                "label": "Retensi bawaan",
+                "description": "Jumlah hari bawaan untuk menyimpan snapshot."
+            },
+            "objects": {
+                "label": "Retensi objek",
+                "description": "Penimpaan hari retensi snapshot per objek."
+            }
+        },
+        "quality": {
+            "label": "Kualitas snapshot",
+            "description": "Kualitas enkoding untuk snapshot yang disimpan (0-100)."
         }
     }
 }

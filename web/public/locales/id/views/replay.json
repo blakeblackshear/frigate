@@ -22,7 +22,13 @@
             "error": "Gagal memulai pemutaran ulang debug: {{error}}",
             "alreadyActive": "Sesi pemutaran ulang sudah aktif",
             "stopError": "Gagal menghentikan pemutaran ulang debug: {{error}}",
-            "goToReplay": "Buka Pemutaran Ulang"
+            "goToReplay": "Buka Pemutaran Ulang",
+            "noRecordings": "Tidak ada rekaman yang ditemukan pada rentang waktu yang dipilih"
+        },
+        "activeSession": {
+            "description": "Sesi putar ulang debug sudah berjalan untuk {{camera}}. Hentikan sesi tersebut untuk memulai yang baru.",
+            "stop": "Hentikan Putar Ulang",
+            "stopping": "Menghentikan..."
         }
     },
     "page": {

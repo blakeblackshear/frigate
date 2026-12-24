@@ -2,10 +2,98 @@
   "description": {
     "addFace": "Engade unha nova colección á Biblioteca de rostros subindo a túa primeira imaxe.",
     "placeholder": "Introduce un nome para esta colección",
-    "invalidName": "Nome non válido. Os nomes só poden incluír letras, números, espazos, apóstrofes, guións baixos e guións."
+    "invalidName": "Nome non válido. Os nomes só poden incluír letras, números, espazos, apóstrofos, guións baixos e guións.",
+    "nameCannotContainHash": "O nome non pode conter #."
   },
   "details": {
     "unknown": "Descoñecido",
-    "person": "Persoa"
+    "timestamp": "Marca de tempo",
+    "scoreInfo": "A puntuación é unha media ponderada de todas as puntuacións do rostro, segundo o tamaño do rostro en cada imaxe."
+  },
+  "documentTitle": "Biblioteca de rostros - Frigate",
+  "uploadFaceImage": {
+    "title": "Subir unha imaxe dun rostro",
+    "desc": "Sube unha imaxe para buscar rostros e incluíla en {{pageToggle}}"
+  },
+  "collections": "Coleccións",
+  "createFaceLibrary": {
+    "new": "Crear un rostro novo",
+    "nextSteps": "Para partir dunha boa base:<li>Usa a lapela Recoñecementos recentes para seleccionar imaxes de cada persoa detectada e adestrar con elas.</li><li>Dálles prioridade ás imaxes de fronte; evita adestrar con rostros vistos en ángulo.</li></ul>"
+  },
+  "steps": {
+    "faceName": "Introduce o nome do rostro",
+    "uploadFace": "Subir unha imaxe dun rostro",
+    "nextSteps": "Seguintes pasos",
+    "description": {
+      "uploadFace": "Sube unha imaxe de {{name}} na que se lle vexa o rostro de fronte. Non fai falta recortar a imaxe para que só se vexa o rostro."
+    }
+  },
+  "train": {
+    "title": "Recoñecementos recentes",
+    "titleShort": "Recentes",
+    "aria": "Seleccionar recoñecementos recentes",
+    "empty": "Non hai intentos recentes de recoñecemento facial",
+    "emptyNoLibrary": {
+      "title": "Subir un rostro",
+      "description": "Tes que engadir polo menos un rostro á biblioteca para que funcione o recoñecemento facial."
+    }
+  },
+  "deleteFaceLibrary": {
+    "title": "Eliminar o nome",
+    "desc": "Seguro que queres eliminar a colección {{name}}? Eliminaranse definitivamente todos os rostros asociados."
+  },
+  "deleteFaceAttempts": {
+    "title": "Eliminar rostros",
+    "desc_one": "Seguro que queres eliminar {{count}} rostro? Esta acción non se pode desfacer."
+  },
+  "renameFace": {
+    "title": "Cambiar o nome do rostro",
+    "desc": "Introduce un nome novo para {{name}}"
+  },
+  "button": {
+    "deleteFaceAttempts": "Eliminar rostros",
+    "addFace": "Engadir rostro",
+    "renameFace": "Cambiar o nome do rostro",
+    "deleteFace": "Eliminar rostro",
+    "uploadImage": "Subir imaxe",
+    "reprocessFace": "Procesar de novo o rostro"
+  },
+  "imageEntry": {
+    "validation": {
+      "selectImage": "Selecciona un ficheiro de imaxe.",
+      "heicConversionFailed": "Non se pode converter esta imaxe HEIC. Proba a exportala como JPEG."
+    },
+    "converting": "Convertendo a imaxe…",
+    "dropActive": "Solta aquí a imaxe…",
+    "dropInstructions": "Arrastra e solta ou pega aquí unha imaxe, ou fai clic para seleccionala",
+    "maxSize": "Tamaño máx.: {{size}}MB"
+  },
+  "nofaces": "Non hai rostros dispoñibles",
+  "trainFaceAs": "Adestrar o rostro como:",
+  "trainFace": "Adestrar o rostro",
+  "reclassifyFaceAs": "Reclasificar o rostro como:",
+  "reclassifyFace": "Reclasificar o rostro",
+  "toast": {
+    "success": {
+      "uploadedImage": "A imaxe subiuse correctamente.",
+      "addFaceLibrary": "{{name}} engadiuse correctamente á Biblioteca de rostros!",
+      "deletedFace_one": "Eliminouse correctamente {{count}} rostro.",
+      "deletedName_zero": "Empty collection deleted successfully.",
+      "deletedName_one": "{{count}} rostro eliminouse correctamente.",
+      "renamedFace": "O nome do rostro cambiou correctamente a {{name}}",
+      "trainedFace": "O rostro adestrouse correctamente.",
+      "reclassifiedFace": "O rostro reclasificouse correctamente.",
+      "updatedFaceScore": "A puntuación do rostro actualizouse correctamente a {{name}} ({{score}})."
+    },
+    "error": {
+      "uploadingImageFailed": "Non se puido subir a imaxe: {{errorMessage}}",
+      "addFaceLibraryFailed": "Non se puido establecer o nome do rostro: {{errorMessage}}",
+      "deleteFaceFailed": "Non se puido eliminar: {{errorMessage}}",
+      "deleteNameFailed": "Non se puido eliminar o nome: {{errorMessage}}",
+      "renameFaceFailed": "Non se puido cambiar o nome do rostro: {{errorMessage}}",
+      "trainFailed": "Non se puido adestrar: {{errorMessage}}",
+      "reclassifyFailed": "Non se puido reclasificar o rostro: {{errorMessage}}",
+      "updateFaceScoreFailed": "Non se puido actualizar a puntuación do rostro: {{errorMessage}}"
+    }
   }
 }

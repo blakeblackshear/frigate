@@ -17,8 +17,10 @@ from frigate.config import (
 )
 from frigate.const import CLIPS_DIR, REPLAY_CAMERA_PREFIX, THUMB_DIR
 from frigate.detectors.detector_config import ModelConfig
+from frigate.review.severity import get_review_severity
 from frigate.review.types import SeverityEnum
 from frigate.util.builtin import sanitize_float
+from frigate.util.file import write_file
 from frigate.util.image import (
     area,
     get_snapshot_bytes,
@@ -69,6 +71,8 @@ class TrackedObject:
         self.new_zone_entered: bool = False
         self.attributes: dict[str, float] = defaultdict(float)
         self.false_positive = True
+        # highest review severity the object qualified for on any frame
+        self.max_severity: SeverityEnum | None = None
         self.has_clip = False
         self.has_snapshot = False
         self.top_score = self.computed_score = 0.0
@@ -84,36 +88,6 @@ class TrackedObject:
         self.velocity_angle = 0
         self.path_data: list[tuple[Any, float]] = []
         self.previous = self.to_dict()
-
-    @property
-    def max_severity(self) -> str | None:
-        review_config = self.camera_config.review
-
-        if (
-            self.camera_config.review.alerts.enabled
-            and self.obj_data["label"] in review_config.alerts.labels
-            and (
-                not review_config.alerts.required_zones
-                or set(self.entered_zones) & set(review_config.alerts.required_zones)
-            )
-        ):
-            return SeverityEnum.alert
-
-        if (
-            self.camera_config.review.detections.enabled
-            and (
-                not review_config.detections.labels
-                or self.obj_data["label"] in review_config.detections.labels
-            )
-            and (
-                not review_config.detections.required_zones
-                or set(self.entered_zones)
-                & set(review_config.detections.required_zones)
-            )
-        ):
-            return SeverityEnum.detection
-
-        return None
 
     def _is_false_positive(self) -> bool:
         # once a true positive, always a true positive
@@ -169,7 +143,6 @@ class TrackedObject:
                         "attributes": obj_data["attributes"],
                         "current_estimated_speed": self.current_estimated_speed,
                         "velocity_angle": self.velocity_angle,
-                        "path_data": self.path_data.copy(),
                         "recognized_license_plate": obj_data.get(
                             "recognized_license_plate"
                         ),
@@ -186,6 +159,7 @@ class TrackedObject:
         # check zones
         current_zones = []
         bottom_center = (obj_data["centroid"][0], obj_data["box"][3])
+        detected = obj_data["frame_time"] == current_frame_time
         in_loitering_zone = False
         in_speed_zone = False
 
@@ -275,11 +249,13 @@ class TrackedObject:
 
                         loitering_score = self.zone_loitering.get(name, 0) + 1
 
-                        # loitering time is configured as seconds, convert to count of frames
+                        # loitering time is configured as seconds, convert to count of frames.
+                        # a lost object keeps counting but can't newly enter a zone
+                        # until it is detected again
                         if loitering_score >= (
                             self.camera_config.zones[name].loitering_time
                             * self.camera_config.detect.fps
-                        ):
+                        ) and (detected or name in self.current_zones):
                             current_zones.append(name)
 
                             if name not in self.entered_zones:
@@ -384,6 +360,28 @@ class TrackedObject:
 
         self.obj_data.update(obj_data)
         self.current_zones = current_zones
+
+        # use the same per-frame rules as review segments, so max_severity is
+        # never alert or detection unless the object could create that review
+        severity = get_review_severity(
+            self.camera_config,
+            label=self.obj_data["label"],
+            current_zones=current_zones,
+            false_positive=self.false_positive,
+            detected=detected,
+            position_changes=self.obj_data["position_changes"],
+            motionless_count=self.obj_data["motionless_count"],
+            pending_loitering=self.pending_loitering,
+        )
+
+        if severity != self.max_severity and (
+            severity == SeverityEnum.alert
+            or (severity == SeverityEnum.detection and self.max_severity is None)
+        ):
+            self.max_severity = severity
+            # max_severity is saved with the event, so publish the change
+            significant_change = True
+
         logger.debug(
             f"{self.camera_config.name}: Updating {obj_data['id']}: thumb update? {thumb_update}, significant change? {significant_change}, path update? {path_update}, autotracker update? {autotracker_update} "
         )
@@ -513,19 +511,20 @@ class TrackedObject:
             estimated_speed=self.thumbnail_data["current_estimated_speed"],
         )
 
-    def write_snapshot_to_disk(self) -> None:
+    def write_snapshot_to_disk(self) -> bool:
+        """Write the clean snapshot, returning whether it was written."""
         webp_bytes = self.get_clean_webp()
         if webp_bytes is None:
             logger.warning(f"Unable to save snapshot for {self.obj_data['id']}.")
-        else:
-            with open(
-                os.path.join(
-                    CLIPS_DIR,
-                    f"{self.camera_config.name}-{self.obj_data['id']}-clean.webp",
-                ),
-                "wb",
-            ) as p:
-                p.write(webp_bytes)
+            return False
+
+        return write_file(
+            os.path.join(
+                CLIPS_DIR,
+                f"{self.camera_config.name}-{self.obj_data['id']}-clean.webp",
+            ),
+            webp_bytes,
+        )
 
     def write_thumbnail_to_disk(self) -> None:
         if not self.camera_config.name:
@@ -534,17 +533,15 @@ class TrackedObject:
         if self.camera_config.name.startswith(REPLAY_CAMERA_PREFIX):
             return
 
-        directory = os.path.join(THUMB_DIR, self.camera_config.name)
-
-        os.makedirs(directory, exist_ok=True)
-
         thumb_bytes = self.get_thumbnail("webp")
 
         if thumb_bytes:
-            with open(
-                os.path.join(directory, f"{self.obj_data['id']}.webp"), "wb"
-            ) as f:
-                f.write(thumb_bytes)
+            write_file(
+                os.path.join(
+                    THUMB_DIR, self.camera_config.name, f"{self.obj_data['id']}.webp"
+                ),
+                thumb_bytes,
+            )
 
 
 def zone_filtered(obj: TrackedObject, object_config: dict[str, FilterConfig]) -> bool:
