@@ -1,6 +1,8 @@
 import unittest
+from unittest.mock import patch
 
 import numpy as np
+from pydantic import ValidationError
 
 from frigate.config.camera.motion import MotionConfig
 from frigate.motion.improved_motion import ImprovedMotionDetector
@@ -100,6 +102,70 @@ class TestImprovedMotionDetector(unittest.TestCase):
             "Background was never updated while frames were skipped",
         )
         self.assertTrue(any(boxes), "Motion detection never recovered after a skip")
+
+    def test_skip_motion_cooldown_validation(self):
+        self.assertEqual(MotionConfig().skip_motion_cooldown, 0)
+        self.assertEqual(
+            MotionConfig(skip_motion_cooldown=0.5).skip_motion_cooldown, 0.5
+        )
+        for value in (-1, float("inf"), float("nan")):
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                MotionConfig(skip_motion_cooldown=value)
+
+    def test_skip_motion_cooldown_requires_threshold(self):
+        self.config.skip_motion_cooldown = 2
+        self.assertTrue(self.detector.detect(self._half_change_frame()))
+
+    def test_skip_motion_cooldown_zero_preserves_behavior(self):
+        self.config.skip_motion_threshold = 0.4
+        self.config.improve_contrast = False
+        self.assertEqual(self.detector.detect(self._half_change_frame()), [])
+        small = np.zeros(self.frame_shape, dtype=np.uint8)
+        small[60:80, 40:60] = 255
+        self.detector.avg_frame[:] = 0
+        self.assertTrue(self.detector.detect(small))
+
+    def test_skip_motion_cooldown(self):
+        self.config.skip_motion_threshold = 0.4
+        self.config.skip_motion_cooldown = 2
+        self.config.improve_contrast = False
+        with patch("frigate.motion.improved_motion.time.monotonic") as clock:
+            clock.return_value = 10
+            self.assertEqual(self.detector.detect(self._half_change_frame()), [])
+            small = np.zeros(self.frame_shape, dtype=np.uint8)
+            small[40:60, 40:60] = 255
+            self.detector.avg_frame[:] = 0
+            clock.return_value = 11
+            self.assertEqual(self.detector.detect(small), [])
+            self.assertGreater(self.detector.avg_frame.max(), 0)
+            clock.return_value = 12
+            self.assertTrue(self.detector.detect(small))
+
+    def test_skip_motion_cooldown_suppresses_settling_motion(self):
+        self.config.skip_motion_threshold = 0.4
+        self.config.skip_motion_cooldown = 2
+        self.config.improve_contrast = False
+        with patch("frigate.motion.improved_motion.time.monotonic") as clock:
+            clock.return_value = 10
+            self.assertEqual(self.detector.detect(self._bright_frame(0)), [])
+            for i in range(1, 30):
+                clock.return_value = 10 + i / 30
+                self.assertEqual(self.detector.detect(self._bright_frame(i)), [])
+            self.assertGreater(self.detector.avg_frame.max(), 150)
+            clock.return_value = 20
+            self.assertTrue(self.detector.detect(self._bright_frame(35)))
+
+    def test_skip_motion_cooldown_restarts(self):
+        self.config.skip_motion_threshold = 0.4
+        self.config.skip_motion_cooldown = 2
+        with patch("frigate.motion.improved_motion.time.monotonic") as clock:
+            clock.return_value = 10
+            self.detector.detect(self._half_change_frame())
+            clock.return_value = 11
+            self.detector.detect(self._half_change_frame())
+            self.assertEqual(self.detector.skip_motion_until, 13)
+            self.detector.update_mask()
+            self.assertEqual(self.detector.skip_motion_until, 0)
 
     def test_skip_motion_threshold_does_not_affect_calibration(self):
         """Even when skipping, the detector should go into calibrating state."""
