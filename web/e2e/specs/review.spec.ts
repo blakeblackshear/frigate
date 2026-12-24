@@ -15,6 +15,21 @@ import {
 } from "../helpers/overlay-interaction";
 
 test.describe("Review — severity tabs @critical", () => {
+  test("unfiltered Review loads the calendar for all cameras", async ({
+    frigateApp,
+  }) => {
+    const summary = frigateApp.page.waitForRequest(
+      "**/api/recordings/summary**",
+    );
+    await frigateApp.goto("/review");
+    const cameras = new URL((await summary).url()).searchParams.get("cameras");
+    expect(cameras?.split(",").sort()).toEqual([
+      "backyard",
+      "front_door",
+      "garage",
+    ]);
+  });
+
   test("tabs render with Alerts default-on", async ({ frigateApp }) => {
     await frigateApp.goto("/review");
     const review = new ReviewPage(frigateApp.page, !frigateApp.isMobile);

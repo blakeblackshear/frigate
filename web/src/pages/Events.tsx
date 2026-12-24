@@ -485,10 +485,10 @@ export default function Events() {
     updateSummary();
   }, [updateSummary]);
 
-  // recordings summary
+  // RecordingView requests its own calendar for the active camera.
 
   const { data: recordingsSummary } = useSWR<RecordingsSummary>(
-    timezone
+    timezone && !recording
       ? [
           "recordings/summary",
           {
