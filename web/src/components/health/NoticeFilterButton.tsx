@@ -28,6 +28,7 @@ export default function NoticeFilterButton({
     filter.severities.length < DEFAULT_NOTICE_FILTER.severities.length;
 
   const severityLabels: Record<HealthSeverity, string> = {
+    critical: t("health.notices.filter.critical"),
     error: t("health.notices.filter.error"),
     warning: t("health.notices.filter.warning"),
     info: t("health.notices.filter.info"),
