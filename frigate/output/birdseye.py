@@ -32,6 +32,8 @@ logger = logging.getLogger(__name__)
 
 # Minimum seconds to hold the current camera before switching to a different one
 CAMERA_HOLD_SECONDS = 5
+# Minimum seconds between composed Birdseye frames (limit output to 10 fps)
+BIRDSEYE_FRAME_INTERVAL = 1 / 10
 
 
 @dataclass(frozen=True, slots=True)
@@ -347,6 +349,7 @@ class BirdsEyeFrameManager:
         self.active_cameras: set[str] = set()
         self.layout_camera_order: list[str] = []
         self.last_output_time = 0.0
+        self.next_output_time = 0.0
 
     def add_camera(self, cam: str) -> None:
         """Add a camera to self.cameras with the correct structure."""
@@ -804,7 +807,7 @@ class BirdsEyeFrameManager:
         now = time.monotonic()
 
         # limit output to 10 fps
-        if not force_update and (now - self.last_output_time) < 1 / 10:
+        if not force_update and now < self.next_output_time:
             return False, False
 
         try:
@@ -819,6 +822,14 @@ class BirdsEyeFrameManager:
         # if the frame was updated or the fps is too low, send frame
         if force_update or frame_changed or (now - self.last_output_time) > 1:
             self.last_output_time = now
+            if (
+                force_update
+                or self.next_output_time == 0.0
+                or now - self.next_output_time >= BIRDSEYE_FRAME_INTERVAL
+            ):
+                self.next_output_time = now + BIRDSEYE_FRAME_INTERVAL
+            else:
+                self.next_output_time += BIRDSEYE_FRAME_INTERVAL
             return True, layout_changed
 
         return False, layout_changed
