@@ -13,6 +13,7 @@ from frigate.config import (
     birdseye_modes_to_mqtt_payload,
 )
 from frigate.output.birdseye import (
+    BIRDSEYE_FRAME_INTERVAL,
     Birdseye,
     BirdseyeActivity,
     BirdsEyeFrameManager,
@@ -723,3 +724,66 @@ class TestBirdseyeReviewSeverity(unittest.TestCase):
             1.0,
             frame,
         )
+
+
+class TestBirdseyeCadence(unittest.TestCase):
+    """Test that birdseye output cadence stays on schedule without drifting."""
+
+    def setUp(self):
+        config = {
+            "mqtt": {"enabled": False},
+            "birdseye": {"enabled": True, "modes": ["continuous"]},
+            "cameras": {
+                "front": {
+                    "ffmpeg": {
+                        "inputs": [
+                            {"path": "rtsp://10.0.0.1:554/video", "roles": ["detect"]}
+                        ]
+                    },
+                    "detect": {"height": 360, "width": 640, "fps": 5},
+                }
+            },
+        }
+        self.config = FrigateConfig(**config)
+        self.manager = BirdsEyeFrameManager(self.config, mp.Event())
+        self.frame = np.zeros((360 * 3 // 2, 640), dtype=np.uint8)
+        self.activity = BirdseyeActivity(
+            has_object=False, has_motion=False, severity=None
+        )
+
+    def test_cadence_does_not_drift_below_target_fps(self):
+        """Small arrival overshoots should not accumulate into FPS drift."""
+        emitted = 0
+        t = 100.0
+        with (
+            patch.object(self.manager, "update_frame", return_value=(True, False)),
+            patch("frigate.output.birdseye.time.monotonic", side_effect=lambda: t),
+        ):
+            # Simulate camera updates arriving every 15 ms over 1.0 s (10 expected outputs).
+            for step in range(67):
+                t = 100.0 + step * 0.015
+                changed, _ = self.manager.update("front", self.activity, t, self.frame)
+                if changed:
+                    emitted += 1
+
+        assert emitted == 10
+
+    def test_cadence_snaps_after_idle_gap(self):
+        """An idle gap should snap the deadline forward instead of bursting frames."""
+        t = 100.0
+        with (
+            patch.object(self.manager, "update_frame", return_value=(True, False)),
+            patch("frigate.output.birdseye.time.monotonic", side_effect=lambda: t),
+        ):
+            changed, _ = self.manager.update("front", self.activity, t, self.frame)
+            assert changed
+
+            # Idle for 5 seconds, then receive two frames 20 ms apart.
+            t = 105.0
+            changed, _ = self.manager.update("front", self.activity, t, self.frame)
+            assert changed
+            assert self.manager.next_output_time == t + BIRDSEYE_FRAME_INTERVAL
+
+            t = 105.02
+            changed, _ = self.manager.update("front", self.activity, t, self.frame)
+            assert not changed
