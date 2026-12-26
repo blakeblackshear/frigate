@@ -241,13 +241,13 @@ export default function Explore() {
     onError: (error) => {
       toast.error(
         t("fetchingTrackedObjectsFailed", {
-          errorMessage: error.response.data.message,
+          errorMessage: error.response?.data?.message || error.message,
         }),
         {
           position: "top-center",
         },
       );
-      if (error.response.status === 404) {
+      if (error.response?.status === 404) {
         // reset all filters if 404
         setSearchFilter({});
       }

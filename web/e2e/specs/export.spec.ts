@@ -4,6 +4,7 @@ import {
   expectBodyInteractive,
   waitForBodyInteractive,
 } from "../helpers/overlay-interaction";
+import { startMotionSearch } from "../helpers/motion-search";
 
 test.describe("Export Page - Delete race @high", () => {
   // Empirical guard for radix-ui/primitives#3445: when a modal DropdownMenu
@@ -1609,53 +1610,9 @@ test.describe("Motion search export @high", () => {
     frigateApp,
   }) => {
     const page = frigateApp.page;
-    const isMobile = frigateApp.isMobile;
-    const playbackTime = Math.floor(Date.now() / 1000) - 300;
-    await page.route("**/api/*/recordings**", (route) =>
-      route.fulfill({ json: [] }),
-    );
-    await page.route("**/api/recordings/unavailable**", (route) =>
-      route.fulfill({ json: [] }),
-    );
+    await startMotionSearch(frigateApp);
 
-    await page.route("**/api/front_door/search/motion", (route) =>
-      route.fulfill({ json: { success: true, job_id: "job-1" } }),
-    );
-
-    await frigateApp.goto(`/review?timestamp=front_door_${playbackTime}`);
-    if (isMobile) {
-      await page
-        .getByRole("button", { name: /filters/i })
-        .first()
-        .click({ timeout: 15_000 });
-      await page.getByRole("button", { name: "Motion Search" }).click();
-    } else {
-      await page
-        .getByRole("button", { name: "Actions" })
-        .click({ timeout: 15_000 });
-      await page.getByRole("menuitem", { name: "Motion Search" }).click();
-    }
-
-    const searchDialog = page.getByRole("dialog", { name: "Motion Search" });
-    const canvas = searchDialog.locator("canvas").first();
-    await expect(canvas).toBeVisible();
-
-    const box = (await canvas.boundingBox())!;
-    const clickAt = (x: number, y: number) =>
-      canvas.click({ position: { x: box.width * x, y: box.height * y } });
-    await clickAt(0.3, 0.3);
-    await clickAt(0.7, 0.3);
-    await clickAt(0.5, 0.7);
-    await expect(searchDialog.getByText("3 points")).toBeVisible();
-    await clickAt(0.3, 0.3);
-    const startSearch = searchDialog.getByRole("button", {
-      name: "Start Search",
-    });
-    await expect(startSearch).toBeEnabled();
-    await startSearch.click();
-    await expect(searchDialog).toHaveCount(0);
-
-    if (isMobile) {
+    if (frigateApp.isMobile) {
       await page
         .getByRole("button", { name: "Filters" })
         .first()

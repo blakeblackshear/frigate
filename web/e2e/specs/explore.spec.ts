@@ -34,6 +34,7 @@
  */
 
 import { test, expect } from "../fixtures/frigate-test";
+import { mockEmpty, mockError } from "../helpers/mock-overrides";
 
 // Semantic search config override used by multiple tests. Using model:
 // "genai" (not in JINA_EMBEDDING_MODELS) sets isGenaiEmbeddings=true, which
@@ -187,6 +188,46 @@ test.describe("Explore — content @high", () => {
     await frigateApp.goto("/explore");
     await expect(frigateApp.page.locator("#pageRoot")).toBeVisible({
       timeout: 10_000,
+    });
+  });
+
+  test("no tracked objects shows the empty state", async ({ frigateApp }) => {
+    await mockEmpty(frigateApp.page, "**/api/events/explore**");
+    await frigateApp.goto("/explore");
+
+    await expect(
+      frigateApp.page.getByText("No Tracked Objects Found"),
+    ).toBeVisible();
+  });
+
+  test.describe("failed requests", () => {
+    test.use({ expectedErrors: [/500 .*\/api\/events|ERR_FAILED/] });
+
+    test("the overview shows the error instead of the empty state", async ({
+      frigateApp,
+    }) => {
+      await mockError(frigateApp.page, "**/api/events/explore**");
+      await frigateApp.goto("/explore");
+
+      await expect(
+        frigateApp.page.getByText(
+          "Error fetching tracked objects: Mocked error",
+        ),
+      ).toBeVisible();
+      await expect(
+        frigateApp.page.getByText("No Tracked Objects Found"),
+      ).toHaveCount(0);
+    });
+
+    test("a search that gets no response says why", async ({ frigateApp }) => {
+      await frigateApp.page.route(/\/api\/events\?/, (route) => route.abort());
+      await frigateApp.goto("/explore?labels=person");
+
+      await expect(
+        frigateApp.page.getByText(
+          "Error fetching tracked objects: Network Error",
+        ),
+      ).toBeVisible();
     });
   });
 

@@ -489,6 +489,38 @@ test.describe("Detection models settings @high", () => {
     );
   });
 
+  for (const [name, status, message, shown] of [
+    [
+      "a failed Frigate+ request isn't an account without models",
+      500,
+      "Mocked error",
+      "Failed to load model information",
+    ],
+    [
+      "an account without Frigate+ models has none available",
+      400,
+      "No models found",
+      "No models available",
+    ],
+  ] as const) {
+    test(name, async ({ frigateApp }) => {
+      await installRoutes(
+        frigateApp.page,
+        [{ scene: "default", devices: ["openvino:GPU.0"] }],
+        true,
+      );
+      await frigateApp.page.route("**/api/plus/models", (route) =>
+        route.fulfill({ status, json: { success: false, message } }),
+      );
+      await openPage(frigateApp);
+
+      await frigateApp.page.getByRole("tab", { name: "Frigate+" }).click();
+      await frigateApp.page.getByRole("combobox").last().click();
+
+      await expect(frigateApp.page.getByRole("listbox")).toHaveText(shown);
+    });
+  }
+
   test("picking a Frigate+ model stays on the tab and saves a plus path", async ({
     frigateApp,
   }) => {

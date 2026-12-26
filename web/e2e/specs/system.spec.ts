@@ -82,6 +82,25 @@ test.describe("System — tabs @medium", () => {
     await expectTabActive(frigateApp, "cameras");
   });
 
+  test.describe("failed camera probe", () => {
+    test.use({ expectedErrors: [/ERR_FAILED/] });
+
+    test("says the camera couldn't be probed", async ({ frigateApp }) => {
+      await frigateApp.page.route("**/api/ffprobe**", (route) => route.abort());
+      await frigateApp.goto("/system#cameras");
+      await frigateApp.page
+        .locator("button > svg.cursor-pointer")
+        .first()
+        .click();
+
+      await expect(
+        frigateApp.page
+          .getByText("Unable to probe camera: Network Error")
+          .first(),
+      ).toBeVisible();
+    });
+  });
+
   test("general tab shows version and last-refreshed", async ({
     frigateApp,
   }) => {

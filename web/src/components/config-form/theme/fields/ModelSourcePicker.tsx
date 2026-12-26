@@ -108,7 +108,12 @@ export function ModelSourcePicker({
   const isCompatible = (model: FrigatePlusModel) =>
     !detector || model.supportedDetectors.includes(detector);
 
-  const rateLimitMessage = getRateLimitMessage(modelsError);
+  // the API answers 400 for an account that has no models
+  const loadFailed =
+    modelsError && !availableModels && modelsError.response?.status !== 400;
+  const loadError =
+    getRateLimitMessage(modelsError) ??
+    (loadFailed ? t("frigatePlus.modelInfo.error") : undefined);
   const allEntries = Object.entries(availableModels ?? {});
   const hasIncompatible = allEntries.some(([, model]) => !isCompatible(model));
 
@@ -171,8 +176,7 @@ export function ModelSourcePicker({
             <SelectGroup>
               {entries.length === 0 ? (
                 <div className="px-4 py-3 text-center text-sm text-muted-foreground">
-                  {rateLimitMessage ??
-                    t("frigatePlus.modelInfo.noModelsAvailable")}
+                  {loadError ?? t("frigatePlus.modelInfo.noModelsAvailable")}
                 </div>
               ) : (
                 entries.map(([id, model]) => (
@@ -193,9 +197,7 @@ export function ModelSourcePicker({
             </SelectGroup>
           </SelectContent>
         </Select>
-        {rateLimitMessage && (
-          <p className="text-xs text-danger">{rateLimitMessage}</p>
-        )}
+        {loadError && <p className="text-xs text-danger">{loadError}</p>}
         <p className="text-xs text-muted-foreground">
           <Trans ns="views/settings">frigatePlus.modelInfo.modelSelect</Trans>
         </p>
