@@ -26,7 +26,7 @@ If you already have Frigate installed as a Home Assistant App, check out the [ge
 
 Frigate runs best with Docker installed on bare metal Debian-based distributions. For ideal performance, Frigate needs low overhead access to underlying hardware for the Coral and GPU devices. Running Frigate in a VM on top of Proxmox, ESXi, Virtualbox, etc. is not recommended though [some users have had success with Proxmox](#proxmox).
 
-Windows is not officially supported, but some users have had success getting it to run under WSL or Virtualbox. Getting the GPU and/or Coral devices properly passed to Frigate may be difficult or impossible. Search previous discussions or issues for help.
+Windows is not officially supported, but some users have had success getting it to run under WSL or Virtualbox. Getting the GPU and/or Coral devices properly passed to Frigate may be difficult or impossible. If you run Frigate under WSL, store your recordings on the WSL filesystem. Recordings stored on a Windows drive (anything under `/mnt/`) may fail to play back. Search previous discussions or issues for help.
 
 ### Storage
 
