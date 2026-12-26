@@ -1101,10 +1101,10 @@ function FrigateCameraFeatures({
         const toastId = toast.success(
           <div className="flex flex-col space-y-3">
             <div className="font-semibold">{t("manualRecording.started")}</div>
-            {!camera.record.enabled ||
-              (camera.record.alerts.retain.days == 0 && (
-                <div>{t("manualRecording.recordDisabledTips")}</div>
-              ))}
+            {(!camera.record.enabled ||
+              camera.record.alerts.retain.days == 0) && (
+              <div>{t("manualRecording.recordDisabledTips")}</div>
+            )}
           </div>,
           {
             position: "top-center",
