@@ -1,12 +1,11 @@
 import multiprocessing as mp
 import os
 import sys
-import tempfile
 import threading
 import unittest
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frigate.__main__ as frigate_main
 import frigate.log
@@ -100,55 +99,47 @@ class TestMaintainerExitCode(unittest.TestCase):
     """The watchdog only restarts a process that exits with an error."""
 
     def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.config = SimpleNamespace(
-            logger=LoggerConfig(),
-            cameras={},
-            database=SimpleNamespace(path=os.path.join(folder.name, "test.db")),
-        )
+        def pre_run_setup(process: FrigateProcess, _: LoggerConfig) -> None:
+            process.logger = MagicMock()
 
-        # the processes are forked, so they inherit these
+        # run() is called in this process, so it can't touch what other tests share
         for target, replacement in (
             ("frigate.record.record.RecordingMaintainer", FakeMaintainer),
             ("frigate.review.review.ReviewSegmentMaintainer", FakeMaintainer),
             ("frigate.embeddings.maintainer.EmbeddingMaintainer", FakeMaintainer),
-            ("frigate.log.log_listener", SimpleNamespace(queue=mp.Queue())),
+            ("frigate.record.record.SqliteQueueDatabase", MagicMock()),
+            ("frigate.embeddings.cv2.setNumThreads", MagicMock()),
+            ("frigate.util.process.FrigateProcess.pre_run_setup", pre_run_setup),
             ("threading.excepthook", lambda _: None),
         ):
             target_patch = patch(target, replacement)
             target_patch.start()
             self.addCleanup(target_patch.stop)
 
-    def _exit_codes(self, stop_event: Any) -> dict[str, int | None]:
-        processes = {
-            "recording": RecordProcess(self.config, stop_event),
-            "review": ReviewProcess(self.config, stop_event),
-            "embeddings": EmbeddingProcess(self.config, None, stop_event),
-        }
-
-        for process in processes.values():
-            process.start()
-
-        for process in processes.values():
-            process.join(20)
-
-        return {name: process.exitcode for name, process in processes.items()}
+        config = SimpleNamespace(
+            logger=LoggerConfig(), cameras={}, database=SimpleNamespace(path="")
+        )
+        self.stop_event = threading.Event()
+        self.processes = (
+            RecordProcess(config, self.stop_event),
+            ReviewProcess(config, self.stop_event),
+            EmbeddingProcess(config, None, self.stop_event),
+        )
 
     def test_crashed_maintainer_exits_with_an_error(self) -> None:
-        self.assertEqual(
-            self._exit_codes(mp.Event()),
-            {"recording": 1, "review": 1, "embeddings": 1},
-        )
+        for process in self.processes:
+            with self.subTest(process.name):
+                with self.assertRaises(SystemExit) as raised:
+                    process.run()
+
+                self.assertEqual(raised.exception.code, 1)
 
     def test_shutdown_exits_cleanly(self) -> None:
-        stop_event = mp.Event()
-        stop_event.set()
+        self.stop_event.set()
 
-        self.assertEqual(
-            self._exit_codes(stop_event),
-            {"recording": 0, "review": 0, "embeddings": 0},
-        )
+        for process in self.processes:
+            with self.subTest(process.name):
+                process.run()
 
 
 if __name__ == "__main__":
