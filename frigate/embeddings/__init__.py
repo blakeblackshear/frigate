@@ -21,6 +21,7 @@ from frigate.db.sqlitevecq import SqliteVecQueueDatabase
 from frigate.models import Event
 from frigate.util.builtin import serialize
 from frigate.util.classification import kickoff_model_training
+from frigate.util.file import get_event_thumbnail_bytes
 from frigate.util.path import safe_join
 from frigate.util.process import FrigateProcess
 
@@ -115,9 +116,17 @@ class EmbeddingsContext:
                 query_embedding = row[0]
             else:
                 # If no embedding found, generate it and return it
+                thumbnail = get_event_thumbnail_bytes(query)
+
+                if thumbnail is None:
+                    return []
+
                 data = self.requestor.send_data(
                     EmbeddingsRequestEnum.embed_thumbnail.value,
-                    {"id": str(query.id), "thumbnail": str(query.thumbnail)},
+                    {
+                        "id": str(query.id),
+                        "thumbnail": base64.b64encode(thumbnail).decode("ASCII"),
+                    },
                 )
 
                 if not data:
