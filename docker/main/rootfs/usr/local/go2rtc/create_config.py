@@ -9,7 +9,10 @@ from ruamel.yaml import YAML
 
 sys.path.insert(0, "/opt/frigate")
 from frigate.const import BIRDSEYE_PIPE
-from frigate.ffmpeg_presets import parse_preset_hardware_acceleration_encode
+from frigate.ffmpeg_presets import (
+    FPS_VFR_PARAM,
+    parse_preset_hardware_acceleration_encode,
+)
 from frigate.util.config import (
     find_config_file,
     is_valid_ffmpeg_path,
@@ -183,8 +186,8 @@ if transcoded_streams:
 if config.get("birdseye", {}).get("restream", False):
     birdseye: dict[str, Any] = config.get("birdseye")
 
-    input = f"-use_wallclock_as_timestamps 1 -f rawvideo -pix_fmt yuv420p -video_size {birdseye.get('width', 1280)}x{birdseye.get('height', 720)} -i {BIRDSEYE_PIPE}"
-    ffmpeg_cmd = f"exec:{parse_preset_hardware_acceleration_encode(ffmpeg_path, config.get('ffmpeg', {}).get('hwaccel_args', ''), input, '-fps_mode passthrough -rtsp_transport tcp -f rtsp {output}')}"
+    input = f"-use_wallclock_as_timestamps 1 -f rawvideo -pix_fmt yuv420p -video_size {birdseye.get('width', 1280)}x{birdseye.get('height', 720)} -framerate 10 -i {BIRDSEYE_PIPE}"
+    ffmpeg_cmd = f"exec:{parse_preset_hardware_acceleration_encode(ffmpeg_path, config.get('ffmpeg', {}).get('hwaccel_args', ''), input, f'{FPS_VFR_PARAM} -rtsp_transport tcp -f rtsp {{output}}')}"
 
     if go2rtc_config.get("streams"):
         go2rtc_config["streams"]["birdseye"] = ffmpeg_cmd
