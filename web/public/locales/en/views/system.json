@@ -55,6 +55,7 @@
         "recording_audio_dropout": "Recordings have video but almost no audio, so playback in History can stall. Check the camera's audio or go2rtc's audio conversion, or record without audio using the Record (Generic, no audio) preset",
         "shm_too_low": "/dev/shm allocation ({{total}} MB) should be increased to at least {{min}} MB",
         "object_processing_behind": "Tracked object processing could not keep up, so camera frames were dropped. Check CPU utilization, and whether CPU limits or pinning on the container or VM are leaving Frigate too little CPU",
+        "thread_crashed": "The {{thread}} thread crashed and won't run again until Frigate is restarted. Check the logs for the error",
         "failed_login_one": "Failed login attempt for {{user}}",
         "failed_login_other": "Failed login attempts for {{user}}",
         "update_available": "Frigate {{version}} is available",
