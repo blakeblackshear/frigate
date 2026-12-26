@@ -5,6 +5,7 @@ import multiprocessing as mp
 import os
 import pathlib
 import subprocess
+import sys
 import threading
 from collections.abc import Callable
 from logging.handlers import QueueHandler
@@ -76,6 +77,22 @@ class FrigateProcess(BaseProcess):
             frigate.log.apply_log_levels("INFO", {})
 
         self._setup_memray()
+
+    def run_maintainer(self, maintainer: threading.Thread) -> None:
+        """Run the thread that does this process's work until it ends.
+
+        A thread that ends before a shutdown was requested has crashed, and the
+        watchdog only restarts a process that exits with an error.
+
+        Args:
+            maintainer: The thread to start and wait for
+        """
+        maintainer.start()
+        maintainer.join()
+
+        if not self.stop_event.is_set():
+            self.logger.error("%s exited unexpectedly", maintainer.name)
+            sys.exit(1)
 
     def _setup_memray(self) -> None:
         """Setup memray profiling if enabled via environment variable."""

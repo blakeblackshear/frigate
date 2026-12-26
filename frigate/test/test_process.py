@@ -1,13 +1,20 @@
 import multiprocessing as mp
 import os
 import sys
+import tempfile
+import threading
 import unittest
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
 import frigate.__main__ as frigate_main
 import frigate.log
 from frigate.config import FrigateConfig
+from frigate.config.logger import LoggerConfig
+from frigate.embeddings import EmbeddingProcess
+from frigate.record.record import RecordProcess
+from frigate.review.review import ReviewProcess
 from frigate.util.process import FrigateProcess
 
 ENV_KEY = "FRIGATE_TEST_PROCESS_ENV"
@@ -75,6 +82,73 @@ class TestWorkerEnvironment(unittest.TestCase):
             if runner.is_alive():
                 runner.terminate()
                 runner.join()
+
+
+class FakeMaintainer(threading.Thread):
+    """Crashes unless a shutdown was requested."""
+
+    def __init__(self, *args: Any) -> None:
+        super().__init__(name="fake_maintainer")
+        self.stop_event = args[-1]
+
+    def run(self) -> None:
+        if not self.stop_event.is_set():
+            raise RuntimeError("crash")
+
+
+class TestMaintainerExitCode(unittest.TestCase):
+    """The watchdog only restarts a process that exits with an error."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.config = SimpleNamespace(
+            logger=LoggerConfig(),
+            cameras={},
+            database=SimpleNamespace(path=os.path.join(folder.name, "test.db")),
+        )
+
+        # the processes are forked, so they inherit these
+        for target, replacement in (
+            ("frigate.record.record.RecordingMaintainer", FakeMaintainer),
+            ("frigate.review.review.ReviewSegmentMaintainer", FakeMaintainer),
+            ("frigate.embeddings.maintainer.EmbeddingMaintainer", FakeMaintainer),
+            ("frigate.log.log_listener", SimpleNamespace(queue=mp.Queue())),
+            ("threading.excepthook", lambda _: None),
+        ):
+            target_patch = patch(target, replacement)
+            target_patch.start()
+            self.addCleanup(target_patch.stop)
+
+    def _exit_codes(self, stop_event: Any) -> dict[str, int | None]:
+        processes = {
+            "recording": RecordProcess(self.config, stop_event),
+            "review": ReviewProcess(self.config, stop_event),
+            "embeddings": EmbeddingProcess(self.config, None, stop_event),
+        }
+
+        for process in processes.values():
+            process.start()
+
+        for process in processes.values():
+            process.join(20)
+
+        return {name: process.exitcode for name, process in processes.items()}
+
+    def test_crashed_maintainer_exits_with_an_error(self) -> None:
+        self.assertEqual(
+            self._exit_codes(mp.Event()),
+            {"recording": 1, "review": 1, "embeddings": 1},
+        )
+
+    def test_shutdown_exits_cleanly(self) -> None:
+        stop_event = mp.Event()
+        stop_event.set()
+
+        self.assertEqual(
+            self._exit_codes(stop_event),
+            {"recording": 0, "review": 0, "embeddings": 0},
+        )
 
 
 if __name__ == "__main__":
