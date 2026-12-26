@@ -124,6 +124,8 @@ class CameraConfigUpdateSubscriber:
             config.live = updated_config
         elif update_type == CameraConfigUpdateEnum.motion:
             config.motion = updated_config
+        elif update_type == CameraConfigUpdateEnum.mqtt:
+            config.mqtt = updated_config
         elif update_type == CameraConfigUpdateEnum.notifications:
             config.notifications = updated_config
         elif update_type == CameraConfigUpdateEnum.objects:
