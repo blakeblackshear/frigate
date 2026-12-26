@@ -157,5 +157,46 @@ class TestLiveSettings(ObjectProcessorTest):
         self.assertEqual(self.camera_config.review.alerts.labels, ["dog"])
 
 
+class TestDisabledCameraMotion(ObjectProcessorTest):
+    def _set_enabled(self, enabled: bool) -> Any:
+        return lambda: self.updates.append(("config/cameras/front/enabled", enabled))
+
+    def _motion_states(self) -> list[str]:
+        return [
+            call.args[1]
+            for call in self.processor.dispatcher.publish.call_args_list
+            if call.args[0] == "front/motion"
+        ]
+
+    def test_motion_turns_off_when_the_camera_is_disabled(self) -> None:
+        self._run(
+            _frame("front", 1.0, motion=True),
+            self._set_enabled(False),
+            _frame("back", 2.0),
+        )
+
+        self.assertEqual(self._motion_states(), ["ON", "OFF"])
+
+    def test_motion_turns_on_again_after_the_camera_is_enabled(self) -> None:
+        self._run(
+            _frame("front", 1.0, motion=True),
+            self._set_enabled(False),
+            _frame("back", 2.0),
+            self._set_enabled(True),
+            _frame("front", 3.0, motion=True),
+        )
+
+        self.assertEqual(self._motion_states(), ["ON", "OFF", "ON"])
+
+    def test_disabling_a_camera_without_motion_publishes_nothing(self) -> None:
+        self._run(
+            _frame("front", 1.0),
+            self._set_enabled(False),
+            _frame("back", 2.0),
+        )
+
+        self.assertEqual(self._motion_states(), [])
+
+
 if __name__ == "__main__":
     unittest.main()
