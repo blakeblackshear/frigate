@@ -32,7 +32,7 @@ from frigate.const import (
 from frigate.output.birdseye import Birdseye
 from frigate.output.camera import JsmpegCamera
 from frigate.output.preview import PreviewRecorder
-from frigate.output.ws_auth import ws_has_camera_access
+from frigate.output.ws_auth import ws_is_watching
 from frigate.util.image import SharedMemoryFrameManager, get_blank_yuv_frame
 from frigate.util.process import FrigateProcess
 
@@ -290,12 +290,7 @@ class OutputProcess(FrigateProcess):
                 websockets = list(manager.websockets.values())
 
             # send camera frame to ffmpeg process if websockets are connected
-            if any(
-                not ws.terminated
-                and ws.environ["PATH_INFO"].endswith(camera)
-                and ws_has_camera_access(ws, camera, self.config)
-                for ws in websockets
-            ):
+            if any(ws_is_watching(ws, camera, self.config) for ws in websockets):
                 # write to the converter for the camera if clients are listening to the specific camera
                 jsmpeg_cameras[camera].write_frame(frame.tobytes())
 
@@ -306,10 +301,7 @@ class OutputProcess(FrigateProcess):
                 and (
                     self.config.birdseye.restream
                     or any(
-                        not ws.terminated
-                        and ws.environ["PATH_INFO"].endswith("birdseye")
-                        and ws_has_camera_access(ws, "birdseye", self.config)
-                        for ws in websockets
+                        ws_is_watching(ws, "birdseye", self.config) for ws in websockets
                     )
                 )
             ):
