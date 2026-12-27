@@ -10,7 +10,7 @@ from frigate.comms.event_metadata_updater import (
     EventMetadataPublisher,
     EventMetadataTypeEnum,
 )
-from frigate.models import Event, Recordings, ReviewSegment, Timeline
+from frigate.models import Event, Recordings, ReviewSegment, Timeline, Trigger
 from frigate.stats.emitter import StatsEmitter
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp, Request
 from frigate.test.test_storage import _insert_mock_event
@@ -18,7 +18,7 @@ from frigate.test.test_storage import _insert_mock_event
 
 class TestHttpApp(BaseTestHttp):
     def setUp(self):
-        super().setUp([Event, Recordings, ReviewSegment, Timeline])
+        super().setUp([Event, Recordings, ReviewSegment, Timeline, Trigger])
         self.app = super().create_app()
 
         # Mock get_current_user for all tests
@@ -456,6 +456,21 @@ class TestHttpApp(BaseTestHttp):
                 response, publisher = self._create_event({"path_data": path_data})
                 assert response.status_code == 422
                 publisher.publish.assert_not_called()
+
+    def test_thumbnail_trigger_rejects_non_object_event(self):
+        self.app.frigate_config.semantic_search.enabled = True
+        self.app.embeddings = Mock()
+        super().insert_mock_event("123456.audio", data={"type": "audio"})
+
+        with AuthTestClient(self.app) as client:
+            response = client.post(
+                "/trigger/embedding",
+                params={"camera_name": "front_door", "name": "test"},
+                json={"type": "thumbnail", "data": "123456.audio", "threshold": 0.5},
+            )
+            assert response.status_code == 400
+            assert response.json()["success"] is False
+            assert Trigger.select().count() == 0
 
     def test_set_delete_sub_label(self):
         mock_event_updater = Mock(spec=EventMetadataPublisher)
