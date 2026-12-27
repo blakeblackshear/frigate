@@ -92,11 +92,13 @@ class TestSyncClips(unittest.TestCase):
             self._write("thumbs/front_door/missing.webp"),
         ]
 
-        result = sync_event_thumbnails()
-        self.assertTrue(result.aborted)
-        self.assertEqual(result.orphans_found, 2)
-        self.assertEqual(result.orphans_deleted, 0)
-        self.assertTrue(all(path.exists() for path in orphans))
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                result = sync_event_thumbnails(dry_run=dry_run)
+                self.assertTrue(result.aborted)
+                self.assertEqual(result.orphans_found, 2)
+                self.assertEqual(result.orphans_deleted, 0)
+                self.assertTrue(all(path.exists() for path in orphans))
 
         result = sync_event_thumbnails(force=True)
         self.assertFalse(result.aborted)
