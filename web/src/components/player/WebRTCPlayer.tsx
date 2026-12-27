@@ -332,6 +332,10 @@ export default function WebRtcPlayer({
   }, [volume, videoRef]);
 
   useEffect(() => {
+    if (!playbackEnabled) {
+      return;
+    }
+
     videoLoadTimeoutRef.current = setTimeout(() => {
       handleError("stalled", "WebRTC connection timed out.");
     }, 5000);
@@ -343,7 +347,7 @@ export default function WebRtcPlayer({
     };
     // we know that these deps are correct
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [playbackEnabled]);
 
   const handleLoadedData = () => {
     if (videoLoadTimeoutRef.current) {
