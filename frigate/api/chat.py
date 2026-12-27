@@ -41,7 +41,11 @@ from frigate.api.defs.response.chat_response import (
 )
 from frigate.api.defs.tags import Tags
 from frigate.api.event import _build_attribute_filter_clause, events
-from frigate.api.export import _build_export_job, _validate_export_source
+from frigate.api.export import (
+    _build_export_job,
+    _validate_export_source,
+    _visible_export_cases,
+)
 from frigate.config import FrigateConfig
 from frigate.config.classification import SemanticSearchModelEnum
 from frigate.genai.prompts import (
@@ -769,8 +773,10 @@ def _execute_get_categorized_object_names(
     return {"names": names}
 
 
-def _execute_get_export_cases(allowed_cameras: list[str]) -> dict[str, Any]:
-    """List export cases with how many accessible exports each one holds."""
+def _execute_get_export_cases(
+    request: Request, allowed_cameras: list[str]
+) -> dict[str, Any]:
+    """List visible export cases with how many accessible exports each one holds."""
     from peewee import fn
 
     count_rows = (
@@ -782,7 +788,9 @@ def _execute_get_export_cases(allowed_cameras: list[str]) -> dict[str, Any]:
     counts = {case_id: count for case_id, count in count_rows}
 
     cases: list[dict[str, Any]] = []
-    for case in ExportCase.select().order_by(ExportCase.created_at.desc()):
+    for case in _visible_export_cases(request, allowed_cameras).order_by(
+        ExportCase.created_at.desc()
+    ):
         created_at = case.created_at
         cases.append(
             {
@@ -1008,7 +1016,7 @@ async def _execute_tool_internal(
     elif tool_name == "get_recap":
         return _execute_get_recap(arguments, allowed_cameras)
     elif tool_name == "get_export_cases":
-        return _execute_get_export_cases(allowed_cameras)
+        return _execute_get_export_cases(request, allowed_cameras)
     elif tool_name == "create_export":
         return await _execute_create_export(request, arguments, allowed_cameras)
     elif tool_name == "get_event_image":

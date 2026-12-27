@@ -339,32 +339,52 @@ class TestGetEventImage(DatabaseTestCase):
 
 
 class TestGetExportCases(DatabaseTestCase):
-    def test_no_cases(self):
-        result = _execute_get_export_cases(["driveway"])
-        self.assertEqual(result["cases"], [])
-        self.assertIn("message", result)
-
-    def test_counts_only_accessible_exports(self):
+    def _create_cases(self):
         self.make_case("case_a", name="Break-in")
         self.make_case("case_b", name="Empty")
-        for idx, camera in enumerate(["driveway", "driveway", "garage"]):
+        self.make_case("case_c", name="Garage only")
+        exports = (
+            ("exp_0", "driveway", "case_a"),
+            ("exp_1", "driveway", "case_a"),
+            ("exp_2", "garage", "case_a"),
+            ("exp_3", "garage", "case_c"),
+        )
+        for idx, (export_id, camera, case_id) in enumerate(exports):
             Export.create(
-                id=f"exp_{idx}",
+                id=export_id,
                 camera=camera,
                 name=f"Export {idx}",
                 date=datetime.fromtimestamp(1_700_000_000 + idx),
                 video_path=f"/exports/{idx}.mp4",
                 thumb_path=f"/exports/{idx}.jpg",
                 in_progress=False,
-                export_case="case_a",
+                export_case=case_id,
             )
 
-        result = _execute_get_export_cases(["driveway"])
+    def test_no_cases(self):
+        result = _execute_get_export_cases(_request(), ["driveway"])
+        self.assertEqual(result["cases"], [])
+        self.assertIn("message", result)
+
+    def test_restricted_role_only_sees_cases_with_accessible_exports(self):
+        self._create_cases()
+
+        result = _execute_get_export_cases(_request(), ["driveway"])
         by_id = {c["id"]: c for c in result["cases"]}
+        self.assertEqual(set(by_id), {"case_a"})
         self.assertEqual(by_id["case_a"]["export_count"], 2)
-        self.assertEqual(by_id["case_b"]["export_count"], 0)
         self.assertEqual(by_id["case_a"]["name"], "Break-in")
         self.assertIn("created_at_local", by_id["case_a"])
+
+    def test_full_camera_access_includes_empty_cases(self):
+        self._create_cases()
+
+        result = _execute_get_export_cases(_request(), ["driveway", "garage"])
+        by_id = {c["id"]: c for c in result["cases"]}
+        self.assertEqual(set(by_id), {"case_a", "case_b", "case_c"})
+        self.assertEqual(by_id["case_a"]["export_count"], 3)
+        self.assertEqual(by_id["case_b"]["export_count"], 0)
+        self.assertEqual(by_id["case_c"]["export_count"], 1)
 
 
 class TestCreateExport(DatabaseTestCase):
