@@ -274,6 +274,66 @@ def sync_recordings(
     return result
 
 
+def _delete_orphans(
+    result: SyncResult, orphans: list[str], dry_run: bool, force: bool
+) -> None:
+    """Delete orphaned files and record the outcome on the result.
+
+    Args:
+        result: The sync result to update, with files_checked already set
+        orphans: Paths of the files that nothing references
+        dry_run: Only count what would be deleted
+        force: Delete even when the orphans exceed the safety threshold
+    """
+    result.orphans_found = len(orphans)
+    result.orphan_paths = orphans
+
+    if not orphans:
+        return
+
+    name = result.media_type.replace("_", " ")
+    orphaned = len(orphans) / result.files_checked
+
+    if orphaned > SAFETY_THRESHOLD:
+        logger.warning(
+            "%s sync: Would delete %d/%d (%.2f%%) files%s",
+            name.capitalize(),
+            len(orphans),
+            result.files_checked,
+            orphaned * 100,
+            " (force=True, bypassing safety threshold)"
+            if force
+            else ". Aborting due to safety threshold",
+        )
+
+        if not force:
+            result.aborted = True
+            return
+
+    if dry_run:
+        result.bytes_reclaimed = sum(_file_size(path) for path in orphans)
+        logger.info(
+            "%s sync (dry run): Found %d orphaned files",
+            name.capitalize(),
+            len(orphans),
+        )
+        return
+
+    logger.info("Deleting %d orphaned %s files", len(orphans), name.removesuffix("s"))
+
+    for path in orphans:
+        size = _file_size(path)
+
+        try:
+            os.unlink(path)
+        except OSError as e:
+            logger.error("Failed to delete %s: %s", path, e)
+            continue
+
+        result.orphans_deleted += 1
+        result.bytes_reclaimed += size
+
+
 def sync_event_snapshots(dry_run: bool = False, force: bool = False) -> SyncResult:
     """Sync event snapshots - delete files not referenced by any event.
 
@@ -315,51 +375,7 @@ def sync_event_snapshots(dry_run: bool = False, force: bool = False) -> SyncResu
             if base_name not in events_with_snapshots:
                 orphans.append(file_path)
 
-        result.orphans_found = len(orphans)
-        result.orphan_paths = orphans
-
-        if len(orphans) == 0:
-            return result
-
-        # Safety check
-        if (
-            result.files_checked > 0
-            and len(orphans) / result.files_checked > SAFETY_THRESHOLD
-        ):
-            if force:
-                logger.warning(
-                    f"Event snapshots sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files (force=True, bypassing safety threshold)."
-                )
-            else:
-                logger.warning(
-                    f"Event snapshots sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files. "
-                    "Aborting due to safety threshold."
-                )
-                result.aborted = True
-                return result
-
-        if dry_run:
-            result.bytes_reclaimed = sum(_file_size(p) for p in orphans)
-            logger.info(
-                f"Event snapshots sync (dry run): Found {len(orphans)} orphaned files"
-            )
-            return result
-
-        # Delete orphans
-        logger.info(f"Deleting {len(orphans)} orphaned event snapshot files")
-        for file_path in orphans:
-            size = _file_size(file_path)
-            try:
-                os.unlink(file_path)
-            except OSError as e:
-                logger.error(f"Failed to delete {file_path}: {e}")
-                continue
-
-            result.orphans_deleted += 1
-            result.bytes_reclaimed += size
-
+        _delete_orphans(result, orphans, dry_run, force)
     except Exception as e:
         logger.error(f"Error syncing event snapshots: {e}")
         result.error = str(e)
@@ -416,51 +432,7 @@ def sync_event_thumbnails(dry_run: bool = False, force: bool = False) -> SyncRes
                     if event and event.thumbnail:
                         orphans.append(file_path)
 
-        result.orphans_found = len(orphans)
-        result.orphan_paths = orphans
-
-        if len(orphans) == 0:
-            return result
-
-        # Safety check
-        if (
-            result.files_checked > 0
-            and len(orphans) / result.files_checked > SAFETY_THRESHOLD
-        ):
-            if force:
-                logger.warning(
-                    f"Event thumbnails sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files (force=True, bypassing safety threshold)."
-                )
-            else:
-                logger.warning(
-                    f"Event thumbnails sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files. "
-                    "Aborting due to safety threshold."
-                )
-                result.aborted = True
-                return result
-
-        if dry_run:
-            result.bytes_reclaimed = sum(_file_size(p) for p in orphans)
-            logger.info(
-                f"Event thumbnails sync (dry run): Found {len(orphans)} orphaned files"
-            )
-            return result
-
-        # Delete orphans
-        logger.info(f"Deleting {len(orphans)} orphaned event thumbnail files")
-        for file_path in orphans:
-            size = _file_size(file_path)
-            try:
-                os.unlink(file_path)
-            except OSError as e:
-                logger.error(f"Failed to delete {file_path}: {e}")
-                continue
-
-            result.orphans_deleted += 1
-            result.bytes_reclaimed += size
-
+        _delete_orphans(result, orphans, dry_run, force)
     except Exception as e:
         logger.error(f"Error syncing event thumbnails: {e}")
         result.error = str(e)
@@ -501,51 +473,7 @@ def sync_review_thumbnails(dry_run: bool = False, force: bool = False) -> SyncRe
             if file_path not in review_thumb_paths:
                 orphans.append(file_path)
 
-        result.orphans_found = len(orphans)
-        result.orphan_paths = orphans
-
-        if len(orphans) == 0:
-            return result
-
-        # Safety check
-        if (
-            result.files_checked > 0
-            and len(orphans) / result.files_checked > SAFETY_THRESHOLD
-        ):
-            if force:
-                logger.warning(
-                    f"Review thumbnails sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files (force=True, bypassing safety threshold)."
-                )
-            else:
-                logger.warning(
-                    f"Review thumbnails sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files. "
-                    "Aborting due to safety threshold."
-                )
-                result.aborted = True
-                return result
-
-        if dry_run:
-            result.bytes_reclaimed = sum(_file_size(p) for p in orphans)
-            logger.info(
-                f"Review thumbnails sync (dry run): Found {len(orphans)} orphaned files"
-            )
-            return result
-
-        # Delete orphans
-        logger.info(f"Deleting {len(orphans)} orphaned review thumbnail files")
-        for file_path in orphans:
-            size = _file_size(file_path)
-            try:
-                os.unlink(file_path)
-            except OSError as e:
-                logger.error(f"Failed to delete {file_path}: {e}")
-                continue
-
-            result.orphans_deleted += 1
-            result.bytes_reclaimed += size
-
+        _delete_orphans(result, orphans, dry_run, force)
     except Exception as e:
         logger.error(f"Error syncing review thumbnails: {e}")
         result.error = str(e)
@@ -586,49 +514,7 @@ def sync_previews(dry_run: bool = False, force: bool = False) -> SyncResult:
             if file_path not in preview_paths:
                 orphans.append(file_path)
 
-        result.orphans_found = len(orphans)
-        result.orphan_paths = orphans
-
-        if len(orphans) == 0:
-            return result
-
-        # Safety check
-        if (
-            result.files_checked > 0
-            and len(orphans) / result.files_checked > SAFETY_THRESHOLD
-        ):
-            if force:
-                logger.warning(
-                    f"Previews sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files (force=True, bypassing safety threshold)."
-                )
-            else:
-                logger.warning(
-                    f"Previews sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files. "
-                    "Aborting due to safety threshold."
-                )
-                result.aborted = True
-                return result
-
-        if dry_run:
-            result.bytes_reclaimed = sum(_file_size(p) for p in orphans)
-            logger.info(f"Previews sync (dry run): Found {len(orphans)} orphaned files")
-            return result
-
-        # Delete orphans
-        logger.info(f"Deleting {len(orphans)} orphaned preview files")
-        for file_path in orphans:
-            size = _file_size(file_path)
-            try:
-                os.unlink(file_path)
-            except OSError as e:
-                logger.error(f"Failed to delete {file_path}: {e}")
-                continue
-
-            result.orphans_deleted += 1
-            result.bytes_reclaimed += size
-
+        _delete_orphans(result, orphans, dry_run, force)
     except Exception as e:
         logger.error(f"Error syncing previews: {e}")
         result.error = str(e)
@@ -683,49 +569,7 @@ def sync_exports(dry_run: bool = False, force: bool = False) -> SyncResult:
             if file_path not in export_thumb_paths:
                 orphans.append(file_path)
 
-        result.orphans_found = len(orphans)
-        result.orphan_paths = orphans
-
-        if len(orphans) == 0:
-            return result
-
-        # Safety check
-        if (
-            result.files_checked > 0
-            and len(orphans) / result.files_checked > SAFETY_THRESHOLD
-        ):
-            if force:
-                logger.warning(
-                    f"Exports sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files (force=True, bypassing safety threshold)."
-                )
-            else:
-                logger.warning(
-                    f"Exports sync: Would delete {len(orphans)}/{result.files_checked} "
-                    f"({len(orphans) / result.files_checked * 100:.2f}%) files. "
-                    "Aborting due to safety threshold."
-                )
-                result.aborted = True
-                return result
-
-        if dry_run:
-            result.bytes_reclaimed = sum(_file_size(p) for p in orphans)
-            logger.info(f"Exports sync (dry run): Found {len(orphans)} orphaned files")
-            return result
-
-        # Delete orphans
-        logger.info(f"Deleting {len(orphans)} orphaned export files")
-        for file_path in orphans:
-            size = _file_size(file_path)
-            try:
-                os.unlink(file_path)
-            except OSError as e:
-                logger.error(f"Failed to delete {file_path}: {e}")
-                continue
-
-            result.orphans_deleted += 1
-            result.bytes_reclaimed += size
-
+        _delete_orphans(result, orphans, dry_run, force)
     except Exception as e:
         logger.error(f"Error syncing exports: {e}")
         result.error = str(e)

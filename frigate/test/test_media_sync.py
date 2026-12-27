@@ -3,12 +3,131 @@
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from peewee import SqliteDatabase
 
-from frigate.models import Export, ExportCase
-from frigate.util.media import sync_exports
+from frigate.models import Event, Export, ExportCase, Previews, ReviewSegment
+from frigate.util.media import (
+    sync_event_snapshots,
+    sync_event_thumbnails,
+    sync_exports,
+    sync_previews,
+    sync_review_thumbnails,
+)
+
+
+class TestSyncClips(unittest.TestCase):
+    def setUp(self):
+        db = SqliteDatabase(":memory:")
+        self.addCleanup(db.close)
+        models = [Event, Previews, ReviewSegment]
+        self.enterContext(db.bind_ctx(models))
+        db.create_tables(models)
+
+        self.clips = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        thumbs = str(self.clips / "thumbs")
+        self.enterContext(patch("frigate.util.media.CLIPS_DIR", str(self.clips)))
+        self.enterContext(patch("frigate.util.media.THUMB_DIR", thumbs))
+
+    def _insert_event(self, id: str, camera: str, thumbnail: str = "") -> None:
+        Event.insert(
+            id=id,
+            label="person",
+            camera=camera,
+            start_time=1,
+            end_time=2,
+            top_score=1,
+            score=1,
+            false_positive=False,
+            zones=[],
+            thumbnail=thumbnail,
+            has_snapshot=True,
+            region=[],
+            box=[],
+            area=0,
+            plus_id="",
+            model_hash="",
+            detector_type="cpu",
+            model_type="ssd",
+            data={},
+        ).execute()
+
+    def _write(self, name: str) -> Path:
+        path = self.clips / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"data")
+        return path
+
+    def test_snapshots_keep_every_format_of_a_known_event(self):
+        self._insert_event("1.a", "front-door")
+        kept = [
+            self._write(f"front-door-1.a{suffix}")
+            for suffix in ("-clean.webp", "-clean.png", ".jpg")
+        ]
+        kept.append(self._write("unrelated.png"))
+        orphan = self._write("front-door-2.b-clean.png")
+
+        result = sync_event_snapshots(dry_run=True)
+        self.assertEqual(result.files_checked, 4)
+        self.assertEqual(result.orphans_found, 1)
+        self.assertEqual(result.orphan_paths, [str(orphan)])
+        self.assertEqual(result.bytes_reclaimed, 4)
+        self.assertEqual(result.orphans_deleted, 0)
+        self.assertTrue(orphan.exists())
+
+        result = sync_event_snapshots()
+        self.assertEqual(result.orphans_deleted, 1)
+        self.assertEqual(result.bytes_reclaimed, 4)
+        self.assertFalse(orphan.exists())
+        self.assertTrue(all(path.exists() for path in kept))
+
+    def test_thumbnails_stop_at_the_safety_threshold_unless_forced(self):
+        self._insert_event("file", "front_door")
+        self._insert_event("inline", "front_door", thumbnail="aW1hZ2U=")
+        kept = self._write("thumbs/front_door/file.webp")
+        orphans = [
+            self._write("thumbs/front_door/inline.webp"),
+            self._write("thumbs/front_door/missing.webp"),
+        ]
+
+        result = sync_event_thumbnails()
+        self.assertTrue(result.aborted)
+        self.assertEqual(result.orphans_found, 2)
+        self.assertEqual(result.orphans_deleted, 0)
+        self.assertTrue(all(path.exists() for path in orphans))
+
+        result = sync_event_thumbnails(force=True)
+        self.assertFalse(result.aborted)
+        self.assertEqual(result.orphans_deleted, 2)
+        self.assertFalse(any(path.exists() for path in orphans))
+        self.assertTrue(kept.exists())
+
+    def test_half_orphaned_previews_are_under_the_threshold(self):
+        kept = self._write("previews/front/1.mp4")
+        orphan = self._write("previews/front/2.mp4")
+        Previews.insert(
+            id="1", camera="front", path=str(kept), start_time=1, end_time=2, duration=1
+        ).execute()
+
+        result = sync_previews()
+        self.assertFalse(result.aborted)
+        self.assertEqual(result.orphans_deleted, 1)
+        self.assertTrue(kept.exists())
+        self.assertFalse(orphan.exists())
+
+    def test_files_that_fail_to_delete_are_not_counted(self):
+        orphan = self._write("review/thumb-front-1.webp")
+
+        with patch("frigate.util.media.os.unlink", side_effect=PermissionError):
+            result = sync_review_thumbnails(force=True)
+
+        self.assertEqual(result.orphans_found, 1)
+        self.assertEqual(result.orphans_deleted, 0)
+        self.assertEqual(result.bytes_reclaimed, 0)
+        self.assertIsNone(result.error)
+        self.assertTrue(orphan.exists())
 
 
 class TestSyncExports(unittest.TestCase):
