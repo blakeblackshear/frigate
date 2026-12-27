@@ -47,6 +47,8 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=[Tags.recordings])
 
+RECORDING_KEEP_VALUES = {"motion", "object", "audio"}
+
 
 @router.get("/recordings/storage", dependencies=[Depends(require_role(["admin"]))])
 def get_recordings_storage_usage(request: Request):
@@ -486,7 +488,8 @@ async def no_recordings(
     dependencies=[Depends(require_role(["admin"]))],
     summary="Delete recordings",
     description="""Deletes recordings within the specified time range.
-    Recordings can be filtered by cameras and kept based on motion, objects, or audio attributes.
+    Recordings can be filtered by cameras.
+    Set keep to motion, object, or audio, separated by commas without spaces, to keep recordings that have any of them.
     Keeping audio only keeps recordings where audio detection was enabled and heard sound above min_volume.
     """,
 )
@@ -530,6 +533,15 @@ def delete_recordings(
 
     if params.keep:
         keep_set = set(params.keep.split(","))
+
+        if not keep_set <= RECORDING_KEEP_VALUES:
+            return JSONResponse(
+                content={
+                    "success": False,
+                    "message": "Keep only accepts motion, object, and audio, separated by commas without spaces.",
+                },
+                status_code=400,
+            )
 
     # Build query to find overlapping recordings
     clauses = [

@@ -2200,3 +2200,42 @@ class TestHttpMedia(BaseTestHttp):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual([r.id for r in Recordings.select()], ["heard"])
+
+    def test_delete_recordings_rejects_unknown_keep_values(self):
+        self._insert_recording("rec", REQUEST_START, REQUEST_START + 10)
+        Recordings.update(objects=1).execute()
+
+        with AuthTestClient(self.app) as client:
+            for keep in ("objects", "Object", "motion,objects", "motion, object"):
+                with self.subTest(keep=keep):
+                    response = client.delete(
+                        f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
+                        params={"keep": keep},
+                    )
+
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(Recordings.select().count(), 1)
+
+    def test_delete_recordings_keeps_any_matching_attribute(self):
+        for index, (id, values) in enumerate(
+            (
+                ("motion", {"motion": 5}),
+                ("object", {"objects": 1}),
+                ("audio", {"dBFS": -30}),
+                ("nothing", {"motion": 0, "objects": 0, "dBFS": 0}),
+            )
+        ):
+            start = REQUEST_START + index * 10
+            self._insert_recording(id, start, start + 10)
+            Recordings.update(**values).where(Recordings.id == id).execute()
+
+        with AuthTestClient(self.app) as client:
+            response = client.delete(
+                f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
+                params={"keep": "motion,object,audio"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertCountEqual(
+            [r.id for r in Recordings.select()], ["motion", "object", "audio"]
+        )
