@@ -82,6 +82,10 @@ Standalone apps that send Frigate events to messaging platforms without requirin
 
 Apps and displays for viewing Frigate outside of its built-in web UI.
 
+### [Cams for Frigate](https://github.com/vibeopsday/cams-for-frigate)
+
+[Cams for Frigate](https://github.com/vibeopsday/cams-for-frigate) is an open-source Android app (GPL-3.0) for Frigate: live cameras, recordings on a scrubbable timeline and alerts with an in-place preview. It signs in to Frigate's authenticated port 8971, including with a self-signed certificate (pinned on first use), and can switch between a home and an away address.
+
 ### [FrigatePiP](https://github.com/maciejgornicz/frigate-pip)
 
 [FrigatePiP](https://github.com/maciejgornicz/frigate-pip) pops up a small picture-in-picture window with a camera's live video in a corner of the screen when Frigate detects an object, and closes it when the activity ends. It runs as a Windows tray app and on Linux (desktop windows, a console framebuffer, a terminal or tmux popups), receives events over Frigate's WebSocket or MQTT and plays the go2rtc RTSP stream with hardware decoding and camera audio.
