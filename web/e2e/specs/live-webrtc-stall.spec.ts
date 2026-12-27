@@ -33,9 +33,12 @@ async function installGo2rtcPeer(page: Page) {
 
     const peers: RTCPeerConnection[] = [];
     window.cutWebRTCFeed = () =>
-      peers.forEach((peer) =>
-        peer.getSenders().forEach((sender) => sender.replaceTrack(null)),
-      );
+      peers
+        // the availability check's connection is already closed
+        .filter((peer) => peer.connectionState !== "closed")
+        .forEach((peer) =>
+          peer.getSenders().forEach((sender) => sender.replaceTrack(null)),
+        );
 
     class Go2rtcSocket extends EventTarget {
       private peer = new RTCPeerConnection();
