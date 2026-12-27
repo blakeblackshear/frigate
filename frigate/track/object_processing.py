@@ -96,6 +96,8 @@ class TrackedObjectProcessor(threading.Thread):
                 CameraConfigUpdateEnum.refresh,
                 CameraConfigUpdateEnum.remove,
                 CameraConfigUpdateEnum.review,
+                # keeps a queued review update from undoing a newer change to its genai
+                CameraConfigUpdateEnum.review_genai,
                 CameraConfigUpdateEnum.snapshots,
                 CameraConfigUpdateEnum.timestamp_style,
                 CameraConfigUpdateEnum.zones,

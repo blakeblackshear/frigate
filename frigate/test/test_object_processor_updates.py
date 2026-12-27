@@ -9,6 +9,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from frigate.config import FrigateConfig
+from frigate.config.camera.review import GenAIReviewConfig
 from frigate.track.object_processing import TrackedObjectProcessor
 
 MODULE = "frigate.track.object_processing"
@@ -155,6 +156,16 @@ class TestLiveSettings(ObjectProcessorTest):
         self._run(_frame("front", 1.0))
 
         self.assertEqual(self.camera_config.review.alerts.labels, ["dog"])
+
+    def test_review_descriptions_stay_off_after_a_queued_review_update(self) -> None:
+        self._save("review", {"genai": {"enabled": True}})
+        self.updates.append(
+            ("config/cameras/front/review_genai", GenAIReviewConfig(enabled=False))
+        )
+
+        self._run(_frame("front", 1.0))
+
+        self.assertFalse(self.camera_config.review.genai.enabled)
 
 
 class TestDisabledCameraMotion(ObjectProcessorTest):
