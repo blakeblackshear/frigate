@@ -2206,7 +2206,13 @@ class TestHttpMedia(BaseTestHttp):
         Recordings.update(objects=1).execute()
 
         with AuthTestClient(self.app) as client:
-            for keep in ("objects", "Object", "motion,objects", "motion, object"):
+            for keep in (
+                "objects",
+                "Object",
+                "motion,objects",
+                "motion, object",
+                ["objects", "object"],
+            ):
                 with self.subTest(keep=keep):
                     response = client.delete(
                         f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
@@ -2229,13 +2235,17 @@ class TestHttpMedia(BaseTestHttp):
             self._insert_recording(id, start, start + 10)
             Recordings.update(**values).where(Recordings.id == id).execute()
 
+        # the first request deletes the only recording that matches nothing
         with AuthTestClient(self.app) as client:
-            response = client.delete(
-                f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
-                params={"keep": "motion,object,audio"},
-            )
+            for keep in ("motion,object,audio", ["motion", "object", "audio"]):
+                with self.subTest(keep=keep):
+                    response = client.delete(
+                        f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
+                        params={"keep": keep},
+                    )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertCountEqual(
-            [r.id for r in Recordings.select()], ["motion", "object", "audio"]
-        )
+                    self.assertEqual(response.status_code, 200)
+                    self.assertCountEqual(
+                        [r.id for r in Recordings.select()],
+                        ["motion", "object", "audio"],
+                    )

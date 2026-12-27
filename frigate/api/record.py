@@ -494,6 +494,7 @@ async def no_recordings(
     """,
 )
 def delete_recordings(
+    request: Request,
     start: float = PathParam(..., description="Start timestamp (unix)"),
     end: float = PathParam(..., description="End timestamp (unix)"),
     params: RecordingsDeleteQueryParams = Depends(),
@@ -528,11 +529,12 @@ def delete_recordings(
     else:
         camera_list = allowed_cameras
 
-    # Parse keep parameter
+    # Parse keep parameter, params only has the last one when it's repeated
+    keep = ",".join(request.query_params.getlist("keep"))
     keep_set = set()
 
-    if params.keep:
-        keep_set = set(params.keep.split(","))
+    if keep:
+        keep_set = set(keep.split(","))
 
         if not keep_set <= RECORDING_KEEP_VALUES:
             return JSONResponse(
