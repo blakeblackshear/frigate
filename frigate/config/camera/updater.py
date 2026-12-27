@@ -1,5 +1,6 @@
 """Convenience classes for updating configurations dynamically."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
@@ -67,8 +68,10 @@ class CameraConfigUpdateSubscriber:
         config: FrigateConfig | None,
         camera_configs: dict[str, CameraConfig],
         topics: list[CameraConfigUpdateEnum],
+        current_config: Callable[[], FrigateConfig] | None = None,
     ):
         self.config = config
+        self.current_config = current_config
         self.camera_configs = camera_configs
         self.topics = topics
 
@@ -103,6 +106,11 @@ class CameraConfigUpdateSubscriber:
         config = self.camera_configs.get(camera)
 
         if not config:
+            return
+
+        # the publisher shares this config and already changed it, so a queued
+        # copy can only undo a newer change
+        if self.current_config is not None and self.current_config() is self.config:
             return
 
         if update_type == CameraConfigUpdateEnum.audio:

@@ -8,8 +8,8 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, patch
 
+from frigate.camera.activity_manager import CameraActivityManager
 from frigate.config import FrigateConfig
-from frigate.config.camera.review import GenAIReviewConfig
 from frigate.track.object_processing import TrackedObjectProcessor
 
 MODULE = "frigate.track.object_processing"
@@ -157,15 +157,34 @@ class TestLiveSettings(ObjectProcessorTest):
 
         self.assertEqual(self.camera_config.review.alerts.labels, ["dog"])
 
-    def test_review_descriptions_stay_off_after_a_queued_review_update(self) -> None:
-        self._save("review", {"genai": {"enabled": True}})
-        self.updates.append(
-            ("config/cameras/front/review_genai", GenAIReviewConfig(enabled=False))
-        )
+    def test_queued_update_does_not_undo_a_newer_change(self) -> None:
+        # the dispatcher changes this same config until settings are first saved
+        self.processor.dispatcher.config = self.config
+        self._save("review", {"alerts": {"labels": ["dog"]}})
+        self.camera_config.review.alerts.labels = ["cat"]
 
         self._run(_frame("front", 1.0))
 
-        self.assertFalse(self.camera_config.review.genai.enabled)
+        self.assertEqual(self.camera_config.review.alerts.labels, ["cat"])
+
+
+class TestActivityManagerSettings(ObjectProcessorTest):
+    def _update_objects(self, current_config: FrigateConfig) -> list[str]:
+        """Return the tracked labels after a queued update that tracks only dogs."""
+        manager = CameraActivityManager(
+            self.config, MagicMock(), current_config=lambda: current_config
+        )
+        saved = self._make_config(objects={"track": ["dog"]}).cameras["front"]
+        self.updates.append(("config/cameras/front/objects", saved.objects))
+        self.camera_config.objects.track = ["cat"]
+        manager.update_activity({})
+        return self.camera_config.objects.track
+
+    def test_object_settings(self) -> None:
+        self.assertEqual(self._update_objects(self._make_config()), ["dog"])
+
+    def test_queued_update_does_not_undo_a_newer_change(self) -> None:
+        self.assertEqual(self._update_objects(self.config), ["cat"])
 
 
 class TestDisabledCameraMotion(ObjectProcessorTest):
