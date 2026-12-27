@@ -52,7 +52,9 @@ def _fields(properties: Schema, definitions: Schema) -> dict[str, Any]:
             node = _resolve(child if isinstance(child, dict) else variant, definitions)
             entry.update(_fields(node.get("properties", {}), definitions))
 
-        if entry:
+        # These two names hold the parent's own text
+
+        if entry and name not in ("label", "description"):
             result[name] = entry
     return result
 
