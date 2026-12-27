@@ -487,6 +487,7 @@ async def no_recordings(
     summary="Delete recordings",
     description="""Deletes recordings within the specified time range.
     Recordings can be filtered by cameras and kept based on motion, objects, or audio attributes.
+    Keeping audio only keeps recordings where audio detection was enabled and heard sound above min_volume.
     """,
 )
 def delete_recordings(
@@ -547,7 +548,8 @@ def delete_recordings(
         )
 
     if "audio" in keep_set:
-        keep_clauses.append(Recordings.dBFS.is_null(False))
+        # the level is 0 when audio detection heard nothing
+        keep_clauses.append(Recordings.dBFS.is_null(False) & (Recordings.dBFS != 0))
 
     if keep_clauses:
         keep_condition = reduce(operator.or_, keep_clauses)

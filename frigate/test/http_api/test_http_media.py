@@ -2183,3 +2183,20 @@ class TestHttpMedia(BaseTestHttp):
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json()["retry_after"], 60)
         self.assertEqual(response.headers["Retry-After"], "60")
+
+    def test_delete_recordings_keep_audio_deletes_silent_recordings(self):
+        for index, (id, level) in enumerate(
+            (("heard", -30), ("silent", 0), ("no_level", None))
+        ):
+            start = REQUEST_START + index * 10
+            self._insert_recording(id, start, start + 10)
+            Recordings.update(dBFS=level).where(Recordings.id == id).execute()
+
+        with AuthTestClient(self.app) as client:
+            response = client.delete(
+                f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
+                params={"keep": "audio"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([r.id for r in Recordings.select()], ["heard"])

@@ -7575,6 +7575,7 @@ paths:
 
         Deletes recordings within the specified time range.
             Recordings can be filtered by cameras and kept based on motion, objects, or audio attributes.
+            Keeping audio only keeps recordings where audio detection was enabled and heard sound above min_volume.
       operationId: delete_recordings_recordings_start__start__end__end__delete
       parameters:
         - name: start
