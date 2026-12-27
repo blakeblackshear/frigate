@@ -1,4 +1,4 @@
-"""Embedding requests from the API only write to the database when asked to."""
+"""Tests for embedding requests from the API."""
 
 import base64
 import unittest
@@ -28,7 +28,8 @@ class TestEmbedRequests(unittest.TestCase):
         ):
             setattr(embeddings, name, MagicMock())
 
-        embeddings.text_embedding = lambda _: [np.array(EMBEDDING)]
+        self.text_embedding = MagicMock(return_value=[np.array(EMBEDDING)])
+        embeddings.text_embedding = self.text_embedding
         embeddings.vision_embedding = lambda _: [np.array(EMBEDDING)]
         self.upsert = embeddings.db.upsert_embeddings
 
@@ -41,7 +42,7 @@ class TestEmbedRequests(unittest.TestCase):
         self.maintainer.detection_subscriber = MagicMock()
         self.maintainer.embeddings_responder = MagicMock()
 
-    def _request(self, topic: EmbeddingsRequestEnum, data: dict[str, Any]) -> Any:
+    def _request(self, topic: EmbeddingsRequestEnum, data: dict[str, Any] | str) -> Any:
         self.maintainer._process_requests()
         responder = self.maintainer.embeddings_responder
         handle_request = responder.check_for_request.call_args.args[0]
@@ -89,6 +90,28 @@ class TestEmbedRequests(unittest.TestCase):
 
         self.assertEqual(response, EMBEDDING)
         self.upsert.assert_called_once()
+
+    def test_repeated_search_is_embedded_once(self) -> None:
+        for query in ("red car", "red car", "dog"):
+            response = self._request(EmbeddingsRequestEnum.generate_search, query)
+            self.assertEqual(response, EMBEDDING)
+
+        queries = [call.args[0] for call in self.text_embedding.call_args_list]
+        self.assertEqual(queries, [["red car"], ["dog"]])
+        self.upsert.assert_not_called()
+
+    def test_failed_search_is_tried_again(self) -> None:
+        self.text_embedding.side_effect = [
+            RuntimeError("provider offline"),
+            [np.array(EMBEDDING)],
+        ]
+
+        with self.assertLogs("frigate.embeddings.maintainer", "ERROR"):
+            self._request(EmbeddingsRequestEnum.generate_search, "red car")
+
+        response = self._request(EmbeddingsRequestEnum.generate_search, "red car")
+
+        self.assertEqual(response, EMBEDDING)
 
 
 if __name__ == "__main__":
