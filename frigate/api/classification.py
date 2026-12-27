@@ -1140,9 +1140,7 @@ def categorize_classification_image(request: Request, name: str, body: dict = No
     if category is None:
         return invalid_name_response(json.get("category", ""))
 
-    if training_file_name and (
-        training_file is None or not os.path.isfile(training_file)
-    ):
+    if training_file is None or not os.path.isfile(training_file):
         return JSONResponse(
             content=(
                 {
