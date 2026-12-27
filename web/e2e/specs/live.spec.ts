@@ -295,24 +295,35 @@ test.describe("Live on-demand recording @medium @mobile", () => {
   );
 
   for (const [name, record, warning] of [
-    ["warns when recording is disabled", { enabled: false }, 1],
-    [
-      "warns when alerts aren't kept",
-      { enabled: true, alerts: { retain: { days: 0 } } },
-      1,
-    ],
-    ["doesn't warn when alerts are kept", { enabled: true }, 0],
+    ["warns when recording is turned off", {}, 1],
+    ["warns when alerts aren't kept", { alerts: { retain: { days: 0 } } }, 1],
+    ["doesn't warn when alerts are kept", {}, 0],
   ] as const) {
     test(name, async ({ frigateApp }) => {
       const page = frigateApp.page;
       await frigateApp.installDefaults({
-        config: { cameras: { front_door: { record } } },
+        config: {
+          cameras: {
+            front_door: {
+              record: { enabled: true, enabled_in_config: true, ...record },
+            },
+          },
+        },
       });
       await page.route("**/api/events/front_door/on_demand/create", (route) =>
         route.fulfill({ json: { success: true, event_id: "1.0-abc" } }),
       );
       await frigateApp.goto("/#front_door");
       await page.locator("#pageRoot button[aria-haspopup='dialog']").click();
+
+      const recording = page.getByRole("switch", { name: "Recording" });
+      await expect(recording).toBeChecked();
+
+      if (name.includes("turned off")) {
+        await recording.click();
+        await expect(recording).not.toBeChecked();
+      }
+
       await page
         .getByRole("button", { name: "Start on-demand recording" })
         .click();
