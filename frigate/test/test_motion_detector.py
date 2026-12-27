@@ -114,6 +114,53 @@ class TestImprovedMotionDetector(unittest.TestCase):
             "Detector should be in calibrating state after skip event",
         )
 
+    def _mask_top_half(self) -> None:
+        mask = np.ones(self.frame_shape, dtype=np.uint8)
+        mask[: self.frame_shape[0] // 2, :] = 0
+        object.__setattr__(self.config, "rasterized_mask", mask)
+        self.detector.update_mask()
+
+    def _scene(self, masked_value: int) -> np.ndarray:
+        """Produce a still gradient below a masked top half of one brightness."""
+        frame = np.full(self.frame_shape, masked_value, dtype=np.uint8)
+        frame[self.frame_shape[0] // 2 :, :] = np.linspace(
+            60, 120, self.frame_shape[1], dtype=np.uint8
+        )
+        return frame
+
+    def _settle(self, frame: np.ndarray) -> None:
+        """Show a still frame until contrast and background no longer change."""
+        for _ in range(600):
+            self.detector.detect(frame)
+
+    def test_change_in_masked_area_is_not_motion(self):
+        """A brightness change inside of a mask must not cause motion elsewhere."""
+        self._mask_top_half()
+        self._settle(self._scene(0))
+        self.assertEqual(self.detector.detect(self._scene(0)), [])
+
+        boxes = [self.detector.detect(self._scene(255)) for _ in range(50)]
+        self.assertFalse(any(boxes), "Still area reported motion")
+
+    def test_masked_area_does_not_hide_motion(self):
+        """The same object must be found whatever the brightness of the masked area."""
+        self._mask_top_half()
+        for masked_value in (90, 255):
+            with self.subTest(masked_value=masked_value):
+                self.detector.update_mask()
+                self._settle(self._scene(masked_value))
+                frame = self._scene(masked_value)
+                frame[65:85, 40:55] -= 20
+                self.assertTrue(self.detector.detect(frame), "Object was not found")
+
+    def test_fully_masked_frame(self):
+        """A mask over the whole frame leaves no pixels to measure contrast on."""
+        object.__setattr__(
+            self.config, "rasterized_mask", np.zeros(self.frame_shape, dtype=np.uint8)
+        )
+        self.detector.update_mask()
+        self.assertEqual(self.detector.detect(self._half_change_frame()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -87,9 +87,15 @@ class ImprovedMotionDetector(MotionDetector):
         # Improve contrast
         if self.config.improve_contrast:
             # TODO tracking moving average of min/max to avoid sudden contrast changes
-            min_value = np.percentile(resized_frame, 4).astype(np.uint8)
-            max_value = np.percentile(resized_frame, 96).astype(np.uint8)
-            # skip contrast calcs if the image is a single color
+            # masked pixels are left out, otherwise a change inside of a mask
+            # changes the contrast, and with it the motion, in the rest of the frame
+            visible = resized_frame[self.unmasked]
+            min_value, max_value = (
+                np.percentile(visible, (4, 96)).astype(np.uint8)
+                if visible.size
+                else np.zeros(2, np.uint8)
+            )
+            # skip contrast calcs if the image is a single color or fully masked
             if min_value < max_value:
                 # keep track of the last 50 contrast values
                 self.contrast_values[self.contrast_values_index] = [
@@ -265,6 +271,7 @@ class ImprovedMotionDetector(MotionDetector):
             interpolation=cv2.INTER_AREA,
         )
         self.mask = np.where(resized_mask == [0])
+        self.unmasked = resized_mask != 0
 
         # Reset motion detection state when mask changes
         # so motion detection can quickly recalibrate with the new mask
