@@ -2,12 +2,9 @@ import { useContext } from "react";
 import { AuthContext } from "@/context/auth-context";
 
 /**
- * Returns true if the current user has access to all cameras.
- * This is used to determine birdseye access: users who can see
- * all cameras should also be able to see the birdseye view.
- *
- * The config only includes the cameras a user can access, so this
- * comes from the server's profile response instead.
+ * Returns true if the current user's role has no camera list, which
+ * is only admin and viewer. The server refuses birdseye to every other
+ * role, even one that lists every camera.
  */
 export function useHasFullCameraAccess() {
   const { auth } = useContext(AuthContext);
