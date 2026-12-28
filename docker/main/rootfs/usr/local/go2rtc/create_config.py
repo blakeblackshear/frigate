@@ -187,7 +187,9 @@ if config.get("birdseye", {}).get("restream", False):
     birdseye: dict[str, Any] = config.get("birdseye")
 
     input = f"-use_wallclock_as_timestamps 1 -f rawvideo -pix_fmt yuv420p -video_size {birdseye.get('width', 1280)}x{birdseye.get('height', 720)} -framerate 10 -i {BIRDSEYE_PIPE}"
-    ffmpeg_cmd = f"exec:{parse_preset_hardware_acceleration_encode(ffmpeg_path, config.get('ffmpeg', {}).get('hwaccel_args', ''), input, f'{FPS_VFR_PARAM} -rtsp_transport tcp -f rtsp {{output}}')}"
+    # Keep keyframes within the MSE player's 15-second buffer when Birdseye is idle.
+    output = f"{FPS_VFR_PARAM} -force_key_frames expr:gte(t,n_forced*10) -rtsp_transport tcp -f rtsp {{output}}"
+    ffmpeg_cmd = f"exec:{parse_preset_hardware_acceleration_encode(ffmpeg_path, config.get('ffmpeg', {}).get('hwaccel_args', ''), input, output)}"
 
     if go2rtc_config.get("streams"):
         go2rtc_config["streams"]["birdseye"] = ffmpeg_cmd
