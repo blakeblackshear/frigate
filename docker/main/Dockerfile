@@ -272,6 +272,7 @@ RUN groupadd -o --gid 1000 frigate \
     && useradd -o --uid 1000 --gid frigate --no-create-home --shell /usr/sbin/nologin frigate \
     && groupadd --system go2rtc \
     && useradd --system --gid go2rtc --no-create-home --shell /usr/sbin/nologin go2rtc \
+    && install -d -m 0700 -o go2rtc -g go2rtc /var/cache/go2rtc \
     && groupadd --system frigate-data \
     && usermod -aG frigate-data frigate \
     && usermod -aG frigate-data go2rtc \
