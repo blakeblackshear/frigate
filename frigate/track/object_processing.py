@@ -90,12 +90,17 @@ class TrackedObjectProcessor(threading.Thread):
                 CameraConfigUpdateEnum.add,
                 CameraConfigUpdateEnum.enabled,
                 CameraConfigUpdateEnum.motion,
+                CameraConfigUpdateEnum.mqtt,
                 CameraConfigUpdateEnum.objects,
+                CameraConfigUpdateEnum.record,
                 CameraConfigUpdateEnum.refresh,
                 CameraConfigUpdateEnum.remove,
+                CameraConfigUpdateEnum.review,
+                CameraConfigUpdateEnum.snapshots,
                 CameraConfigUpdateEnum.timestamp_style,
                 CameraConfigUpdateEnum.zones,
             ],
+            current_config=lambda: self.dispatcher.config,
         )
 
         self.requestor = InterProcessRequestor()
@@ -355,13 +360,14 @@ class TrackedObjectProcessor(threading.Thread):
 
             # If no motion, make sure the off_delay has passed
             if frame_time - self.last_motion_detected.get(camera, 0) >= mqtt_delay:
-                self.dispatcher.publish(
-                    f"{camera}/motion",
-                    "OFF",
-                    retain=False,
-                )
-                # reset the last_motion so redundant `off` commands aren't sent
-                self.last_motion_detected[camera] = 0
+                self.publish_motion_off(camera)
+
+    def publish_motion_off(self, camera: str) -> None:
+        """Publish that a camera no longer has motion."""
+        self.dispatcher.publish(f"{camera}/motion", "OFF", retain=False)
+
+        # reset the last_motion so redundant `off` commands aren't sent
+        self.last_motion_detected[camera] = 0
 
     def get_camera_state(self, camera: str) -> CameraState | None:
         """Returns the state for a camera, or None if it does not exist."""
@@ -815,6 +821,10 @@ class TrackedObjectProcessor(threading.Thread):
                 if camera_state.prev_enabled and not current_enabled:
                     logger.debug(f"Not processing objects for disabled camera {camera}")
                     self.force_end_all_events(camera, camera_state)
+
+                    # a disabled camera sends no more frames to turn motion off
+                    if self.last_motion_detected.get(camera, 0) > 0:
+                        self.publish_motion_off(camera)
 
                 camera_state.prev_enabled = current_enabled
 

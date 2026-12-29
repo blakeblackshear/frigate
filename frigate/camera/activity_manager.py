@@ -25,7 +25,10 @@ logger = logging.getLogger(__name__)
 
 class CameraActivityManager:
     def __init__(
-        self, config: FrigateConfig, publish: Callable[[str, Any], None]
+        self,
+        config: FrigateConfig,
+        publish: Callable[[str, Any], None],
+        current_config: Callable[[], FrigateConfig],
     ) -> None:
         self.config = config
         self.publish = publish
@@ -39,6 +42,7 @@ class CameraActivityManager:
             config,
             config.cameras,
             [CameraConfigUpdateEnum.zones, CameraConfigUpdateEnum.objects],
+            current_config=current_config,
         )
 
         for camera_config in config.cameras.values():

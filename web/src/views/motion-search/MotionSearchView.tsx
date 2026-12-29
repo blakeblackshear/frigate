@@ -762,7 +762,7 @@ export default function MotionSearchView({
 
     setIsSearching(true);
     setSearchResults([]);
-    setHasSearched(true);
+    setHasSearched(false);
 
     try {
       const request: MotionSearchRequest = {
@@ -879,6 +879,7 @@ export default function MotionSearchView({
     if (jobStatus.status === "success") {
       setSearchResults(resultList ?? []);
       setSearchMetrics(jobStatus.metrics ?? null);
+      setHasSearched(true);
       setIsSearching(false);
       setJobId(null);
       setJobCamera(null);
@@ -1023,7 +1024,7 @@ export default function MotionSearchView({
 
   const resultsPanel = (
     <>
-      {(hasSearched || isSearching) && (
+      {(hasSearched || isSearching || searchResults.length > 0) && (
         <div className="flex flex-col gap-1 px-3 py-2.5">
           {searchRange && (
             <div className="text-sm font-medium text-foreground">

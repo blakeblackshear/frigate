@@ -1101,10 +1101,9 @@ function FrigateCameraFeatures({
         const toastId = toast.success(
           <div className="flex flex-col space-y-3">
             <div className="font-semibold">{t("manualRecording.started")}</div>
-            {!camera.record.enabled ||
-              (camera.record.alerts.retain.days == 0 && (
-                <div>{t("manualRecording.recordDisabledTips")}</div>
-              ))}
+            {(recordState != "ON" || camera.record.alerts.retain.days == 0) && (
+              <div>{t("manualRecording.recordDisabledTips")}</div>
+            )}
           </div>,
           {
             position: "top-center",
@@ -1118,7 +1117,7 @@ function FrigateCameraFeatures({
         position: "top-center",
       });
     }
-  }, [camera, t]);
+  }, [camera, recordState, t]);
 
   const endEvent = useCallback(() => {
     if (activeToastId) {

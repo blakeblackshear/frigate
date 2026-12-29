@@ -288,6 +288,56 @@ test.describe("Live mobile layout @critical @mobile", () => {
   });
 });
 
+test.describe("Live on-demand recording @medium @mobile", () => {
+  test.skip(
+    ({ frigateApp }) => !frigateApp.isMobile,
+    "The desktop button only has an icon",
+  );
+
+  for (const [name, record, warning] of [
+    ["warns when recording is turned off", {}, 1],
+    ["warns when alerts aren't kept", { alerts: { retain: { days: 0 } } }, 1],
+    ["doesn't warn when alerts are kept", {}, 0],
+  ] as const) {
+    test(name, async ({ frigateApp }) => {
+      const page = frigateApp.page;
+      await frigateApp.installDefaults({
+        config: {
+          cameras: {
+            front_door: {
+              record: { enabled: true, enabled_in_config: true, ...record },
+            },
+          },
+        },
+      });
+      await page.route("**/api/events/front_door/on_demand/create", (route) =>
+        route.fulfill({ json: { success: true, event_id: "1.0-abc" } }),
+      );
+      await frigateApp.goto("/#front_door");
+      await page.locator("#pageRoot button[aria-haspopup='dialog']").click();
+
+      const recording = page.getByRole("switch", { name: "Recording" });
+      await expect(recording).toBeChecked();
+
+      if (name.includes("turned off")) {
+        await recording.click();
+        await expect(recording).not.toBeChecked();
+      }
+
+      await page
+        .getByRole("button", { name: "Start on-demand recording" })
+        .click();
+
+      await expect(
+        page.getByText("Started manual on-demand recording."),
+      ).toBeVisible();
+      await expect(page.getByText("only a snapshot will be saved")).toHaveCount(
+        warning,
+      );
+    });
+  }
+});
+
 test.describe("Live camera groups @medium", () => {
   test("a group with an invalid icon renders a fallback icon", async ({
     frigateApp,

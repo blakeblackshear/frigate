@@ -1060,7 +1060,7 @@ class RecordingMaintainer(threading.Thread):
                 if p.returncode != 0:
                     logger.error(f"Unable to convert {cache_path} to {file_path}")
                     if p.stderr:
-                        logger.error((await p.stderr.read()).decode("ascii"))
+                        logger.error((await p.stderr.read()).decode(errors="replace"))
                     Path(file_path).unlink(missing_ok=True)
                     return None
                 else:

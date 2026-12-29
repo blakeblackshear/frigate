@@ -4,7 +4,6 @@ import base64
 import json
 import logging
 import os
-import sys
 import threading
 from json.decoder import JSONDecodeError
 from multiprocessing.synchronize import Event as MpEvent
@@ -22,6 +21,7 @@ from frigate.db.sqlitevecq import SqliteVecQueueDatabase
 from frigate.models import Event
 from frigate.util.builtin import serialize
 from frigate.util.classification import kickoff_model_training
+from frigate.util.file import get_event_thumbnail_bytes
 from frigate.util.path import safe_join
 from frigate.util.process import FrigateProcess
 
@@ -62,15 +62,7 @@ class EmbeddingProcess(FrigateProcess):
             self.metrics,
             self.stop_event,
         )
-        maintainer.start()
-        maintainer.join()
-
-        # If the maintainer thread exited but no shutdown was requested, it
-        # crashed. Surface as a non-zero exit so the watchdog restarts us
-        # instead of treating the silent thread death as a clean shutdown.
-        if not self.stop_event.is_set():
-            logger.error("Embeddings maintainer thread exited unexpectedly")
-            sys.exit(1)
+        self.run_maintainer(maintainer)
 
 
 class EmbeddingsContext:
@@ -124,9 +116,17 @@ class EmbeddingsContext:
                 query_embedding = row[0]
             else:
                 # If no embedding found, generate it and return it
+                thumbnail = get_event_thumbnail_bytes(query)
+
+                if thumbnail is None:
+                    return []
+
                 data = self.requestor.send_data(
                     EmbeddingsRequestEnum.embed_thumbnail.value,
-                    {"id": str(query.id), "thumbnail": str(query.thumbnail)},
+                    {
+                        "id": str(query.id),
+                        "thumbnail": base64.b64encode(thumbnail).decode("ASCII"),
+                    },
                 )
 
                 if not data:

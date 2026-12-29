@@ -482,14 +482,20 @@ class EmbeddingMaintainer(threading.Thread):
                     if topic == EmbeddingsRequestEnum.embed_description.value:
                         return serialize(
                             self.embeddings.embed_description(
-                                data["id"], data["description"]
+                                data["id"],
+                                data["description"],
+                                upsert=data.get("upsert", True),
                             ),
                             pack=False,
                         )
                     elif topic == EmbeddingsRequestEnum.embed_thumbnail.value:
                         thumbnail = base64.b64decode(data["thumbnail"])
                         return serialize(
-                            self.embeddings.embed_thumbnail(data["id"], thumbnail),
+                            self.embeddings.embed_thumbnail(
+                                data["id"],
+                                thumbnail,
+                                upsert=data.get("upsert", True),
+                            ),
                             pack=False,
                         )
                     elif topic == EmbeddingsRequestEnum.generate_search.value:

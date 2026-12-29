@@ -7574,7 +7574,9 @@ paths:
         **Access:** Admin role required.
 
         Deletes recordings within the specified time range.
-            Recordings can be filtered by cameras and kept based on motion, objects, or audio attributes.
+            Recordings can be filtered by cameras.
+            Set keep to motion, object, or audio, separated by commas without spaces, to keep recordings that have any of them.
+            Keeping audio only keeps recordings where audio detection was enabled and heard sound above min_volume.
       operationId: delete_recordings_recordings_start__start__end__end__delete
       parameters:
         - name: start
