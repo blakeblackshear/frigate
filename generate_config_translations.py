@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 from frigate.config.config import FrigateConfig
-from frigate.util.schema import get_config_schema
 
 logger = logging.getLogger(__name__)
 
@@ -106,8 +105,12 @@ def _camera_wording(translations: dict[str, Any]) -> dict[str, Any]:
 
 
 def generate_translations() -> dict[str, dict[str, Any]]:
-    """Build both locale namespaces from the same schema as the settings editor."""
-    schema = get_config_schema(FrigateConfig)
+    """Build both locale namespaces from the config model."""
+
+    # get_config_schema can reshape sections for the settings form, which would
+    # drop their translations
+
+    schema = FrigateConfig.model_json_schema()
     definitions = schema["$defs"]
     properties = schema["properties"].copy()
     camera = _resolve(properties.pop("cameras")["additionalProperties"], definitions)
