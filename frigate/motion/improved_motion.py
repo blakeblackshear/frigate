@@ -87,8 +87,13 @@ class ImprovedMotionDetector(MotionDetector):
         # Improve contrast
         if self.config.improve_contrast:
             # TODO tracking moving average of min/max to avoid sudden contrast changes
-            min_value = np.percentile(resized_frame, 4).astype(np.uint8)
-            max_value = np.percentile(resized_frame, 96).astype(np.uint8)
+            # 4th and 96th percentile
+            histogram = cv2.calcHist([resized_frame], [0], None, [256], [0, 256])
+            min_value, max_value = np.searchsorted(
+                histogram.cumsum(),
+                [0.04 * (resized_frame.size - 1), 0.96 * (resized_frame.size - 1)],
+                side="right",
+            )
             # skip contrast calcs if the image is a single color
             if min_value < max_value:
                 # keep track of the last 50 contrast values
@@ -102,10 +107,10 @@ class ImprovedMotionDetector(MotionDetector):
 
                 avg_min, avg_max = np.mean(self.contrast_values, axis=0)
 
-                resized_frame = np.clip(resized_frame, avg_min, avg_max)
-                resized_frame = (
-                    ((resized_frame - avg_min) / (avg_max - avg_min)) * 255
-                ).astype(np.uint8)
+                # stretch the 256 brightness levels once instead of every pixel
+                levels = np.clip(np.arange(256), avg_min, avg_max)
+                levels = ((levels - avg_min) / (avg_max - avg_min)) * 255
+                resized_frame = cv2.LUT(resized_frame, levels.astype(np.uint8))
 
         if self.save_images:
             contrasted_saved = resized_frame.copy()
