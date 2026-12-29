@@ -243,7 +243,7 @@ export function generateDockerCompose(input: GeneratorInput): string {
     const hw = hardwareMap.get(hwId);
     if (!hw) continue;
     // Skip GPU device mapping for tensorrt images (it uses deploy instead)
-    if (hw.id === "gpu" && device.imageTag === "stable-tensorrt") continue;
+    if (hw.id === "dri" && device.imageTag === "stable-tensorrt") continue;
     selectedHw.push(hw);
     hwDevices.push(...(hw.devices ?? []));
     hwVolumes.push(...(hw.volumes ?? []));

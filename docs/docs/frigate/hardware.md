@@ -110,6 +110,10 @@ Frigate supports multiple different detectors that work on different types of ha
   - Runs best with tiny or small size models
   - Runs efficiently on low power hardware
 
+**Mainline Linux NPUs** <CommunityBadge />
+
+- [Teflon](#npus-with-mainline-linux): TensorFlow Lite models can run on NPUs that have an open source driver in the mainline Linux kernel.
+
 **Synaptics** <CommunityBadge />
 
 - [Synaptics](#synaptics): synap models can run on Synaptics devices(e.g astra machina) with included NPUs to provide efficient object detection.
@@ -322,6 +326,17 @@ Frigate supports hardware video processing on all Rockchip boards. However, hard
 | rk3566 1 core  |                       | small: ~ 96 ms              |                         |
 
 The inference time of a rk3588 with all 3 cores enabled is typically 25-30 ms for yolo-nas s.
+
+### NPUs with mainline Linux
+
+Frigate can use NPUs that have an open source driver through Mesa's [Teflon delegate](/configuration/object_detectors#teflon). This needs a [mainline Linux kernel](installation.md#npus-with-mainline-linux) instead of the board vendor's. See the [list of supported NPUs](https://model-citizen.ai/getting-started/integration/#supported-hardware).
+
+- **Teflon** Default model is **SSDLite MobileDet**
+
+| Name            | SSDLite MobileDet Inference Time |
+| --------------- | -------------------------------- |
+| Amlogic A311D   | ~ 27 ms                          |
+| NXP i.MX8M Plus | ~ 25 ms                          |
 
 ### Synaptics
 

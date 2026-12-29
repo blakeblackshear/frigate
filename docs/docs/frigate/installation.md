@@ -550,6 +550,37 @@ $ sudo ls /sys/kernel/debug/rknpu/load /sys/kernel/debug/rkrga/load
 
 Next, you should configure [hardware object detection](/configuration/object_detectors#rockchip-platform) and [hardware video processing](/configuration/hardware_acceleration_video#rockchip-platform).
 
+### NPUs with mainline Linux
+
+Some NPUs have an open source driver in the mainline Linux kernel, and are used through the [Teflon detector](/configuration/object_detectors#teflon).
+
+#### Kernel
+
+Check that the kernel has found the NPU. For the `etnaviv` driver, this should list a device whose name ends in `.npu`:
+
+```bash
+ls /sys/bus/platform/drivers/etnaviv-gpu/
+```
+
+#### Setup
+
+Follow Frigate's default installation instructions with the default image, and pass the NPU to the container. Privileged mode is not needed.
+
+```yaml
+devices:
+  - /dev/dri:/dev/dri
+```
+
+or add this option to your `docker run` command:
+
+```
+--device /dev/dri
+```
+
+#### Configuration
+
+Next, you should configure [hardware object detection](/configuration/object_detectors#teflon).
+
 ### Synaptics
 
 - SL1680
@@ -700,6 +731,7 @@ services:
       - /dev/apex_0:/dev/apex_0 # Passes a PCIe Coral, follow driver instructions here https://github.com/jnicolson/gasket-builder
       - /dev/video11:/dev/video11 # For Raspberry Pi 4B
       - /dev/dri/renderD128:/dev/dri/renderD128 # AMD / Intel GPU, needs to be updated for your hardware
+      - /dev/dri:/dev/dri # NPU that uses the mainline Linux etnaviv driver
       - /dev/kfd:/dev/kfd # AMD Kernel Fusion Driver for ROCm
       - /dev/accel:/dev/accel # AMD / Intel NPU
     volumes:
