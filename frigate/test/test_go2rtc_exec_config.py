@@ -41,6 +41,10 @@ class TestBirdseyeRestream(unittest.TestCase):
             with (
                 patch.dict(os.environ, CONFIG_FILE=str(config)),
                 patch("os.open", side_effect=open_output),
+                patch(
+                    "frigate.ffmpeg_presets._gpu_selector.get_gpu_arg",
+                    return_value="/dev/dri/renderD128",
+                ),
             ):
                 runpy.run_path(str(script))
 
