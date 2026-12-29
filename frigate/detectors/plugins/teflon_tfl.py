@@ -18,7 +18,7 @@ DETECTOR_KEY = "teflon_tfl"
 
 
 class TeflonDetectorConfig(BaseDetectorConfig):
-    """Teflon delegate detector for TFLite using Mesa Teflon delegate library to accelerate inference on supported GPUs."""
+    """Teflon delegate detector for TFLite using Mesa Teflon delegate library to accelerate inference on supported NPUs."""
 
     model_config = ConfigDict(
         title="Teflon",
