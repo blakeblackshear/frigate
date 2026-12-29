@@ -20,14 +20,16 @@ FFMPEG_PATH = "/usr/lib/ffmpeg/7.0/bin/ffmpeg"
 
 
 class TestBirdseyeRestream(unittest.TestCase):
-    def test_restream_timestamps_and_keyframes(self):
+    def _restream_command(self, preset: str = "") -> str:
         script = (
             Path(__file__).resolve().parents[2]
             / "docker/main/rootfs/usr/local/go2rtc/create_config.py"
         )
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "config.yml"
-            config.write_text("birdseye:\n  restream: true\n")
+            config.write_text(
+                f"birdseye:\n  restream: true\nffmpeg:\n  hwaccel_args: '{preset}'\n"
+            )
             output = Path(directory) / "go2rtc.yaml"
             # Redirect the startup script's exclusive create away from /dev/shm.
             open_file = os.open
@@ -42,15 +44,32 @@ class TestBirdseyeRestream(unittest.TestCase):
             ):
                 runpy.run_path(str(script))
 
-            command = YAML(typ="safe").load(output)["streams"]["birdseye"]
+            return YAML(typ="safe").load(output)["streams"]["birdseye"]
 
-        input_args, output_args = command.split(" -i ")
+    def test_restream_timestamps_and_keyframes(self):
+        input_args, output_args = self._restream_command().split(" -i ")
         assert "-use_wallclock_as_timestamps 1" in input_args
         assert "-framerate 10" in input_args
         assert "-r " not in input_args
         assert FPS_VFR_PARAM in output_args
         assert "-force_key_frames expr:gte(t,n_forced*10)" in output_args
         assert output_args.endswith("-f rtsp {output}")
+
+    def test_forced_idr_options(self):
+        for preset, option in (
+            ("preset-intel-qsv-h264", "-forced_idr"),
+            ("preset-intel-qsv-h265", "-forced_idr"),
+            ("preset-nvidia", "-forced-idr"),
+            ("preset-nvidia-h264", "-forced-idr"),
+            ("preset-nvidia-h265", "-forced-idr"),
+            ("preset-vaapi", None),
+            ("", None),
+        ):
+            with self.subTest(preset=preset):
+                _, output_args = self._restream_command(preset).split(" -i ")
+                assert "-force_key_frames expr:gte(t,n_forced*10)" in output_args
+                assert ("-forced_idr 1" in output_args) == (option == "-forced_idr")
+                assert ("-forced-idr 1" in output_args) == (option == "-forced-idr")
 
 
 class TestApplyGo2rtcFfmpegConfig(unittest.TestCase):
