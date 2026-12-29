@@ -307,8 +307,13 @@ export default function DynamicVideoPlayer({
     }
 
     // an anchor outside this source window is stale (e.g. a natural clip
-    // advance); the playlist already starts where playback should
+    // advance); the playlist already starts where playback should.
+    // Chrome won't autoplay a muted video while it's hidden for loading,
+    // so start it explicitly
     if (anchor < sourceTimeRange.after || anchor > sourceTimeRange.before) {
+      if (!isScrubbing) {
+        controller.play();
+      }
       return;
     }
 
