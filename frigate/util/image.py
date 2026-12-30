@@ -5,6 +5,7 @@ import logging
 import os
 import subprocess as sp
 import threading
+import weakref
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from multiprocessing import resource_tracker as _mprt
@@ -17,6 +18,9 @@ import numpy as np
 from unidecode import unidecode
 
 logger = logging.getLogger(__name__)
+
+# weak values, so a mask is freed once no config uses it
+_masks: weakref.WeakValueDictionary[tuple, np.ndarray] = weakref.WeakValueDictionary()
 
 
 def transliterate_to_latin(text: str) -> str:
@@ -1240,16 +1244,30 @@ class SharedMemoryFrameManager(FrameManager):
                 pass
 
 
-def create_mask(frame_shape, mask):
-    mask_img = np.zeros(frame_shape, np.uint8)
-    mask_img[:] = 255
+def create_mask(frame_shape: tuple[int, int], mask: list[str]) -> np.ndarray:
+    """Rasterize mask polygons, sharing the image between identical masks.
 
-    if isinstance(mask, list):
+    Every object filter on a camera holds the camera's masks, so a copy per filter
+    would cost a full detect frame of memory for each label.
+
+    Args:
+        frame_shape: Height and width of the detect frame
+        mask: Relative coordinates of each polygon
+
+    Returns:
+        Read-only image that is 0 inside the polygons and 255 elsewhere
+    """
+    key = (tuple(frame_shape), tuple(mask))
+    mask_img = _masks.get(key)
+
+    if mask_img is None:
+        mask_img = np.full(frame_shape, 255, np.uint8)
+
         for m in mask:
             add_mask(m, mask_img)
 
-    elif isinstance(mask, str):
-        add_mask(mask, mask_img)
+        mask_img.setflags(write=False)
+        _masks[key] = mask_img
 
     return mask_img
 
