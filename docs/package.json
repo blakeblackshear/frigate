@@ -54,5 +54,10 @@
   },
   "engines": {
     "node": ">=20.19"
+  },
+  "overrides": {
+    "openapi-to-postmanv2": {
+      "js-yaml": "^4.3.3"
+    }
   }
 }
