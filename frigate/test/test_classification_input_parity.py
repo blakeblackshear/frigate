@@ -146,6 +146,25 @@ def _training_batch(dataset_crop_bgr: np.ndarray) -> np.ndarray:
     return captured[0]
 
 
+def _calibration_image(dataset_crop_bgr: np.ndarray) -> np.ndarray:
+    """Return the image used to calibrate the quantized model."""
+    with tempfile.TemporaryDirectory() as dataset_dir:
+        cv2.imwrite(os.path.join(dataset_dir, "crop.png"), dataset_crop_bgr)
+
+        process = classification.ClassificationTrainingProcess(MODEL_NAME)
+        representative_dataset = process._ClassificationTrainingProcess__generate_representative_dataset_factory(
+            dataset_dir
+        )
+        [[batch]] = representative_dataset()
+
+    return batch[0]
+
+
+def _to_uint8(model_input: np.ndarray) -> np.ndarray:
+    """Convert the -1 to 1 input MobileNetV2 expects to the uint8 inference input."""
+    return np.rint((model_input + 1.0) * 127.5).astype(np.uint8)
+
+
 class TestTrainingMatchesInference(unittest.TestCase):
     def test_training_input_matches_inference_input(self):
         frame = _frame()
@@ -159,15 +178,29 @@ class TestTrainingMatchesInference(unittest.TestCase):
                 # Saved training crops are webp, which cv2 writes losslessly
                 # by default, and categorising converts them to png. Writing
                 # png here gives the same dataset pixels.
-                batch = _training_batch(saved_crop)
-
-                # training rescales by 1/255; the quantised model takes uint8
-                # input
-                training_input = np.rint(batch * 255.0).astype(np.uint8)
+                training_input = _to_uint8(_training_batch(saved_crop))
 
                 self.assertEqual(training_input.shape[1:], inference_input.shape)
                 for image in training_input:
                     np.testing.assert_array_equal(image, inference_input)
+
+    def test_calibration_input_matches_inference_input(self):
+        inference_input, saved_crop = _inference_input_and_saved_crop(
+            _frame(), _square_crop(CROP_SIZES[0])
+        )
+
+        # the first row holds the pixels that pin the input range
+        np.testing.assert_array_equal(
+            _to_uint8(_calibration_image(saved_crop))[1:], inference_input[1:]
+        )
+
+    def test_calibration_spans_the_input_range_for_a_washed_out_crop(self):
+        calibration_image = _calibration_image(
+            np.full((79, 79, 3), 200, dtype=np.uint8)
+        )
+
+        self.assertEqual(calibration_image.min(), -1.0)
+        self.assertEqual(calibration_image.max(), 1.0)
 
 
 class TestPrepareTrainingDataset(unittest.TestCase):

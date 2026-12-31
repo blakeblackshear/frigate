@@ -613,6 +613,15 @@ class TestHttpMedia(BaseTestHttp):
                     )
                     assert response.status_code == 422
 
+    def test_recordings_unavailable_optional_bounds(self):
+        """Either bound can be left out."""
+        now = datetime.now().timestamp()
+
+        with AuthTestClient(self.app) as client:
+            for params in ({}, {"after": now - 100}, {"before": now}):
+                response = client.get("/recordings/unavailable", params=params)
+                assert response.status_code == 200
+
     def test_latest_frame_height_capped_at_source(self):
         """A requested height above the frame height returns the frame unscaled."""
         frame = np.zeros((90, 160, 3), np.uint8)

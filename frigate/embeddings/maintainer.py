@@ -499,10 +499,7 @@ class EmbeddingMaintainer(threading.Thread):
                             pack=False,
                         )
                     elif topic == EmbeddingsRequestEnum.generate_search.value:
-                        return serialize(
-                            self.embeddings.embed_description("", data, upsert=False),
-                            pack=False,
-                        )
+                        return self.embeddings.embed_search(data)
                     elif topic == EmbeddingsRequestEnum.reindex.value:
                         response = self.embeddings.start_reindex()
                         return "started" if response else "in_progress"

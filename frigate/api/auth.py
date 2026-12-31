@@ -36,12 +36,7 @@ from frigate.api.media_auth import (
     split_request_uri,
 )
 from frigate.config import AuthConfig, ProxyConfig
-from frigate.const import (
-    CONFIG_DIR,
-    JWT_SECRET_ENV_VAR,
-    PASSWORD_HASH_ALGORITHM,
-    REPLAY_CAMERA_PREFIX,
-)
+from frigate.const import CONFIG_DIR, JWT_SECRET_ENV_VAR, PASSWORD_HASH_ALGORITHM
 from frigate.models import User
 from frigate.notices import raise_notice
 from frigate.util.live_streams import is_transcode_stream_name
@@ -902,7 +897,7 @@ def auth(request: Request):
     "/profile",
     dependencies=[Depends(allow_any_authenticated())],
     summary="Get user profile",
-    description="Returns the current authenticated user's profile including username, role, allowed cameras, and whether the user can access every enabled camera. This endpoint requires authentication and returns information about the user's permissions.",
+    description="Returns the current authenticated user's profile including username, role, allowed cameras, and whether the user's role has unrestricted camera access. This endpoint requires authentication and returns information about the user's permissions.",
 )
 def profile(request: Request):
     username = request.headers.get("remote-user", "viewer")
@@ -912,17 +907,9 @@ def profile(request: Request):
     roles_dict = request.app.frigate_config.auth.roles
     allowed_cameras = User.get_allowed_cameras(role, roles_dict, all_camera_names)
 
-    # /config only returns the caller's cameras, so the UI can't work out on
-    # its own whether the caller can see every camera (needed for Birdseye
-    # and camera groups)
-    enabled_cameras = {
-        name
-        for name, camera in request.app.frigate_config.cameras.items()
-        if camera.enabled_in_config and not name.startswith(REPLAY_CAMERA_PREFIX)
-    }
-    full_camera_access = bool(enabled_cameras) and enabled_cameras.issubset(
-        allowed_cameras
-    )
+    # the UI uses this for Birdseye and camera groups. It has to match the
+    # server's Birdseye check, which refuses any role with a camera list
+    full_camera_access = not is_role_restricted(role, request.app.frigate_config)
 
     response = JSONResponse(
         content={
