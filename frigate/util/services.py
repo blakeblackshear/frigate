@@ -712,13 +712,24 @@ def get_openvino_npu_stats() -> dict[str, str] | None:
         if driver != "intel_vpu":
             continue
 
-        try:
-            runtime_path = f"{accel_path}/device/power/runtime_active_time"
-            with open(runtime_path) as f:
-                initial_runtime = float(f.read().strip())
-            break
-        except (FileNotFoundError, PermissionError, ValueError):
+        # runtime_active_time includes the autosuspend delay after each job, so it
+        # overstates usage and is only used on kernels without npu_busy_time_us
+        for counter, units_per_ms in (
+            ("npu_busy_time_us", 1000.0),
+            ("power/runtime_active_time", 1.0),
+        ):
+            runtime_path = f"{accel_path}/device/{counter}"
+
+            try:
+                with open(runtime_path) as f:
+                    initial_runtime = float(f.read().strip())
+                break
+            except (OSError, ValueError):
+                continue
+        else:
             continue
+
+        break
     else:
         return None
 
@@ -735,7 +746,7 @@ def get_openvino_npu_stats() -> dict[str, str] | None:
         current_time = time.time()
 
         # Calculate usage percentage
-        runtime_diff = current_runtime - initial_runtime
+        runtime_diff = (current_runtime - initial_runtime) / units_per_ms
         time_diff = (current_time - initial_time) * 1000.0  # Convert to milliseconds
 
         if time_diff > 0:

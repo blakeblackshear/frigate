@@ -34,16 +34,14 @@ class TestGpuStats(unittest.TestCase):
     )
     @patch(
         "builtins.open",
-        side_effect=[StringIO("1000"), StringIO("1250")],
+        side_effect=[StringIO("1000000"), StringIO("1250000")],
     )
     def test_openvino_npu_stats_discovers_accel0(
         self, open_file, glob, readlink, time, sleep
     ):
         assert get_openvino_npu_stats() == {"npu": "25.0", "mem": "-%"}
 
-        open_file.assert_any_call(
-            "/sys/class/accel/accel0/device/power/runtime_active_time"
-        )
+        open_file.assert_called_with("/sys/class/accel/accel0/device/npu_busy_time_us")
 
     @patch("frigate.util.services.time.sleep")
     @patch("frigate.util.services.time.time", side_effect=[0.0, 1.0])
@@ -63,14 +61,14 @@ class TestGpuStats(unittest.TestCase):
     )
     @patch(
         "builtins.open",
-        side_effect=[StringIO("1000"), StringIO("1250")],
+        side_effect=[FileNotFoundError, StringIO("1000"), StringIO("1250")],
     )
     def test_openvino_npu_stats_skips_non_intel_accelerator(
         self, open_file, glob, readlink, time, sleep
     ):
         assert get_openvino_npu_stats() == {"npu": "25.0", "mem": "-%"}
 
-        open_file.assert_any_call(
+        open_file.assert_called_with(
             "/sys/class/accel/accel1/device/power/runtime_active_time"
         )
 
@@ -100,7 +98,7 @@ class TestGpuStats(unittest.TestCase):
         self, open_file, glob, readlink
     ):
         assert get_openvino_npu_stats() is None
-        open_file.assert_called_once_with(
+        open_file.assert_called_with(
             "/sys/class/accel/accel0/device/power/runtime_active_time"
         )
 
