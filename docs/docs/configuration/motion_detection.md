@@ -201,3 +201,21 @@ When the skip threshold is exceeded, **no motion is reported** for that frame, m
 ## Reviewing Detected Motion
 
 To review what the detector picked up, or to search past recordings for motion in a specific region, see [Reviewing Motion](/usage/review#reviewing-motion) on the Review page.
+
+### Scene change cooldown
+
+Set `skip_motion_cooldown` to suppress motion for a number of seconds after
+`skip_motion_threshold` is exceeded, for example while a camera settles after
+switching IR mode. Each frame exceeding the threshold restarts the cooldown.
+The background continues to recalibrate during the cooldown.
+
+```yaml
+motion:
+  skip_motion_threshold: 0.7
+  skip_motion_cooldown: 2
+```
+
+The default is `0` (disabled). This option requires `skip_motion_threshold`.
+Real motion during the cooldown is also suppressed, affecting motion-based
+recordings and object detection. This does not immediately clear an existing
+MQTT motion state; `mqtt_off_delay` still applies.

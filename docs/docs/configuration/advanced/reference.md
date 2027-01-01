@@ -529,6 +529,8 @@ motion:
   # recording** is created for that frame. Leave unset (null) to disable this feature. Use with care on PTZ
   # cameras or other situations where you require guaranteed frame capture.
   skip_motion_threshold: None
+  # Seconds to suppress motion after exceeding skip_motion_threshold (default: disabled).
+  skip_motion_cooldown: 0
   # Optional: Minimum size in pixels in the resized motion image that counts as motion (default: shown below)
   # Increasing this value will prevent smaller areas of motion from being detected. Decreasing will
   # make motion detection more sensitive to smaller moving objects.
