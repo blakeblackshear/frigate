@@ -327,9 +327,9 @@ jobs:
           if [ "$up" -ne 1 ]; then echo "replaced media volume was not swept"; docker logs frigate-puid; exit 1; fi
           docker exec frigate-puid stat -c %u:%g /media/frigate | grep -qx 1500:1500
           docker rm -f frigate-puid
-      - name: Assert Home Assistant app options are readable
+      - name: Assert Home Assistant app options and media mount
         run: |
-          mkdir -p /tmp/frigate-config-ha /tmp/frigate-data-ha
+          mkdir -p /tmp/frigate-config-ha /tmp/frigate-data-ha /tmp/frigate-media-ha/frigate
           printf 'mqtt:\n  enabled: false\ncameras: {}\n' > /tmp/frigate-config-ha/config.yml
           # Supervisor writes the options as root with mode 0600
           echo '{}' > /tmp/frigate-data-ha/options.json
@@ -338,6 +338,7 @@ jobs:
           docker run -d --name frigate-ha --shm-size 256m \
             -v /tmp/frigate-config-ha:/config \
             -v /tmp/frigate-data-ha:/data \
+            -v /tmp/frigate-media-ha:/media \
             ${{ steps.setup.outputs.image-name }}-amd64
           up=0
           for i in $(seq 1 60); do
@@ -347,6 +348,33 @@ jobs:
           if [ "$up" -ne 1 ]; then echo "container with app options never healthy"; docker logs frigate-ha; exit 1; fi
           # readable by the frigate user, but not by go2rtc or anyone else
           docker exec frigate-ha stat -c %u:%g:%a /data/options.json | grep -qx 0:1000:640
+          # Supervisor mounts /media, not /media/frigate; the next boot must still skip the sweep
+          docker exec frigate-ha cat /config/.permissions_version | grep -qx "2:1000:1000:media"
+          docker restart frigate-ha
+          ok=0
+          for i in $(seq 1 30); do
+            docker logs frigate-ha 2>&1 | grep -q "already applied" && ok=1 && break
+            sleep 2
+          done
+          if [ "$ok" -ne 1 ]; then echo "sweep repeated under a /media mount"; docker logs frigate-ha; exit 1; fi
+          docker rm -f frigate-ha
+          # a share added later at /media/frigate is swept, even when its root already matches
+          mkdir -p /tmp/frigate-share-ha
+          sudo touch /tmp/frigate-share-ha/straggler
+          sudo chown 1000:1000 /tmp/frigate-share-ha
+          docker run -d --name frigate-ha --shm-size 256m \
+            -v /tmp/frigate-config-ha:/config \
+            -v /tmp/frigate-data-ha:/data \
+            -v /tmp/frigate-media-ha:/media \
+            -v /tmp/frigate-share-ha:/media/frigate \
+            ${{ steps.setup.outputs.image-name }}-amd64
+          ok=0
+          for i in $(seq 1 30); do
+            docker exec frigate-ha cat /config/.permissions_version | grep -qx "2:1000:1000" && ok=1 && break
+            sleep 2
+          done
+          if [ "$ok" -ne 1 ]; then echo "share at /media/frigate was not swept"; docker logs frigate-ha; exit 1; fi
+          docker exec frigate-ha stat -c %u:%g /media/frigate/straggler | grep -qx 1000:1000
           docker rm -f frigate-ha
       - name: Assert read-only rootfs with --user works
         run: |
