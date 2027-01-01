@@ -211,3 +211,9 @@ if [[ "$(id -u)" -eq 0 && "${FRIGATE_RUN_AS_ROOT:-false}" != "true" ]]; then
     mkdir -p /tmp/cache
     chown "${PUID:-1000}:${PGID:-1000}" /tmp/cache
 fi
+
+# Home Assistant's Supervisor rewrites this file as root with mode 0600 on every start
+if [[ "$(id -u)" -eq 0 && "${FRIGATE_RUN_AS_ROOT:-false}" != "true" && -f /data/options.json && ! -L /data/options.json ]]; then
+    chgrp "${PGID:-1000}" /data/options.json
+    chmod 640 /data/options.json
+fi

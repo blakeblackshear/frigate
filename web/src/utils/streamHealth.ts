@@ -32,11 +32,9 @@ export type StreamHealth = {
   problems: HealthProblem[];
   /** enabled cameras the results cover */
   checked: number;
-  /** cameras with no stream problem */
-  clean: number;
 };
 
-/** Turn one stream check run into notice rows plus the counts a summary needs. */
+/** Turn one stream check run into notice rows plus the number of cameras checked. */
 export function streamHealth(
   config: FrigateConfig,
   results: StreamCheckResults | undefined,
@@ -44,10 +42,9 @@ export function streamHealth(
 ): StreamHealth {
   const problems: HealthProblem[] = [];
   let checked = 0;
-  let clean = 0;
 
   if (!results) {
-    return { problems, checked, clean };
+    return { problems, checked };
   }
 
   Object.entries(results.byCamera).forEach(([name, check]) => {
@@ -62,7 +59,6 @@ export function streamHealth(
     const resolutionCovered =
       camera.detect_resolution_source === "config" ||
       camera.detect_resolution_source === "default";
-    let flagged = false;
 
     if (check.error) {
       problems.push({
@@ -85,7 +81,6 @@ export function streamHealth(
       const streamNumber = index + 1;
 
       if (!result || !result.success) {
-        flagged = true;
         problems.push({
           id: `stream:${name}:${index}:probe`,
           source: "stream",
@@ -133,7 +128,6 @@ export function streamHealth(
             (issue.rule !== "resolution-unknown" || !resolutionCovered),
         )
         .forEach((issue) => {
-          flagged = true;
           problems.push({
             id: `stream:${name}:${index}:${issue.rule}`,
             source: "stream",
@@ -149,11 +143,7 @@ export function streamHealth(
           });
         });
     });
-
-    if (!flagged) {
-      clean += 1;
-    }
   });
 
-  return { problems, checked, clean };
+  return { problems, checked };
 }

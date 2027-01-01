@@ -1594,6 +1594,43 @@ test.describe("System — Health notices sources @medium", () => {
     await expect(row).toHaveCount(0);
   });
 
+  test("muted stream problems are left out of the camera streams count", async ({
+    frigateApp,
+  }) => {
+    const refused = [
+      { return_code: 1, stderr: ["Connection refused"], stdout: "" },
+    ];
+    await frigateApp.installDefaults({
+      ffprobe: { backyard: refused, garage: refused },
+      stats: QUIET_STATS,
+    });
+
+    const muted = [{ id: "stream:garage:0:probe", muted_at: NOW }];
+    await frigateApp.page.route("**/api/notices/mute", (route) => {
+      muted.push({ id: route.request().postDataJSON().id, muted_at: NOW });
+      return route.fulfill({ json: { success: true } });
+    });
+    await frigateApp.page.route("**/api/notices/muted_checks", (route) =>
+      route.fulfill({ json: muted }),
+    );
+    await frigateApp.goto("/system#health");
+    await frigateApp.page
+      .getByRole("button", { name: "Run stream checks" })
+      .click();
+
+    const streams = frigateApp.page.getByTestId("camera-streams");
+    await expect(streams).toContainText("3 cameras checked", {
+      timeout: 15_000,
+    });
+    await expect(streams).toContainText("1 with problems");
+
+    await frigateApp.page
+      .getByTestId("health-problem-stream:backyard:0:probe")
+      .getByRole("button", { name: "Mute", exact: true })
+      .click();
+    await expect(streams).toContainText("No stream problems");
+  });
+
   test("muted config rows move to the hidden list", async ({ frigateApp }) => {
     const id = "config:detect:fps-greater-than-five:camera.garage";
     await frigateApp.installDefaults({
