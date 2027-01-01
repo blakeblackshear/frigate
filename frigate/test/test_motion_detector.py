@@ -114,6 +114,23 @@ class TestImprovedMotionDetector(unittest.TestCase):
             "Detector should be in calibrating state after skip event",
         )
 
+    def test_contrast_uses_4th_and_96th_percentile(self):
+        """The histogram must give the same contrast limits as np.percentile."""
+        rng = np.random.default_rng(0)
+        for low, high in ((0, 256), (20, 60), (100, 230), (77, 78)):
+            with self.subTest(low=low, high=high):
+                frame = rng.integers(low, high, self.frame_shape, dtype=np.uint8)
+                self.detector.contrast_values[:] = 0
+                self.detector.contrast_values_index = 0
+                self.detector.detect(frame)
+                expected = np.percentile(frame, (4, 96)).astype(np.uint8)
+                if low + 1 == high:
+                    # a single color skips the contrast step
+                    expected = np.zeros(2, np.uint8)
+                np.testing.assert_array_equal(
+                    self.detector.contrast_values[0], expected
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
