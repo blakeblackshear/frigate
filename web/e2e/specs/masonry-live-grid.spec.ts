@@ -56,6 +56,11 @@ test.describe("Masonry live grid @critical", () => {
       timeout: 10_000,
     });
 
+    // The static grid renders first and snaps tiles to 8:9
+    await expect(
+      frigateApp.page.locator(".react-grid-item [data-camera='backyard']"),
+    ).toBeVisible({ timeout: 10_000 });
+
     const { front_door: landscape, backyard: portrait } = await cameraBoxes(
       frigateApp.page,
       ["front_door", "backyard"] as const,
