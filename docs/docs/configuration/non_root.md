@@ -11,6 +11,8 @@ The runtime user is uid/gid `1000:1000` by default. You can change it with `PUID
 
 Most upgrades need nothing. Frigate aligns your volume ownership on the first boot and grants access to your hardware at startup. The sections below cover the cases that need attention: large storage volumes, network storage, and hardware the automatic grant can't reach.
 
+The Home Assistant App can't run fully as a non-root user, and its run mode can't be changed. See [Home Assistant OS](#home-assistant-os).
+
 ## Run modes
 
 | Mode                | How to enable                   | Ownership of `/config` and `/media/frigate`            | `read_only: true` |
@@ -52,6 +54,32 @@ Listing all three services is not the same as `FRIGATE_RUN_AS_ROOT=true`. The es
 - Changing the list runs the full ownership sweep once on the next boot.
 - If both are set, `FRIGATE_RUN_AS_ROOT=true` wins and the list is ignored.
 - With Docker's `user:`, the list does nothing, since the container never has root to keep.
+
+## Home Assistant OS
+
+The Home Assistant App keeps the main Frigate process as root. go2rtc and nginx run unprivileged, as they do with `FRIGATE_ROOT_SERVICES=frigate`. This is the same in every App variant, with _Protection mode_ on or off, and there's no option to change it.
+
+Two limits in Home Assistant cause this:
+
+- Apps get a read-only `/dev`, so Frigate can't grant its runtime user access to your devices at startup.
+- Samba shares are mounted so that only root can write to them.
+
+Detectors and camera decoding run in the main process, so they need none of the udev rules or groups described on this page:
+
+| Hardware                           | On Home Assistant OS                                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Intel GPU                          | Available to Frigate and go2rtc                                                                                                                                    |
+| Intel NPU                          | Available to Frigate                                                                                                                                               |
+| Coral (USB and PCIe)               | Available to Frigate                                                                                                                                               |
+| Hailo                              | Available to Frigate. The [runtime](/frigate/network_requirements#detector-runtimes) is reinstalled on every start from the copy in `/config/model_cache/runtimes` |
+| Raspberry Pi video and USB cameras | Available to Frigate and go2rtc. The App adds go2rtc to the group that owns `/dev/video*`                                                                          |
+
+A few things to expect:
+
+- `could not grant device access` warnings at every start are harmless.
+- The first start aligns the ownership of your recordings, which can take several minutes on a large volume. Turn off the App's _Watchdog_ until it finishes, or Home Assistant may restart the App partway through.
+- The first start on a Samba share warns that its filesystem ignores ownership changes. This is harmless.
+- NFS exports that use `root_squash` repeat the ownership scan on every start. See [Network storage](#network-storage).
 
 ## Migrating an existing install
 
