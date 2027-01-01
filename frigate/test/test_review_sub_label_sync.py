@@ -11,6 +11,8 @@ from frigate.data_processing.post.review_descriptions import (
     run_analysis,
 )
 from frigate.models import Event
+from frigate.review.maintainer import PendingReviewSegment
+from frigate.review.types import SeverityEnum
 
 CONFIG = """
 mqtt:
@@ -65,6 +67,52 @@ class TestRunAnalysisSubLabels(unittest.TestCase):
         )
 
         self.assertEqual(objects, ["Nick M ← person", "car"])
+
+
+class TestLiveSubLabels(unittest.TestCase):
+    """Review items whose objects are recognized while the item is active."""
+
+    def setUp(self):
+        self.segment = PendingReviewSegment(
+            "front_door",
+            1.0,
+            SeverityEnum.alert,
+            {},
+            sub_labels={},
+            zones=[],
+            audio=set(),
+        )
+
+    def _add_object(self, id: str, label: str, sub_label: str | None) -> None:
+        self.segment.add_object(
+            {
+                "id": id,
+                "label": label,
+                "sub_label": (sub_label, 0.9) if sub_label else None,
+                "current_zones": [],
+            },
+            ["amazon"],
+        )
+
+    def test_names_stay_with_objects_recognized_out_of_order(self):
+        self._add_object("car1", "car", None)
+        self._add_object("person1", "person", "Bob")
+        self._add_object("car1", "car", "Work Truck")
+
+        data = self.segment.get_data(ended=True)["data"]
+
+        self.assertEqual(data["sub_labels"], ["Work Truck", "Bob"])
+        self.assertEqual(unified_objects(data), ["Work Truck ← car", "Bob ← person"])
+
+    def test_name_replaced_by_attribute_does_not_move_to_another_object(self):
+        self._add_object("car1", "car", "Work Truck")
+        self._add_object("person1", "person", "Bob")
+        self._add_object("car1", "car", "amazon")
+
+        data = self.segment.get_data(ended=True)["data"]
+
+        self.assertEqual(data["sub_labels"], ["Bob"])
+        self.assertIn("Bob ← person", unified_objects(data))
 
 
 class TestRegeneratedSubLabels(unittest.TestCase):

@@ -113,6 +113,18 @@ class PendingReviewSegment:
         else:
             self.detections[info["event_id"]] = info["label"]
 
+    def get_sub_labels(self) -> list[str]:
+        """Get sub labels in the same order as the verified objects.
+
+        Objects can be recognized in a different order than they were first seen,
+        and consumers pair the two lists by position.
+        """
+        return [
+            self.sub_labels[id]
+            for id, label in self.detections.items()
+            if "-verified" in label
+        ]
+
     def update_frame(
         self,
         camera_config: CameraConfig,
@@ -194,7 +206,7 @@ class PendingReviewSegment:
                     "verified_objects": [
                         o for o in self.detections.values() if "-verified" in o
                     ],
-                    "sub_labels": list(self.sub_labels.values()),
+                    "sub_labels": self.get_sub_labels(),
                     "zones": self.zones,
                     "audio": list(self.audio),
                     "classification_state_changes": self.classification_state_changes,
@@ -618,7 +630,7 @@ class ReviewSegmentMaintainer(threading.Thread):
                 should_update_state = True
                 should_update_image = True
 
-            if prev_data["data"]["sub_labels"] != list(segment.sub_labels.values()):
+            if prev_data["data"]["sub_labels"] != segment.get_sub_labels():
                 should_update_state = True
 
             if should_update_state:
