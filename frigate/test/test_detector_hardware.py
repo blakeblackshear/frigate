@@ -261,6 +261,11 @@ class TestAccelerators(HardwareProbeTestCase):
 
         self.assertEqual(self.probe()["synaptics"].units[0].device, "synaptics")
 
+    def test_qualcomm_is_found_by_its_cdsp_node(self):
+        write(os.path.join(self.dev_root, "fastrpc-cdsp"))
+
+        self.assertEqual(self.probe()["qualcomm"].units[0].device, "qualcomm_tfl")
+
 
 class TestProber(HardwareProbeTestCase):
     def test_the_result_is_cached_until_refreshed(self):

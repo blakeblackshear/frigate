@@ -64,6 +64,7 @@ export const PROBED_DETECTORS = new Set([
   "rknn",
   "axengine",
   "synaptics",
+  "qualcomm_tfl",
 ]);
 
 /** detectors that fall back to the CPU when no accelerator is present */

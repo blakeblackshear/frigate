@@ -39,6 +39,7 @@ device_globs=(
     "/dev/memx*"
     "/dev/dxrt*"
     "/dev/metis*"
+    "/dev/fastrpc-*"
 )
 
 IFS=',' read -ra extra_globs <<< "${DEVICE_ACL_PATHS:-}"
