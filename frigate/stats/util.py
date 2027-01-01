@@ -17,6 +17,7 @@ from frigate.data_processing.types import DataProcessorMetrics
 from frigate.object_detection.base import ObjectDetectProcess
 from frigate.stats.hardware import HardwareStats, get_hardware_temperatures
 from frigate.types import StatsTrackingTypes
+from frigate.util.media import recordings_available
 from frigate.util.services import (
     calculate_shm_requirements,
     get_bandwidth_stats,
@@ -363,6 +364,7 @@ def stats_snapshot(
         "retention_unmet": bool(
             storage_maintainer and storage_maintainer.retention_unmet
         ),
+        "recordings_available": recordings_available(),
     }
 
     for path in [RECORD_DIR, CLIPS_DIR, CACHE_DIR]:

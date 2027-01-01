@@ -80,6 +80,7 @@ from frigate.record.export import (
     export_video_path,
     validate_ffmpeg_args,
 )
+from frigate.util.media import RECORDINGS_UNAVAILABLE_MESSAGE, recordings_available
 from frigate.util.path import sanitize_contained_path
 from frigate.util.recording_coverage import recording_overlap
 from frigate.util.time import get_normalized_tz_name, is_current_hour
@@ -177,6 +178,9 @@ def _validate_export_source(
     playback_source: PlaybackSourceEnum,
     stream: ExportStreamEnum = ExportStreamEnum.auto,
 ) -> str | None:
+    if not recordings_available():
+        return RECORDINGS_UNAVAILABLE_MESSAGE
+
     if playback_source == PlaybackSourceEnum.recordings:
         query = Recordings.select().where(
             recording_overlap(start_time, end_time) & (Recordings.camera == camera_name)
@@ -772,6 +776,12 @@ def export_recordings_batch(
         if image_validation_error is not None:
             return image_validation_error
         sanitized_images.append(existing_image)
+
+    if not recordings_available():
+        return JSONResponse(
+            content={"success": False, "message": RECORDINGS_UNAVAILABLE_MESSAGE},
+            status_code=400,
+        )
 
     item_errors = _get_item_recording_export_errors(request, body.items, body.stream)
 

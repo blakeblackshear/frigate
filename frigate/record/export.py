@@ -348,8 +348,9 @@ class RecordingExporter(threading.Thread):
         self.staged_runs: list[str] = []
         self._coverage: tuple[list[list[Any]], set[str], bool] | None = None
 
-        # ensure export thumb dir
-        Path(os.path.join(CLIPS_DIR, "export")).mkdir(exist_ok=True)
+        # ensure export dirs, the media volume may have come back since startup
+        Path(EXPORT_DIR).mkdir(parents=True, exist_ok=True)
+        Path(os.path.join(CLIPS_DIR, "export")).mkdir(parents=True, exist_ok=True)
 
     def _emit_progress(self, step: str, percent: float) -> None:
         """Invoke the progress callback if one was supplied."""

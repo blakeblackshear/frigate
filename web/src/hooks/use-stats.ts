@@ -58,6 +58,12 @@ export default function useStats(stats: FrigateStats | undefined) {
       );
     }
 
+    if (memoizedStats.service.recordings_available === false) {
+      problems.push(
+        problem("error", t("stats.recordingsUnavailable"), "/system#storage"),
+      );
+    }
+
     // check detectors for high inference speeds
     Object.entries(memoizedStats["detectors"]).forEach(([key, det]) => {
       if (det["inference_speed"] > InferenceThreshold.error) {

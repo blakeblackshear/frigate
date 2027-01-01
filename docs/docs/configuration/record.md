@@ -553,6 +553,12 @@ docker exec -it frigate mount | grep media
 
 See the [storage mount layout](/frigate/installation#storage) for how the volumes are expected to be configured.
 
+### When the recordings storage is unavailable
+
+Frigate still starts when `/media/frigate` is not writable, for example an external drive that is powered off. Live view, detection and go2rtc keep working, while recording, exports, snapshots and thumbnails are skipped. Frigate shows a message in the status bar, adds a critical notice to the Health page of the System view, and reports `recordings_available: false` under `service` in the stats, which is also published to MQTT. Recording resumes on its own, without a restart, once the directory is writable again.
+
+Frigate decides this from the directory permissions, so it cannot tell when a missing mount leaves `/media/frigate` as a writable folder in the container's own filesystem (recordings are written there instead), or when a network share is mounted but not responding.
+
 ### The `/tmp/cache` area is separate
 
 Recording segments are first written to `/tmp/cache`, a small, in-memory (`tmpfs`) area, before being checked and moved to `/media/frigate/recordings`. Because it is separate and small, `/tmp/cache` can fill up and produce `No space left on device` errors even when the recordings disk has plenty of room. They are different storage areas. See [Recordings troubleshooting](/troubleshooting/recordings) for diagnosing cache and slow-storage issues.

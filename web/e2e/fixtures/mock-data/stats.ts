@@ -77,6 +77,7 @@ export const BASE_STATS = {
     latest_version: "0.15.0",
     version: "0.15.0-test",
     retention_unmet: false,
+    recordings_available: true,
   },
   camera_fps: 15.0,
   process_fps: 15.0,

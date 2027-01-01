@@ -2933,7 +2933,7 @@ paths:
         **Access:** Admin role required.
 
         Start an asynchronous media sync job to find and (optionally) remove orphaned media files.
-            Returns 202 with job details when queued, or 409 if a job is already running.
+            Returns 202 with job details when queued, 409 if a job is already running, or 400 if the recordings storage is unavailable.
       operationId: sync_media_media_sync_post
       requestBody:
         required: true

@@ -1,5 +1,6 @@
 """Handle outputting low res / fps preview segments from decoded frames."""
 
+import contextlib
 import datetime
 import logging
 import os
@@ -171,7 +172,9 @@ class FFMpegConverter(threading.Thread):
                 f"duration {self.frame_times[t_idx + 1] - self.frame_times[t_idx]}"
             )
 
-        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        # when this fails ffmpeg fails to write too and logs it below
+        with contextlib.suppress(OSError):
+            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
 
         try:
             p = sp.run(
@@ -272,9 +275,12 @@ class PreviewRecorder:
         )
 
         Path(PREVIEW_CACHE_DIR).mkdir(exist_ok=True)
-        Path(os.path.join(CLIPS_DIR, f"previews/{config.name}")).mkdir(
-            parents=True, exist_ok=True
-        )
+
+        # the media volume can be offline, saving a preview creates this again
+        with contextlib.suppress(OSError):
+            Path(os.path.join(CLIPS_DIR, f"previews/{config.name}")).mkdir(
+                parents=True, exist_ok=True
+            )
 
         # check for existing items in cache
         start_ts = (

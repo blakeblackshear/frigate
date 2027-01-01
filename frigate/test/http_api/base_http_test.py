@@ -86,6 +86,17 @@ class BaseTestHttp(unittest.TestCase):
         publisher_patch.start()
         self.addCleanup(publisher_patch.stop)
 
+        # the export and media sync code checks the recordings directory, which
+        # does not exist here and is not writable for every user
+        for target in (
+            "frigate.api.export.recordings_available",
+            "frigate.api.app.recordings_available",
+            "frigate.jobs.export.recordings_available",
+        ):
+            availability_patch = patch(target, return_value=True)
+            availability_patch.start()
+            self.addCleanup(availability_patch.stop)
+
         self.minimal_config = {
             "mqtt": {"host": "mqtt"},
             "cameras": {

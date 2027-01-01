@@ -80,6 +80,7 @@ from frigate.util.live_streams import (
     generated_transcode_streams,
     sync_transcode_streams,
 )
+from frigate.util.media import RECORDINGS_UNAVAILABLE_MESSAGE, recordings_available
 from frigate.util.object_names import get_categorized_object_names
 from frigate.util.schema import get_config_schema
 from frigate.util.services import (
@@ -1503,7 +1504,7 @@ def restart():
     dependencies=[Depends(require_role(["admin"]))],
     summary="Start media sync job",
     description="""Start an asynchronous media sync job to find and (optionally) remove orphaned media files.
-    Returns 202 with job details when queued, or 409 if a job is already running.""",
+    Returns 202 with job details when queued, 409 if a job is already running, or 400 if the recordings storage is unavailable.""",
 )
 def sync_media(body: MediaSyncBody = Body(...)):
     """Start async media sync job - remove orphaned files.
@@ -1518,8 +1519,15 @@ def sync_media(body: MediaSyncBody = Body(...)):
               'review_thumbnails', 'previews', 'exports', 'recordings'
 
     Returns:
-        202 Accepted with job_id, or 409 Conflict if job already running.
+        202 Accepted with job_id, 409 Conflict if job already running, or 400 if
+        the recordings storage is unavailable.
     """
+    if not recordings_available():
+        return JSONResponse(
+            content={"error": RECORDINGS_UNAVAILABLE_MESSAGE},
+            status_code=400,
+        )
+
     job_id = start_media_sync_job(
         dry_run=body.dry_run,
         media_types=body.media_types,

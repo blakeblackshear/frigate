@@ -234,7 +234,16 @@ class StorageMaintainer(threading.Thread):
         # currently runs cleanup if less than 1 hour of space is left
         # disk_usage should not spin up disks
         hourly_bandwidth = self.expected_hourly_bandwidth()
-        remaining_storage = round(shutil.disk_usage(RECORD_DIR).free / pow(2, 20), 1)
+
+        try:
+            free_bytes = shutil.disk_usage(RECORD_DIR).free
+        except OSError as err:
+            # offline storage has nothing to clean up, and the next pass can
+            # measure it again once it is back
+            logger.warning("Unable to check recordings storage: %s", err)
+            return False
+
+        remaining_storage = round(free_bytes / pow(2, 20), 1)
         logger.debug(
             f"Storage cleanup check: {hourly_bandwidth} hourly with remaining storage: {remaining_storage}."
         )
@@ -344,7 +353,11 @@ class StorageMaintainer(threading.Thread):
 
         self.calculate_camera_bandwidth()
         while not self.stop_event.wait(300):
-            self._maintain_once()
+            # one failed pass must not end maintenance for good
+            try:
+                self._maintain_once()
+            except Exception:
+                logger.exception("Storage maintenance pass failed")
 
         self.config_subscriber.stop()
         logger.info("Exiting storage maintainer...")

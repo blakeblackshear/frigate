@@ -95,6 +95,7 @@ export type ServiceStats = {
   latest_version: string;
   version: string;
   retention_unmet: boolean;
+  recordings_available: boolean;
 };
 
 export type StorageStats = {

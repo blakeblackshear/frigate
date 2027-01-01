@@ -344,6 +344,27 @@ class TestHttpExport(BaseTestHttp):
         assert case.name == "Case Alpha"
         assert case.description == "Batch export"
 
+    def test_batch_export_is_refused_while_recordings_are_unavailable(self):
+        self._insert_recording("rec-front", "front_door", 100, 200)
+
+        with (
+            patch("frigate.api.export.recordings_available", return_value=False),
+            patch("frigate.api.export.start_export_job") as start_export_job,
+        ):
+            with AuthTestClient(self.app) as client:
+                response = client.post(
+                    "/exports/batch",
+                    json={
+                        "items": [
+                            {"camera": "front_door", "start_time": 110, "end_time": 150}
+                        ]
+                    },
+                )
+
+        assert response.status_code == 400
+        assert response.json()["message"] == "Recordings storage is unavailable"
+        start_export_job.assert_not_called()
+
     def test_single_export_is_queued_immediately(self):
         self._insert_recording("rec-front", "front_door", 100, 200)
 

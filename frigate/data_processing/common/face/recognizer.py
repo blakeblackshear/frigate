@@ -201,7 +201,15 @@ class FaceNetRecognizer(FaceRecognizer):
             idx = 0
 
             dir = FACE_DIR
-            for name in os.listdir(dir):
+
+            try:
+                names = os.listdir(dir)
+            except OSError:
+                # the media volume can be offline, so no faces are known yet and
+                # a later scan finds them once it is back
+                names = []
+
+            for name in names:
                 if name == "train":
                     continue
 
@@ -319,7 +327,15 @@ class ArcFaceRecognizer(FaceRecognizer):
             idx = 0
 
             dir = FACE_DIR
-            for name in os.listdir(dir):
+
+            try:
+                names = os.listdir(dir)
+            except OSError:
+                # the media volume can be offline, so no faces are known yet and
+                # a later scan finds them once it is back
+                names = []
+
+            for name in names:
                 if name == "train":
                     continue
 
