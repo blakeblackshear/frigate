@@ -150,7 +150,7 @@ export default function SearchView({
     return [...labels].sort();
   }, [config, searchFilter, allowedCameras]);
 
-  const { data: allSubLabels } = useSWR("sub_labels");
+  const { data: allSubLabels } = useSWR(["sub_labels", { split_joined: 1 }]);
   const hasCustomClassificationModels = useMemo(
     () => Object.keys(config?.classification?.custom ?? {}).length > 0,
     [config],

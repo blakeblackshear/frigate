@@ -150,7 +150,7 @@ export default function MotionTunerView({
       .catch((error) => {
         toast.error(
           t("toast.save.error.title", {
-            errorMessage: error.response.data.message,
+            errorMessage: error.response?.data?.message || error.message,
             ns: "common",
           }),
           { position: "top-center" },

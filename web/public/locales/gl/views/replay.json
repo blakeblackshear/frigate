@@ -1,1 +1,65 @@
-{}
+{
+    "title": "Reprodución de depuración",
+    "description": "Reproduce gravacións das cámaras para depurar. A lista de obxectos mostra un resumo, con certo atraso, dos obxectos detectados, e a lapela Mensaxes mostra as mensaxes internas de Frigate xeradas pola reprodución.",
+    "websocket_messages": "Mensaxes",
+    "dialog": {
+        "title": "Iniciar a reprodución de depuración",
+        "description": "Crea unha cámara de reprodución temporal que repite gravacións anteriores para depurar problemas de detección e seguimento de obxectos. Terá a mesma configuración de detección que a cámara de orixe. Escolle un intervalo de tempo para comezar.",
+        "camera": "Cámara de orixe",
+        "timeRange": "Intervalo de tempo",
+        "preset": {
+            "1m": "Último minuto",
+            "5m": "Últimos 5 minutos",
+            "timeline": "Desde a liña de tempo",
+            "custom": "Personalizado"
+        },
+        "startButton": "Iniciar a reprodución",
+        "selectFromTimeline": "Seleccionar",
+        "starting": "Iniciando a reprodución...",
+        "startLabel": "Inicio",
+        "endLabel": "Fin",
+        "activeSession": {
+            "description": "Xa hai unha reprodución de depuración en curso para {{camera}}. Detena para iniciar outra.",
+            "stop": "Deter a reprodución",
+            "stopping": "Detendo..."
+        },
+        "toast": {
+            "error": "Non se puido iniciar a reprodución de depuración: {{error}}",
+            "alreadyActive": "Xa hai unha sesión de reprodución activa",
+            "noRecordings": "Non se atoparon gravacións no intervalo de tempo seleccionado",
+            "stopError": "Non se puido deter a reprodución de depuración: {{error}}",
+            "goToReplay": "Ir á reprodución"
+        }
+    },
+    "page": {
+        "noSession": "Non hai ningunha reprodución de depuración activa",
+        "noSessionDesc": "Inicia unha reprodución de depuración desde a vista Historial: fai clic no botón Accións da barra de ferramentas e escolle Reprodución de depuración.",
+        "goToRecordings": "Ir ao historial",
+        "preparingClip": "Preparando o clip…",
+        "preparingClipDesc": "Frigate está unindo as gravacións do intervalo de tempo seleccionado. Pode tardar un minuto se o intervalo é longo.",
+        "startingCamera": "Iniciando a reprodución de depuración…",
+        "startError": {
+            "title": "Non se puido iniciar a reprodución de depuración",
+            "back": "Volver ao historial"
+        },
+        "sourceCamera": "Cámara de orixe",
+        "replayCamera": "Cámara de reprodución",
+        "initializingReplay": "Inicializando a reprodución de depuración...",
+        "stoppingReplay": "Detendo a reprodución de depuración...",
+        "stopReplay": "Deter a reprodución",
+        "confirmStop": {
+            "title": "Queres deter a reprodución de depuración?",
+            "description": "Rematará a sesión e eliminaranse todos os datos temporais. Seguro que queres continuar?",
+            "confirm": "Deter a reprodución",
+            "cancel": "Cancelar"
+        },
+        "activity": "Actividade",
+        "objects": "Lista de obxectos",
+        "audioDetections": "Deteccións de audio",
+        "noActivity": "Non se detectou actividade",
+        "activeTracking": "Seguimento activo",
+        "noActiveTracking": "Sen seguimento activo",
+        "configuration": "Configuración",
+        "configurationDesc": "Axusta a detección de movemento e o seguimento de obxectos da cámara de reprodución de depuración. Os cambios non se gardan no teu ficheiro de configuración de Frigate."
+    }
+}

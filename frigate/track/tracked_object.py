@@ -20,6 +20,7 @@ from frigate.detectors.detector_config import ModelConfig
 from frigate.review.severity import get_review_severity
 from frigate.review.types import SeverityEnum
 from frigate.util.builtin import sanitize_float
+from frigate.util.file import write_file
 from frigate.util.image import (
     area,
     get_snapshot_bytes,
@@ -510,19 +511,20 @@ class TrackedObject:
             estimated_speed=self.thumbnail_data["current_estimated_speed"],
         )
 
-    def write_snapshot_to_disk(self) -> None:
+    def write_snapshot_to_disk(self) -> bool:
+        """Write the clean snapshot, returning whether it was written."""
         webp_bytes = self.get_clean_webp()
         if webp_bytes is None:
             logger.warning(f"Unable to save snapshot for {self.obj_data['id']}.")
-        else:
-            with open(
-                os.path.join(
-                    CLIPS_DIR,
-                    f"{self.camera_config.name}-{self.obj_data['id']}-clean.webp",
-                ),
-                "wb",
-            ) as p:
-                p.write(webp_bytes)
+            return False
+
+        return write_file(
+            os.path.join(
+                CLIPS_DIR,
+                f"{self.camera_config.name}-{self.obj_data['id']}-clean.webp",
+            ),
+            webp_bytes,
+        )
 
     def write_thumbnail_to_disk(self) -> None:
         if not self.camera_config.name:
@@ -531,17 +533,15 @@ class TrackedObject:
         if self.camera_config.name.startswith(REPLAY_CAMERA_PREFIX):
             return
 
-        directory = os.path.join(THUMB_DIR, self.camera_config.name)
-
-        os.makedirs(directory, exist_ok=True)
-
         thumb_bytes = self.get_thumbnail("webp")
 
         if thumb_bytes:
-            with open(
-                os.path.join(directory, f"{self.obj_data['id']}.webp"), "wb"
-            ) as f:
-                f.write(thumb_bytes)
+            write_file(
+                os.path.join(
+                    THUMB_DIR, self.camera_config.name, f"{self.obj_data['id']}.webp"
+                ),
+                thumb_bytes,
+            )
 
 
 def zone_filtered(obj: TrackedObject, object_config: dict[str, FilterConfig]) -> bool:

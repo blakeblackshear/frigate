@@ -90,12 +90,17 @@ class TrackedObjectProcessor(threading.Thread):
                 CameraConfigUpdateEnum.add,
                 CameraConfigUpdateEnum.enabled,
                 CameraConfigUpdateEnum.motion,
+                CameraConfigUpdateEnum.mqtt,
                 CameraConfigUpdateEnum.objects,
+                CameraConfigUpdateEnum.record,
                 CameraConfigUpdateEnum.refresh,
                 CameraConfigUpdateEnum.remove,
+                CameraConfigUpdateEnum.review,
+                CameraConfigUpdateEnum.snapshots,
                 CameraConfigUpdateEnum.timestamp_style,
                 CameraConfigUpdateEnum.zones,
             ],
+            current_config=lambda: self.dispatcher.config,
         )
 
         self.requestor = InterProcessRequestor()
@@ -188,7 +193,7 @@ class TrackedObjectProcessor(threading.Thread):
 
             # write the snapshot to disk
             if obj.has_snapshot:
-                obj.write_snapshot_to_disk()
+                obj.has_snapshot = obj.write_snapshot_to_disk()
 
             if not obj.false_positive:
                 message = {
@@ -355,13 +360,14 @@ class TrackedObjectProcessor(threading.Thread):
 
             # If no motion, make sure the off_delay has passed
             if frame_time - self.last_motion_detected.get(camera, 0) >= mqtt_delay:
-                self.dispatcher.publish(
-                    f"{camera}/motion",
-                    "OFF",
-                    retain=False,
-                )
-                # reset the last_motion so redundant `off` commands aren't sent
-                self.last_motion_detected[camera] = 0
+                self.publish_motion_off(camera)
+
+    def publish_motion_off(self, camera: str) -> None:
+        """Publish that a camera no longer has motion."""
+        self.dispatcher.publish(f"{camera}/motion", "OFF", retain=False)
+
+        # reset the last_motion so redundant `off` commands aren't sent
+        self.last_motion_detected[camera] = 0
 
     def get_camera_state(self, camera: str) -> CameraState | None:
         """Returns the state for a camera, or None if it does not exist."""
@@ -580,6 +586,7 @@ class TrackedObjectProcessor(threading.Thread):
             source_type,
             draw,
             pre_capture,
+            path_data,
         ) = payload
 
         camera_state = self.camera_states.get(camera_name)
@@ -589,7 +596,7 @@ class TrackedObjectProcessor(threading.Thread):
             return
 
         # save the snapshot image
-        camera_state.save_manual_event_image(None, event_id, label, draw)
+        has_snapshot = camera_state.save_manual_event_image(None, event_id, label, draw)
         end_time = frame_time + duration if duration is not None else None
         start_time = (
             frame_time - camera_state.camera_config.record.event_pre_capture
@@ -614,11 +621,12 @@ class TrackedObjectProcessor(threading.Thread):
                     "end_time": end_time,
                     "has_clip": camera_state.camera_config.record.enabled
                     and include_recording,
-                    "has_snapshot": True,
+                    "has_snapshot": has_snapshot,
                     "snapshot_clean": True,
                     "snapshot_frame_time": frame_time,
                     "type": source_type,
                     "draw": draw,
+                    "path_data": path_data,
                 },
                 None,
             )
@@ -813,6 +821,10 @@ class TrackedObjectProcessor(threading.Thread):
                 if camera_state.prev_enabled and not current_enabled:
                     logger.debug(f"Not processing objects for disabled camera {camera}")
                     self.force_end_all_events(camera, camera_state)
+
+                    # a disabled camera sends no more frames to turn motion off
+                    if self.last_motion_detected.get(camera, 0) > 0:
+                        self.publish_motion_off(camera)
 
                 camera_state.prev_enabled = current_enabled
 

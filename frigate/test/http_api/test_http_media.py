@@ -613,6 +613,15 @@ class TestHttpMedia(BaseTestHttp):
                     )
                     assert response.status_code == 422
 
+    def test_recordings_unavailable_optional_bounds(self):
+        """Either bound can be left out."""
+        now = datetime.now().timestamp()
+
+        with AuthTestClient(self.app) as client:
+            for params in ({}, {"after": now - 100}, {"before": now}):
+                response = client.get("/recordings/unavailable", params=params)
+                assert response.status_code == 200
+
     def test_latest_frame_height_capped_at_source(self):
         """A requested height above the frame height returns the frame unscaled."""
         frame = np.zeros((90, 160, 3), np.uint8)
@@ -2183,3 +2192,69 @@ class TestHttpMedia(BaseTestHttp):
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json()["retry_after"], 60)
         self.assertEqual(response.headers["Retry-After"], "60")
+
+    def test_delete_recordings_keep_audio_deletes_silent_recordings(self):
+        for index, (id, level) in enumerate(
+            (("heard", -30), ("silent", 0), ("no_level", None))
+        ):
+            start = REQUEST_START + index * 10
+            self._insert_recording(id, start, start + 10)
+            Recordings.update(dBFS=level).where(Recordings.id == id).execute()
+
+        with AuthTestClient(self.app) as client:
+            response = client.delete(
+                f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
+                params={"keep": "audio"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([r.id for r in Recordings.select()], ["heard"])
+
+    def test_delete_recordings_rejects_unknown_keep_values(self):
+        self._insert_recording("rec", REQUEST_START, REQUEST_START + 10)
+        Recordings.update(objects=1).execute()
+
+        with AuthTestClient(self.app) as client:
+            for keep in (
+                "objects",
+                "Object",
+                "motion,objects",
+                "motion, object",
+                ["objects", "object"],
+            ):
+                with self.subTest(keep=keep):
+                    response = client.delete(
+                        f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
+                        params={"keep": keep},
+                    )
+
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(Recordings.select().count(), 1)
+
+    def test_delete_recordings_keeps_any_matching_attribute(self):
+        for index, (id, values) in enumerate(
+            (
+                ("motion", {"motion": 5}),
+                ("object", {"objects": 1}),
+                ("audio", {"dBFS": -30}),
+                ("nothing", {"motion": 0, "objects": 0, "dBFS": 0}),
+            )
+        ):
+            start = REQUEST_START + index * 10
+            self._insert_recording(id, start, start + 10)
+            Recordings.update(**values).where(Recordings.id == id).execute()
+
+        # the first request deletes the only recording that matches nothing
+        with AuthTestClient(self.app) as client:
+            for keep in ("motion,object,audio", ["motion", "object", "audio"]):
+                with self.subTest(keep=keep):
+                    response = client.delete(
+                        f"/recordings/start/{REQUEST_START}/end/{REQUEST_END}",
+                        params={"keep": keep},
+                    )
+
+                    self.assertEqual(response.status_code, 200)
+                    self.assertCountEqual(
+                        [r.id for r in Recordings.select()],
+                        ["motion", "object", "audio"],
+                    )

@@ -1,6 +1,7 @@
 """Path and file utilities."""
 
 import base64
+import contextlib
 import fcntl
 import logging
 import os
@@ -17,6 +18,40 @@ from frigate.models import Event
 from frigate.util.image import get_snapshot_bytes, relative_box_to_absolute
 
 logger = logging.getLogger(__name__)
+
+
+def write_file(path: str, data: bytes) -> bool:
+    """Write a file, creating its folder first.
+
+    Failures are logged instead of raised, since a full disk or missing
+    permission must not end a thread that serves every camera. The file only
+    appears once it is complete.
+
+    Args:
+        path: Path of the file
+        data: Content of the file
+
+    Returns:
+        Whether the file was written
+    """
+    temp_path = f"{path}.tmp"
+
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+
+        with open(temp_path, "wb") as f:
+            f.write(data)
+
+        os.replace(temp_path, path)
+    except OSError:
+        logger.exception("Failed to write %s", path)
+
+        with contextlib.suppress(OSError):
+            os.remove(temp_path)
+
+        return False
+
+    return True
 
 
 def get_event_thumbnail_bytes(event: Event) -> bytes | None:

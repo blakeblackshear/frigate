@@ -338,11 +338,14 @@ export function FieldTemplate(props: FieldTemplateProps) {
 
   // Try to get translated description, falling back to schema description
   let finalDescription = description || "";
-  if (effectiveNamespace && translationPath) {
+  const descriptionTranslationPath =
+    translationPath ||
+    (pathSegments.length === 0 ? sectionI18nPrefix : undefined);
+  if (effectiveNamespace && descriptionTranslationPath) {
     const translatedDescription = resolveConfigTranslation(
       i18n,
       t,
-      translationPath,
+      descriptionTranslationPath,
       "description",
       sectionI18nPrefix,
       effectiveNamespace,

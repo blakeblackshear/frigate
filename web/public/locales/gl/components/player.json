@@ -3,12 +3,60 @@
   "noPreviewFound": "Non se atopou previsualización",
   "submitFrigatePlus": {
     "submit": "Enviar",
-    "title": "Enviar este frame a Frigate+?"
+    "title": "Enviar este frame a Frigate+?",
+    "previewError": "Non se puido cargar a vista previa da instantánea. Pode que a gravación non estea dispoñible neste momento."
   },
   "stats": {
     "streamType": {
-      "title": "Tipo de emisión:"
+      "title": "Tipo de emisión:",
+      "short": "Tipo"
+    },
+    "bandwidth": {
+      "title": "Largura de banda:",
+      "short": "Largura de banda"
+    },
+    "totalFrames": "Fotogramas totais:",
+    "droppedFrames": {
+      "title": "Fotogramas perdidos:",
+      "short": {
+        "title": "Perdidos",
+        "value": "{{droppedFrames}} fotogramas"
+      }
+    },
+    "decodedFrames": "Fotogramas decodificados:",
+    "droppedFrameRate": "Taxa de fotogramas perdidos:",
+    "stream": "Emisión:",
+    "streamAuto": "{{stream}} (automático)"
+  },
+  "noPreviewFoundFor": "Vista Previa non atopada para {{cameraName}}",
+  "livePlayerRequiredIOSVersion": "Precísase iOS 17.1 ou superior para este tipo de emisión en directo.",
+  "streamOffline": {
+    "title": "Emisión sen conexión",
+    "desc": "Non se recibiron fotogramas na emisión <code>detect</code> de {{cameraName}}; revisa os rexistros de erros"
+  },
+  "cameraOff": "A cámara está apagada",
+  "quality": {
+    "auto": "Automático",
+    "autoLow": "Reproducindo en baixa calidade (largura de banda limitada)",
+    "autoLowCodec": "Reproducindo en baixa calidade (este navegador non admite a orixinal)",
+    "autoLowSaveData": "Reproducindo en baixa calidade (aforro de datos)",
+    "main": "Orixinal",
+    "sub": "Baixa",
+    "notSupportedBrowser": "Este navegador non o admite",
+    "label": "Calidade",
+    "noAudio": "Sen audio",
+    "audioRate": "Audio a {{rate}} kHz",
+    "audioCodecRate": "{{codec}} {{rate}} kHz",
+    "noRecordings": "Non hai gravacións neste intervalo de tempo"
+  },
+  "toast": {
+    "success": {
+      "submittedFrigatePlus": "O fotograma enviouse correctamente a Frigate+"
+    },
+    "error": {
+      "submitFrigatePlusFailed": "Non se puido enviar o fotograma a Frigate+",
+      "playRecordingsFailed": "Non se puideron reproducir as gravacións (erro {{code}}): {{message}}"
     }
   },
-  "noPreviewFoundFor": "Vista Previa non atopada para {{cameraName}}"
+  "videoUnavailable": "Vídeo non dispoñible"
 }

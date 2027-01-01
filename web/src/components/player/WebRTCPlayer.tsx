@@ -11,6 +11,8 @@ import { webRTCIceServers } from "@/utils/webrtcUtil";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 
+const STALL_TIMEOUT_S = 3;
+
 type WebRtcPlayerProps = {
   className?: string;
   camera: string;
@@ -85,7 +87,6 @@ export default function WebRtcPlayer({
   // backchannel from a connection's initial offer.
   const micPcRef = useRef<RTCPeerConnection | undefined>(undefined);
   const micWsRef = useRef<WebSocket | null>(null);
-  const [bufferTimeout, setBufferTimeout] = useState<NodeJS.Timeout>();
   const videoLoadTimeoutRef = useRef<NodeJS.Timeout>(undefined);
 
   const PeerConnection = useCallback(
@@ -331,6 +332,10 @@ export default function WebRtcPlayer({
   }, [volume, videoRef]);
 
   useEffect(() => {
+    if (!playbackEnabled) {
+      return;
+    }
+
     videoLoadTimeoutRef.current = setTimeout(() => {
       handleError("stalled", "WebRTC connection timed out.");
     }, 5000);
@@ -342,7 +347,7 @@ export default function WebRtcPlayer({
     };
     // we know that these deps are correct
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [playbackEnabled]);
 
   const handleLoadedData = () => {
     if (videoLoadTimeoutRef.current) {
@@ -357,20 +362,27 @@ export default function WebRtcPlayer({
     onPlaying?.();
   };
 
-  // stats and health samples
+  // stats, health samples, and stall detection
 
   const onHealthSampleRef = useRef(onHealthSample);
+  const handleErrorRef = useRef(handleError);
   useEffect(() => {
     onHealthSampleRef.current = onHealthSample;
-  }, [onHealthSample]);
+    handleErrorRef.current = handleError;
+  }, [onHealthSample, handleError]);
   const sampleHealth = onHealthSample !== undefined;
+  const watchForStalls = onError !== undefined;
 
   useEffect(() => {
-    if (!pcRef.current || (!getStats && !sampleHealth)) return;
+    if (!pcRef.current || (!getStats && !sampleHealth && !watchForStalls)) {
+      return;
+    }
 
     let lastBytesReceived = 0;
     let lastTimestamp = 0;
     let lastFreezeSeconds: number | undefined;
+    let lastFramesDecoded = 0;
+    let secondsWithoutFrames = 0;
 
     const interval = setInterval(async () => {
       if (pcRef.current && videoRef.current && !videoRef.current.paused) {
@@ -434,6 +446,28 @@ export default function WebRtcPlayer({
         lastBytesReceived = bytesReceived;
         lastTimestamp = timestamp;
         lastFreezeSeconds = freezeSeconds;
+
+        // Chrome can stop sending progress events while a WebRTC stream is
+        // still playing, so only the frame count shows a stall
+        if (
+          framesDecoded !== lastFramesDecoded ||
+          document.visibilityState !== "visible"
+        ) {
+          secondsWithoutFrames = 0;
+        } else if (framesDecoded > 0) {
+          secondsWithoutFrames++;
+
+          if (watchForStalls && secondsWithoutFrames === STALL_TIMEOUT_S) {
+            handleErrorRef.current(
+              "stalled",
+              `Media playback has stalled after ${STALL_TIMEOUT_S} seconds due to insufficient buffering or a network interruption.`,
+            );
+          }
+        }
+
+        lastFramesDecoded = framesDecoded;
+      } else {
+        secondsWithoutFrames = 0;
       }
     }, 1000);
 
@@ -452,7 +486,7 @@ export default function WebRtcPlayer({
     };
     // we need to listen on the value of the ref
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pcRef, pcRef.current, getStats, sampleHealth]);
+  }, [pcRef, pcRef.current, getStats, sampleHealth, watchForStalls]);
 
   return (
     <video
@@ -463,34 +497,6 @@ export default function WebRtcPlayer({
       playsInline
       muted={!audioEnabled}
       onLoadedData={handleLoadedData}
-      onProgress={
-        onError != undefined
-          ? () => {
-              if (videoRef.current?.paused) {
-                return;
-              }
-
-              if (bufferTimeout) {
-                clearTimeout(bufferTimeout);
-                setBufferTimeout(undefined);
-              }
-
-              setBufferTimeout(
-                setTimeout(() => {
-                  if (
-                    document.visibilityState === "visible" &&
-                    pcRef.current != undefined
-                  ) {
-                    handleError(
-                      "stalled",
-                      "Media playback has stalled after 3 seconds due to insufficient buffering or a network interruption.",
-                    );
-                  }
-                }, 3000),
-              );
-            }
-          : undefined
-      }
       onClick={
         iOSCompatFullScreen
           ? () => setiOSCompatControls(!iOSCompatControls)

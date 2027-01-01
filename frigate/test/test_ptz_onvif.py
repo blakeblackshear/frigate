@@ -92,7 +92,9 @@ def _make_controller(autotracking_enabled: bool) -> OnvifController:
     config = _config(autotracking_enabled)
     controller = OnvifController.__new__(OnvifController)
     controller.config = config
-    controller.cams = {CAMERA: {"onvif": _make_onvif_camera(), "init": False}}
+    controller.cams = {
+        CAMERA: {"onvif": _make_onvif_camera(), "init": False, "presets": {}}
+    }
     controller.failed_cams = {}
     controller.ptz_metrics = {CAMERA: MagicMock()}
     return controller
@@ -164,6 +166,17 @@ class TestOnvifInitRequests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(await controller._init_onvif(CAMERA))
         self.assertIsNone(controller.cams[CAMERA]["video_source_token"])
+
+    async def test_init_skips_empty_presets(self) -> None:
+        # zeep parses an empty Preset element as None
+        controller = _make_controller(autotracking_enabled=False)
+        ptz = controller.cams[CAMERA]["onvif"].create_ptz_service.return_value
+        preset = MagicMock(Name="Preset001")
+        preset.__getitem__.side_effect = {"token": "1"}.__getitem__
+        ptz.GetPresets = AsyncMock(return_value=[None, preset])
+
+        self.assertTrue(await controller._init_onvif(CAMERA))
+        self.assertEqual(controller.cams[CAMERA]["presets"], {"preset001": "1"})
 
     async def test_fov_movement_requires_reported_position(self) -> None:
         # cameras with StatusPosition="false" omit Position from GetStatus

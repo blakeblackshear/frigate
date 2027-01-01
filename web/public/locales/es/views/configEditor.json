@@ -5,7 +5,8 @@
   "saveOnly": "Guardar solo",
   "toast": {
     "success": {
-      "copyToClipboard": "Configuración copiada al portapapeles."
+      "copyToClipboard": "Configuración copiada al portapapeles.",
+      "saved": "Configuración guardada correctamente."
     },
     "error": {
       "savingError": "Error al guardar la configuración"

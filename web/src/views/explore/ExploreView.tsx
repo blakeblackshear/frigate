@@ -22,7 +22,7 @@ import { SearchTab } from "@/components/overlay/detail/SearchDetailDialog";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { useTranslation } from "react-i18next";
 import { getTranslatedLabel } from "@/utils/i18n";
-import { LuSearchX } from "react-icons/lu";
+import { LuCircleAlert, LuSearchX } from "react-icons/lu";
 
 type ExploreViewProps = {
   setSearchDetail: (search: SearchResult | undefined) => void;
@@ -46,6 +46,7 @@ export default function ExploreView({
 
   const {
     data: events,
+    error,
     mutate,
     isLoading,
     isValidating,
@@ -80,6 +81,18 @@ export default function ExploreView({
       mutate();
     }
   }, [wsUpdate, mutate]);
+
+  // checked before isLoading, which is true again during every retry
+  if (error && !events) {
+    return (
+      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center">
+        <LuCircleAlert className="size-16" />
+        {t("fetchingTrackedObjectsFailed", {
+          errorMessage: error.response?.data?.message || error.message,
+        })}
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

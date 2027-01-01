@@ -1,1 +1,78 @@
-{}
+{
+    "documentTitle": "Pesquisa de movemento - Frigate",
+    "title": "Pesquisa de movemento",
+    "description": "Debuxa un polígono para definir a rexión de interese e indica un intervalo de tempo no que buscar cambios de movemento dentro dela.",
+    "selectCamera": "A pesquisa de movemento estase cargando",
+    "startSearch": "Iniciar a pesquisa",
+    "searchStarted": "Pesquisa iniciada",
+    "searchCancelled": "Pesquisa cancelada",
+    "cancelSearch": "Cancelar",
+    "searching": "Pesquisa en curso.",
+    "scanning": "Analizando {{time}}",
+    "searchComplete": "Pesquisa completada",
+    "noResultsYet": "Fai unha pesquisa para atopar cambios de movemento na rexión seleccionada",
+    "noChangesFound": "Non se detectaron cambios de píxeles na rexión seleccionada",
+    "changesFound_one": "Atopouse {{count}} cambio de movemento",
+    "framesProcessed": "{{count}} fotogramas procesados",
+    "jumpToTime": "Ir a este momento",
+    "results": "Resultados",
+    "showSegmentHeatmap": "Mapa de calor",
+    "newSearch": "Pesquisa nova",
+    "clearResults": "Borrar os resultados",
+    "clearROI": "Borrar o polígono",
+    "polygonControls": {
+        "points_one": "{{count}} punto",
+        "undo": "Desfacer o último punto",
+        "reset": "Restablecer o polígono",
+        "drawMode": "Debuxar",
+        "moveMode": "Mover"
+    },
+    "motionHeatmapLabel": "Mapa de calor do movemento",
+    "dialog": {
+        "title": "Pesquisa de movemento",
+        "cameraLabel": "Cámara",
+        "previewAlt": "Vista previa da cámara {{camera}}"
+    },
+    "timeRange": {
+        "title": "Intervalo de pesquisa",
+        "start": "Hora de inicio",
+        "end": "Hora de fin"
+    },
+    "settings": {
+        "title": "Configuración da pesquisa",
+        "parallelMode": "Modo paralelo",
+        "parallelModeDesc": "Analiza varios intervalos de gravación á vez (máis rápido; usa máis recursos de decodificación)",
+        "threshold": "Limiar de sensibilidade",
+        "thresholdDesc": "Os valores máis baixos detectan cambios máis pequenos (1-255)",
+        "minArea": "Área mínima de cambio",
+        "minAreaDesc": "Tamaño mínimo dunha rexión en movemento, como porcentaxe da rexión de interese",
+        "maxResults": "Máximo de resultados",
+        "maxResultsDesc": "Deterse tras atopar este número de coincidencias"
+    },
+    "errors": {
+        "noCamera": "Selecciona unha cámara",
+        "noROI": "Debuxa unha rexión de interese",
+        "noTimeRange": "Selecciona un intervalo de tempo",
+        "invalidTimeRange": "A hora de fin debe ser posterior á de inicio",
+        "alreadyRunning": "Xa tes unha pesquisa de movemento en curso. Agarda a que remate ou cancélaa.",
+        "tooManySearches": "Hai demasiadas pesquisas de movemento en curso. Téntao de novo cando remate algunha.",
+        "searchFailed": "A pesquisa fallou: {{message}}",
+        "polygonTooSmall": "O polígono debe ter polo menos 3 puntos",
+        "unknown": "Erro descoñecido"
+    },
+    "changePercentage": "{{percentage}}% de cambio",
+    "metrics": {
+        "title": "Métricas da pesquisa",
+        "segmentsScanned": "Segmentos analizados",
+        "segmentsProcessed": "Procesados",
+        "segmentsSkippedInactive": "Omitidos (sen actividade)",
+        "segmentsSkippedHeatmap": "Omitidos (fóra da rexión de interese)",
+        "fallbackFullRange": "Análise alternativa de todo o intervalo",
+        "framesDecoded": "Fotogramas decodificados",
+        "wallTime": "Tempo de pesquisa",
+        "segmentErrors": "Erros de segmentos",
+        "seconds": "{{seconds}} s",
+        "minutesSeconds": "{{minutes}} min {{seconds}} s",
+        "scanSummary": "{{segments}} segmentos · {{time}}"
+    }
+}

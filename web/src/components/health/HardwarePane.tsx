@@ -20,6 +20,7 @@ import HardwareStatusRow from "@/components/health/HardwareStatusRow";
 import { useHardwareHealth } from "@/hooks/use-hardware-health";
 import { useHealthChecks } from "@/hooks/use-health-checks";
 import type { FrigateConfig } from "@/types/frigateConfig";
+import type { MutedCheck } from "@/types/notice";
 import type { HardwareRow } from "@/utils/health";
 import { streamHealth } from "@/utils/streamHealth";
 
@@ -121,6 +122,7 @@ function StreamsGroup() {
   const { data: config } = useSWR<FrigateConfig>("config", {
     revalidateOnFocus: false,
   });
+  const { data: mutedChecks } = useSWR<MutedCheck[]>("notices/muted_checks");
   const { stream } = useHealthChecks();
   const summary = useMemo(
     () => (config ? streamHealth(config, stream.results, t) : undefined),
@@ -130,7 +132,12 @@ function StreamsGroup() {
     if (stream.running || !summary || !stream.results) {
       return undefined;
     }
-    const flagged = summary.checked - summary.clean;
+    const muted = new Set(mutedChecks?.map((check) => check.id));
+    const flagged = new Set(
+      summary.problems
+        .filter((problem) => !muted.has(problem.id))
+        .map((problem) => problem.scope),
+    ).size;
     return {
       id: "streams",
       state: flagged > 0 ? "warning" : "ok",
@@ -140,7 +147,7 @@ function StreamsGroup() {
           ? t("health.hardware.streamsFlagged", { count: flagged })
           : t("health.hardware.streamsClean"),
     };
-  }, [stream.running, stream.results, summary, t]);
+  }, [stream.running, stream.results, summary, mutedChecks, t]);
 
   return (
     <Card

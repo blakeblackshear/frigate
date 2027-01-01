@@ -4,6 +4,7 @@ import {
   expectBodyInteractive,
   waitForBodyInteractive,
 } from "../helpers/overlay-interaction";
+import { startMotionSearch } from "../helpers/motion-search";
 
 test.describe("Export Page - Delete race @high", () => {
   // Empirical guard for radix-ui/primitives#3445: when a modal DropdownMenu
@@ -1562,5 +1563,75 @@ test.describe("Export Page - Active Job Progress @medium", () => {
     await expect(
       frigateApp.page.getByText(/Encoding \(retry\)\s*·\s*12%/),
     ).toBeVisible();
+  });
+});
+
+test.describe("Recording export (mobile) @high @mobile", () => {
+  test("the settings drawer exports the last hour and closes", async ({
+    frigateApp,
+  }) => {
+    test.skip(!frigateApp.isMobile, "Mobile-only");
+    const page = frigateApp.page;
+    const playbackTime = Math.floor(Date.now() / 1000) - 300;
+    await page.route("**/api/*/recordings**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/recordings/unavailable**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+
+    const exportRequest = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        /\/api\/export\/front_door\/start\//.test(request.url()),
+    );
+
+    await frigateApp.goto(`/review?timestamp=front_door_${playbackTime}`);
+    await page
+      .getByRole("button", { name: /filters/i })
+      .first()
+      .click({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("button", { name: "Select or Export" }).click();
+
+    const [, start, end] =
+      (await exportRequest)
+        .url()
+        .match(/\/start\/(\d+(?:\.\d+)?)\/end\/(\d+(?:\.\d+)?)/) ?? [];
+    expect(Number(end) - Number(start)).toBe(3600);
+    await expect(
+      page.getByRole("button", { name: "Select or Export" }),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("Motion search export @high", () => {
+  test("saving from the timeline keeps the export name", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    await startMotionSearch(frigateApp);
+
+    if (frigateApp.isMobile) {
+      await page
+        .getByRole("button", { name: "Filters" })
+        .first()
+        .click({ timeout: 15_000 });
+    }
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByPlaceholder("Name the Export").fill("porch visitor");
+    await page.getByText("Select from Timeline").click();
+    await page.getByRole("button", { name: "Select or Export" }).click();
+
+    const exportRequest = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        /\/api\/export\/front_door\/start\//.test(request.url()),
+    );
+    await page.getByRole("button", { name: "Save Export" }).click();
+
+    expect((await exportRequest).postDataJSON()).toMatchObject({
+      name: "porch visitor",
+    });
   });
 });

@@ -1757,6 +1757,7 @@ def create_event(
             "api",
             body.draw,
             body.pre_capture,
+            body.path_data,
         ),
         EventMetadataTypeEnum.manual_event_create.value,
     )
@@ -1881,7 +1882,13 @@ def create_trigger_embedding(
 
             # Skip the event if not an object
             if event.data.get("type") != "object":
-                return
+                return JSONResponse(
+                    content={
+                        "success": False,
+                        "message": f"Event {body.data} is not a tracked object for {body.type} trigger",
+                    },
+                    status_code=400,
+                )
 
             # Get the thumbnail
             thumbnail = get_event_thumbnail_bytes(event)

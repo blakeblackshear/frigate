@@ -1,1 +1,1052 @@
-{}
+{
+    "zones": {
+        "label": "Zonas",
+        "description": "As zonas permiten definir unha área concreta da imaxe para saber se un obxecto está dentro dela.",
+        "friendly_name": {
+            "label": "Nome da zona",
+            "description": "Nome descritivo da zona na interface de Frigate. Se non se indica, úsase unha versión con formato do nome da zona."
+        },
+        "enabled": {
+            "label": "Activado",
+            "description": "Activa ou desactiva esta zona. As zonas desactivadas ignóranse durante a execución."
+        },
+        "enabled_in_config": {
+            "label": "Conserva o estado orixinal da zona."
+        },
+        "filters": {
+            "label": "Filtros da zona",
+            "description": "Filtros que se aplican aos obxectos desta zona. Serven para reducir os falsos positivos ou limitar que obxectos se consideran presentes nela.",
+            "min_area": {
+                "label": "Área mínima do obxecto",
+                "description": "Área mínima da caixa delimitadora (píxeles ou porcentaxe) para este tipo de obxecto. Pode indicarse en píxeles (int) ou porcentaxe (float entre 0.000001 e 0.99)."
+            },
+            "max_area": {
+                "label": "Área máxima do obxecto",
+                "description": "Área máxima da caixa delimitadora (píxeles ou porcentaxe) para este tipo de obxecto. Pode indicarse en píxeles (int) ou porcentaxe (float entre 0.000001 e 0.99)."
+            },
+            "min_ratio": {
+                "label": "Proporción mínima",
+                "description": "Proporción mínima entre largura e altura para que se acepte a caixa delimitadora."
+            },
+            "max_ratio": {
+                "label": "Proporción máxima",
+                "description": "Proporción máxima entre largura e altura para que se acepte a caixa delimitadora."
+            },
+            "threshold": {
+                "label": "Limiar de confianza",
+                "description": "Limiar de confianza media da detección para que o obxecto se considere un positivo verdadeiro."
+            },
+            "min_score": {
+                "label": "Confianza mínima",
+                "description": "Confianza mínima da detección nun só fotograma para que conte o obxecto."
+            },
+            "mask": {
+                "label": "Máscara do filtro",
+                "description": "Coordenadas do polígono que define onde se aplica este filtro na imaxe."
+            },
+            "raw_mask": {
+                "label": "Máscara sen procesar"
+            }
+        },
+        "coordinates": {
+            "label": "Coordenadas",
+            "description": "Coordenadas do polígono que define a zona. Pode ser unha cadea separada por comas ou unha lista de cadeas de coordenadas. Deben ser relativas (0-1) ou absolutas (formato antigo)."
+        },
+        "distances": {
+            "label": "Distancias reais",
+            "description": "Distancias reais opcionais de cada lado do cuadrilátero da zona, usadas para calcular velocidades ou distancias. Se se indican, deben ser exactamente 4 valores."
+        },
+        "inertia": {
+            "label": "Fotogramas de inercia",
+            "description": "Número de fotogramas consecutivos nos que hai que detectar un obxecto na zona para considerar que está presente. Axuda a descartar deteccións pasaxeiras."
+        },
+        "loitering_time": {
+            "label": "Segundos de permanencia",
+            "description": "Segundos que un obxecto debe quedar na zona para considerar que permanece nela. Usa 0 para desactivar a detección de permanencia."
+        },
+        "speed_threshold": {
+            "label": "Velocidade mínima",
+            "description": "Velocidade mínima (en unidades reais se se definiron as distancias) para considerar que un obxecto está presente na zona. Úsase para activar zonas segundo a velocidade."
+        },
+        "objects": {
+            "label": "Obxectos que activan a zona",
+            "description": "Lista de tipos de obxectos (do mapa de etiquetas) que poden activar esta zona. Pode ser unha cadea ou unha lista de cadeas. Se está baleira, tense en conta calquera obxecto."
+        }
+    },
+    "mqtt": {
+        "label": "MQTT",
+        "description": "Configuración da publicación de imaxes por MQTT.",
+        "enabled": {
+            "label": "Enviar imaxe",
+            "description": "Activa a publicación de instantáneas dos obxectos desta cámara en temas MQTT."
+        },
+        "timestamp": {
+            "label": "Engadir marca de tempo",
+            "description": "Superpón unha marca de tempo nas imaxes publicadas en MQTT."
+        },
+        "bounding_box": {
+            "label": "Engadir caixa delimitadora",
+            "description": "Debuxa as caixas delimitadoras nas imaxes publicadas por MQTT."
+        },
+        "crop": {
+            "label": "Recortar a imaxe",
+            "description": "Recorta as imaxes publicadas en MQTT á caixa delimitadora do obxecto detectado."
+        },
+        "height": {
+            "label": "Altura da imaxe",
+            "description": "Altura (píxeles) á que se redimensionan as imaxes publicadas por MQTT."
+        },
+        "required_zones": {
+            "label": "Zonas obrigatorias",
+            "description": "Zonas nas que debe entrar un obxecto para que se publique unha imaxe por MQTT."
+        },
+        "quality": {
+            "label": "Calidade JPEG",
+            "description": "Calidade JPEG das imaxes publicadas en MQTT (0-100)."
+        }
+    },
+    "notifications": {
+        "label": "Notificacións",
+        "enabled": {
+            "label": "Activar as notificacións",
+            "description": "Activa ou desactiva as notificacións desta cámara."
+        },
+        "email": {
+            "label": "Correo das notificacións",
+            "description": "Enderezo de correo usado para as notificacións push ou requirido por algúns provedores de notificacións."
+        },
+        "cooldown": {
+            "label": "Tempo de espera",
+            "description": "Segundos de espera entre notificacións para non saturar os destinatarios."
+        },
+        "ttl": {
+            "label": "TTL das notificacións",
+            "description": "Como trata o servizo push unha notificación enviada durante unha alerta activa se non se pode contactar co teu dispositivo. Inmediata entrégaa ao momento ou descártaa. Fiable segue tentándoo ata 30 segundos. A notificación que se envía ao rematar unha alerta consérvase sempre ata unha hora."
+        },
+        "enabled_in_config": {
+            "label": "Estado orixinal das notificacións",
+            "description": "Indica se as notificacións estaban activadas na configuración estática orixinal."
+        },
+        "description": "Configuración para activar e controlar as notificacións desta cámara."
+    },
+    "audio": {
+        "label": "Detección de audio",
+        "enabled": {
+            "label": "Activar a detección de audio",
+            "description": "Activa ou desactiva a detección de eventos de audio nesta cámara."
+        },
+        "max_not_heard": {
+            "label": "Tempo ata o fin",
+            "description": "Segundos sen o tipo de audio configurado antes de dar por rematado o evento de audio."
+        },
+        "min_volume": {
+            "label": "Volume mínimo",
+            "description": "Limiar mínimo de volume RMS para executar a detección de audio; os valores máis baixos aumentan a sensibilidade (p. ex., 200 alta, 500 media, 1000 baixa)."
+        },
+        "listen": {
+            "label": "Tipos de audio",
+            "description": "Lista de tipos de eventos de audio que se detectan (por exemplo: bark, fire_alarm, speech, yell)."
+        },
+        "labelmap": {
+            "label": "Personalización do mapa de etiquetas de audio",
+            "description": "Entradas que sobrescriben ou reasignan etiquetas e que se combinan co mapa de etiquetas de audio estándar."
+        },
+        "filters": {
+            "label": "Filtros de audio",
+            "description": "Filtros por tipo de audio, como os limiares de confianza, para reducir os falsos positivos.",
+            "threshold": {
+                "label": "Confianza mínima do audio",
+                "description": "Limiar mínimo de confianza para que conte o evento de audio."
+            }
+        },
+        "enabled_in_config": {
+            "label": "Estado orixinal do audio",
+            "description": "Indica se a detección de audio estaba activada no ficheiro de configuración estático orixinal."
+        },
+        "num_threads": {
+            "label": "Fíos de detección",
+            "description": "Número de fíos usados para procesar a detección de audio."
+        },
+        "description": "Configuración da detección de eventos de audio desta cámara."
+    },
+    "birdseye": {
+        "label": "Birdseye",
+        "description": "Configuración da vista composta Birdseye, que reúne as imaxes de varias cámaras nun único deseño.",
+        "enabled": {
+            "label": "Activar Birdseye",
+            "description": "Activa ou desactiva a vista Birdseye."
+        },
+        "modes": {
+            "label": "Tipos de actividade",
+            "description": "Tipos de actividade que fan aparecer as cámaras en Birdseye."
+        },
+        "order": {
+            "label": "Posición",
+            "description": "Posición numérica que controla a orde da cámara no deseño de Birdseye."
+        }
+    },
+    "detect": {
+        "label": "Detección de obxectos",
+        "description": "Configuración do rol detect, usado para executar a detección de obxectos e iniciar o seguimento.",
+        "enabled": {
+            "label": "Activar a detección de obxectos",
+            "description": "Activa ou desactiva a detección de obxectos nesta cámara."
+        },
+        "height": {
+            "label": "Altura de detección",
+            "description": "Altura (píxeles) dos fotogramas da emisión de detección; déixao baleiro para usar a resolución nativa da emisión."
+        },
+        "width": {
+            "label": "Largura de detección",
+            "description": "Largura (píxeles) dos fotogramas da emisión de detección; déixao baleiro para usar a resolución nativa da emisión."
+        },
+        "scene": {
+            "label": "Escena de detección",
+            "description": "O contorno que ve esta cámara, que serve para escoller cal dos modelos configurados se executa nela. As cámaras con «default» usan o modelo configurado coa escena «default»."
+        },
+        "fps": {
+            "label": "FPS de detección",
+            "description": "Fotogramas por segundo desexados para executar a detección; os valores máis baixos reducen o uso de CPU (recoméndase 5; auméntao, como moito a 10, só se segues obxectos que se moven moi rápido)."
+        },
+        "min_initialized": {
+            "label": "Mínimo de fotogramas de inicio",
+            "description": "Número de deteccións consecutivas necesarias para crear un obxecto seguido. Auméntao para reducir os inicios falsos. O valor predeterminado é fps dividido entre 2."
+        },
+        "max_disappeared": {
+            "label": "Máximo de fotogramas desaparecido",
+            "description": "Número de fotogramas sen detección antes de considerar que un obxecto seguido desapareceu."
+        },
+        "stationary": {
+            "label": "Configuración de obxectos inmóbiles",
+            "description": "Configuración para detectar e xestionar os obxectos que quedan inmóbiles durante un tempo.",
+            "interval": {
+                "label": "Intervalo de obxectos inmóbiles",
+                "description": "Cada cantos fotogramas se executa a detección para confirmar un obxecto inmóbil."
+            },
+            "threshold": {
+                "label": "Limiar de inmobilidade",
+                "description": "Número de fotogramas sen cambio de posición necesarios para marcar un obxecto como inmóbil."
+            },
+            "max_frames": {
+                "label": "Máximo de fotogramas",
+                "description": "Limita durante canto tempo se seguen os obxectos inmóbiles antes de descartalos.",
+                "default": {
+                    "label": "Máximo de fotogramas predeterminado",
+                    "description": "Número máximo de fotogramas, de forma predeterminada, durante os que se segue un obxecto inmóbil."
+                },
+                "objects": {
+                    "label": "Máximo de fotogramas por obxecto",
+                    "description": "Valores por obxecto do máximo de fotogramas durante os que se seguen os obxectos inmóbiles."
+                }
+            },
+            "classifier": {
+                "label": "Activar o clasificador visual",
+                "description": "Usa un clasificador visual para detectar os obxectos realmente inmóbiles aínda que a caixa delimitadora trema."
+            }
+        },
+        "annotation_offset": {
+            "label": "Desprazamento das anotacións",
+            "description": "Milisegundos que se desprazan as anotacións de detección para aliñar mellor as caixas delimitadoras da liña de tempo coas gravacións; pode ser positivo ou negativo."
+        }
+    },
+    "ffmpeg": {
+        "path": {
+            "label": "Ruta de FFmpeg",
+            "description": "Ruta do binario de FFmpeg que se vai usar ou un alias de versión (\"7.0\" ou \"8.0\")."
+        },
+        "global_args": {
+            "label": "Argumentos globais de FFmpeg",
+            "description": "Argumentos globais que se pasan aos procesos de FFmpeg."
+        },
+        "hwaccel_args": {
+            "label": "Argumentos de aceleración por hardware",
+            "description": "Argumentos de aceleración por hardware para FFmpeg. Recoméndanse os preaxustes propios de cada fabricante."
+        },
+        "input_args": {
+            "label": "Argumentos de entrada",
+            "description": "Argumentos de entrada que se aplican ás emisións de entrada de FFmpeg."
+        },
+        "output_args": {
+            "label": "Argumentos de saída",
+            "description": "Argumentos de saída predeterminados dos distintos roles de FFmpeg, como detect e record.",
+            "detect": {
+                "label": "Argumentos de saída de detección",
+                "description": "Argumentos de saída predeterminados das emisións co rol detect."
+            },
+            "record": {
+                "label": "Argumentos de saída de gravación",
+                "description": "Argumentos de saída predeterminados das emisións co rol record."
+            },
+            "record_sub": {
+                "label": "Argumentos de saída de gravación da emisión secundaria",
+                "description": "Argumentos de saída das emisións co rol record_sub. Se non se indican, úsanse os argumentos de saída de gravación."
+            }
+        },
+        "retry_interval": {
+            "label": "Tempo de reintento de FFmpeg",
+            "description": "Segundos de espera antes de tentar conectar de novo a emisión dunha cámara despois dun erro. O valor predeterminado é 10."
+        },
+        "apple_compatibility": {
+            "label": "Compatibilidade con Apple",
+            "description": "Activa o etiquetado HEVC para mellorar a compatibilidade cos reprodutores de Apple ao gravar en H.265."
+        },
+        "gpu": {
+            "label": "Índice da GPU",
+            "description": "Índice da GPU predeterminada para a aceleración por hardware, se está dispoñible."
+        },
+        "inputs": {
+            "label": "Entradas da cámara",
+            "description": "Lista de emisións de entrada (rutas e roles) desta cámara.",
+            "path": {
+                "label": "Ruta de entrada",
+                "description": "URL ou ruta da emisión de entrada da cámara."
+            },
+            "roles": {
+                "label": "Roles da entrada",
+                "description": "Roles desta emisión de entrada."
+            },
+            "global_args": {
+                "label": "Argumentos globais de FFmpeg",
+                "description": "Argumentos globais de FFmpeg para esta emisión de entrada."
+            },
+            "hwaccel_args": {
+                "label": "Argumentos de aceleración por hardware",
+                "description": "Argumentos de aceleración por hardware para esta emisión de entrada."
+            },
+            "input_args": {
+                "label": "Argumentos de entrada",
+                "description": "Argumentos de entrada propios desta emisión."
+            }
+        },
+        "label": "Emisións (FFmpeg)",
+        "description": "Emisións de entrada da cámara e opcións de FFmpeg, incluídos a ruta do binario, os argumentos, a aceleración por hardware e os argumentos de saída por rol."
+    },
+    "live": {
+        "label": "Reprodución en directo",
+        "streams": {
+            "label": "Nomes das emisións en directo",
+            "description": "Correspondencia entre os nomes das emisións configuradas e os nomes de retransmisión de go2rtc usados na reprodución en directo."
+        },
+        "transcode": {
+            "label": "Emisións transcodificadas",
+            "description": "Emisións en directo de menor calidade que go2rtc transcodifica baixo demanda.",
+            "enabled": {
+                "label": "Activar as emisións transcodificadas",
+                "description": "Engade emisións en directo de menor calidade que go2rtc transcodifica en tempo real mentres alguén as está vendo."
+            },
+            "source": {
+                "label": "Emisión de orixe",
+                "description": "Emisión de go2rtc que se transcodifica. De forma predeterminada, a primeira emisión en directo."
+            },
+            "qualities": {
+                "label": "Calidades",
+                "description": "Engádese unha emisión transcodificada por cada calidade.",
+                "height": {
+                    "label": "Altura",
+                    "description": "Altura de saída en píxeles; a largura segue a proporción da orixe."
+                },
+                "bitrate": {
+                    "label": "Taxa de bits",
+                    "description": "Taxa de bits de vídeo obxectivo e máxima, en kbps."
+                }
+            }
+        },
+        "height": {
+            "label": "Altura en directo",
+            "description": "Altura (píxeles) da emisión en directo jsmpeg na interface web; debe ser <= a altura da emisión de detección."
+        },
+        "quality": {
+            "label": "Calidade en directo",
+            "description": "Calidade de codificación da emisión jsmpeg (1 a máis alta, 31 a máis baixa)."
+        },
+        "description": "Configuración que usa a interface web para controlar a selección, a resolución e a calidade da emisión en directo."
+    },
+    "motion": {
+        "label": "Detección de movemento",
+        "enabled": {
+            "label": "Activar a detección de movemento",
+            "description": "Activa ou desactiva a detección de movemento nesta cámara."
+        },
+        "threshold": {
+            "label": "Limiar de movemento",
+            "description": "Limiar de diferenza entre píxeles que usa o detector de movemento; os valores máis altos reducen a sensibilidade (de 1 a 255)."
+        },
+        "lightning_threshold": {
+            "label": "Limiar de cambios de luz",
+            "description": "Limiar para detectar e ignorar cambios bruscos e breves de iluminación (canto máis baixo, máis sensible; valores entre 0.3 e 1.0). Non impide por completo a detección de movemento: só fai que o detector deixe de analizar máis fotogramas cando se supera o limiar. As gravacións por movemento seguen creándose durante estes eventos."
+        },
+        "skip_motion_threshold": {
+            "label": "Limiar para omitir o movemento",
+            "description": "Se se establece un valor entre 0.0 e 1.0 e nun só fotograma cambia unha fracción maior da imaxe, o detector non devolve caixas de movemento e recalíbrase inmediatamente. Pode aforrar CPU e reducir os falsos positivos durante lóstregos, treboadas, etc., pero pode perder eventos reais, como unha cámara PTZ que segue automaticamente un obxecto. Hai que escoller entre perder uns megabytes de gravacións ou revisar un par de clips curtos. Déixao sen definir (None) para desactivar esta función."
+        },
+        "improve_contrast": {
+            "label": "Mellorar o contraste",
+            "description": "Mellora o contraste dos fotogramas antes de analizar o movemento para axudar á detección."
+        },
+        "contour_area": {
+            "label": "Área do contorno",
+            "description": "Área mínima, en píxeles, para que conte un contorno de movemento."
+        },
+        "delta_alpha": {
+            "label": "Alfa da diferenza",
+            "description": "Factor de mestura alfa usado na diferenza entre fotogramas para calcular o movemento."
+        },
+        "frame_alpha": {
+            "label": "Alfa do fotograma",
+            "description": "Valor alfa usado ao mesturar fotogramas no preprocesamento do movemento."
+        },
+        "frame_height": {
+            "label": "Altura do fotograma",
+            "description": "Altura en píxeles á que se escalan os fotogramas para calcular o movemento."
+        },
+        "mask": {
+            "label": "Coordenadas da máscara",
+            "description": "Coordenadas x,y ordenadas que definen o polígono da máscara de movemento usado para incluír ou excluír áreas."
+        },
+        "mqtt_off_delay": {
+            "label": "Atraso do apagado en MQTT",
+            "description": "Segundos de espera desde o último movemento antes de publicar en MQTT o estado «off»."
+        },
+        "enabled_in_config": {
+            "label": "Estado orixinal do movemento",
+            "description": "Indica se a detección de movemento estaba activada na configuración estática orixinal."
+        },
+        "raw_mask": {
+            "label": "Máscara sen procesar"
+        },
+        "description": "Configuración predeterminada da detección de movemento desta cámara."
+    },
+    "objects": {
+        "label": "Obxectos",
+        "description": "Valores predeterminados do seguimento de obxectos, incluídas as etiquetas que se seguen e os filtros por obxecto.",
+        "track": {
+            "label": "Obxectos que se seguen",
+            "description": "Lista de etiquetas de obxectos que se seguen nesta cámara."
+        },
+        "filters": {
+            "label": "Filtros de obxectos",
+            "description": "Filtros que se aplican aos obxectos detectados para reducir os falsos positivos (área, proporción, confianza).",
+            "min_area": {
+                "label": "Área mínima do obxecto",
+                "description": "Área mínima da caixa delimitadora (píxeles ou porcentaxe) para este tipo de obxecto. Pode indicarse en píxeles (int) ou porcentaxe (float entre 0.000001 e 0.99)."
+            },
+            "max_area": {
+                "label": "Área máxima do obxecto",
+                "description": "Área máxima da caixa delimitadora (píxeles ou porcentaxe) para este tipo de obxecto. Pode indicarse en píxeles (int) ou porcentaxe (float entre 0.000001 e 0.99)."
+            },
+            "min_ratio": {
+                "label": "Proporción mínima",
+                "description": "Proporción mínima entre largura e altura para que se acepte a caixa delimitadora."
+            },
+            "max_ratio": {
+                "label": "Proporción máxima",
+                "description": "Proporción máxima entre largura e altura para que se acepte a caixa delimitadora."
+            },
+            "threshold": {
+                "label": "Limiar de confianza",
+                "description": "Limiar de confianza media da detección para que o obxecto se considere un positivo verdadeiro."
+            },
+            "min_score": {
+                "label": "Confianza mínima",
+                "description": "Confianza mínima da detección nun só fotograma para que conte o obxecto."
+            },
+            "mask": {
+                "label": "Máscara do filtro",
+                "description": "Coordenadas do polígono que define onde se aplica este filtro na imaxe."
+            },
+            "raw_mask": {
+                "label": "Máscara sen procesar"
+            }
+        },
+        "mask": {
+            "label": "Máscara de obxecto",
+            "description": "Polígono da máscara que impide a detección de obxectos nas áreas indicadas."
+        },
+        "raw_mask": {
+            "label": "Máscara sen procesar"
+        },
+        "genai": {
+            "label": "Configuración de GenAI para obxectos",
+            "description": "Opcións de GenAI para describir os obxectos seguidos e enviar fotogramas para a xeración.",
+            "enabled": {
+                "label": "Activar GenAI",
+                "description": "Activa de forma predeterminada a xeración de descricións dos obxectos seguidos con GenAI."
+            },
+            "use_snapshot": {
+                "label": "Usar instantáneas",
+                "description": "Usa as instantáneas dos obxectos en lugar das miniaturas para xerar descricións con GenAI."
+            },
+            "prompt": {
+                "label": "Prompt da descrición",
+                "description": "Modelo de prompt predeterminado para xerar descricións con GenAI."
+            },
+            "object_prompts": {
+                "label": "Prompts por obxecto",
+                "description": "Prompts por obxecto para personalizar as respostas de GenAI para etiquetas concretas."
+            },
+            "objects": {
+                "label": "Obxectos para GenAI",
+                "description": "Lista de etiquetas de obxectos que se envían a GenAI de forma predeterminada."
+            },
+            "required_zones": {
+                "label": "Zonas obrigatorias",
+                "description": "Zonas nas que deben entrar os obxectos para que se xeren descricións con GenAI."
+            },
+            "debug_save_thumbnails": {
+                "label": "Gardar as miniaturas",
+                "description": "Garda as miniaturas enviadas a GenAI para depuralas e revisalas."
+            },
+            "send_triggers": {
+                "label": "Activadores de GenAI",
+                "description": "Define cando se envían fotogramas a GenAI (ao rematar, despois de actualizacións, etc.).",
+                "tracked_object_end": {
+                    "label": "Enviar ao rematar",
+                    "description": "Envía unha solicitude a GenAI cando remata o obxecto seguido."
+                },
+                "after_significant_updates": {
+                    "label": "Activador anticipado de GenAI",
+                    "description": "Envía unha solicitude a GenAI despois dun número indicado de actualizacións importantes do obxecto seguido."
+                }
+            },
+            "enabled_in_config": {
+                "label": "Estado orixinal de GenAI",
+                "description": "Indica se GenAI estaba activado na configuración estática orixinal."
+            }
+        }
+    },
+    "record": {
+        "label": "Gravación",
+        "enabled": {
+            "label": "Activar a gravación",
+            "description": "Activa ou desactiva a gravación nesta cámara."
+        },
+        "expire_interval": {
+            "label": "Intervalo de limpeza das gravacións",
+            "description": "Minutos entre as limpezas que eliminan os segmentos de gravación caducados."
+        },
+        "continuous": {
+            "label": "Retención continua",
+            "description": "Número de días que se conservan as gravacións, haxa ou non obxectos seguidos ou movemento. Usa 0 se só queres conservar as gravacións de alertas e deteccións.",
+            "days": {
+                "label": "Días de retención",
+                "description": "Días que se conservan as gravacións."
+            }
+        },
+        "motion": {
+            "label": "Retención por movemento",
+            "description": "Número de días que se conservan as gravacións activadas por movemento, haxa ou non obxectos seguidos. Usa 0 se só queres conservar as gravacións de alertas e deteccións.",
+            "days": {
+                "label": "Días de retención",
+                "description": "Días que se conservan as gravacións."
+            }
+        },
+        "detections": {
+            "label": "Retención das deteccións",
+            "description": "Configuración da retención das gravacións de deteccións, incluído o tempo de captura previo e posterior.",
+            "pre_capture": {
+                "label": "Segundos de captura previa",
+                "description": "Número de segundos anteriores ao evento de detección que se inclúen na gravación."
+            },
+            "post_capture": {
+                "label": "Segundos de captura posterior",
+                "description": "Número de segundos posteriores ao evento de detección que se inclúen na gravación."
+            },
+            "retain": {
+                "label": "Retención dos eventos",
+                "description": "Configuración da retención das gravacións de eventos de detección.",
+                "days": {
+                    "label": "Días de retención",
+                    "description": "Número de días que se conservan as gravacións de eventos de detección."
+                },
+                "mode": {
+                    "label": "Modo de retención",
+                    "description": "Modo de retención: all (garda todos os segmentos), motion (garda os segmentos con movemento) ou active_objects (garda os segmentos con obxectos activos)."
+                }
+            }
+        },
+        "alerts": {
+            "label": "Retención das alertas",
+            "description": "Configuración da retención das gravacións de alertas, incluído o tempo de captura previo e posterior.",
+            "pre_capture": {
+                "label": "Segundos de captura previa",
+                "description": "Número de segundos anteriores ao evento de detección que se inclúen na gravación."
+            },
+            "post_capture": {
+                "label": "Segundos de captura posterior",
+                "description": "Número de segundos posteriores ao evento de detección que se inclúen na gravación."
+            },
+            "retain": {
+                "label": "Retención dos eventos",
+                "description": "Configuración da retención das gravacións de eventos de detección.",
+                "days": {
+                    "label": "Días de retención",
+                    "description": "Número de días que se conservan as gravacións de eventos de detección."
+                },
+                "mode": {
+                    "label": "Modo de retención",
+                    "description": "Modo de retención: all (garda todos os segmentos), motion (garda os segmentos con movemento) ou active_objects (garda os segmentos con obxectos activos)."
+                }
+            }
+        },
+        "export": {
+            "label": "Configuración da exportación",
+            "description": "Opcións para exportar gravacións, como o time-lapse e a aceleración por hardware.",
+            "hwaccel_args": {
+                "label": "Argumentos hwaccel da exportación",
+                "description": "Argumentos de aceleración por hardware para as exportacións e transcodificacións."
+            },
+            "max_concurrent": {
+                "label": "Máximo de exportacións simultáneas",
+                "description": "Número máximo de exportacións que se procesan á vez."
+            },
+            "chapters": {
+                "label": "Metadatos de capítulos que se inclúen nas gravacións exportadas"
+            }
+        },
+        "preview": {
+            "label": "Configuración das vistas previas",
+            "description": "Opcións da calidade das vistas previas das gravacións que se mostran na interface.",
+            "quality": {
+                "label": "Calidade das vistas previas",
+                "description": "Nivel de calidade das vistas previas (very_low, low, medium, high, very_high)."
+            }
+        },
+        "sub": {
+            "label": "Gravación da emisión secundaria",
+            "description": "Configuración para gravar unha segunda emisión de menor calidade.",
+            "enabled": {
+                "label": "Activar a gravación da emisión secundaria",
+                "description": "Activa a gravación dunha segunda emisión de menor calidade para a reprodución con calidade adaptativa e unha retención máis longa."
+            },
+            "continuous": {
+                "label": "Retención continua da emisión secundaria",
+                "description": "Número de días que se conservan as gravacións da emisión secundaria, haxa ou non obxectos seguidos ou movemento.",
+                "days": {
+                    "label": "Días de retención",
+                    "description": "Días que se conservan as gravacións."
+                }
+            },
+            "motion": {
+                "label": "Retención por movemento da emisión secundaria",
+                "description": "Número de días que se conservan as gravacións da emisión secundaria activadas por movemento.",
+                "days": {
+                    "label": "Días de retención",
+                    "description": "Días que se conservan as gravacións."
+                }
+            },
+            "alerts": {
+                "label": "Retención das alertas da emisión secundaria",
+                "description": "Configuración da retención das gravacións de alertas da emisión secundaria.",
+                "days": {
+                    "label": "Días de retención",
+                    "description": "Número de días que se conservan as gravacións de eventos de detección."
+                },
+                "mode": {
+                    "label": "Modo de retención",
+                    "description": "Modo de retención: all (garda todos os segmentos), motion (garda os segmentos con movemento) ou active_objects (garda os segmentos con obxectos activos)."
+                }
+            },
+            "detections": {
+                "label": "Retención das deteccións da emisión secundaria",
+                "description": "Configuración da retención das gravacións de deteccións da emisión secundaria.",
+                "days": {
+                    "label": "Días de retención",
+                    "description": "Número de días que se conservan as gravacións de eventos de detección."
+                },
+                "mode": {
+                    "label": "Modo de retención",
+                    "description": "Modo de retención: all (garda todos os segmentos), motion (garda os segmentos con movemento) ou active_objects (garda os segmentos con obxectos activos)."
+                }
+            }
+        },
+        "enabled_in_config": {
+            "label": "Estado orixinal da gravación",
+            "description": "Indica se a gravación estaba activada na configuración estática orixinal."
+        },
+        "description": "Configuración da gravación e da retención desta cámara."
+    },
+    "review": {
+        "label": "Revisión",
+        "alerts": {
+            "label": "Configuración das alertas",
+            "description": "Configuración dos obxectos seguidos que xeran alertas e de como se conservan.",
+            "enabled": {
+                "label": "Activar as alertas",
+                "description": "Activa ou desactiva a xeración de alertas nesta cámara."
+            },
+            "labels": {
+                "label": "Etiquetas das alertas",
+                "description": "Lista de etiquetas de obxectos que contan como alertas (por exemplo: car, person)."
+            },
+            "required_zones": {
+                "label": "Zonas obrigatorias",
+                "description": "Zonas nas que debe entrar un obxecto para considerarse unha alerta; déixao baleiro para permitir calquera zona."
+            },
+            "enabled_in_config": {
+                "label": "Estado orixinal das alertas",
+                "description": "Indica se as alertas estaban activadas na configuración estática orixinal."
+            },
+            "cutoff_time": {
+                "label": "Tempo de corte das alertas",
+                "description": "Segundos de espera sen actividade que cause unha alerta antes de cortala."
+            }
+        },
+        "detections": {
+            "label": "Configuración das deteccións",
+            "description": "Configuración dos obxectos seguidos que xeran deteccións (non alertas) e de como se conservan.",
+            "enabled": {
+                "label": "Activar as deteccións",
+                "description": "Activa ou desactiva os eventos de detección nesta cámara."
+            },
+            "labels": {
+                "label": "Etiquetas das deteccións",
+                "description": "Lista de etiquetas de obxectos que contan como eventos de detección."
+            },
+            "required_zones": {
+                "label": "Zonas obrigatorias",
+                "description": "Zonas nas que debe entrar un obxecto para considerarse unha detección; déixao baleiro para permitir calquera zona."
+            },
+            "cutoff_time": {
+                "label": "Tempo de corte das deteccións",
+                "description": "Segundos de espera sen actividade que cause unha detección antes de cortala."
+            },
+            "enabled_in_config": {
+                "label": "Estado orixinal das deteccións",
+                "description": "Indica se as deteccións estaban activadas na configuración estática orixinal."
+            }
+        },
+        "genai": {
+            "label": "Configuración de GenAI",
+            "description": "Controla o uso da IA xenerativa para crear descricións e resumos dos elementos de revisión.",
+            "enabled": {
+                "label": "Activar as descricións con GenAI",
+                "description": "Activa ou desactiva as descricións e os resumos dos elementos de revisión xerados con GenAI."
+            },
+            "alerts": {
+                "label": "Activar GenAI para as alertas",
+                "description": "Usa GenAI para xerar as descricións das alertas."
+            },
+            "detections": {
+                "label": "Activar GenAI para as deteccións",
+                "description": "Usa GenAI para xerar as descricións das deteccións."
+            },
+            "image_source": {
+                "label": "Orixe das imaxes de revisión",
+                "description": "Orixe das imaxes que se envían a GenAI («preview» ou «recordings»); «recordings» usa fotogramas de maior calidade, pero consome máis tokens."
+            },
+            "additional_concerns": {
+                "label": "Outras preocupacións",
+                "description": "Lista doutras preocupacións ou notas que GenAI debe ter en conta ao avaliar a actividade desta cámara."
+            },
+            "debug_save_thumbnails": {
+                "label": "Gardar as miniaturas",
+                "description": "Garda as miniaturas que se envían ao provedor de GenAI para depuralas e revisalas."
+            },
+            "enabled_in_config": {
+                "label": "Estado orixinal de GenAI",
+                "description": "Indica se a revisión con GenAI estaba activada na configuración estática orixinal."
+            },
+            "preferred_language": {
+                "label": "Idioma preferido",
+                "description": "Idioma no que se lle piden as respostas ao provedor de GenAI."
+            },
+            "frame_mode": {
+                "label": "Modo dos fotogramas",
+                "description": "Como se presentan os fotogramas ao modelo. «frames» envía o prompt seguido dos fotogramas, axeitado para modelos que seguen ben unha secuencia por si sós. «annotated_frames» etiqueta cada fotograma e intercala notas obtidas do seguimento de obxectos, o que axuda os modelos que perden o fío cando a actividade se repite ou se inverte."
+            },
+            "response_style": {
+                "label": "Estilo das respostas",
+                "description": "Preaxuste do estilo de redacción das descricións de revisión xeradas. Os preaxustes cambian o ton e o nivel de detalle do título, o resumo e a descrición da escena que ve o usuario; «default» deixa sen cambios o prompt integrado."
+            },
+            "activity_context_prompt": {
+                "label": "Prompt do contexto da actividade",
+                "description": "Prompt personalizado que describe que actividade é sospeitosa e cal non, para dar contexto aos resumos de GenAI."
+            }
+        },
+        "description": "Configuración das alertas, as deteccións e os resumos de revisión con GenAI que usan a interface e o almacenamento para esta cámara."
+    },
+    "snapshots": {
+        "label": "Instantáneas",
+        "enabled": {
+            "label": "Activar as instantáneas",
+            "description": "Activa ou desactiva o gardado de instantáneas nesta cámara."
+        },
+        "timestamp": {
+            "label": "Superpoñer a marca de tempo",
+            "description": "Superpón unha marca de tempo nas instantáneas da API."
+        },
+        "bounding_box": {
+            "label": "Superpoñer a caixa delimitadora",
+            "description": "Debuxa as caixas delimitadoras dos obxectos seguidos nas instantáneas da API."
+        },
+        "crop": {
+            "label": "Recortar a instantánea",
+            "description": "Recorta as instantáneas da API á caixa delimitadora do obxecto detectado."
+        },
+        "required_zones": {
+            "label": "Zonas obrigatorias",
+            "description": "Zonas nas que debe entrar un obxecto para que se garde unha instantánea."
+        },
+        "height": {
+            "label": "Altura da instantánea",
+            "description": "Altura (píxeles) á que se redimensionan as instantáneas da API; déixao baleiro para conservar o tamaño orixinal."
+        },
+        "retain": {
+            "label": "Retención das instantáneas",
+            "description": "Configuración da retención das instantáneas, incluídos os días predeterminados e os valores por obxecto.",
+            "default": {
+                "label": "Retención predeterminada",
+                "description": "Número predeterminado de días que se conservan as instantáneas."
+            },
+            "objects": {
+                "label": "Retención por obxecto",
+                "description": "Valores por obxecto dos días de retención das instantáneas."
+            }
+        },
+        "quality": {
+            "label": "Calidade das instantáneas",
+            "description": "Calidade de codificación das instantáneas gardadas (0-100)."
+        },
+        "description": "Configuración das instantáneas dos obxectos seguidos xeradas pola API para esta cámara."
+    },
+    "timestamp_style": {
+        "label": "Estilo da marca de tempo",
+        "position": {
+            "label": "Posición da marca de tempo",
+            "description": "Posición da marca de tempo na imaxe (tl/tr/bl/br)."
+        },
+        "format": {
+            "label": "Formato da marca de tempo",
+            "description": "Cadea de formato de data e hora das marcas de tempo (códigos de formato datetime de Python)."
+        },
+        "color": {
+            "label": "Cor da marca de tempo",
+            "description": "Valores de cor RGB do texto da marca de tempo (todos de 0 a 255).",
+            "red": {
+                "label": "Vermello",
+                "description": "Compoñente vermello (0-255) da cor da marca de tempo."
+            },
+            "green": {
+                "label": "Verde",
+                "description": "Compoñente verde (0-255) da cor da marca de tempo."
+            },
+            "blue": {
+                "label": "Azul",
+                "description": "Compoñente azul (0-255) da cor da marca de tempo."
+            }
+        },
+        "thickness": {
+            "label": "Grosor da marca de tempo",
+            "description": "Grosor das liñas do texto da marca de tempo."
+        },
+        "effect": {
+            "label": "Efecto da marca de tempo",
+            "description": "Efecto visual do texto da marca de tempo (none, solid, shadow)."
+        },
+        "description": "Opcións de estilo das marcas de tempo que se aplican ás instantáneas e á vista de depuración."
+    },
+    "audio_transcription": {
+        "label": "Transcrición de audio",
+        "description": "Configuración da transcrición de audio en directo e de voz, usada para os eventos e os subtítulos en directo.",
+        "live_enabled": {
+            "label": "Transcrición en directo",
+            "description": "Activa a transcrición en directo do audio segundo se recibe."
+        },
+        "enabled": {
+            "label": "Activar a transcrición",
+            "description": "Activa ou desactiva a transcrición de eventos de audio iniciada manualmente."
+        },
+        "enabled_in_config": {
+            "label": "Estado orixinal da transcrición"
+        }
+    },
+    "semantic_search": {
+        "label": "Pesquisa semántica",
+        "triggers": {
+            "label": "Activadores",
+            "description": "Accións e criterios de coincidencia dos activadores de pesquisa semántica propios da cámara.",
+            "friendly_name": {
+                "label": "Nome descritivo",
+                "description": "Nome descritivo opcional deste activador na interface."
+            },
+            "enabled": {
+                "label": "Activar este activador",
+                "description": "Activa ou desactiva este activador de pesquisa semántica."
+            },
+            "type": {
+                "label": "Tipo de activador",
+                "description": "Tipo de activador: 'thumbnail' (compara coa imaxe) ou 'description' (compara co texto)."
+            },
+            "data": {
+                "label": "Contido do activador",
+                "description": "Texto ou ID da miniatura que se compara cos obxectos seguidos."
+            },
+            "threshold": {
+                "label": "Limiar do activador",
+                "description": "Puntuación mínima de semellanza (0-1) para que se active."
+            },
+            "actions": {
+                "label": "Accións do activador",
+                "description": "Lista de accións que se executan cando hai unha coincidencia (notification, sub_label, attribute)."
+            }
+        },
+        "description": "Configuración da pesquisa semántica, que crea e consulta embeddings de obxectos para atopar elementos semellantes."
+    },
+    "face_recognition": {
+        "label": "Recoñecemento facial",
+        "enabled": {
+            "label": "Activar o recoñecemento facial",
+            "description": "Activa ou desactiva o recoñecemento facial."
+        },
+        "min_area": {
+            "label": "Área mínima do rostro",
+            "description": "Área mínima (píxeles) da caixa do rostro detectado para tentar o recoñecemento."
+        },
+        "description": "Configuración da detección e o recoñecemento facial desta cámara."
+    },
+    "lpr": {
+        "label": "Recoñecemento de matrículas",
+        "description": "Configuración do recoñecemento de matrículas, incluídos os limiares de detección, o formato e as matrículas coñecidas.",
+        "enabled": {
+            "label": "Activar LPR",
+            "description": "Activa ou desactiva LPR nesta cámara."
+        },
+        "min_area": {
+            "label": "Área mínima da matrícula",
+            "description": "Área mínima da matrícula (píxeles) para tentar o recoñecemento."
+        },
+        "enhancement": {
+            "label": "Nivel de mellora",
+            "description": "Nivel de mellora (0-10) que se aplica aos recortes das matrículas antes do OCR; os valores máis altos non sempre melloran os resultados, e por riba de 5 poden funcionar só con matrículas de noite, así que úsaos con precaución."
+        },
+        "expire_time": {
+            "label": "Segundos ata caducar",
+            "description": "Segundos despois dos cales se deixa de seguir unha matrícula que non se volveu ver (só para cámaras LPR dedicadas)."
+        }
+    },
+    "profiles": {
+        "label": "Perfís",
+        "description": "Perfís de configuración con nome e cambios parciais que se poden activar durante a execución."
+    },
+    "onvif": {
+        "label": "ONVIF",
+        "description": "Configuración da conexión ONVIF e do seguimento automático PTZ desta cámara.",
+        "host": {
+            "label": "Host ONVIF",
+            "description": "Host (e esquema opcional) do servizo ONVIF desta cámara."
+        },
+        "port": {
+            "label": "Porto ONVIF",
+            "description": "Número de porto do servizo ONVIF."
+        },
+        "user": {
+            "label": "Usuario ONVIF",
+            "description": "Usuario para a autenticación ONVIF; algúns dispositivos requiren o usuario administrador."
+        },
+        "password": {
+            "label": "Contrasinal ONVIF",
+            "description": "Contrasinal para a autenticación ONVIF."
+        },
+        "tls_insecure": {
+            "label": "Desactivar a verificación TLS",
+            "description": "Omite a verificación TLS e desactiva a autenticación digest para ONVIF (non é seguro; úsao só en redes seguras)."
+        },
+        "profile": {
+            "label": "Perfil ONVIF",
+            "description": "Perfil multimedia ONVIF concreto para o control PTZ, segundo o seu token ou nome. Se non se indica, selecciónase automaticamente o primeiro cunha configuración PTZ válida."
+        },
+        "autotracking": {
+            "label": "Seguimento automático",
+            "description": "Segue automaticamente os obxectos en movemento e mantenos centrados na imaxe movendo a cámara PTZ.",
+            "enabled": {
+                "label": "Activar o seguimento automático",
+                "description": "Activa ou desactiva o seguimento automático dos obxectos detectados coa cámara PTZ."
+            },
+            "calibrate_on_startup": {
+                "label": "Calibrar ao iniciar",
+                "description": "Mide a velocidade dos motores PTZ ao iniciar para mellorar a precisión do seguimento. Despois da calibración, Frigate actualiza movement_weights na configuración."
+            },
+            "zooming": {
+                "label": "Modo do zoom",
+                "description": "Controla o zoom: disabled (só xiro e inclinación), absolute (o máis compatible) ou relative (xiro, inclinación e zoom á vez)."
+            },
+            "zoom_factor": {
+                "label": "Factor de zoom",
+                "description": "Controla o nivel de zoom sobre os obxectos seguidos. Os valores máis baixos mostran máis escena; os máis altos achegan máis a imaxe, pero poden perder o seguimento. Valores entre 0.1 e 0.75."
+            },
+            "track": {
+                "label": "Obxectos seguidos",
+                "description": "Lista de tipos de obxectos que inician o seguimento automático."
+            },
+            "required_zones": {
+                "label": "Zonas obrigatorias",
+                "description": "Os obxectos deben entrar nunha destas zonas para que comece o seguimento automático."
+            },
+            "return_preset": {
+                "label": "Preaxuste de retorno",
+                "description": "Nome do preaxuste ONVIF, configurado no firmware da cámara, ao que se volve cando remata o seguimento."
+            },
+            "timeout": {
+                "label": "Tempo ata o retorno",
+                "description": "Segundos de espera despois de perder o seguimento antes de devolver a cámara á posición do preaxuste."
+            },
+            "movement_weights": {
+                "label": "Pesos do movemento",
+                "description": "Valores xerados automaticamente ao calibrar a cámara. Non os modifiques manualmente."
+            },
+            "enabled_in_config": {
+                "label": "Estado orixinal do seguimento automático",
+                "description": "Campo interno que indica se o seguimento automático estaba activado na configuración."
+            }
+        },
+        "ignore_time_mismatch": {
+            "label": "Ignorar a diferenza horaria",
+            "description": "Ignora as diferenzas de sincronización horaria entre a cámara e o servidor de Frigate na comunicación ONVIF."
+        }
+    },
+    "label": "CameraConfig",
+    "name": {
+        "label": "Nome da cámara",
+        "description": "O nome da cámara é obrigatorio"
+    },
+    "friendly_name": {
+        "label": "Nome descritivo",
+        "description": "Nome descritivo da cámara na interface de Frigate"
+    },
+    "enabled": {
+        "label": "Activado",
+        "description": "Activado"
+    },
+    "best_image_timeout": {
+        "label": "Espera da mellor imaxe",
+        "description": "Canto se agarda pola imaxe coa puntuación de confianza máis alta."
+    },
+    "type": {
+        "label": "Tipo de cámara",
+        "description": "Tipo de cámara"
+    },
+    "ui": {
+        "label": "Interface da cámara",
+        "description": "Orde e visibilidade desta cámara na interface. A orde afecta ao panel predeterminado. Para un control máis preciso, usa grupos de cámaras.",
+        "order": {
+            "label": "Orde na interface",
+            "description": "Número que ordena a cámara na interface (panel predeterminado e listas); os números maiores aparecen despois."
+        },
+        "dashboard": {
+            "label": "Mostrar no panel en directo",
+            "description": "Indica se esta cámara se ve no panel en directo predeterminado, Todas as cámaras. A cámara segue dispoñible no resto da interface, incluídos os grupos de cámaras e a configuración."
+        },
+        "review": {
+            "label": "Mostrar en revisión",
+            "description": "Indica se esta cámara se ve en Revisión (a páxina de revisión e o seu filtro de cámaras, a revisión de movemento e a vista do historial)."
+        }
+    },
+    "webui_url": {
+        "label": "URL da cámara",
+        "description": "URL para abrir a cámara directamente desde a páxina do sistema"
+    },
+    "enabled_in_config": {
+        "label": "Estado orixinal da cámara",
+        "description": "Conserva o estado orixinal da cámara."
+    }
+}

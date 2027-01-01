@@ -120,5 +120,8 @@ exec 2>&1
 if [[ "$(id -u)" -ne 0 || "$runs_as_root" -eq 1 ]]; then
     exec "${binary_path}" -config="${homekit_config_path}" -config=/dev/shm/go2rtc.yaml
 else
+    # HOME is still /root, so the NVIDIA driver can't cache compiled CUDA kernels there
+    export CUDA_CACHE_PATH="${CUDA_CACHE_PATH:-/var/cache/go2rtc}"
+
     exec s6-setuidgid go2rtc "${binary_path}" -config="${homekit_config_path}" -config=/dev/shm/go2rtc.yaml
 fi

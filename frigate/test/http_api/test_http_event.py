@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from typing import Any
 from unittest.mock import Mock
@@ -5,8 +6,11 @@ from unittest.mock import Mock
 from playhouse.shortcuts import model_to_dict
 
 from frigate.api.auth import get_allowed_cameras_for_filter, get_current_user
-from frigate.comms.event_metadata_updater import EventMetadataPublisher
-from frigate.models import Event, Recordings, ReviewSegment, Timeline
+from frigate.comms.event_metadata_updater import (
+    EventMetadataPublisher,
+    EventMetadataTypeEnum,
+)
+from frigate.models import Event, Recordings, ReviewSegment, Timeline, Trigger
 from frigate.stats.emitter import StatsEmitter
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp, Request
 from frigate.test.test_storage import _insert_mock_event
@@ -14,7 +18,7 @@ from frigate.test.test_storage import _insert_mock_event
 
 class TestHttpApp(BaseTestHttp):
     def setUp(self):
-        super().setUp([Event, Recordings, ReviewSegment, Timeline])
+        super().setUp([Event, Recordings, ReviewSegment, Timeline, Trigger])
         self.app = super().create_app()
 
         # Mock get_current_user for all tests
@@ -407,6 +411,66 @@ class TestHttpApp(BaseTestHttp):
                 params={"time_range": "06:00,24:00"},
             ).json()
             assert len(events) == 2
+
+    def _create_event(self, body: dict[str, Any]) -> tuple[Any, Mock]:
+        publisher = Mock(spec=EventMetadataPublisher)
+        app = super().create_app(event_metadata_publisher=publisher)
+
+        with AuthTestClient(app) as client:
+            response = client.post(
+                "/events/front_door/package/create",
+                json=body,
+                headers={"remote-role": "admin"},
+            )
+
+        return response, publisher
+
+    def test_create_event_with_path_data(self):
+        path_data = [[[0.25, 0.1], 1000.0], [[0.5, 1.0], 1000.5]]
+        response, publisher = self._create_event({"path_data": path_data})
+
+        assert response.status_code == 200
+        payload, topic = publisher.publish.call_args.args
+        assert topic == EventMetadataTypeEnum.manual_event_create.value
+        # the payload is sent to the object processor as JSON
+        assert json.loads(json.dumps(payload))[-1] == path_data
+
+    def test_create_event_without_path_data(self):
+        response, publisher = self._create_event({})
+
+        assert response.status_code == 200
+        assert publisher.publish.call_args.args[0][-1] is None
+
+    def test_create_event_rejects_invalid_path_data(self):
+        invalid = {
+            "pixel coordinates": [[[640, 360], 1000.0]],
+            "negative coordinate": [[[-0.1, 0.5], 1000.0]],
+            "missing timestamp": [[[0.5, 0.5]]],
+            "missing y": [[[0.5], 1000.0]],
+            "negative timestamp": [[[0.5, 0.5], -1]],
+            "too many points": [[[0.5, 0.5], 1000.0]] * 1001,
+        }
+
+        for name, path_data in invalid.items():
+            with self.subTest(name):
+                response, publisher = self._create_event({"path_data": path_data})
+                assert response.status_code == 422
+                publisher.publish.assert_not_called()
+
+    def test_thumbnail_trigger_rejects_non_object_event(self):
+        self.app.frigate_config.semantic_search.enabled = True
+        self.app.embeddings = Mock()
+        super().insert_mock_event("123456.audio", data={"type": "audio"})
+
+        with AuthTestClient(self.app) as client:
+            response = client.post(
+                "/trigger/embedding",
+                params={"camera_name": "front_door", "name": "test"},
+                json={"type": "thumbnail", "data": "123456.audio", "threshold": 0.5},
+            )
+            assert response.status_code == 400
+            assert response.json()["success"] is False
+            assert Trigger.select().count() == 0
 
     def test_set_delete_sub_label(self):
         mock_event_updater = Mock(spec=EventMetadataPublisher)

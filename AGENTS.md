@@ -33,7 +33,6 @@ When reviewing code, do NOT comment on:
   - Type hints (comprehensive typing preferred)
   - f-strings (preferred over `%` or `.format()`)
   - Dataclasses
-  - Async/await patterns
 
 ### Code Quality Standards
 
@@ -148,8 +147,7 @@ When reviewing code, do NOT comment on:
 
 ### Internationalization (i18n)
 
-- **CRITICAL**: Never write user-facing strings directly in components
-- **Always use react-i18next**: Import and use the `t()` function
+- **User-facing strings**: Read every one with `t()` from `react-i18next`. A string written directly in a component can't be translated
 
   ```tsx
   import { useTranslation } from "react-i18next";
@@ -174,7 +172,7 @@ When reviewing code, do NOT comment on:
 - **UI Components**: Use Radix UI primitives (in `web/src/components/ui/`)
 - **Styling**: TailwindCSS with `cn()` utility for class merging
 - **State Management**: React hooks (useState, useEffect, useCallback, useMemo)
-- **Data Fetching**: Custom hooks with proper loading and error states
+- **Data Fetching**: SWR (`useSWR`), with loading and error states handled
 
 ### ESLint Rules
 
@@ -213,7 +211,6 @@ Key rules enforced:
 
 ### Test Best Practices
 
-- Always have a way to test your work and confirm your changes
 - Write tests for bug fixes to prevent regressions
 - Test edge cases and error conditions
 - Mock external dependencies (cameras, APIs, hardware)
@@ -331,7 +328,7 @@ from frigate.api.defs.tags import Tags
 router = APIRouter(tags=[Tags.events])
 
 @router.get("/events")
-async def get_events(request: Request, limit: int = 100):
+def get_events(request: Request, limit: int = 100):
     """Retrieve events from the database."""
     # Implementation
 ```

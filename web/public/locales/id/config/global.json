@@ -1,6 +1,7 @@
 {
     "version": {
-        "label": "Versi konfigurasi"
+        "label": "Versi konfigurasi",
+        "description": "Versi numerik atau string dari konfigurasi aktif untuk membantu mendeteksi migrasi atau perubahan format."
     },
     "audio": {
         "label": "Deteksi Suara",
@@ -25,7 +26,7 @@
         },
         "listen": {
             "label": "Tipe pendengaran",
-            "description": "Daftar tipe peristiwa audio yang akan dideteksi (sebagai contoh: gonggongan, alarm_kebakaran, ucapan, teriakan)."
+            "description": "Daftar jenis peristiwa audio yang akan dideteksi (misalnya: bark, fire_alarm, speech, yell)."
         },
         "labelmap": {
             "label": "Kustomisasi peta label audio",
@@ -223,16 +224,26 @@
         },
         "transcode": {
             "source": {
-                "label": "Sumber Aliran Data"
+                "label": "Stream sumber",
+                "description": "Stream go2rtc yang akan ditranskode. Bawaannya adalah live stream pertama."
             },
             "qualities": {
                 "label": "Kualitas",
                 "height": {
-                    "label": "Tinggi"
+                    "label": "Tinggi",
+                    "description": "Tinggi keluaran dalam piksel; lebar mengikuti rasio aspek sumber."
                 },
                 "bitrate": {
-                    "label": "Laju bit"
-                }
+                    "label": "Bitrate",
+                    "description": "Bitrate video target dan maksimum dalam kbps."
+                },
+                "description": "Satu stream transkode ditambahkan untuk setiap kualitas."
+            },
+            "label": "Stream transkode",
+            "description": "Live stream berkualitas lebih rendah yang ditranskode sesuai permintaan oleh go2rtc.",
+            "enabled": {
+                "label": "Aktifkan stream transkode",
+                "description": "Menambahkan live stream berkualitas lebih rendah yang ditranskode oleh go2rtc secara real time saat ada yang menonton."
             }
         }
     },
@@ -293,7 +304,19 @@
             "description": "Tinggi dalam piksel untuk mengubah skala bingkai (*frame*) saat menghitung gerakan."
         },
         "mask": {
-            "label": "Tandai Koordinat"
+            "label": "Tandai Koordinat",
+            "description": "Koordinat x,y terurut yang menentukan poligon motion mask untuk menyertakan atau mengecualikan area."
+        },
+        "mqtt_off_delay": {
+            "label": "Jeda mati MQTT",
+            "description": "Detik menunggu setelah gerakan terakhir sebelum menerbitkan status 'off' MQTT."
+        },
+        "enabled_in_config": {
+            "label": "Status gerakan awal",
+            "description": "Menunjukkan apakah deteksi gerakan aktif di konfigurasi statis awal."
+        },
+        "raw_mask": {
+            "label": "Mask Mentah"
         }
     },
     "objects": {
@@ -305,38 +328,771 @@
             "label": "Filter Obyek",
             "min_area": {
                 "label": "Area minimum obyek",
-                "description": "Luas kotak pembatas minimum (piksel atau persentase) yang diperlukan untuk jenis objek ini. Nilainya bisa berupa piksel (int) atau persentase (float antara 0,000001 dan 0,99)."
+                "description": "Luas bounding box minimum (piksel atau persentase) yang diperlukan untuk jenis objek ini. Bisa berupa piksel (int) atau persentase (float antara 0.000001 dan 0.99)."
             },
             "max_area": {
                 "label": "Area maksimum obyek",
-                "description": "Luas kotak pembatas maksimum (piksel atau persentase) yang diizinkan untuk jenis objek ini. Nilainya bisa berupa piksel (int) atau persentase (float antara 0,000001 dan 0,99)."
+                "description": "Luas bounding box maksimum (piksel atau persentase) yang diizinkan untuk jenis objek ini. Bisa berupa piksel (int) atau persentase (float antara 0.000001 dan 0.99)."
             },
             "min_ratio": {
                 "label": "Aspek rasio minimum",
-                "description": "Rasio lebar/tinggi minimum diperlukan agar kotak pembatas memenuhi syarat."
+                "description": "Rasio lebar/tinggi minimum yang diperlukan agar bounding box memenuhi syarat."
             },
             "max_ratio": {
                 "label": "Aspek rasio maksimum",
                 "description": "Rasio lebar/tinggi maksimum yang diizinkan agar bounding box memenuhi syarat."
             },
             "threshold": {
-                "label": "Ambang batas kepercayaan",
-                "description": "Ambang batas keyakinan deteksi rata-rata yang diperlukan agar objek dianggap sebagai *true positive*."
+                "label": "Ambang batas keyakinan",
+                "description": "Ambang batas keyakinan deteksi rata-rata agar objek dianggap sebagai true positive."
             },
             "min_score": {
                 "label": "Kepercayaan minimum",
-                "description": "Tingkat keyakinan deteksi minimum pada satu bingkai yang diperlukan agar objek dapat dihitung."
+                "description": "Keyakinan deteksi satu frame minimum agar objek dihitung."
+            },
+            "description": "Filter yang diterapkan pada objek terdeteksi untuk mengurangi false positive (area, rasio, keyakinan).",
+            "mask": {
+                "label": "Mask filter",
+                "description": "Koordinat poligon yang menentukan di mana filter ini berlaku di dalam frame."
+            },
+            "raw_mask": {
+                "label": "Mask Mentah"
             }
         },
         "genai": {
             "required_zones": {
                 "label": "Zona wajib",
-                "description": "Zona yang harus dimasukan agar objek memenuhi syarat untuk pembuatan deskripsi GenAI."
+                "description": "Zona yang harus dimasuki agar objek memenuhi syarat untuk pembuatan deskripsi GenAI."
             },
             "debug_save_thumbnails": {
                 "label": "Simpan gambar mini",
                 "description": "Simpan gambar mini yang dikirim ke GenAI untuk keperluan debugging dan peninjauan."
+            },
+            "label": "Konfigurasi objek GenAI",
+            "description": "Opsi GenAI untuk mendeskripsikan objek terlacak dan mengirim frame untuk diproses AI.",
+            "enabled": {
+                "label": "Aktifkan GenAI",
+                "description": "Aktifkan pembuatan deskripsi GenAI untuk objek terlacak secara bawaan."
+            },
+            "use_snapshot": {
+                "label": "Gunakan snapshot",
+                "description": "Gunakan snapshot objek alih-alih miniatur untuk pembuatan deskripsi GenAI."
+            },
+            "prompt": {
+                "label": "Prompt keterangan",
+                "description": "Templat prompt bawaan saat membuat deskripsi dengan GenAI."
+            },
+            "object_prompts": {
+                "label": "Prompt objek",
+                "description": "Prompt per objek untuk menyesuaikan output GenAI pada label tertentu."
+            },
+            "objects": {
+                "label": "Objek GenAI",
+                "description": "Daftar label objek yang dikirim ke GenAI secara bawaan."
+            },
+            "send_triggers": {
+                "label": "Pemicu GenAI",
+                "description": "Menentukan kapan frame harus dikirim ke GenAI (saat objek berakhir, setelah pembaruan, dll.).",
+                "tracked_object_end": {
+                    "label": "Kirim saat berakhir",
+                    "description": "Kirim permintaan ke GenAI saat pelacakan objek berakhir."
+                },
+                "after_significant_updates": {
+                    "label": "Pemicu GenAI awal",
+                    "description": "Kirim permintaan ke GenAI setelah sejumlah pembaruan signifikan pada objek yang dilacak."
+                }
+            },
+            "enabled_in_config": {
+                "label": "Status GenAI awal",
+                "description": "Menunjukkan apakah GenAI aktif di konfigurasi statis awal."
             }
+        },
+        "description": "Nilai bawaan pelacakan objek termasuk label mana yang dilacak dan filter per objek.",
+        "mask": {
+            "label": "Mask objek",
+            "description": "Poligon mask yang digunakan untuk mencegah deteksi objek di area tertentu."
+        },
+        "raw_mask": {
+            "label": "Mask Mentah"
+        }
+    },
+    "record": {
+        "label": "Rekaman",
+        "enabled": {
+            "label": "Aktifkan perekaman"
+        },
+        "expire_interval": {
+            "label": "Interval pembersihan rekaman",
+            "description": "Menit jeda antar proses pembersihan yang menghapus segmen rekaman kedaluwarsa."
+        },
+        "continuous": {
+            "label": "Retensi berkelanjutan",
+            "description": "Jumlah hari penyimpanan rekaman terlepas dari adanya objek terlacak atau gerakan. Atur ke 0 jika Anda hanya ingin menyimpan rekaman peringatan dan deteksi.",
+            "days": {
+                "label": "Hari retensi",
+                "description": "Jumlah hari untuk menyimpan rekaman."
+            }
+        },
+        "motion": {
+            "label": "Retensi gerakan",
+            "description": "Jumlah hari penyimpanan rekaman yang dipicu oleh gerakan terlepas dari adanya objek terlacak. Atur ke 0 jika Anda hanya ingin menyimpan rekaman peringatan dan deteksi.",
+            "days": {
+                "label": "Hari retensi",
+                "description": "Jumlah hari untuk menyimpan rekaman."
+            }
+        },
+        "detections": {
+            "label": "Retensi deteksi",
+            "description": "Pengaturan retensi rekaman untuk peristiwa deteksi termasuk durasi sebelum/sesudah tangkapan.",
+            "pre_capture": {
+                "label": "Detik pra-tangkapan",
+                "description": "Jumlah detik sebelum peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "post_capture": {
+                "label": "Detik pasca-tangkapan",
+                "description": "Jumlah detik setelah peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "retain": {
+                "label": "Retensi peristiwa",
+                "description": "Pengaturan retensi untuk rekaman peristiwa deteksi.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            }
+        },
+        "alerts": {
+            "label": "Retensi peringatan",
+            "description": "Pengaturan retensi rekaman untuk peristiwa peringatan termasuk durasi sebelum/sesudah tangkapan.",
+            "pre_capture": {
+                "label": "Detik pra-tangkapan",
+                "description": "Jumlah detik sebelum peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "post_capture": {
+                "label": "Detik pasca-tangkapan",
+                "description": "Jumlah detik setelah peristiwa deteksi untuk disertakan dalam rekaman."
+            },
+            "retain": {
+                "label": "Retensi peristiwa",
+                "description": "Pengaturan retensi untuk rekaman peristiwa deteksi.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            }
+        },
+        "export": {
+            "label": "Konfigurasi ekspor",
+            "description": "Pengaturan yang digunakan saat mengekspor rekaman seperti timelapse dan akselerasi perangkat keras.",
+            "hwaccel_args": {
+                "label": "Argumen hwaccel ekspor",
+                "description": "Argumen akselerasi perangkat keras yang digunakan untuk operasi ekspor/transkode."
+            },
+            "max_concurrent": {
+                "label": "Ekspor bersamaan maksimum",
+                "description": "Jumlah maksimum tugas ekspor yang diproses secara bersamaan."
+            },
+            "chapters": {
+                "label": "Metadata chapter yang disematkan dalam rekaman yang diekspor"
+            }
+        },
+        "preview": {
+            "label": "Konfigurasi pratinjau",
+            "description": "Pengaturan yang mengontrol kualitas pratinjau rekaman yang ditampilkan di UI.",
+            "quality": {
+                "label": "Kualitas pratinjau",
+                "description": "Tingkat kualitas pratinjau (very_low, low, medium, high, very_high)."
+            }
+        },
+        "sub": {
+            "label": "Perekaman sub stream",
+            "description": "Pengaturan untuk merekam stream kedua dengan kualitas lebih rendah.",
+            "enabled": {
+                "label": "Aktifkan perekaman sub stream",
+                "description": "Aktifkan perekaman stream kedua dengan kualitas lebih rendah untuk pemutaran kualitas adaptif dan retensi yang lebih lama."
+            },
+            "continuous": {
+                "label": "Retensi berkelanjutan sub stream",
+                "description": "Jumlah hari untuk menyimpan rekaman sub stream terlepas dari adanya objek terlacak atau gerakan.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman."
+                }
+            },
+            "motion": {
+                "label": "Retensi gerakan sub stream",
+                "description": "Jumlah hari untuk menyimpan rekaman sub stream yang dipicu oleh gerakan.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman."
+                }
+            },
+            "alerts": {
+                "label": "Retensi peringatan sub stream",
+                "description": "Pengaturan retensi untuk rekaman peringatan sub stream.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            },
+            "detections": {
+                "label": "Retensi deteksi sub stream",
+                "description": "Pengaturan retensi untuk rekaman deteksi pada sub stream.",
+                "days": {
+                    "label": "Hari retensi",
+                    "description": "Jumlah hari untuk menyimpan rekaman peristiwa deteksi."
+                },
+                "mode": {
+                    "label": "Mode retensi",
+                    "description": "Mode untuk retensi: all (simpan semua segmen), motion (simpan segmen dengan gerakan), atau active_objects (simpan segmen dengan objek aktif)."
+                }
+            }
+        },
+        "enabled_in_config": {
+            "label": "Status perekaman awal",
+            "description": "Menunjukkan apakah perekaman aktif di konfigurasi statis awal."
+        }
+    },
+    "safe_mode": {
+        "label": "Mode aman",
+        "description": "Jika diaktifkan, jalankan Frigate dalam mode aman dengan fitur terbatas untuk pemecahan masalah."
+    },
+    "environment_vars": {
+        "label": "Variabel lingkungan",
+        "description": "Pasangan kunci/nilai variabel lingkungan yang diatur untuk proses Frigate di Home Assistant OS. Pengguna non-HAOS harus menggunakan konfigurasi variabel lingkungan Docker sebagai gantinya."
+    },
+    "logger": {
+        "label": "Pencatatan log",
+        "description": "Mengontrol tingkat detail log bawaan dan penimpaan tingkat log per komponen.",
+        "default": {
+            "label": "Tingkat log",
+            "description": "Tingkat detail log global bawaan (debug, info, warning, error)."
+        },
+        "logs": {
+            "label": "Tingkat log per proses",
+            "description": "Penimpaan tingkat log per komponen untuk menambah atau mengurangi detail pada modul tertentu."
+        }
+    },
+    "auth": {
+        "label": "Autentikasi",
+        "description": "Pengaturan terkait autentikasi dan sesi termasuk opsi cookie dan pembatasan laju.",
+        "enabled": {
+            "label": "Aktifkan autentikasi",
+            "description": "Aktifkan autentikasi bawaan untuk UI Frigate."
+        },
+        "reset_admin_password": {
+            "label": "Atur ulang kata sandi admin",
+            "description": "Jika bernilai true, atur ulang kata sandi pengguna admin saat mulai berjalan dan tampilkan kata sandi baru di log."
+        },
+        "cookie_name": {
+            "label": "Nama cookie JWT",
+            "description": "Nama cookie yang digunakan untuk menyimpan token JWT untuk autentikasi bawaan."
+        },
+        "cookie_secure": {
+            "label": "Flag cookie aman",
+            "description": "Selalu aktifkan flag secure pada cookie autentikasi. Frigate mengaturnya secara otomatis saat melayani TLS; aktifkan ini jika reverse proxy mengakhiri TLS di depan Frigate. Proxy yang terhubung ke port TLS harus melayani Frigate ke peramban melalui HTTPS."
+        },
+        "session_length": {
+            "label": "Durasi sesi",
+            "description": "Durasi sesi dalam detik untuk sesi berbasis JWT."
+        },
+        "refresh_time": {
+            "label": "Jendela pembaruan sesi",
+            "description": "Saat sisa waktu sesi berada dalam jumlah detik ini sebelum kedaluwarsa, segarkan kembali ke durasi penuh."
+        },
+        "failed_login_rate_limit": {
+            "label": "Batas gagal masuk",
+            "description": "Aturan pembatasan laju untuk percobaan masuk yang gagal guna mengurangi serangan brute-force."
+        },
+        "trusted_proxies": {
+            "label": "Proxy tepercaya",
+            "description": "Daftar IP proxy tepercaya yang digunakan saat menentukan IP klien untuk pembatasan laju."
+        },
+        "hash_iterations": {
+            "label": "Iterasi hash",
+            "description": "Jumlah iterasi PBKDF2-SHA256 yang digunakan saat melakukan hashing kata sandi pengguna."
+        },
+        "roles": {
+            "label": "Pemetaan peran",
+            "description": "Petakan peran ke daftar kamera. Daftar kosong memberikan akses ke semua kamera untuk peran tersebut."
+        },
+        "admin_first_time_login": {
+            "label": "Flag admin pertama kali",
+            "description": "Jika bernilai true, UI dapat menampilkan tautan bantuan di halaman masuk yang memberi tahu pengguna cara masuk setelah pengaturan ulang kata sandi admin. "
+        }
+    },
+    "database": {
+        "label": "Basis data",
+        "description": "Pengaturan untuk basis data SQLite yang digunakan oleh Frigate untuk menyimpan metadata objek terlacak dan rekaman.",
+        "path": {
+            "label": "Jalur basis data",
+            "description": "Jalur filesystem tempat file basis data SQLite Frigate akan disimpan."
+        }
+    },
+    "go2rtc": {
+        "description": "Pengaturan untuk layanan restreaming go2rtc terintegrasi yang digunakan untuk meneruskan dan menerjemahkan live stream.",
+        "label": "go2rtc"
+    },
+    "mqtt": {
+        "description": "Pengaturan untuk menghubungkan dan menerbitkan telemetri, snapshot, dan detail peristiwa ke broker MQTT.",
+        "enabled": {
+            "label": "Aktifkan MQTT",
+            "description": "Aktifkan atau nonaktifkan integrasi MQTT untuk status, peristiwa, dan snapshot."
+        },
+        "host": {
+            "label": "Host MQTT",
+            "description": "Nama host atau alamat IP broker MQTT."
+        },
+        "port": {
+            "label": "Port MQTT",
+            "description": "Port broker MQTT (biasanya 1883 untuk MQTT biasa)."
+        },
+        "topic_prefix": {
+            "label": "Prefiks topik",
+            "description": "Prefiks topik MQTT untuk semua topik Frigate; harus unik jika menjalankan beberapa instansi."
+        },
+        "label": "MQTT",
+        "client_id": {
+            "label": "ID Klien",
+            "description": "Pengenal klien yang digunakan saat terhubung ke broker MQTT; harus unik untuk setiap instansi."
+        },
+        "stats_interval": {
+            "label": "Interval statistik",
+            "description": "Interval dalam detik untuk menerbitkan statistik sistem dan kamera ke MQTT."
+        },
+        "user": {
+            "label": "Nama pengguna MQTT",
+            "description": "Nama pengguna MQTT opsional; dapat disediakan melalui variabel lingkungan atau secret."
+        },
+        "password": {
+            "label": "Kata sandi MQTT",
+            "description": "Kata sandi MQTT opsional; dapat disediakan melalui variabel lingkungan atau secret."
+        },
+        "tls_ca_certs": {
+            "label": "Sertifikat CA TLS",
+            "description": "Jalur ke sertifikat CA untuk koneksi TLS ke broker (untuk sertifikat yang ditandatangani sendiri)."
+        },
+        "tls_client_cert": {
+            "label": "Sertifikat klien",
+            "description": "Jalur sertifikat klien untuk autentikasi timbal balik TLS; jangan atur nama pengguna/kata sandi saat menggunakan sertifikat klien."
+        },
+        "tls_client_key": {
+            "label": "Client key",
+            "description": "Jalur private key untuk sertifikat klien."
+        },
+        "tls_insecure": {
+            "label": "TLS tidak aman",
+            "description": "Izinkan koneksi TLS tidak aman dengan melewati verifikasi nama host (tidak disarankan)."
+        },
+        "qos": {
+            "label": "QoS MQTT",
+            "description": "Tingkat Quality of Service untuk penerbitan/langganan MQTT (0, 1, atau 2)."
+        }
+    },
+    "notifications": {
+        "label": "Notifikasi",
+        "description": "Pengaturan untuk mengaktifkan dan mengontrol notifikasi bagi semua kamera; dapat ditimpa per kamera.",
+        "enabled": {
+            "label": "Aktifkan notifikasi",
+            "description": "Aktifkan atau nonaktifkan notifikasi untuk semua kamera; dapat ditimpa per kamera."
+        },
+        "email": {
+            "label": "Email notifikasi",
+            "description": "Alamat email yang digunakan untuk push notifikasi atau yang diperlukan oleh penyedia notifikasi tertentu."
+        },
+        "cooldown": {
+            "label": "Masa jeda",
+            "description": "Masa jeda (detik) antar notifikasi untuk menghindari spam ke penerima."
+        },
+        "ttl": {
+            "label": "TTL notifikasi",
+            "description": "Cara layanan push menangani notifikasi yang dikirim saat peringatan aktif jika perangkat Anda tidak dapat dijangkau. Immediate mengirimkannya langsung atau mengabaikannya. Reliable terus mencoba ulang hingga 30 detik. Notifikasi yang dikirim saat peringatan berakhir selalu disimpan hingga satu jam."
+        },
+        "enabled_in_config": {
+            "label": "Status notifikasi awal",
+            "description": "Menunjukkan apakah notifikasi aktif di konfigurasi statis awal."
+        }
+    },
+    "networking": {
+        "label": "Jaringan",
+        "description": "Pengaturan terkait jaringan seperti pengaktifan IPv6 untuk endpoint Frigate.",
+        "ipv6": {
+            "label": "Konfigurasi IPv6",
+            "description": "Pengaturan khusus IPv6 untuk layanan jaringan Frigate.",
+            "enabled": {
+                "label": "Aktifkan IPv6",
+                "description": "Aktifkan dukungan IPv6 untuk layanan Frigate (API dan UI) jika berlaku."
+            }
+        },
+        "listen": {
+            "label": "Konfigurasi port",
+            "description": "Konfigurasi untuk port internal dan eksternal. Ini ditujukan bagi pengguna tingkat lanjut. Untuk sebagian besar kasus penggunaan, disarankan untuk mengubah bagian ports di berkas Docker compose Anda.",
+            "internal": {
+                "label": "Port internal",
+                "description": "Port pendengaran internal untuk Frigate (bawaan 5000)."
+            },
+            "external": {
+                "label": "Port eksternal",
+                "description": "Port pendengaran eksternal untuk Frigate (bawaan 8971)."
+            }
+        }
+    },
+    "proxy": {
+        "label": "Proxy",
+        "description": "Pengaturan untuk mengintegrasikan Frigate di balik reverse proxy yang meneruskan header pengguna terautentikasi.",
+        "header_map": {
+            "label": "Pemetaan header",
+            "description": "Petakan header proxy masuk ke kolom pengguna dan peran Frigate untuk autentikasi berbasis proxy.",
+            "user": {
+                "label": "Header pengguna",
+                "description": "Header yang berisi nama pengguna terautentikasi yang disediakan oleh proxy upstream."
+            },
+            "role": {
+                "label": "Header peran",
+                "description": "Header yang berisi peran atau grup pengguna terautentikasi dari proxy upstream."
+            },
+            "role_map": {
+                "label": "Pemetaan peran",
+                "description": "Petakan nilai grup upstream ke peran Frigate (misalnya petakan grup admin ke peran admin)."
+            }
+        },
+        "logout_url": {
+            "label": "URL logout",
+            "description": "URL tujuan pengalihan pengguna saat keluar melalui proxy."
+        },
+        "auth_secret": {
+            "label": "Secret proxy",
+            "description": "Secret opsional yang dicocokkan dengan header X-Proxy-Secret untuk memverifikasi proxy tepercaya."
+        },
+        "default_role": {
+            "label": "Peran bawaan",
+            "description": "Peran bawaan yang diberikan kepada pengguna terautentikasi proxy jika tidak ada pemetaan peran yang berlaku. Atur ke 'none' untuk menolak akses bagi pengguna yang tidak terpetakan."
+        },
+        "separator": {
+            "label": "Karakter pemisah",
+            "description": "Karakter yang digunakan untuk memisahkan beberapa nilai yang diberikan dalam header proxy."
+        }
+    },
+    "review": {
+        "label": "Tinjauan",
+        "alerts": {
+            "label": "Konfigurasi peringatan",
+            "description": "Pengaturan objek terlacak mana yang memicu peringatan dan cara penyimpanannya.",
+            "enabled": {
+                "label": "Aktifkan peringatan"
+            },
+            "labels": {
+                "label": "Label peringatan",
+                "description": "Daftar label objek yang dianggap sebagai peringatan (misalnya: car, person)."
+            },
+            "required_zones": {
+                "label": "Zona wajib",
+                "description": "Zona yang harus dimasuki objek agar dianggap sebagai peringatan; kosongkan untuk mengizinkan zona mana pun."
+            },
+            "enabled_in_config": {
+                "label": "Status peringatan awal",
+                "description": "Mencatat apakah peringatan awalnya aktif di konfigurasi statis."
+            },
+            "cutoff_time": {
+                "label": "Batas waktu peringatan",
+                "description": "Durasi (detik) untuk menunggu tanpa adanya aktivitas pemicu sebelum mengakhiri peringatan."
+            }
+        },
+        "detections": {
+            "label": "Konfigurasi deteksi",
+            "description": "Pengaturan objek terlacak mana yang memicu deteksi (non-peringatan) dan cara penyimpanannya.",
+            "enabled": {
+                "label": "Aktifkan deteksi"
+            },
+            "labels": {
+                "label": "Label deteksi",
+                "description": "Daftar label objek yang dianggap sebagai peristiwa deteksi."
+            },
+            "required_zones": {
+                "label": "Zona wajib",
+                "description": "Zona yang harus dimasuki objek agar dianggap sebagai deteksi; kosongkan untuk mengizinkan zona mana pun."
+            },
+            "cutoff_time": {
+                "label": "Batas waktu deteksi",
+                "description": "Durasi (detik) untuk menunggu tanpa adanya aktivitas pemicu sebelum mengakhiri deteksi."
+            },
+            "enabled_in_config": {
+                "label": "Status deteksi awal",
+                "description": "Mencatat apakah deteksi awalnya aktif di konfigurasi statis."
+            }
+        },
+        "genai": {
+            "label": "Konfigurasi GenAI",
+            "description": "Mengontrol penggunaan AI generatif untuk pembuatan deskripsi dan ringkasan item review.",
+            "enabled": {
+                "label": "Aktifkan deskripsi GenAI",
+                "description": "Aktifkan atau nonaktifkan deskripsi dan ringkasan buatan GenAI untuk item review."
+            },
+            "alerts": {
+                "label": "Aktifkan GenAI untuk peringatan",
+                "description": "Gunakan GenAI untuk membuat deskripsi bagi item peringatan."
+            },
+            "detections": {
+                "label": "Aktifkan GenAI untuk deteksi",
+                "description": "Gunakan GenAI untuk membuat deskripsi bagi item deteksi."
+            },
+            "image_source": {
+                "label": "Sumber gambar review",
+                "description": "Sumber gambar yang dikirim ke GenAI ('preview' atau 'recordings'); 'recordings' menggunakan frame berkualitas lebih tinggi tetapi memakan lebih banyak token."
+            },
+            "additional_concerns": {
+                "label": "Perhatian tambahan",
+                "description": "Daftar catatan atau hal tambahan yang harus dipertimbangkan GenAI saat mengevaluasi aktivitas pada kamera ini."
+            },
+            "debug_save_thumbnails": {
+                "label": "Simpan thumbnail",
+                "description": "Simpan thumbnail yang dikirim ke penyedia GenAI untuk debug dan review."
+            },
+            "enabled_in_config": {
+                "label": "Status GenAI awal",
+                "description": "Mencatat apakah review GenAI awalnya aktif di konfigurasi statis."
+            },
+            "preferred_language": {
+                "label": "Bahasa pilihan",
+                "description": "Bahasa pilihan yang diminta dari penyedia GenAI untuk respons yang dibuat."
+            },
+            "frame_mode": {
+                "label": "Mode frame",
+                "description": "Cara frame disajikan ke model. 'frames' mengirim prompt diikuti oleh frame, cocok untuk model yang dapat melacak urutan dengan baik secara mandiri. 'annotated_frames' memberi label pada setiap frame dan menyisipkan catatan dari pelacakan objek, membantu model yang sering kehilangan jejak pada aktivitas yang berulang atau berbalik arah."
+            },
+            "response_style": {
+                "label": "Gaya respons",
+                "description": "Preset gaya penulisan untuk deskripsi review yang dibuat. Preset menyesuaikan nada dan tingkat detail pada judul, ringkasan, dan deskripsi adegan yang ditampilkan ke pengguna; 'default' membiarkan prompt bawaan tidak berubah."
+            },
+            "activity_context_prompt": {
+                "label": "Prompt konteks aktivitas",
+                "description": "Prompt kustom yang menjelaskan aktivitas mana yang mencurigakan dan mana yang tidak sebagai konteks untuk ringkasan GenAI."
+            }
+        }
+    },
+    "semantic_search": {
+        "label": "Pencarian Semantik",
+        "triggers": {
+            "label": "Pemicu",
+            "description": "Tindakan dan kriteria pencocokan untuk pemicu pencarian semantik khusus kamera.",
+            "friendly_name": {
+                "label": "Nama tampilan",
+                "description": "Nama tampilan opsional yang ditampilkan di UI untuk pemicu ini."
+            },
+            "enabled": {
+                "label": "Aktifkan pemicu ini",
+                "description": "Aktifkan atau nonaktifkan pemicu pencarian semantik ini."
+            },
+            "type": {
+                "label": "Jenis pemicu",
+                "description": "Jenis pemicu: 'thumbnail' (cocokkan dengan gambar) atau 'description' (cocokkan dengan teks)."
+            },
+            "data": {
+                "label": "Konten pemicu",
+                "description": "Frasa teks atau ID thumbnail yang dicocokkan dengan objek terlacak."
+            },
+            "threshold": {
+                "label": "Ambang batas pemicu",
+                "description": "Skor kemiripan minimum (0-1) yang diperlukan untuk mengaktifkan pemicu ini."
+            },
+            "actions": {
+                "label": "Tindakan pemicu",
+                "description": "Daftar tindakan yang dijalankan saat pemicu cocok (notification, sub_label, attribute)."
+            }
+        }
+    },
+    "snapshots": {
+        "label": "Snapshot",
+        "enabled": {
+            "label": "Aktifkan snapshot"
+        },
+        "timestamp": {
+            "label": "Overlay timestamp",
+            "description": "Tampilkan timestamp di atas snapshot dari API."
+        },
+        "bounding_box": {
+            "label": "Overlay bounding box",
+            "description": "Gambar bounding box untuk objek terlacak pada snapshot dari API."
+        },
+        "crop": {
+            "label": "Pangkas snapshot",
+            "description": "Pangkas snapshot dari API mengikuti bounding box objek yang terdeteksi."
+        },
+        "required_zones": {
+            "label": "Zona wajib",
+            "description": "Zona yang harus dimasuki objek agar snapshot disimpan."
+        },
+        "height": {
+            "label": "Tinggi snapshot",
+            "description": "Tinggi (piksel) untuk mengubah ukuran snapshot dari API; kosongkan untuk mempertahankan ukuran asli."
+        },
+        "retain": {
+            "label": "Retensi snapshot",
+            "description": "Pengaturan retensi untuk snapshot termasuk jumlah hari bawaan dan penimpaan per objek.",
+            "default": {
+                "label": "Retensi bawaan",
+                "description": "Jumlah hari bawaan untuk menyimpan snapshot."
+            },
+            "objects": {
+                "label": "Retensi objek",
+                "description": "Penimpaan hari retensi snapshot per objek."
+            }
+        },
+        "quality": {
+            "label": "Kualitas snapshot",
+            "description": "Kualitas enkoding untuk snapshot yang disimpan (0-100)."
+        }
+    },
+    "telemetry": {
+        "label": "Telemetri",
+        "description": "Opsi telemetri dan statistik sistem termasuk pemantauan GPU dan bandwidth jaringan.",
+        "analytics": {
+            "label": "Bagikan analitik anonim",
+            "description": "Kirim satu laporan penggunaan anonim per hari untuk membantu pengelola Frigate menentukan dukungan fitur. Tidak ada data yang dikirim sebelum opsi ini diaktifkan."
+        },
+        "network_interfaces": {
+            "label": "Antarmuka jaringan",
+            "description": "Daftar prefiks nama antarmuka jaringan yang dipantau untuk statistik bandwidth."
+        },
+        "stats": {
+            "label": "Statistik sistem",
+            "description": "Opsi untuk mengaktifkan/menonaktifkan pengumpulan berbagai statistik sistem dan GPU.",
+            "amd_gpu_stats": {
+                "label": "Statistik GPU AMD",
+                "description": "Aktifkan pengumpulan statistik GPU AMD jika tersedia."
+            },
+            "intel_gpu_stats": {
+                "label": "Statistik GPU Intel",
+                "description": "Aktifkan pengumpulan statistik GPU Intel jika tersedia."
+            },
+            "network_bandwidth": {
+                "label": "Bandwidth jaringan",
+                "description": "Aktifkan pemantauan bandwidth jaringan per proses untuk proses ffmpeg kamera dan detektor (memerlukan kapabilitas tambahan)."
+            },
+            "intel_gpu_device": {
+                "label": "Perangkat GPU Intel",
+                "description": "Alamat bus PCI atau jalur perangkat DRM (misalnya /dev/dri/card1) yang digunakan untuk mengunci statistik GPU Intel ke perangkat tertentu jika terdapat lebih dari satu."
+            }
+        },
+        "version_check": {
+            "label": "Pemeriksaan versi",
+            "description": "Aktifkan pemeriksaan keluar untuk mendeteksi ketersediaan versi Frigate yang lebih baru."
+        }
+    },
+    "tls": {
+        "description": "Pengaturan TLS untuk titik akhir web Frigate (port 8971).",
+        "enabled": {
+            "label": "Aktifkan TLS",
+            "description": "Aktifkan TLS untuk UI web dan API Frigate pada port TLS yang dikonfigurasi."
+        },
+        "label": "TLS"
+    },
+    "ui": {
+        "label": "UI",
+        "description": "Preferensi antarmuka pengguna seperti zona waktu, format waktu/tanggal, dan satuan.",
+        "timezone": {
+            "label": "Zona waktu",
+            "description": "Zona waktu opsional yang ditampilkan di seluruh UI (bawaannya mengikuti waktu lokal peramban jika tidak diatur)."
+        },
+        "time_format": {
+            "label": "Format waktu",
+            "description": "Format waktu yang digunakan di UI (browser, 12hour, atau 24hour)."
+        },
+        "unit_system": {
+            "label": "Sistem satuan",
+            "description": "Sistem satuan untuk tampilan (metric atau imperial) yang digunakan di UI dan MQTT."
+        }
+    },
+    "models": {
+        "label": "Model deteksi",
+        "description": "Model deteksi objek dan perangkat keras tempat masing-masing model berjalan. Kamera memilih model dengan mencocokkan detect.scene terhadap scene model, dan kembali ke model 'default' jika tidak cocok.",
+        "scene": {
+            "label": "Scene model",
+            "description": "Nama untuk lingkungan kamera tempat model ini digunakan, misalnya 'thermal'. Kamera memilih model dengan mengatur detect.scene ke nilai yang cocok, dan model 'default' digunakan oleh kamera mana pun yang tidak mengaturnya."
+        },
+        "devices": {
+            "label": "Perangkat keras deteksi",
+            "description": "Perangkat keras tempat model ini berjalan, dalam format '<detector>' atau '<detector>:<device>' (misalnya 'edgetpu:pci:0' atau 'openvino:GPU'). Mencantumkan perangkat yang sama lebih dari sekali akan menjalankan proses inferensi tambahan pada perangkat tersebut."
+        },
+        "path": {
+            "label": "Jalur model detektor objek kustom",
+            "description": "Jalur ke file model deteksi kustom (atau plus://<model_id> untuk model Frigate+)."
+        },
+        "labelmap_path": {
+            "label": "Peta label untuk detektor objek kustom",
+            "description": "Jalur ke file labelmap yang memetakan kelas numerik ke label string untuk detektor."
+        },
+        "width": {
+            "label": "Lebar input model deteksi objek",
+            "description": "Lebar tensor input model dalam piksel."
+        },
+        "height": {
+            "label": "Tinggi input model deteksi objek",
+            "description": "Tinggi tensor input model dalam piksel."
+        },
+        "labelmap": {
+            "label": "Kustomisasi labelmap",
+            "description": "Penimpaan atau entri pemetaan ulang untuk digabungkan ke dalam labelmap standar."
+        },
+        "attributes_map": {
+            "label": "Peta label objek ke label atributnya",
+            "description": "Pemetaan dari label objek ke label atribut yang digunakan untuk melampirkan metadata (misalnya 'car' -> ['license_plate'])."
+        },
+        "input_tensor": {
+            "label": "Bentuk Tensor Input Model",
+            "description": "Format tensor yang diharapkan oleh model: 'nhwc' atau 'nchw'."
+        },
+        "input_pixel_format": {
+            "label": "Format Warna Piksel Input Model",
+            "description": "Ruang warna piksel yang diharapkan oleh model: 'rgb', 'bgr', atau 'yuv'."
+        },
+        "input_dtype": {
+            "label": "Tipe Data Input Model",
+            "description": "Tipe data tensor input model (misalnya 'float32')."
+        },
+        "model_type": {
+            "label": "Tipe Model Deteksi Objek",
+            "description": "Tipe arsitektur model detektor (ssd, yolox, yolonas, yolo-generic, rfdetr, dfine) yang digunakan oleh beberapa detektor untuk optimasi."
+        }
+    },
+    "genai": {
+        "label": "Konfigurasi AI generatif",
+        "description": "Pengaturan untuk penyedia AI generatif terintegrasi yang digunakan untuk membuat deskripsi objek dan ringkasan review.",
+        "api_key": {
+            "description": "API key yang diperlukan oleh beberapa penyedia (juga dapat diatur melalui variabel lingkungan).",
+            "label": "API key"
+        },
+        "base_url": {
+            "description": "Base URL untuk penyedia self-hosted atau yang kompatibel (misalnya instansi Ollama).",
+            "label": "Base URL"
+        },
+        "model": {
+            "description": "Model yang digunakan dari penyedia untuk membuat deskripsi atau ringkasan.",
+            "label": "Model"
+        },
+        "provider": {
+            "label": "Penyedia",
+            "description": "Penyedia GenAI yang digunakan (misalnya: ollama, gemini, openai)."
+        },
+        "roles": {
+            "label": "Peran",
+            "description": "Peran GenAI (chat, descriptions, embeddings, transcribe); satu penyedia per peran. Hanya chat, descriptions, dan embeddings yang diberikan secara bawaan; transcribe harus dicantumkan secara eksplisit."
+        },
+        "provider_options": {
+            "label": "Opsi penyedia",
+            "description": "Opsi tambahan khusus penyedia untuk diteruskan ke klien GenAI."
         }
     }
 }
