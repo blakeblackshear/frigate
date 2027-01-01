@@ -58,7 +58,8 @@
         "failed_login_other": "Neuspešni pokušaji prijave za korisnika {{user}}",
         "update_available": "Dostupna je verzija Frigate {{version}}",
         "analytics_prompt": "Razmislite o deljenju anonimne statistike korišćenja kako biste pomogli programerima da unaprede Frigate",
-        "recording_audio_dropout": "Snimci imaju video, ali gotovo da nemaju zvuk, pa reprodukcija u Istoriji može da zastane. Proverite zvuk kamere ili konverziju zvuka u go2rtc-u, ili snimajte bez zvuka koristeći predefinisano podešavanje Record (Generic, no audio)"
+        "recording_audio_dropout": "Snimci imaju video, ali gotovo da nemaju zvuk, pa reprodukcija u Istoriji može da zastane. Proverite zvuk kamere ili konverziju zvuka u go2rtc-u, ili snimajte bez zvuka koristeći predefinisano podešavanje Record (Generic, no audio)",
+        "thread_crashed": "Proces {{thread}} se srušio i prestao je da radi do sledećeg ponovnog pokretanja aplikacije Frigate. Proverite dnevnik radi uvida u grešku"
       },
       "streamPrefix": "Strim {{index}}: {{message}}",
       "streamPrefixRestream": "Strim {{index}} (putem go2rtc): {{message}}",
