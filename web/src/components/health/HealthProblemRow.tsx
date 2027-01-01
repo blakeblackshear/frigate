@@ -8,6 +8,7 @@ import {
   LuExternalLink,
   LuEye,
   LuInfo,
+  LuOctagonAlert,
   LuSlidersHorizontal,
   LuX,
 } from "react-icons/lu";
@@ -74,6 +75,9 @@ export default function HealthProblemRow({ problem }: HealthProblemRowProps) {
           <ActivityIndicator className="" size={16} />
         ) : (
           <>
+            {problem.severity === "critical" && (
+              <LuOctagonAlert className="size-4 text-danger" />
+            )}
             {problem.severity === "error" && (
               <LuX className="size-4 text-danger" />
             )}

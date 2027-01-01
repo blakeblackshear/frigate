@@ -42,6 +42,7 @@
       "filter": {
         "showHidden": "Show hidden",
         "severity": "Severity",
+        "critical": "Critical",
         "error": "Error",
         "warning": "Warning",
         "info": "Info"

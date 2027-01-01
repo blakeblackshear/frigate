@@ -1,4 +1,4 @@
-export type NoticeSeverity = "error" | "warning" | "info";
+export type NoticeSeverity = "critical" | "error" | "warning" | "info";
 export type NoticeCategory = "camera" | "detector" | "model" | "system";
 
 export type Notice = {

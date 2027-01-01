@@ -6,15 +6,17 @@ from typing import Any
 
 
 class NoticeSeverity(str, Enum):
+    critical = "critical"
     error = "error"
     warning = "warning"
     info = "info"
 
 
 SEVERITY_ORDER: dict[NoticeSeverity, int] = {
-    NoticeSeverity.error: 0,
-    NoticeSeverity.warning: 1,
-    NoticeSeverity.info: 2,
+    NoticeSeverity.critical: 0,
+    NoticeSeverity.error: 1,
+    NoticeSeverity.warning: 2,
+    NoticeSeverity.info: 3,
 }
 
 
@@ -24,7 +26,8 @@ class NoticeKind:
 
     Attributes:
         key: Stable machine-readable name, also the translation key suffix
-        severity: error, warning, or info
+        severity: critical when a part of the system is down, otherwise
+            error, warning, or info
         category: camera, detector, model, or system; a camera scope is a
             camera name, and the UI shows it
         link: app route or absolute URL for the row, filled in from params
