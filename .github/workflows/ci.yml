@@ -327,6 +327,27 @@ jobs:
           if [ "$up" -ne 1 ]; then echo "replaced media volume was not swept"; docker logs frigate-puid; exit 1; fi
           docker exec frigate-puid stat -c %u:%g /media/frigate | grep -qx 1500:1500
           docker rm -f frigate-puid
+      - name: Assert Home Assistant app options are readable
+        run: |
+          mkdir -p /tmp/frigate-config-ha /tmp/frigate-data-ha
+          printf 'mqtt:\n  enabled: false\ncameras: {}\n' > /tmp/frigate-config-ha/config.yml
+          # Supervisor writes the options as root with mode 0600
+          echo '{}' > /tmp/frigate-data-ha/options.json
+          sudo chown 0:0 /tmp/frigate-data-ha/options.json
+          sudo chmod 600 /tmp/frigate-data-ha/options.json
+          docker run -d --name frigate-ha --shm-size 256m \
+            -v /tmp/frigate-config-ha:/config \
+            -v /tmp/frigate-data-ha:/data \
+            ${{ steps.setup.outputs.image-name }}-amd64
+          up=0
+          for i in $(seq 1 60); do
+            docker exec frigate-ha curl -fs http://127.0.0.1:5000/api/version && up=1 && break
+            sleep 5
+          done
+          if [ "$up" -ne 1 ]; then echo "container with app options never healthy"; docker logs frigate-ha; exit 1; fi
+          # readable by the frigate user, but not by go2rtc or anyone else
+          docker exec frigate-ha stat -c %u:%g:%a /data/options.json | grep -qx 0:1000:640
+          docker rm -f frigate-ha
       - name: Assert read-only rootfs with --user works
         run: |
           mkdir -p /tmp/frigate-config-ro /tmp/frigate-media-ro

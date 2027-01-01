@@ -113,6 +113,23 @@ class PendingReviewSegment:
         else:
             self.detections[info["event_id"]] = info["label"]
 
+    def _get_verified_ids(self) -> list[str]:
+        """Get the ids of objects with a sub label, in the order first seen.
+
+        Consumers pair verified objects and sub labels by position, so both lists
+        are built from these ids. The label alone is not enough, since a manual
+        event can be created with a label that already contains "-verified".
+        """
+        return [
+            id
+            for id, label in self.detections.items()
+            if "-verified" in label and id in self.sub_labels
+        ]
+
+    def get_sub_labels(self) -> list[str]:
+        """Get sub labels in the same order as the verified objects."""
+        return [self.sub_labels[id] for id in self._get_verified_ids()]
+
     def update_frame(
         self,
         camera_config: CameraConfig,
@@ -192,9 +209,9 @@ class PendingReviewSegment:
                     "detections": list(set(self.detections.keys())),
                     "objects": list(set(self.detections.values())),
                     "verified_objects": [
-                        o for o in self.detections.values() if "-verified" in o
+                        self.detections[id] for id in self._get_verified_ids()
                     ],
-                    "sub_labels": list(self.sub_labels.values()),
+                    "sub_labels": self.get_sub_labels(),
                     "zones": self.zones,
                     "audio": list(self.audio),
                     "classification_state_changes": self.classification_state_changes,
@@ -618,7 +635,7 @@ class ReviewSegmentMaintainer(threading.Thread):
                 should_update_state = True
                 should_update_image = True
 
-            if prev_data["data"]["sub_labels"] != list(segment.sub_labels.values()):
+            if prev_data["data"]["sub_labels"] != segment.get_sub_labels():
                 should_update_state = True
 
             if should_update_state:
