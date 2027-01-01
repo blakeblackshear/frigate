@@ -31,7 +31,7 @@ export default function Statusbar() {
   const stats = useAutoFrigateStats();
 
   const cpuPercent = useMemo(() => {
-    const systemCpu = stats?.cpu_usages["frigate.full_system"]?.cpu;
+    const systemCpu = stats?.cpu_usages?.["frigate.full_system"]?.cpu;
 
     if (!systemCpu || systemCpu == "0.0") {
       return null;

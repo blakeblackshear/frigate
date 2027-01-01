@@ -1,6 +1,6 @@
 export interface FrigateStats {
   cameras: { [camera_name: string]: CameraStats };
-  cpu_usages: { [pid: string]: CpuStats };
+  cpu_usages?: { [pid: string]: CpuStats };
   detectors: { [detectorKey: string]: DetectorStats };
   embeddings?: EmbeddingsStats;
   gpu_usages?: { [gpuKey: string]: GpuStats };
