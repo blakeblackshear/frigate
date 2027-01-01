@@ -44,4 +44,4 @@ class RecordProcess(FrigateProcess):
             self.config,
             self.stop_event,
         )
-        maintainer.start()
+        self.run_maintainer(maintainer)

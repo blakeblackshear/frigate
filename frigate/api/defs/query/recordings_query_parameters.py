@@ -1,17 +1,17 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, FiniteFloat
 from pydantic.json_schema import SkipJsonSchema
 
 
 class MediaRecordingsSummaryQueryParams(BaseModel):
-    timezone: str = "utc"
+    timezone: str = "UTC"
     cameras: str | None = "all"
 
 
 class MediaRecordingsAvailabilityQueryParams(BaseModel):
     cameras: str = "all"
-    before: float | SkipJsonSchema[None] = None
-    after: float | SkipJsonSchema[None] = None
-    scale: int = 30
+    before: FiniteFloat | SkipJsonSchema[None] = None
+    after: FiniteFloat | SkipJsonSchema[None] = None
+    scale: int = Field(default=30, ge=1)
 
 
 class RecordingsDeleteQueryParams(BaseModel):

@@ -1,5 +1,6 @@
 """Convenience classes for updating configurations dynamically."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
@@ -67,8 +68,10 @@ class CameraConfigUpdateSubscriber:
         config: FrigateConfig | None,
         camera_configs: dict[str, CameraConfig],
         topics: list[CameraConfigUpdateEnum],
+        current_config: Callable[[], FrigateConfig] | None = None,
     ):
         self.config = config
+        self.current_config = current_config
         self.camera_configs = camera_configs
         self.topics = topics
 
@@ -96,12 +99,18 @@ class CameraConfigUpdateSubscriber:
             return
         elif update_type == CameraConfigUpdateEnum.remove:
             self.config.cameras.pop(camera, None)
+            self.config.drop_camera_model(camera)
             self.camera_configs.pop(camera, None)
             return
 
         config = self.camera_configs.get(camera)
 
         if not config:
+            return
+
+        # the publisher shares this config and already changed it, so a queued
+        # copy can only undo a newer change
+        if self.current_config is not None and self.current_config() is self.config:
             return
 
         if update_type == CameraConfigUpdateEnum.audio:
@@ -123,14 +132,21 @@ class CameraConfigUpdateSubscriber:
             config.live = updated_config
         elif update_type == CameraConfigUpdateEnum.motion:
             config.motion = updated_config
+        elif update_type == CameraConfigUpdateEnum.mqtt:
+            config.mqtt = updated_config
         elif update_type == CameraConfigUpdateEnum.notifications:
             config.notifications = updated_config
         elif update_type == CameraConfigUpdateEnum.objects:
             config.objects = updated_config
         elif update_type == CameraConfigUpdateEnum.record:
             old_enabled_in_config = config.record.enabled_in_config
+            old_sub_enabled = config.record.sub.enabled
             config.record = updated_config
-            if old_enabled_in_config != updated_config.enabled_in_config:
+            # the record and record_sub ffmpeg outputs are gated on these
+            if (
+                old_enabled_in_config != updated_config.enabled_in_config
+                or old_sub_enabled != updated_config.sub.enabled
+            ):
                 config.recreate_ffmpeg_cmds()
         elif update_type == CameraConfigUpdateEnum.review:
             config.review = updated_config

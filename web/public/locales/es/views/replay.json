@@ -22,7 +22,13 @@
             "error": "No se pudo iniciar la reproducción de depuración: {{error}}",
             "alreadyActive": "Ya hay una sesión de reproducción activa",
             "stopError": "No se pudo detener la reproducción de depuración: {{error}}",
-            "goToReplay": "Ir a la reproducción"
+            "goToReplay": "Ir a la reproducción",
+            "noRecordings": "No se han encontrado grabaciones en el intervalo de tiempo seleccionado"
+        },
+        "activeSession": {
+            "description": "Ya hay una sesión de reproducción de depuración en curso para {{camera}}. Detenla para iniciar otra.",
+            "stop": "Detener reproducción",
+            "stopping": "Deteniendo..."
         }
     },
     "page": {

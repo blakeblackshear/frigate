@@ -45,6 +45,16 @@ export class LivePage extends BasePage {
     );
   }
 
+  /** Birdseye tile on the draggable grid, the one without a camera card. */
+  get birdseyeTile(): Locator {
+    return this.page.locator(".react-grid-item:not(:has([data-camera]))");
+  }
+
+  /** Edit-layout toggle on the draggable grid (desktop, custom groups). */
+  get editLayoutButton(): Locator {
+    return this.page.getByTestId("toggle-edit-layout");
+  }
+
   /** Open the right-click context menu on a camera card (desktop only). */
   async openContextMenuOn(cameraName: string): Promise<Locator> {
     await this.cameraCard(cameraName).first().click({ button: "right" });

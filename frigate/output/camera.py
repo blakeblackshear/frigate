@@ -8,7 +8,7 @@ from multiprocessing.synchronize import Event as MpEvent
 from typing import Any
 
 from frigate.config import CameraConfig, FfmpegConfig, FrigateConfig
-from frigate.output.ws_auth import ws_has_camera_access
+from frigate.output.ws_auth import ws_is_watching
 
 logger = logging.getLogger(__name__)
 
@@ -122,17 +122,8 @@ class BroadcastThread(threading.Thread):
                     ws_iter = iter(websockets.values())
 
                 for ws in ws_iter:
-                    if (
-                        not ws.terminated
-                        and ws.environ["PATH_INFO"] == f"/{self.camera}"
-                        and ws_has_camera_access(ws, self.camera, self.config)
-                    ):
-                        try:
-                            ws.send(buf, binary=True)
-                        except ValueError:
-                            pass
-                        except (BrokenPipeError, ConnectionResetError) as e:
-                            logger.debug(f"Websocket unexpectedly closed {e}")
+                    if ws_is_watching(ws, self.camera, self.config):
+                        ws.send(buf, binary=True)
             elif self.converter.process.poll() is not None:
                 break
 

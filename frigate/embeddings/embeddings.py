@@ -6,6 +6,7 @@ import logging
 import os
 import threading
 import time
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -280,6 +281,20 @@ class Embeddings:
 
         return embedding
 
+    @lru_cache(maxsize=16)
+    def embed_search(self, query: str) -> list[float]:
+        """Embed a search query, reusing the result for recent queries.
+
+        Explore sends the same query once per search type and again for each page.
+
+        Args:
+            query: The text to search for
+
+        Returns:
+            The query embedding as a list of floats
+        """
+        return serialize(self.embed_description("", query, upsert=False), pack=False)
+
     def batch_embed_description(
         self, event_descriptions: dict[str, str], upsert: bool = True
     ) -> np.ndarray:
@@ -356,6 +371,9 @@ class Embeddings:
         )
 
         self.requestor.send_data(UPDATE_EMBEDDINGS_REINDEX_PROGRESS, totals)
+
+        # a single batch sends no progress, so the first message shows it nearly done
+        totals["processed_objects"] = 0
 
         events = (
             Event.select()

@@ -228,3 +228,252 @@ test.describe("Review — mobile @critical @mobile", () => {
     await expect(frigateApp.page).toHaveURL(/\/$/);
   });
 });
+
+test.describe("Review select all @high @mobile", () => {
+  // Three unreviewed alerts so that selecting one item leaves more to select.
+  const now = Date.now() / 1000;
+  const selectAllReviews = Array.from({ length: 3 }, (_, i) => ({
+    id: `select-all-review-${i}`,
+    camera: "front_door",
+    start_time: now - 600 - i * 300,
+    end_time: now - 580 - i * 300,
+    has_been_reviewed: false,
+    severity: "alert",
+    thumb_path: `/clips/front_door/select-all-review-${i}-thumb.jpg`,
+    data: {
+      audio: [],
+      detections: [`person-${i}`],
+      objects: ["person"],
+      sub_labels: [],
+      significant_motion_areas: [],
+      zones: ["front_yard"],
+    },
+  }));
+
+  test.beforeEach(async ({ frigateApp }) => {
+    await frigateApp.page.route(/\/api\/review(\?|$)/, (route) =>
+      route.fulfill({ json: selectAllReviews }),
+    );
+    await frigateApp.page.route(/\/api\/review\/summary/, (route) =>
+      route.fulfill({
+        json: {
+          last24Hours: {
+            reviewed_alert: 0,
+            reviewed_detection: 0,
+            total_alert: selectAllReviews.length,
+            total_detection: 0,
+          },
+        },
+      }),
+    );
+  });
+
+  test("mobile action group selects every review item", async ({
+    frigateApp,
+  }) => {
+    test.skip(!frigateApp.isMobile, "Mobile-only");
+
+    await frigateApp.goto("/review");
+    const review = new ReviewPage(frigateApp.page, false);
+    const thumbnail = review.reviewItems.first().locator("img").first();
+    await expect(thumbnail).toBeVisible({ timeout: 10_000 });
+
+    // The mobile project uses an iOS user agent, where a long press
+    // (touchstart held past the use-contextmenu delay) starts selection.
+    await thumbnail.dispatchEvent("touchstart");
+    await expect(frigateApp.page.getByText(/1.*selected/i)).toBeVisible({
+      timeout: 5_000,
+    });
+
+    const selectAll = frigateApp.page.getByText("All", { exact: true });
+    await expect(selectAll).toBeVisible();
+    await selectAll.click();
+
+    await expect(frigateApp.page.getByText(/3.*selected/i)).toBeVisible();
+    // Nothing is left to select, so the control goes away.
+    await expect(selectAll).toHaveCount(0);
+  });
+
+  test("desktop action group has no select all control", async ({
+    frigateApp,
+  }) => {
+    test.skip(frigateApp.isMobile, "Desktop-only");
+
+    await frigateApp.goto("/review");
+    const review = new ReviewPage(frigateApp.page, true);
+    await expect(review.reviewItems.first()).toBeVisible({ timeout: 10_000 });
+
+    // PreviewThumbnailPlayer reads e.metaKey to start multi-select.
+    await review.reviewItems.first().click({ modifiers: ["Meta"] });
+    await expect(frigateApp.page.getByText(/1.*selected/i)).toBeVisible({
+      timeout: 5_000,
+    });
+
+    await expect(frigateApp.page.getByText("All", { exact: true })).toHaveCount(
+      0,
+    );
+  });
+});
+
+test.describe("Review delete confirmation (desktop) @high", () => {
+  test.beforeEach(async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "Desktop-only");
+
+    await frigateApp.goto("/review");
+    const review = new ReviewPage(frigateApp.page, true);
+    await expect(review.reviewItems.first()).toBeVisible({ timeout: 10_000 });
+    await review.reviewItems.first().click({ modifiers: ["Meta"] });
+    await expect(frigateApp.page.getByText(/1.*selected/i)).toBeVisible();
+  });
+
+  function trackDeletes(frigateApp: { page: import("@playwright/test").Page }) {
+    const deletes: string[] = [];
+    frigateApp.page.on("request", (request) => {
+      if (request.url().includes("/api/reviews/delete")) {
+        deletes.push(request.url());
+      }
+    });
+    return deletes;
+  }
+
+  test("a Shift release that never reached the page still asks to confirm", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    const deletes = trackDeletes(frigateApp);
+    const deleteButton = page.getByRole("button", {
+      name: "Delete",
+      exact: true,
+    });
+
+    // A synthetic keydown leaves Playwright's own modifier state untouched,
+    // so the later click carries no Shift, like a release in another window.
+    await page.evaluate(() =>
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Shift", shiftKey: true }),
+      ),
+    );
+    await expect(deleteButton).toHaveText("Delete Now");
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await expect(deleteButton).toHaveText("Delete");
+
+    await deleteButton.click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    expect(deletes).toHaveLength(0);
+  });
+
+  test("Shift pressed while an input has focus still asks to confirm", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    const deletes = trackDeletes(frigateApp);
+    const deleteButton = page.getByRole("button", {
+      name: "Delete",
+      exact: true,
+    });
+
+    // The keyboard listener ignores keys typed into inputs, so the button
+    // keeps reading "Delete" while Shift is down.
+    await page.evaluate(() => {
+      const input = document.createElement("input");
+      document.body.appendChild(input);
+      input.focus();
+    });
+    await page.keyboard.down("Shift");
+    await expect(deleteButton).toHaveText("Delete");
+    await deleteButton.click();
+    await page.keyboard.up("Shift");
+
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    expect(deletes).toHaveLength(0);
+  });
+
+  test("Shift+click deletes without the dialog", async ({ frigateApp }) => {
+    const page = frigateApp.page;
+    const deleteButton = page.getByRole("button", {
+      name: "Delete",
+      exact: true,
+    });
+
+    await page.keyboard.down("Shift");
+    await expect(deleteButton).toHaveText("Delete Now");
+    const deleteRequest = page.waitForRequest("**/api/reviews/delete");
+    await deleteButton.click();
+    await page.keyboard.up("Shift");
+
+    await deleteRequest;
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  });
+});
+
+test.describe("Review card delete confirmation (desktop) @high", () => {
+  test("the menu label follows Shift pressed after it opens", async ({
+    frigateApp,
+  }) => {
+    test.skip(frigateApp.isMobile, "Desktop-only");
+    const page = frigateApp.page;
+    const now = Math.floor(Date.now() / 1000);
+    await page.route(/\/api\/review(\?|$)/, (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: "card-review",
+            camera: "front_door",
+            start_time: now - 900,
+            end_time: now - 880,
+            has_been_reviewed: false,
+            severity: "alert",
+            thumb_path: "/clips/front_door/card-review-thumb.jpg",
+            data: {
+              audio: [],
+              detections: ["person-1"],
+              objects: ["person"],
+              sub_labels: [],
+              significant_motion_areas: [],
+              zones: [],
+            },
+          },
+        ],
+      }),
+    );
+    await page.route("**/api/*/recordings**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/recordings/unavailable**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+
+    await frigateApp.goto(`/review?timestamp=front_door_${now - 300}`);
+    await page.getByLabel("Select events").click({ timeout: 15_000 });
+    const card = page.locator("img[src*='card-review']").first();
+    await expect(card).toBeVisible({ timeout: 10_000 });
+    await card.click({ button: "right" });
+    const deleteItem = page.getByRole("menuitem").last();
+    await expect(deleteItem).toHaveText("Delete");
+
+    await page.keyboard.down("Shift");
+    await expect(deleteItem).toHaveText("Delete Now");
+    await page.keyboard.up("Shift");
+    await expect(deleteItem).toHaveText("Delete");
+
+    await deleteItem.click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+  });
+});
+
+test.describe("Review selection across severities (desktop) @high", () => {
+  test("switching severity clears the selection", async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "Desktop-only");
+    const page = frigateApp.page;
+
+    await frigateApp.goto("/review");
+    const review = new ReviewPage(page, true);
+    await expect(review.reviewItems.first()).toBeVisible({ timeout: 10_000 });
+    await review.reviewItems.first().click({ modifiers: ["Meta"] });
+    await expect(page.getByText(/1.*selected/i)).toBeVisible();
+
+    await review.detectionsTab.click();
+    await expect(review.detectionsTab).toHaveAttribute("data-state", "on");
+    await expect(page.getByText(/1.*selected/i)).toHaveCount(0);
+  });
+});

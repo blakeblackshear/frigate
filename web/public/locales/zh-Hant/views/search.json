@@ -12,7 +12,7 @@
   "trackedObjectId": "追蹤物件編號",
   "filter": {
     "label": {
-      "cameras": "鏡頭",
+      "cameras": "攝影機",
       "labels": "標籤",
       "zones": "區域",
       "sub_labels": "子標籤",
@@ -25,12 +25,12 @@
       "max_speed": "最高速度",
       "recognized_license_plate": "已辨識的車牌",
       "has_clip": "包含片段",
-      "has_snapshot": "包含截圖",
+      "has_snapshot": "包含快照",
       "time_range": "時間範圍",
       "attributes": "屬性"
     },
     "searchType": {
-      "thumbnail": "截圖",
+      "thumbnail": "縮圖",
       "description": "說明"
     },
     "toast": {
@@ -52,7 +52,7 @@
         "step3": "若有多個過濾條件可以使用空格隔開。",
         "step4": "過濾日期（before: 以及 after:）需使用 {{DateFormat}} 格式。",
         "step5": "過濾時間範圍時需使用 {{exampleTime}} 格式。",
-        "step6": "點擊旁邊的「x」可以移除對應的過濾條件。",
+        "step6": "點選旁邊的「x」可以移除對應的過濾條件。",
         "exampleLabel": "範例："
       }
     },
@@ -68,6 +68,6 @@
     "clear": "清空相似搜尋"
   },
   "placeholder": {
-    "search": "搜尋…"
+    "search": "搜尋……"
   }
 }

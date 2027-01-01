@@ -1,1 +1,88 @@
-{}
+{
+    "documentTitle": "Chat - Frigate",
+    "title": "Chat de Frigate",
+    "subtitle": "O teu asistente de IA para xestionar as cámaras e obter información",
+    "placeholder": "Pregunta o que queiras...",
+    "error": "Algo saíu mal. Téntao de novo.",
+    "processing": "Procesando...",
+    "toolsUsed": "Usado: {{tools}}",
+    "showTools": "Mostrar as ferramentas ({{count}})",
+    "hideTools": "Ocultar as ferramentas",
+    "call": "Chamada",
+    "result": "Resultado",
+    "arguments": "Argumentos:",
+    "response": "Resposta:",
+    "attachment_chip_label": "{{label}} en {{camera}}",
+    "attachment_chip_remove": "Quitar o anexo",
+    "open_in_explore": "Abrir en Explorar",
+    "attach_event_aria": "Anexar o evento {{eventId}}",
+    "attachment_picker_paste_label": "Ou pega o ID do evento",
+    "attachment_picker_attach": "Anexar",
+    "attachment_picker_placeholder": "Anexar un evento",
+    "quick_reply_find_similar": "Buscar aparicións semellantes",
+    "quick_reply_tell_me_more": "Cóntame máis disto",
+    "quick_reply_when_else": "Cando máis se viu?",
+    "quick_reply_find_similar_text": "Busca aparicións semellantes a esta.",
+    "quick_reply_tell_me_more_text": "Cóntame máis desta.",
+    "quick_reply_when_else_text": "Cando máis se viu isto?",
+    "anchor": "Referencia",
+    "similarity_score": "Semellanza",
+    "no_similar_objects_found": "Non se atoparon obxectos semellantes.",
+    "semantic_search_required": "A pesquisa semántica debe estar activada para buscar obxectos semellantes.",
+    "send": "Enviar",
+    "suggested_requests": "Proba a preguntar:",
+    "starting_requests": {
+        "show_recent_events": "Mostrar os eventos recentes",
+        "show_camera_status": "Mostrar o estado das cámaras",
+        "recap": "Que pasou mentres non estaba?",
+        "watch_camera": "Vixiar a actividade dunha cámara"
+    },
+    "starting_requests_prompts": {
+        "show_recent_events": "Móstrame os eventos da última hora",
+        "show_camera_status": "Cal é o estado actual das miñas cámaras?",
+        "recap": "Que pasou mentres non estaba?",
+        "watch_camera": "Vixía a porta principal e avísame se aparece alguén"
+    },
+    "new_chat": "Chat novo",
+    "settings": {
+        "title": "Configuración do chat",
+        "show_stats": {
+            "title": "Mostrar estatísticas",
+            "desc": "Mostra a velocidade de xeración e o tamaño do contexto das respostas do chat.",
+            "while_generating": "Durante a xeración",
+            "always": "Sempre"
+        },
+        "auto_scroll": {
+            "title": "Desprazamento automático",
+            "desc": "Segue as mensaxes novas segundo chegan."
+        },
+        "always_allow": {
+            "title": "Accións permitidas sempre",
+            "desc": "Accións que o asistente pode executar sen preguntar antes.",
+            "none": "Ningunha",
+            "reset": "Restablecer"
+        }
+    },
+    "stats": {
+        "context": "{{tokens}} tokens",
+        "tokens_per_second": "{{rate}} t/s"
+    },
+    "reasoning": {
+        "active": "Razoando…",
+        "show": "Mostrar o razoamento",
+        "hide": "Ocultar o razoamento"
+    },
+    "thinking": {
+        "toggle": "Activar ou desactivar o razoamento"
+    },
+    "approval": {
+        "title": "Queres aprobar {{tool}}?",
+        "desc": "Esta acción cambia algo en Frigate. Revisa os detalles antes de aprobala.",
+        "approve": "Aprobar",
+        "always_allow": "Permitir sempre",
+        "reject": "Rexeitar",
+        "approved": "Aprobada",
+        "rejected": "Rexeitada",
+        "placeholder": "Aproba ou rexeita a acción pendente para continuar"
+    }
+}

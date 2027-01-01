@@ -47,8 +47,6 @@
         "thresholdDesc": "Niedrigere Werte erkennen geringere Veränderungen (1–255)",
         "minArea": "Mindestwechselbereich",
         "minAreaDesc": "Mindestgröße eines einzelnen sich bewegenden Bereichs, ausgedrückt als Prozentsatz des untersuchten Bereichs",
-        "frameSkip": "Bild überspringen",
-        "frameSkipDesc": "Verarbeite jeden N-ten Frame. Stelle diesen Wert auf die Bildrate deiner Kamera ein, um einen Frame pro Sekunde zu verarbeiten (z. B. 5 für eine Kamera mit 5 FPS, 30 für eine Kamera mit 30 FPS). Höhere Werte sorgen für eine schnellere Verarbeitung, können jedoch kurze Bewegungsabläufe übersehen.",
         "maxResults": "Maximale Ergebnisse",
         "maxResultsDesc": "Nach dieser Anzahl übereinstimmender Zeitstempel anhalten"
     },
@@ -59,7 +57,9 @@
         "invalidTimeRange": "Die Endzeit muss nach der Startzeit liegen",
         "searchFailed": "Suche fehlgeschlagen: {{message}}",
         "polygonTooSmall": "Ein Polygon muss mindestens 3 Punkte haben",
-        "unknown": "Unbekannter Fehler"
+        "unknown": "Unbekannter Fehler",
+        "alreadyRunning": "Es läuft bereits eine Bewegungssuche. Warte, bis sie fertig ist, oder brich sie ab.",
+        "tooManySearches": "Es laufen zu viele Bewegungssuchen. Versuche es erneut, sobald eine abgeschlossen ist."
     },
     "changePercentage": "Um {{percentage}} % verändert",
     "metrics": {

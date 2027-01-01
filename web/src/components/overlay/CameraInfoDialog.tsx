@@ -45,7 +45,7 @@ export default function CameraInfoDialog({
           setFfprobeInfo(res.data);
         } else {
           toast.error(
-            t("cameras.toast.success.copyToClipboard", {
+            t("cameras.toast.error.unableToProbeCamera", {
               errorMessage: res.statusText,
             }),
             {
@@ -56,8 +56,8 @@ export default function CameraInfoDialog({
       })
       .catch((error) => {
         toast.error(
-          t("cameras.toast.success.copyToClipboard", {
-            errorMessage: error.response.data.message,
+          t("cameras.toast.error.unableToProbeCamera", {
+            errorMessage: error.response?.data?.message || error.message,
           }),
           {
             position: "top-center",
@@ -149,7 +149,7 @@ export default function CameraInfoDialog({
                                       <span>
                                         {t("cameras.info.resolution")}{" "}
                                         <span className="text-primary">
-                                          t("cameras.info.unknown")
+                                          {t("cameras.info.unknown")}
                                         </span>
                                       </span>
                                     )}

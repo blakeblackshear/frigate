@@ -116,6 +116,13 @@ class StationaryMotionClassifier:
         self.changed_counts[id] = 0
         self.shift_histories[id] = []
 
+    def forget(self, id: str) -> None:
+        """Drop all state for an object that is no longer tracked."""
+        self.anchor_crops.pop(id, None)
+        self.anchor_boxes.pop(id, None)
+        self.changed_counts.pop(id, None)
+        self.shift_histories.pop(id, None)
+
     def _extract_y_crop(
         self, yuv_frame: np.ndarray, box: tuple[int, int, int, int]
     ) -> np.ndarray:

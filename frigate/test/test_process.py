@@ -1,13 +1,19 @@
 import multiprocessing as mp
 import os
 import sys
+import threading
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from typing import Any
+from unittest.mock import MagicMock, patch
 
 import frigate.__main__ as frigate_main
 import frigate.log
 from frigate.config import FrigateConfig
+from frigate.config.logger import LoggerConfig
+from frigate.embeddings import EmbeddingProcess
+from frigate.record.record import RecordProcess
+from frigate.review.review import ReviewProcess
 from frigate.util.process import FrigateProcess
 
 ENV_KEY = "FRIGATE_TEST_PROCESS_ENV"
@@ -75,6 +81,65 @@ class TestWorkerEnvironment(unittest.TestCase):
             if runner.is_alive():
                 runner.terminate()
                 runner.join()
+
+
+class FakeMaintainer(threading.Thread):
+    """Crashes unless a shutdown was requested."""
+
+    def __init__(self, *args: Any) -> None:
+        super().__init__(name="fake_maintainer")
+        self.stop_event = args[-1]
+
+    def run(self) -> None:
+        if not self.stop_event.is_set():
+            raise RuntimeError("crash")
+
+
+class TestMaintainerExitCode(unittest.TestCase):
+    """The watchdog only restarts a process that exits with an error."""
+
+    def setUp(self) -> None:
+        def pre_run_setup(process: FrigateProcess, _: LoggerConfig) -> None:
+            process.logger = MagicMock()
+
+        # run() is called in this process, so it can't touch what other tests share
+        for target, replacement in (
+            ("frigate.record.record.RecordingMaintainer", FakeMaintainer),
+            ("frigate.review.review.ReviewSegmentMaintainer", FakeMaintainer),
+            ("frigate.embeddings.maintainer.EmbeddingMaintainer", FakeMaintainer),
+            ("frigate.record.record.SqliteQueueDatabase", MagicMock()),
+            ("frigate.embeddings.cv2.setNumThreads", MagicMock()),
+            ("frigate.util.process.FrigateProcess.pre_run_setup", pre_run_setup),
+            ("threading.excepthook", lambda _: None),
+        ):
+            target_patch = patch(target, replacement)
+            target_patch.start()
+            self.addCleanup(target_patch.stop)
+
+        config = SimpleNamespace(
+            logger=LoggerConfig(), cameras={}, database=SimpleNamespace(path="")
+        )
+        self.stop_event = threading.Event()
+        self.processes = (
+            RecordProcess(config, self.stop_event),
+            ReviewProcess(config, self.stop_event),
+            EmbeddingProcess(config, None, self.stop_event),
+        )
+
+    def test_crashed_maintainer_exits_with_an_error(self) -> None:
+        for process in self.processes:
+            with self.subTest(process.name):
+                with self.assertRaises(SystemExit) as raised:
+                    process.run()
+
+                self.assertEqual(raised.exception.code, 1)
+
+    def test_shutdown_exits_cleanly(self) -> None:
+        self.stop_event.set()
+
+        for process in self.processes:
+            with self.subTest(process.name):
+                process.run()
 
 
 if __name__ == "__main__":

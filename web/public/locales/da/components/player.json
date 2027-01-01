@@ -1,16 +1,16 @@
 {
   "noRecordingsFoundForThisTime": "Ingen optagelser fundet i det angivne tidsrum",
   "noPreviewFound": "Ingen forhåndsvisning fundet",
-  "cameraDisabled": "Kamera er deaktiveret",
   "noPreviewFoundFor": "Ingen forhåndsvisning fundet for {{cameraName}}",
   "submitFrigatePlus": {
     "title": "Indsend dette billede til Frigate+?",
-    "submit": "Indsend"
+    "submit": "Indsend",
+    "previewError": "Kunne ikke indlæse forhåndsvisning af øjebliksbillede. Optagelsen er muligvis ikke tilgængelig på lige nu."
   },
   "livePlayerRequiredIOSVersion": "iOS 17.1 eller nyere kræves for denne type livestream.",
   "streamOffline": {
     "title": "Stream offline",
-    "desc": "Der er ikke modtaget nogen billeder på {{cameraName}}-<code>detect</code>-streamen, tjek fejllogs."
+    "desc": "Der er ikke modtaget nogen billeder på {{cameraName}} <code>detect</code>-streamen, tjek fejllogs"
   },
   "stats": {
     "streamType": {
@@ -21,14 +21,6 @@
       "title": "Båndbredde:",
       "short": "Båndbredde"
     },
-    "latency": {
-      "title": "Latenstid:",
-      "value": "{{seconds}} sekunder",
-      "short": {
-        "title": "Latenstid",
-        "value": "{{seconds}} sek"
-      }
-    },
     "droppedFrames": {
       "short": {
         "title": "Tabt",
@@ -38,14 +30,33 @@
     },
     "totalFrames": "Antal billeder i alt:",
     "decodedFrames": "Dekodede billeder:",
-    "droppedFrameRate": "Rate for tabte billeder:"
+    "droppedFrameRate": "Rate for tabte billeder:",
+    "stream": "Stream:",
+    "streamAuto": "{{stream}} (automatiskt)"
   },
   "toast": {
     "success": {
       "submittedFrigatePlus": "Billede sendt til Frigate+"
     },
     "error": {
-      "submitFrigatePlusFailed": "Kunne ikke sende billede til Frigate+"
+      "submitFrigatePlusFailed": "Kunne ikke sende billede til Frigate+",
+      "playRecordingsFailed": "Kunne ikke afspille optagelser (fejl {{code}}): {{message}}"
     }
-  }
+  },
+  "cameraOff": "Kameraet er slukket",
+  "quality": {
+    "auto": "Automatiskt",
+    "autoLow": "Afspiller med lav kvalitet (begrænset båndbredde)",
+    "autoLowCodec": "Afspiller med lav kvalitet (Original ikke understøttet af denne browser)",
+    "autoLowSaveData": "Afspiller med lav kvalitet (datasparer)",
+    "main": "Original",
+    "sub": "Lav",
+    "notSupportedBrowser": "Ikke understøttet af denne browser",
+    "label": "Kvalitet",
+    "noAudio": "Ingen lyd",
+    "audioRate": "{{rate}} kHz lyd",
+    "audioCodecRate": "{{codec}} {{rate}} kHz",
+    "noRecordings": "Ingen optagelser i dette tidsrum"
+  },
+  "videoUnavailable": "Video ikke tilgængelig"
 }

@@ -69,7 +69,7 @@ function ConfigEditor() {
         if (response.status === 200) {
           setError("");
           setHasChanges(false);
-          toast.success(response.data.message, { position: "top-center" });
+          toast.success(t("toast.success.saved"), { position: "top-center" });
         }
       } catch (error) {
         toast.error(t("toast.error.savingError"), { position: "top-center" });
@@ -81,7 +81,7 @@ function ConfigEditor() {
           "Unknown error";
 
         setError(errorMessage);
-        throw new Error(errorMessage);
+        throw new Error(errorMessage, { cause: error });
       }
     },
     [editorRef, t],
@@ -102,7 +102,7 @@ function ConfigEditor() {
     try {
       await onHandleSaveConfig("saveonly");
       setRestartDialogOpen(true);
-    } catch (error) {
+    } catch {
       // If save fails, error is already set in onHandleSaveConfig, no dialog opens
     }
   }, [onHandleSaveConfig]);
@@ -123,7 +123,7 @@ function ConfigEditor() {
         hover: true,
         completion: true,
         validate: true,
-        format: true,
+        format: { enable: true },
         schemas: [
           {
             uri: `${apiHost}api/config/schema.json`,
@@ -147,6 +147,9 @@ function ConfigEditor() {
         language: "yaml",
         model: modelRef.current,
         scrollBeyondLastLine: false,
+        // Keep the textarea input. CommandMenu doesn't treat EditContext's
+        // host div as a text field, so "/" would open the menu.
+        editContext: false,
         theme: (systemTheme || theme) == "dark" ? "vs-dark" : "vs-light",
       });
       editorRef.current?.addCommand(

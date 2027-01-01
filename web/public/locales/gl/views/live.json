@@ -1,19 +1,249 @@
 {
-  "documentTitle": "Directo - Frigate",
   "documentTitle.withCamera": "{{camera}} - Directo - Frigate",
   "twoWayTalk": {
     "disable": "Deshabilita a Conversa de dous sentidos",
-    "enable": "Habilitar a Conversa de dous sentidos"
+    "enable": "Habilitar a Conversa de dous sentidos",
+    "requiresWebRTC": "A conversa bidireccional require WebRTC, que non está dispoñible",
+    "error": {
+      "microphone": "A conversa bidireccional non puido acceder ao teu micrófono",
+      "refused": "Non se puido iniciar a conversa bidireccional. Consulta os detalles na consola do navegador."
+    }
   },
   "ptz": {
     "move": {
       "clickMove": {
-        "label": "Pincha no frame para centrar a cámara"
+        "label": "Pincha no frame para centrar a cámara",
+        "enable": "Activar facer clic para mover",
+        "enableWithZoom": "Activar facer clic para mover / arrastrar para facer zoom",
+        "disable": "Desactivar facer clic para mover"
+      },
+      "left": {
+        "label": "Mover a cámara PTZ á esquerda"
+      },
+      "up": {
+        "label": "Mover a cámara PTZ cara arriba"
+      },
+      "down": {
+        "label": "Mover a cámara PTZ cara abaixo"
+      },
+      "right": {
+        "label": "Mover a cámara PTZ á dereita"
+      }
+    },
+    "zoom": {
+      "in": {
+        "label": "Achegar o zoom da cámara PTZ"
+      },
+      "out": {
+        "label": "Afastar o zoom da cámara PTZ"
+      }
+    },
+    "focus": {
+      "in": {
+        "label": "Achegar o foco da cámara PTZ"
+      },
+      "out": {
+        "label": "Afastar o foco da cámara PTZ"
+      }
+    },
+    "frame": {
+      "center": {
+        "label": "Fai clic na imaxe para centrar a cámara PTZ"
+      }
+    },
+    "presets": "Preaxustes da cámara PTZ"
+  },
+  "cameraAudio": {
+    "enable": "Habilitar Audio de cámara",
+    "disable": "Desactivar o audio da cámara"
+  },
+  "lowBandwidthMode": "Modo de Baixa Banda Ancha",
+  "documentTitle": {
+    "default": "En directo - Frigate"
+  },
+  "camera": {
+    "turnOn": "Acender a cámara",
+    "turnOff": "Apagar a cámara"
+  },
+  "muteCameras": {
+    "enable": "Silenciar todas as cámaras",
+    "disable": "Activar o son de todas as cámaras"
+  },
+  "detect": {
+    "enable": "Activar a detección",
+    "disable": "Desactivar a detección"
+  },
+  "recording": {
+    "enable": "Activar a gravación",
+    "disable": "Desactivar a gravación",
+    "disabledInConfig": "Primeiro hai que activar a gravación desta cámara en Configuración."
+  },
+  "snapshots": {
+    "enable": "Activar as instantáneas",
+    "disable": "Desactivar as instantáneas"
+  },
+  "snapshot": {
+    "takeSnapshot": "Descargar unha instantánea agora",
+    "noVideoSource": "Non hai ningunha fonte de vídeo dispoñible para a instantánea.",
+    "captureFailed": "Non se puido capturar a instantánea.",
+    "downloadStarted": "Comezou a descarga da instantánea."
+  },
+  "audioDetect": {
+    "enable": "Activar a detección de audio",
+    "disable": "Desactivar a detección de audio"
+  },
+  "transcription": {
+    "enable": "Activar a transcrición de audio en directo",
+    "disable": "Desactivar a transcrición de audio en directo"
+  },
+  "autotracking": {
+    "enable": "Activar o seguimento automático",
+    "disable": "Desactivar o seguimento automático"
+  },
+  "streamStats": {
+    "enable": "Mostrar as estatísticas da emisión",
+    "disable": "Ocultar as estatísticas da emisión"
+  },
+  "manualRecording": {
+    "title": "Baixo demanda",
+    "tips": "Descarga unha instantánea ou inicia un evento manual segundo a configuración de retención de gravacións desta cámara.",
+    "playInBackground": {
+      "label": "Reproducir en segundo plano",
+      "desc": "Activa esta opción para que a emisión continúe cando o reprodutor estea oculto."
+    },
+    "showStats": {
+      "label": "Mostrar estatísticas",
+      "desc": "Activa esta opción para mostrar as estatísticas da emisión sobre a imaxe da cámara."
+    },
+    "debugView": "Vista de depuración",
+    "start": "Iniciar a gravación baixo demanda",
+    "started": "Iniciouse a gravación manual baixo demanda.",
+    "failedToStart": "Non se puido iniciar a gravación manual baixo demanda.",
+    "recordDisabledTips": "Como a gravación está desactivada ou restrinxida na configuración desta cámara, só se gardará unha instantánea.",
+    "end": "Rematar a gravación baixo demanda",
+    "ended": "Rematou a gravación manual baixo demanda.",
+    "failedToEnd": "Non se puido rematar a gravación manual baixo demanda."
+  },
+  "streamingSettings": "Configuración da emisión",
+  "notifications": "Notificacións",
+  "audio": "Audio",
+  "suspend": {
+    "forTime": "Suspender durante: "
+  },
+  "stream": {
+    "title": "Emisión",
+    "auto": {
+      "label": "Automático",
+      "tips": "Cambia de emisión para adaptarse á túa conexión",
+      "selected": "Automático · {{stream}}",
+      "floorLabel": "Pouca largura de banda",
+      "retry": "Probar a calidade máis alta",
+      "reason": {
+        "bandwidth": "Reprodúcese {{stream}} porque a conexión non daba para unha emisión de maior calidade",
+        "codec": "Reprodúcese {{stream}} porque este navegador non pode reproducir unha emisión de maior calidade",
+        "saveData": "Reprodúcese {{stream}} porque o aforro de datos está activado",
+        "floor": "Reprodúcese a emisión de pouca largura de banda porque a conexión non daba para ningunha outra"
+      }
+    },
+    "audio": {
+      "tips": {
+        "title": "O audio debe saír da túa cámara e estar configurado en go2rtc para esta emisión."
+      },
+      "available": "Esta emisión ten audio dispoñible",
+      "unavailable": "Esta emisión non ten audio dispoñible"
+    },
+    "debug": {
+      "picker": "Non se pode seleccionar a emisión no modo de depuración. A vista de depuración usa sempre a emisión que ten asignado o rol detect.",
+      "technology": "Non se pode seleccionar a tecnoloxía de emisión no modo de depuración."
+    },
+    "twoWayTalk": {
+      "tips": "O teu dispositivo debe admitir esta función e WebRTC debe estar configurado para a conversa bidireccional.",
+      "available": "A conversa bidireccional está dispoñible para esta emisión",
+      "unavailable": "A conversa bidireccional non está dispoñible para esta emisión"
+    },
+    "lowBandwidth": {
+      "tips": "A vista en directo está no modo de pouca largura de banda por problemas de carga ou erros da emisión.",
+      "resetStream": "Restablecer a emisión",
+      "force": {
+        "label": "Forzar o modo de pouca largura de banda",
+        "desc": "Reproduce sempre a emisión de pouca largura de banda integrada de Frigate en lugar da seleccionada. Funciona con calquera conexión, pero ten menos calidade e non leva audio."
+      }
+    },
+    "playInBackground": {
+      "label": "Reproducir en segundo plano",
+      "tips": "Activa esta opción para que a emisión continúe cando o reprodutor estea oculto."
+    },
+    "metadata": {
+      "loading": "Obtendo os metadatos da emisión…"
+    },
+    "mode": "Tecnoloxía de emisión",
+    "technology": {
+      "description": "Escolle a tecnoloxía de emisión que prefiras. Aínda así, Frigate pode pasar ao modo de pouca largura de banda se hai erros de reprodución ou de rede.",
+      "name": {
+        "mse": "MSE",
+        "webrtc": "WebRTC",
+        "jsmpeg": "JSMpeg",
+        "debug": "Depuración"
+      },
+      "tips": {
+        "mse": "Opción predeterminada recomendada, con ampla compatibilidade e reprodución fluída",
+        "webrtc": "Precisa configuración adicional e non é compatible con todos os dispositivos"
+      },
+      "unavailable": {
+        "browser": "O teu navegador non é compatible con WebRTC.",
+        "not-configured": "Para activalo, engade IP:8555 deste servidor en go2rtc → webrtc → candidates.",
+        "notConfiguredOptional": "Opcional: a vista en directo funciona sen el. WebRTC precísase sobre todo para a conversa bidireccional.",
+        "unreachable": "WebRTC non se puido conectar. Comproba que se pode acceder ao porto 8555 e que os servidores STUN/TURN, se os hai, son correctos.",
+        "video-codec": "WebRTC non admite o códec de vídeo desta emisión neste navegador.",
+        "audio-codec": "WebRTC non admite o códec de audio desta emisión. Transcodifícao a opus ou G.711 con go2rtc.",
+        "checking": "Comprobando se WebRTC está dispoñible…"
       }
     }
   },
-  "cameraAudio": {
-    "enable": "Habilitar Audio de cámara"
+  "cameraSettings": {
+    "title": "Configuración de {{camera}}",
+    "camera": "Cámara",
+    "objectDetection": "Detección de obxectos",
+    "recording": "Gravación",
+    "snapshots": "Instantáneas",
+    "audioDetection": "Detección de audio",
+    "transcription": "Transcrición de audio",
+    "autotracking": "Seguimento automático"
   },
-  "lowBandwidthMode": "Modo de Baixa Banda Ancha"
+  "history": {
+    "label": "Mostrar gravacións anteriores"
+  },
+  "effectiveRetainMode": {
+    "modes": {
+      "all": "Todo",
+      "motion": "Movemento",
+      "active_objects": "Obxectos activos"
+    }
+  },
+  "editLayout": {
+    "label": "Editar o deseño",
+    "group": {
+      "label": "Editar o grupo de cámaras"
+    },
+    "exitEdit": "Saír da edición"
+  },
+  "noCameras": {
+    "title": "Non hai cámaras configuradas",
+    "description": "Comeza conectando unha cámara a Frigate.",
+    "buttonText": "Engadir cámara",
+    "restricted": {
+      "title": "Non hai cámaras dispoñibles",
+      "description": "Non tes permiso para ver ningunha cámara deste grupo."
+    },
+    "default": {
+      "title": "Non hai cámaras configuradas",
+      "description": "Comeza conectando unha cámara a Frigate.",
+      "buttonText": "Engadir cámara"
+    },
+    "group": {
+      "title": "Non hai cámaras no grupo",
+      "description": "Este grupo de cámaras non ten cámaras asignadas ou activadas.",
+      "buttonText": "Xestionar grupos"
+    }
+  }
 }

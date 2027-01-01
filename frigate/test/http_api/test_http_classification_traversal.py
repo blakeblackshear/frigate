@@ -3,7 +3,7 @@
 import os
 import shutil
 import tempfile
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from frigate.models import Event
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp
@@ -71,3 +71,19 @@ class TestHttpClassificationTraversal(BaseTestHttp):
         self.assertFalse(os.path.exists(os.path.join(self.clips, "model1")))
         self.assertFalse(os.path.exists(os.path.join(self.model_cache, "model1")))
         self.assertTrue(os.path.exists(self.canary))
+
+    def test_categorize_requires_training_file(self):
+        self.app.frigate_config.classification.custom["model1"] = Mock()
+        client = AuthTestClient(self.app)
+
+        for training_file in ({}, {"training_file": None}, {"training_file": ""}):
+            with self.subTest(training_file=training_file):
+                response = client.post(
+                    "/classification/model1/dataset/categorize",
+                    json={"category": "red", **training_file},
+                )
+
+                self.assertEqual(response.status_code, 404)
+                self.assertFalse(
+                    os.path.exists(os.path.join(self.clips, "model1", "dataset"))
+                )

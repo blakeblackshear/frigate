@@ -9,7 +9,8 @@
       "go2rtc": "Log Go2RTC - Frigate",
       "nginx": "Log Nginx - Frigate",
       "websocket": "Log Pesan - Frigate"
-    }
+    },
+    "health": "Kesehatan - Frigate"
   },
   "title": "Sistem",
   "metrics": "Metrik sistem",
@@ -59,7 +60,7 @@
       "count_one": "{{count}} pesan",
       "count_other": "{{count}} pesan",
       "expanded": {
-        "payload": "Payload"
+        "payload": "Muatan"
       }
     }
   },
@@ -107,12 +108,7 @@
       },
       "npuUsage": "Penggunaan NPU",
       "npuMemory": "Memori NPU",
-      "npuTemperature": "Suhu NPU",
-      "intelGpuWarning": {
-        "title": "Peringatan Statistik GPU Intel",
-        "message": "Statistik GPU tidak tersedia",
-        "description": "Ini adalah bug yang sudah diketahui pada alat pelaporan statistik GPU Intel (intel_gpu_top) yang dapat rusak dan berulang kali mengembalikan penggunaan GPU sebesar 0% bahkan ketika akselerasi perangkat keras dan deteksi objek berjalan dengan benar pada (i)GPU. Ini bukan bug Frigate. Anda dapat memulai ulang host untuk memperbaiki masalah ini sementara dan memastikan GPU berfungsi dengan benar. Ini tidak memengaruhi kinerja."
-      }
+      "npuTemperature": "Suhu NPU"
     },
     "otherProcesses": {
       "title": "Proses Lainnya",
@@ -153,6 +149,10 @@
       "unused": {
         "title": "Tidak Terpakai",
         "tips": "Nilai ini mungkin tidak secara akurat merepresentasikan ruang kosong yang tersedia untuk Frigate jika Anda memiliki file lain yang disimpan di drive selain rekaman Frigate. Frigate tidak melacak penggunaan penyimpanan di luar rekamannya."
+      },
+      "subStream": {
+        "information": "Informasi Penyimpanan Sub-stream",
+        "tips": "Kamera yang merekam sub-stream menampilkan penggunaan kualitas Asli dan Rendah secara terpisah, menggunakan nama yang sama dengan opsi kualitas pada pemutaran rekaman. Rekaman berkualitas rendah tetap berada di disk hingga masa retensinya berakhir, sehingga rincian ini masih dapat muncul untuk kamera setelah perekaman sub-stream dimatikan."
       }
     }
   },
@@ -174,6 +174,23 @@
       "error": "Kesalahan: {{error}}",
       "tips": {
         "title": "Info Probe Kamera"
+      },
+      "keyframes": {
+        "title": "Analisis keyframe",
+        "analyzing": "Menganalisis keyframe... tersisa {{seconds}} detik",
+        "stillAnalyzing": "Masih menganalisis keyframe...",
+        "recordStream": "Rekam stream:",
+        "keyframeCount": "Keyframe teramati:",
+        "observedDuration": "Durasi teramati:",
+        "gap": "Jarak keyframe (min / rata-rata / maks):",
+        "segmentLength": "Panjang segmen rekaman:",
+        "ok": "Keyframe setiap ~{{seconds}} detik, bagus untuk perekaman dan pemutaran.",
+        "warningFixed": "Keyframe berjarak merata tetapi jarang (setiap ~{{seconds}} detik). Perekaman tetap berfungsi, tetapi pemutaran langsung dan pencarian dimulai lebih lambat. Atur interval I-frame (keyframe) kamera agar sesuai dengan frame rate-nya.",
+        "warningVariable": "Jarak keyframe tidak konsisten ({{minSeconds}} detik hingga {{maxSeconds}} detik), yang biasanya menandakan codec pintar (H.264+/H.265+) aktif. Ini tidak disarankan.",
+        "errorFixed": "Keyframe setiap ~{{seconds}} detik lebih lama daripada panjang segmen rekaman ({{segmentTime}} detik), sehingga beberapa segmen tidak memiliki keyframe dan tidak akan diputar. Persingkat interval I-frame (keyframe) kamera agar sesuai dengan frame rate-nya.",
+        "errorVariable": "Jarak keyframe mencapai ~{{seconds}} detik, lebih lama daripada panjang segmen rekaman ({{segmentTime}} detik). Beberapa segmen tidak akan memiliki keyframe, yang merusak pemutaran. Nonaktifkan codec pintar/+ pada kamera atau persingkat interval keyframe-nya.",
+        "unknown": "Tidak dapat menentukan jarak keyframe.",
+        "recordDisabled": "Perekaman dinonaktifkan untuk kamera ini."
       }
     },
     "framesAndDetections": "Frame / Deteksi",
@@ -219,15 +236,19 @@
   },
   "lastRefreshed": "Terakhir diperbarui: ",
   "stats": {
-    "ffmpegHighCpuUsage": "{{camera}} memiliki penggunaan CPU FFmpeg yang tinggi ({{ffmpegAvg}}%)",
-    "detectHighCpuUsage": "{{camera}} memiliki penggunaan CPU deteksi yang tinggi ({{detectAvg}}%)",
     "healthy": "Sistem sehat",
     "reindexingEmbeddings": "Mengindeks ulang embedding ({{processed}}% selesai)",
     "cameraIsOffline": "{{camera}} sedang offline",
     "detectIsSlow": "{{detect}} lambat ({{speed}} md)",
     "detectIsVerySlow": "{{detect}} sangat lambat ({{speed}} md)",
-    "shmTooLow": "Alokasi /dev/shm ({{total}} MB) harus ditingkatkan menjadi setidaknya {{min}} MB.",
-    "debugReplayActive": "Sesi pemutaran ulang debug sedang aktif"
+    "debugReplayActive": "Sesi pemutaran ulang debug sedang aktif",
+    "cameraSkippedDetections": "{{camera}} melewatkan deteksi pada {{pct}}% frame",
+    "systemNotices_one": "{{count}} pemberitahuan sistem",
+    "reindexEmbeddingsFailed": "Gagal mengindeks ulang embedding, periksa log",
+    "systemNotices_other": "{{count}} pemberitahuan sistem",
+    "moreMessages_one": "+{{count}}",
+    "moreMessages_other": "+{{count}}",
+    "retentionUnmet": "Rekaman dihapus sebelum masa retensinya berakhir untuk mengosongkan ruang"
   },
   "enrichments": {
     "title": "Enrichment",
@@ -254,6 +275,107 @@
       "classification": "Klasifikasi {{name}}",
       "classification_speed": "Kecepatan Klasifikasi {{name}}",
       "classification_events_per_second": "Peristiwa Klasifikasi {{name}} Per Detik"
+    }
+  },
+  "showAllTabs": "Tampilkan semua tab",
+  "showLessTabs": "Tampilkan lebih sedikit",
+  "health": {
+    "title": "Kesehatan",
+    "notices": {
+      "title": "Pemberitahuan",
+      "empty": "Instalasi Frigate Anda sehat",
+      "acknowledge": "Akui",
+      "acknowledgeHint": "Sembunyikan hingga ini terjadi lagi",
+      "mute": "Bisukan",
+      "muteHint": "Jangan tampilkan ini lagi",
+      "unmute": "Bunyikan lagi",
+      "showAgain": "Tampilkan lagi",
+      "openSettings": "Buka pengaturan",
+      "openLink": "Buka tautan",
+      "noMatches": "Tidak ada pemberitahuan yang cocok dengan filter",
+      "hiddenTitle": "Tersembunyi",
+      "noneHidden": "Tidak ada pemberitahuan tersembunyi",
+      "showAll": "Tampilkan semua lagi",
+      "showAllTitle": "Tampilkan semua pemberitahuan tersembunyi?",
+      "showAllDesc": "Setiap pemberitahuan yang diakui dan dibisukan akan kembali ke daftar.",
+      "occurred_one": "Terjadi {{time}}",
+      "occurred_other": "Terakhir terjadi {{lastTime}} · {{count}} kali sejak {{time}}",
+      "acknowledgedAt": "Diakui {{time}}",
+      "mutedAt": "Dibisukan {{time}}",
+      "filter": {
+        "showHidden": "Tampilkan yang disembunyikan",
+        "severity": "Tingkat keparahan",
+        "error": "Kesalahan",
+        "warning": "Peringatan",
+        "info": "Info"
+      },
+      "kinds": {
+        "detector_stuck": "Detektor {{detector}} dimulai ulang setelah berhenti merespons",
+        "model_download_failed": "Gagal mengunduh {{file}} untuk {{model}}: {{error}}",
+        "skipped_detections": "Deteksi tidak dapat mengejar dan melewatkan {{pct}}% frame selama lebih dari satu menit",
+        "ffmpeg_high_cpu": "Penggunaan CPU FFmpeg tinggi (rata-rata {{cpu}}%)",
+        "detect_high_cpu": "Penggunaan CPU deteksi tinggi (rata-rata {{cpu}}%)",
+        "recording_audio_dropout": "Rekaman memiliki video tetapi hampir tanpa audio, sehingga pemutaran di Riwayat dapat macet. Periksa audio kamera atau konversi audio go2rtc, atau rekam tanpa audio menggunakan prasetel Rekam (Generik, tanpa audio)",
+        "shm_too_low": "Alokasi /dev/shm ({{total}} MB) harus ditingkatkan menjadi setidaknya {{min}} MB",
+        "object_processing_behind": "Pemrosesan objek yang dilacak tidak dapat mengejar, sehingga frame kamera terbuang. Periksa penggunaan CPU, dan apakah batas atau penyematan CPU pada kontainer atau VM membuat Frigate mendapat terlalu sedikit CPU",
+        "failed_login_one": "Upaya masuk gagal untuk {{user}}",
+        "failed_login_other": "Upaya masuk gagal untuk {{user}}",
+        "update_available": "Frigate {{version}} tersedia",
+        "analytics_prompt": "Pertimbangkan untuk berbagi statistik penggunaan anonim guna membantu pengembang meningkatkan Frigate"
+      },
+      "streamPrefix": "Stream {{index}}: {{message}}",
+      "streamPrefixRestream": "Stream {{index}} (melalui go2rtc): {{message}}",
+      "streamProbeFailed": "Stream {{index}} tidak dapat diperiksa: {{error}}",
+      "cameraProbeFailed": "Stream tidak dapat diperiksa: {{error}}"
+    },
+    "hardware": {
+      "title": "Perangkat keras",
+      "objectDetection": "Deteksi objek",
+      "hardwareAcceleration": "Akselerasi perangkat keras",
+      "enrichments": {
+        "title": "Pengayaan",
+        "semantic_search": "Pencarian semantik",
+        "face_recognition": "Pengenalan wajah",
+        "lpr": "Pengenalan plat nomor",
+        "audio_transcription": "Transkripsi audio"
+      },
+      "cameraConnections": "Koneksi kamera",
+      "allCamerasExcellent": "Semua kamera memiliki koneksi yang sangat baik.",
+      "fps": "{{camera}} / {{expected}} fps",
+      "nothingConfigured": "Tidak ada yang dikonfigurasi",
+      "allCameras": "Semua kamera",
+      "probeUnavailable": "Deteksi perangkat keras tidak tersedia",
+      "justStarted": "Frigate baru saja dimulai",
+      "deviceNotFound": "{{devices}} tidak ditemukan pada sistem ini",
+      "detectorNotRunning": "Proses detektor tidak berjalan",
+      "inferenceVerySlow": "Inferensi sangat lambat ({{speed}} ms)",
+      "inferenceSlow": "Inferensi lambat ({{speed}} ms)",
+      "inferenceMs": "{{speed}} ms",
+      "customArgs": "Argumen ffmpeg kustom",
+      "customArgsNotVerified": "Argumen ffmpeg kustom, belum diverifikasi",
+      "hwaccelNotConfigured": "Tidak ada dekode perangkat keras yang digunakan, tetapi {{family}} tersedia. Pilih di pengaturan ffmpeg",
+      "hwaccelHardwareMissing": "{{family}} dikonfigurasi, tetapi pemeriksaan perangkat keras tidak melaporkannya",
+      "unrecognizedDevice": "Penggantian perangkat tidak dikenali, belum diverifikasi",
+      "decoderUsage": "dekoder {{usage}}",
+      "remoteProvider": "Penyedia jarak jauh",
+      "acceleratorMissing": "Dikonfigurasi untuk {{device}} tetapi tidak ditemukan akselerator yang kompatibel",
+      "modelNotRunYet": "Model belum berjalan, perangkat diverifikasi setelah penggunaan pertama",
+      "fellBackToCpu": "Dikonfigurasi untuk {{device}} tetapi berjalan di CPU",
+      "cpuDespiteAccelerator": "Berjalan di CPU meskipun akselerator tersedia",
+      "probed": "Telah diperiksa",
+      "probing": "Memeriksa...",
+      "recheck": "Periksa ulang perangkat keras",
+      "cameraStreams": "Stream kamera",
+      "streamsNotChecked": "Belum diperiksa",
+      "streamsChecking": "Memeriksa {{done}} dari {{total}}",
+      "streamsClean": "Tidak ada masalah stream",
+      "checked": "Telah diperiksa",
+      "runAgain": "Jalankan lagi",
+      "runStreamChecks": "Jalankan pemeriksaan stream",
+      "streamsChecked_one": "{{count}} kamera diperiksa",
+      "streamsChecked_other": "{{count}} kamera diperiksa",
+      "streamsFlagged_one": "{{count}} bermasalah, tercantum di bawah Pemberitahuan",
+      "streamsFlagged_other": "{{count}} bermasalah, tercantum di bawah Pemberitahuan"
     }
   }
 }

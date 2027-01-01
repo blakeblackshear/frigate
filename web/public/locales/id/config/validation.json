@@ -1,3 +1,40 @@
 {
-    "minimum": "Nilai harus lebih besar dari {{limit}}"
+    "minimum": "Nilai harus lebih besar dari {{limit}}",
+    "maximum": "Maksimal {{limit}}",
+    "exclusiveMinimum": "Harus lebih besar dari {{limit}}",
+    "exclusiveMaximum": "Harus kurang dari {{limit}}",
+    "minLength": "Minimal {{limit}} karakter",
+    "maxLength": "Maksimal {{limit}} karakter",
+    "minItems": "Minimal {{limit}} item",
+    "maxItems": "Maksimal {{limit}} item",
+    "pattern": "Format tidak valid",
+    "required": "Kolom ini wajib diisi",
+    "type": "Tipe nilai tidak valid",
+    "enum": "Harus salah satu dari nilai yang diizinkan",
+    "const": "Nilai tidak sesuai dengan konstanta yang diharapkan",
+    "uniqueItems": "Semua item harus unik",
+    "format": "Format tidak valid",
+    "additionalProperties": "Properti yang tidak dikenal tidak diizinkan",
+    "oneOf": "Harus cocok dengan tepat satu skema yang diizinkan",
+    "anyOf": "Harus cocok dengan setidaknya satu skema yang diizinkan",
+    "proxy": {
+        "header_map": {
+            "roleHeaderRequired": "Header peran wajib diisi saat pemetaan peran dikonfigurasi."
+        }
+    },
+    "ffmpeg": {
+        "inputs": {
+            "rolesUnique": "Setiap peran hanya dapat ditetapkan ke satu stream input.",
+            "detectRequired": "Setidaknya satu stream input harus ditetapkan ke peran 'detect'.",
+            "hwaccelDetectOnly": "Hanya stream input dengan peran detect yang dapat menentukan argumen akselerasi perangkat keras."
+        }
+    },
+    "detect": {
+        "dimensionMustBeEven": "Harus berupa bilangan genap."
+    },
+    "models": {
+        "defaultRequired": "Satu model harus menggunakan skenario bawaan. Tanpanya, kamera yang tidak memilih skenario tidak punya model cadangan.",
+        "sceneDuplicate": "Setiap model harus menggunakan skenario yang berbeda.",
+        "sameModel": "Model {{scene}} dan {{other}} menggunakan file model yang sama. Menjalankan satu model di beberapa skenario hanya membagi beban deteksi ke detektor terpisah, yang lebih lambat daripada satu model dengan semua perangkat keras tercantum di bawahnya."
+    }
 }

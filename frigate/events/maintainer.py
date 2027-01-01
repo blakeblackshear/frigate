@@ -42,6 +42,7 @@ def should_update_db(prev_event: dict[str, Any], current_event: dict[str, Any]) 
             or prev_event["recognized_license_plate"]
             != current_event["recognized_license_plate"]
             or prev_event["path_data"] != current_event["path_data"]
+            or prev_event["max_severity"] != current_event["max_severity"]
         ):
             return True
     return False
@@ -94,7 +95,7 @@ class EventProcessor(threading.Thread):
             if update == None:
                 continue
 
-            source_type, event_type, camera, _, event_data = update  # type: ignore[misc]
+            source_type, event_type, camera, _, event_data, _ = update
 
             logger.debug(
                 f"Event received: {source_type} {event_type} {camera} {event_data['id']}"
@@ -159,7 +160,8 @@ class EventProcessor(threading.Thread):
             if width is None or height is None:
                 return
 
-            first_detector = list(self.config.detectors.values())[0]
+            camera_model = self.config.model_for_camera(camera)
+            camera_detector = self.config.devices_for_model(camera_model)[0].detector
 
             start_time = event_data["start_time"]
             end_time = (
@@ -216,7 +218,13 @@ class EventProcessor(threading.Thread):
             # this would be an issue for long running events
             if self.events_in_process[event_data["id"]]["has_clip"]:
                 event_data["has_clip"] = True
-            if self.events_in_process[event_data["id"]]["has_snapshot"]:
+
+            # the snapshot is only written once the object ends, so the end
+            # message knows whether there is one
+            if (
+                event_type != EventStateEnum.end
+                and self.events_in_process[event_data["id"]]["has_snapshot"]
+            ):
                 event_data["has_snapshot"] = True
 
             event = {
@@ -229,13 +237,9 @@ class EventProcessor(threading.Thread):
                 Event.thumbnail: event_data.get("thumbnail"),
                 Event.has_clip: event_data["has_clip"],
                 Event.has_snapshot: event_data["has_snapshot"],
-                Event.model_hash: first_detector.model.model_hash
-                if first_detector.model
-                else None,
-                Event.model_type: first_detector.model.model_type
-                if first_detector.model
-                else None,
-                Event.detector_type: first_detector.type,
+                Event.model_hash: camera_model.model_hash,
+                Event.model_type: camera_model.model_type,
+                Event.detector_type: camera_detector,
                 Event.data: {
                     "box": box,
                     "region": region,
@@ -328,6 +332,8 @@ class EventProcessor(threading.Thread):
             }
             if event_data.get("draw") is not None:
                 event[Event.data]["draw"] = event_data["draw"]
+            if event_data.get("path_data") is not None:
+                event[Event.data]["path_data"] = event_data["path_data"]
             if event_data.get("recognized_license_plate") is not None:
                 event[Event.data]["recognized_license_plate"] = event_data[
                     "recognized_license_plate"

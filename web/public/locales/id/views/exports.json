@@ -25,7 +25,12 @@
     "editName": "Ubah nama",
     "deleteExport": "Hapus ekspor",
     "assignToCase": "Tambahkan ke kasus",
-    "removeFromCase": "Hapus dari kasus"
+    "removeFromCase": "Hapus dari kasus",
+    "caseOptions": "Opsi kasus",
+    "shareCase": "Bagikan kasus",
+    "downloadCase": "Unduh kasus",
+    "editCase": "Edit kasus",
+    "deleteCase": "Hapus kasus"
   },
   "headings": {
     "cases": "Kasus",
@@ -63,7 +68,8 @@
     "copying": "Menyalin",
     "encoding": "Menyandi",
     "encodingRetry": "Menyandi (coba lagi)",
-    "finalizing": "Menyelesaikan"
+    "finalizing": "Menyelesaikan",
+    "merging": "Menggabungkan"
   },
   "caseView": {
     "noDescription": "Tidak ada deskripsi",

@@ -147,7 +147,18 @@ export default function DetailStream({
   // away instead of waiting for a future effectiveTime change.
   useEffect(() => {
     if (!reviewItems || reviewItems.length === 0) return;
-    if (activeReviewId) return;
+
+    // an id left over from another camera's items counts as unset
+    if (
+      activeReviewId &&
+      reviewItems.some(
+        (r) =>
+          `review-${r.id ?? r.start_time ?? Math.floor(r.start_time ?? 0)}` ===
+          activeReviewId,
+      )
+    ) {
+      return;
+    }
 
     let target: ReviewSegment | undefined;
     let closest: { r: ReviewSegment; diff: number } | undefined;
@@ -816,8 +827,8 @@ function LifecycleItem({
     () =>
       Array.isArray(item?.data.box) && item?.data.box.length >= 4
         ? (aspectRatio * (item?.data.box[2] / item?.data.box[3])).toFixed(2)
-        : "N/A",
-    [aspectRatio, item],
+        : t("label.notAvailable", { ns: "common" }),
+    [aspectRatio, item, t],
   );
 
   const areaPx = useMemo(
@@ -870,8 +881,8 @@ function LifecycleItem({
     if (item?.data?.score !== undefined) {
       return (item.data.score * 100).toFixed(0) + "%";
     }
-    return "N/A";
-  }, [item?.data?.score]);
+    return t("label.notAvailable", { ns: "common" });
+  }, [item?.data?.score, t]);
 
   return (
     <div
@@ -945,7 +956,7 @@ function LifecycleItem({
                       {areaPct}%
                     </span>
                   ) : (
-                    <span>N/A</span>
+                    <span>{t("label.notAvailable", { ns: "common" })}</span>
                   )}
                 </div>
 

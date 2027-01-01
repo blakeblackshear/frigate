@@ -4,12 +4,12 @@ import base64
 import json
 import logging
 import os
-import sys
 import threading
 from json.decoder import JSONDecodeError
 from multiprocessing.synchronize import Event as MpEvent
 from typing import Any
 
+import cv2
 import regex
 from pathvalidate import ValidationError, sanitize_filename
 
@@ -21,10 +21,10 @@ from frigate.db.sqlitevecq import SqliteVecQueueDatabase
 from frigate.models import Event
 from frigate.util.builtin import serialize
 from frigate.util.classification import kickoff_model_training
+from frigate.util.file import get_event_thumbnail_bytes
 from frigate.util.path import safe_join
 from frigate.util.process import FrigateProcess
 
-from .maintainer import EmbeddingMaintainer
 from .util import ZScoreNormalization
 
 logger = logging.getLogger(__name__)
@@ -47,21 +47,22 @@ class EmbeddingProcess(FrigateProcess):
         self.metrics = metrics
 
     def run(self) -> None:
+        # imported here so that importing this package does not pull in the
+        # processors, which import back into it and form a cycle
+        from .maintainer import EmbeddingMaintainer
+
         self.pre_run_setup(self.config.logger)
+
+        # frame conversions and crops here are one-off calls, and OpenCV's
+        # per-core thread pool burns ~8x the CPU of running them inline
+        cv2.setNumThreads(1)
+
         maintainer = EmbeddingMaintainer(
             self.config,
             self.metrics,
             self.stop_event,
         )
-        maintainer.start()
-        maintainer.join()
-
-        # If the maintainer thread exited but no shutdown was requested, it
-        # crashed. Surface as a non-zero exit so the watchdog restarts us
-        # instead of treating the silent thread death as a clean shutdown.
-        if not self.stop_event.is_set():
-            logger.error("Embeddings maintainer thread exited unexpectedly")
-            sys.exit(1)
+        self.run_maintainer(maintainer)
 
 
 class EmbeddingsContext:
@@ -115,9 +116,17 @@ class EmbeddingsContext:
                 query_embedding = row[0]
             else:
                 # If no embedding found, generate it and return it
+                thumbnail = get_event_thumbnail_bytes(query)
+
+                if thumbnail is None:
+                    return []
+
                 data = self.requestor.send_data(
                     EmbeddingsRequestEnum.embed_thumbnail.value,
-                    {"id": str(query.id), "thumbnail": str(query.thumbnail)},
+                    {
+                        "id": str(query.id),
+                        "thumbnail": base64.b64encode(thumbnail).decode("ASCII"),
+                    },
                 )
 
                 if not data:
@@ -333,4 +342,10 @@ class EmbeddingsContext:
         return self.requestor.send_data(
             EmbeddingsRequestEnum.summarize_review.value,
             {"start_ts": start_ts, "end_ts": end_ts},
+        )
+
+    def regenerate_review_description(self, review_id: str) -> None:
+        self.requestor.send_data(
+            EmbeddingsRequestEnum.regenerate_review_description.value,
+            {"review_id": review_id},
         )

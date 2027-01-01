@@ -4,7 +4,8 @@
   "calendar": "Calendario",
   "toast": {
     "error": {
-      "noValidTimeSelected": "Rango de tempo inválido"
+      "noValidTimeSelected": "Rango de tempo inválido",
+      "endTimeMustAfterStartTime": "A hora de fin debe ser posterior á de inicio"
     }
   },
   "filters": "Filtros"

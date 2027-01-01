@@ -6,7 +6,8 @@
   "saveOnly": "Salvează",
   "toast": {
     "success": {
-      "copyToClipboard": "Setări copiate."
+      "copyToClipboard": "Setări copiate.",
+      "saved": "Configurația a fost salvată cu succes."
     },
     "error": {
       "savingError": "Eroare la salvarea setărilor"

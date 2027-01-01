@@ -55,6 +55,12 @@
         "auto_scroll": {
             "title": "Auto scrollen",
             "desc": "Verfolgen Sie neue Nachrichten, sobald sie eintreffen."
+        },
+        "always_allow": {
+            "title": "Immer erlaubte Aktionen",
+            "desc": "Aktionen, die der Assistent ohne vorherige Nachfrage ausführen darf.",
+            "none": "Keine",
+            "reset": "Zurücksetzen"
         }
     },
     "stats": {
@@ -68,5 +74,15 @@
     },
     "thinking": {
         "toggle": "Umschalten"
+    },
+    "approval": {
+        "placeholder": "Genehmige oder lehne die ausstehende Aktion ab, um fortzufahren",
+        "title": "{{tool}} genehmigen?",
+        "desc": "Diese Aktion ändert etwas in Frigate. Prüfe die Details, bevor du sie genehmigst.",
+        "approve": "Genehmigen",
+        "always_allow": "Immer erlauben",
+        "reject": "Ablehnen",
+        "approved": "Genehmigt",
+        "rejected": "Abgelehnt"
     }
 }

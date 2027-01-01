@@ -9,7 +9,8 @@
       "websocket": "Mensajes Logs - Frigata"
     },
     "cameras": "Estadísticas de cámaras - Frigate",
-    "enrichments": "Estadísticas de Enriquecimientos - Frigate"
+    "enrichments": "Estadísticas de Enriquecimientos - Frigate",
+    "health": "Estado - Frigate"
   },
   "logs": {
     "copy": {
@@ -105,11 +106,6 @@
       "gpuMemory": "Memoria de GPU",
       "npuMemory": "Memoria de NPU",
       "npuUsage": "Modo de empleo de NPU",
-      "intelGpuWarning": {
-        "title": "Aviso de estadísticas Intel GPU",
-        "message": "Estadísticas de GPU no disponibles",
-        "description": "Este es un error conocido en las herramientas de informes de estadísticas de GPU de Intel (intel_gpu_top). El error se produce y muestra repetidamente un uso de GPU del 0 %, incluso cuando la aceleración de hardware y la detección de objetos se ejecutan correctamente en la (i)GPU. No se trata de un error de Frigate. Puede reiniciar el host para solucionar el problema temporalmente y confirmar que la GPU funciona correctamente. Esto no afecta al rendimiento."
-      },
       "npuTemperature": "Temperatura NPU",
       "gpuCompute": "Cálculo GPU / Codificación",
       "gpuTemperature": "Temperatura GPU"
@@ -145,7 +141,11 @@
       },
       "title": "Almacenamiento de la Cámara",
       "storageUsed": "Almacenamiento",
-      "unusedStorageInformation": "Información de Almacenamiento No Utilizado"
+      "unusedStorageInformation": "Información de Almacenamiento No Utilizado",
+      "subStream": {
+        "information": "Información de almacenamiento del subflujo",
+        "tips": "Las cámaras que graban un subflujo muestran por separado el uso en calidad Original y Baja, con los mismos nombres que las opciones de calidad de la reproducción de grabaciones. Las grabaciones de baja calidad permanecen en el disco hasta que vence su periodo de retención, así que este desglose puede seguir apareciendo para una cámara después de desactivar la grabación del subflujo."
+      }
     },
     "shm": {
       "title": "Asignación de SHM (memoria compartida)",
@@ -187,8 +187,10 @@
         "gap": "Brecha de fotogramas clave (mín / med / máx):",
         "recordDisabled": "La grabación está desactivada para esta cámara.",
         "ok": "Cuadros cada ~{{seconds}}s, bueno para grabación y reproducción.",
-        "warning": "Fotograma clave escaso o variable (hueco más largo ~{{seconds}}s), probablemente un códec inteligente (H.264+/H.265+), esto no es recomendado.",
-        "error": "El intervalo entre fotogramas clave (~{{seconds}} s) supera la duración del segmento de grabación ({{segmentTime}} s). Es posible que algunos segmentos no contengan ningún fotograma clave, lo que impedirá su reproducción. Desactiva el códec inteligente (+) de la cámara o reduce el intervalo entre fotogramas clave."
+        "warningFixed": "Los fotogramas clave están espaciados de manera uniforme, pero son escasos (cada ~{{seconds}} s). La grabación sigue funcionando, pero la reproducción en directo y los saltos en el vídeo tardan más en empezar. Ajusta el intervalo de fotogramas I (fotogramas clave) de la cámara para que coincida con sus fotogramas por segundo.",
+        "warningVariable": "El espaciado de los fotogramas clave es irregular (de {{minSeconds}} s a {{maxSeconds}} s), lo que normalmente significa que hay un códec inteligente (H.264+/H.265+) habilitado. No se recomienda.",
+        "errorFixed": "Un fotograma clave cada ~{{seconds}} s supera la duración de los segmentos de grabación ({{segmentTime}} s), así que algunos segmentos no tienen ninguno y no se podrán reproducir. Reduce el intervalo de fotogramas I (fotogramas clave) de la cámara para que coincida con sus fotogramas por segundo.",
+        "errorVariable": "La separación entre fotogramas clave llega a ~{{seconds}} s, más que la duración de los segmentos de grabación ({{segmentTime}} s). Algunos segmentos no tendrán ningún fotograma clave, lo que impide reproducirlos. Deshabilita el códec inteligente (+) en la cámara o reduce su intervalo de fotogramas clave."
       }
     },
     "framesAndDetections": "Fotogramas / Detecciones",
@@ -261,14 +263,119 @@
     "averageInf": "Tiempo promedio de inferencia"
   },
   "stats": {
-    "ffmpegHighCpuUsage": "{{camera}} tiene un uso elevado de CPU por FFmpeg ({{ffmpegAvg}}%)",
-    "detectHighCpuUsage": "{{camera}} tiene un uso elevado de CPU por detección ({{detectAvg}}%)",
     "healthy": "El sistema está saludable",
     "reindexingEmbeddings": "Reindexando empotrados ({{processed}}% completado)",
     "detectIsSlow": "{{detect}} es lento ({{speed}} ms)",
     "cameraIsOffline": "{{camera}} está desconectada",
     "detectIsVerySlow": "{{detect}} es muy lento ({{speed}} ms)",
-    "shmTooLow": "Asignación de /dev/shm ({{total}} MB) debe aumentarse al menos a {{min}} MB.",
-    "debugReplayActive": "Sesión de depuración activa"
+    "debugReplayActive": "Sesión de depuración activa",
+    "cameraSkippedDetections": "{{camera}} está omitiendo la detección en el {{pct}}% de los fotogramas",
+    "systemNotices_one": "{{count}} aviso del sistema",
+    "systemNotices_other": "{{count}} avisos del sistema",
+    "moreMessages_one": "+{{count}}",
+    "moreMessages_other": "+{{count}}",
+    "reindexEmbeddingsFailed": "No se pudieron reindexar los embeddings; revisa los registros",
+    "retentionUnmet": "Se están eliminando grabaciones antes de que venza su periodo de retención para liberar espacio"
+  },
+  "showAllTabs": "Mostrar todas las pestañas",
+  "showLessTabs": "Mostrar menos",
+  "health": {
+    "title": "Estado",
+    "notices": {
+      "title": "Avisos",
+      "empty": "Tu instalación de Frigate funciona correctamente",
+      "acknowledge": "Marcar como visto",
+      "acknowledgeHint": "Ocultar hasta que vuelva a ocurrir",
+      "mute": "Silenciar",
+      "muteHint": "No volver a mostrar nunca",
+      "unmute": "Dejar de silenciar",
+      "showAgain": "Volver a mostrar",
+      "openSettings": "Abrir configuración",
+      "openLink": "Abrir enlace",
+      "noMatches": "Ningún aviso coincide con el filtro",
+      "hiddenTitle": "Ocultos",
+      "noneHidden": "No hay avisos ocultos",
+      "showAll": "Volver a mostrar todos",
+      "showAllTitle": "¿Mostrar todos los avisos ocultos?",
+      "showAllDesc": "Todos los avisos vistos y silenciados volverán a la lista de avisos, incluidas las comprobaciones de configuración y de transmisiones.",
+      "occurred_one": "Ocurrió {{time}}",
+      "occurred_other": "Última vez: {{lastTime}} · {{count}} veces desde {{time}}",
+      "acknowledgedAt": "Visto {{time}}",
+      "mutedAt": "Silenciado {{time}}",
+      "filter": {
+        "showHidden": "Mostrar ocultos",
+        "severity": "Gravedad",
+        "error": "Error",
+        "warning": "Advertencia",
+        "info": "Información"
+      },
+      "kinds": {
+        "detector_stuck": "El detector {{detector}} se reinició porque dejó de responder",
+        "model_download_failed": "No se pudo descargar {{file}} para {{model}}: {{error}}",
+        "skipped_detections": "La detección no dio abasto y omitió el {{pct}}% de los fotogramas durante más de un minuto",
+        "ffmpeg_high_cpu": "El uso de CPU de FFmpeg es alto (media del {{cpu}}%)",
+        "detect_high_cpu": "El uso de CPU de la detección es alto (media del {{cpu}}%)",
+        "recording_audio_dropout": "Las grabaciones tienen vídeo pero casi nada de audio, así que la reproducción en Historial puede detenerse. Revisa el audio de la cámara o la conversión de audio de go2rtc, o graba sin audio con el preajuste Record (Generic, no audio)",
+        "shm_too_low": "La asignación de /dev/shm ({{total}} MB) debería aumentarse al menos a {{min}} MB",
+        "object_processing_behind": "El procesamiento de objetos rastreados no dio abasto, así que se descartaron fotogramas de la cámara. Revisa el uso de CPU y si los límites o la asignación de núcleos del contenedor o la máquina virtual dejan a Frigate con muy poca CPU",
+        "failed_login_one": "Intento de inicio de sesión fallido de {{user}}",
+        "failed_login_other": "Intentos de inicio de sesión fallidos de {{user}}",
+        "update_available": "Frigate {{version}} está disponible",
+        "analytics_prompt": "Plantéate compartir estadísticas de uso anónimas para ayudar a los desarrolladores a mejorar Frigate"
+      },
+      "streamPrefix": "Transmisión {{index}}: {{message}}",
+      "streamPrefixRestream": "Transmisión {{index}} (mediante go2rtc): {{message}}",
+      "streamProbeFailed": "No se pudo analizar la transmisión {{index}}: {{error}}",
+      "cameraProbeFailed": "No se pudieron analizar las transmisiones: {{error}}"
+    },
+    "hardware": {
+      "title": "Hardware",
+      "objectDetection": "Detección de objetos",
+      "hardwareAcceleration": "Aceleración por hardware",
+      "enrichments": {
+        "title": "Análisis avanzado",
+        "semantic_search": "Búsqueda semántica",
+        "face_recognition": "Reconocimiento facial",
+        "lpr": "Reconocimiento de matrículas",
+        "audio_transcription": "Transcripción de audio"
+      },
+      "cameraConnections": "Conexiones de las cámaras",
+      "allCamerasExcellent": "Todas las cámaras tienen una conexión excelente.",
+      "fps": "{{camera}} / {{expected}} fps",
+      "nothingConfigured": "Nada configurado",
+      "allCameras": "Todas las cámaras",
+      "probeUnavailable": "La detección de hardware no está disponible",
+      "justStarted": "Frigate acaba de iniciarse",
+      "deviceNotFound": "No se ha encontrado {{devices}} en este sistema",
+      "detectorNotRunning": "El proceso del detector no está en ejecución",
+      "inferenceVerySlow": "La inferencia es muy lenta ({{speed}} ms)",
+      "inferenceSlow": "La inferencia es lenta ({{speed}} ms)",
+      "inferenceMs": "{{speed}} ms",
+      "customArgs": "Argumentos de ffmpeg personalizados",
+      "customArgsNotVerified": "Argumentos de ffmpeg personalizados, sin verificar",
+      "hwaccelNotConfigured": "No se está usando la decodificación por hardware, pero {{family}} está disponible. Selecciónala en los ajustes de ffmpeg",
+      "hwaccelHardwareMissing": "{{family}} está configurado, pero el análisis de hardware no lo ha detectado",
+      "unrecognizedDevice": "Dispositivo sobrescrito no reconocido, sin verificar",
+      "decoderUsage": "decodificador {{usage}}",
+      "remoteProvider": "Proveedor remoto",
+      "acceleratorMissing": "Configurado para {{device}}, pero no se ha encontrado ningún acelerador compatible",
+      "modelNotRunYet": "El modelo aún no se ha ejecutado; el dispositivo se verifica después del primer uso",
+      "fellBackToCpu": "Configurado para {{device}}, pero se ejecuta en la CPU",
+      "cpuDespiteAccelerator": "Se ejecuta en la CPU aunque hay un acelerador disponible",
+      "probed": "Analizado",
+      "probing": "Analizando...",
+      "recheck": "Volver a comprobar el hardware",
+      "cameraStreams": "Transmisiones de las cámaras",
+      "streamsNotChecked": "Aún sin comprobar",
+      "streamsChecking": "Comprobando {{done}} de {{total}}",
+      "streamsClean": "Sin problemas en las transmisiones",
+      "checked": "Comprobado",
+      "runAgain": "Ejecutar de nuevo",
+      "runStreamChecks": "Comprobar las transmisiones",
+      "streamsChecked_one": "{{count}} cámara comprobada",
+      "streamsChecked_other": "{{count}} cámaras comprobadas",
+      "streamsFlagged_one": "{{count}} con problemas, indicada en Avisos",
+      "streamsFlagged_other": "{{count}} con problemas, indicadas en Avisos"
+    }
   }
 }

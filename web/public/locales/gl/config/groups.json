@@ -1,1 +1,73 @@
-{}
+{
+    "audio": {
+        "global": {
+            "detection": "Detección global",
+            "sensitivity": "Sensibilidade global"
+        },
+        "cameras": {
+            "detection": "Detección",
+            "sensitivity": "Sensibilidade"
+        }
+    },
+    "timestamp_style": {
+        "global": {
+            "appearance": "Aparencia global"
+        },
+        "cameras": {
+            "appearance": "Aparencia"
+        }
+    },
+    "motion": {
+        "global": {
+            "sensitivity": "Sensibilidade global",
+            "algorithm": "Algoritmo global"
+        },
+        "cameras": {
+            "sensitivity": "Sensibilidade",
+            "algorithm": "Algoritmo"
+        }
+    },
+    "snapshots": {
+        "global": {
+            "display": "Visualización global"
+        },
+        "cameras": {
+            "display": "Visualización"
+        }
+    },
+    "detect": {
+        "global": {
+            "resolution": "Resolución global",
+            "tracking": "Seguimento global"
+        },
+        "cameras": {
+            "resolution": "Resolución",
+            "tracking": "Seguimento"
+        }
+    },
+    "objects": {
+        "global": {
+            "tracking": "Seguimento global",
+            "filtering": "Filtrado global"
+        },
+        "cameras": {
+            "tracking": "Seguimento",
+            "filtering": "Filtrado"
+        }
+    },
+    "record": {
+        "global": {
+            "retention": "Retención global",
+            "events": "Eventos globais"
+        },
+        "cameras": {
+            "retention": "Retención",
+            "events": "Eventos"
+        }
+    },
+    "ffmpeg": {
+        "cameras": {
+            "cameraFfmpeg": "Argumentos de FFmpeg propios da cámara"
+        }
+    }
+}

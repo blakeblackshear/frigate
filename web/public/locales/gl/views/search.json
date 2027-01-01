@@ -4,12 +4,70 @@
   "button": {
     "save": "Gardar procura",
     "filterActive": "Filtros activos",
-    "clear": "Borrar pesquisa"
+    "clear": "Borrar pesquisa",
+    "delete": "Eliminar a pesquisa gardada",
+    "filterInformation": "Información dos filtros"
   },
   "filter": {
     "label": {
-      "cameras": "Cámaras"
+      "cameras": "Cámaras",
+      "labels": "Etiquetas",
+      "zones": "Zonas",
+      "sub_labels": "Subetiquetas",
+      "attributes": "Atributos",
+      "search_type": "Tipo de pesquisa",
+      "time_range": "Intervalo de tempo",
+      "before": "Antes",
+      "after": "Despois",
+      "min_score": "Puntuación mín.",
+      "max_score": "Puntuación máx.",
+      "min_speed": "Velocidade mín.",
+      "max_speed": "Velocidade máx.",
+      "recognized_license_plate": "Matrícula recoñecida",
+      "has_clip": "Ten clip",
+      "has_snapshot": "Ten instantánea"
+    },
+    "searchType": {
+      "thumbnail": "Miniatura",
+      "description": "Descrición"
+    },
+    "toast": {
+      "error": {
+        "beforeDateBeLaterAfter": "A data «before» debe ser posterior á data «after».",
+        "afterDatebeEarlierBefore": "A data «after» debe ser anterior á data «before».",
+        "minScoreMustBeLessOrEqualMaxScore": "«min_score» debe ser menor ou igual que «max_score».",
+        "maxScoreMustBeGreaterOrEqualMinScore": "«max_score» debe ser maior ou igual que «min_score».",
+        "minSpeedMustBeLessOrEqualMaxSpeed": "«min_speed» debe ser menor ou igual que «max_speed».",
+        "maxSpeedMustBeGreaterOrEqualMinSpeed": "«max_speed» debe ser maior ou igual que «min_speed»."
+      }
+    },
+    "tips": {
+      "title": "Como usar os filtros de texto",
+      "desc": {
+        "text": "Os filtros axúdanche a acoutar os resultados. Úsanse así no campo de texto:",
+        "step1": "Escribe o nome dun filtro seguido de dous puntos (p. ex., \"cameras:\").",
+        "step2": "Selecciona un valor das suxestións ou escribe un.",
+        "step3": "Para usar varios filtros, engádeos un tras outro separados por un espazo.",
+        "step4": "Os filtros de data (before: e after:) usan o formato {{DateFormat}}.",
+        "step5": "O filtro de intervalo de tempo usa o formato {{exampleTime}}.",
+        "step6": "Para quitar un filtro, fai clic no «x» que ten ao lado.",
+        "exampleLabel": "Exemplo:"
+      }
+    },
+    "header": {
+      "currentFilterType": "Valores dos filtros",
+      "noFilters": "Filtros",
+      "activeFilters": "Filtros activos"
     }
   },
-  "searchFor": "Procurar por {{inputValue}}"
+  "searchFor": "Procurar por {{inputValue}}",
+  "trackedObjectId": "ID do obxecto seguido",
+  "similaritySearch": {
+    "title": "Pesquisa por semellanza",
+    "active": "Pesquisa por semellanza activa",
+    "clear": "Borrar a pesquisa por semellanza"
+  },
+  "placeholder": {
+    "search": "Pesquisar…"
+  }
 }

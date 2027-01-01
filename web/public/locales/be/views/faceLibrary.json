@@ -62,11 +62,13 @@
   },
   "imageEntry": {
     "validation": {
-      "selectImage": "Выберыце файл відарыса."
+      "selectImage": "Выберыце файл відарыса.",
+      "heicConversionFailed": "Не ўдалося пераўтварыць гэты відарыс HEIC. Паспрабуйце экспартаваць яго як JPEG."
     },
     "dropActive": "Перацягніце відарыс сюды…",
     "dropInstructions": "Перацягніце або ўстаўце відарыс сюды, або націсніце, каб выбраць",
-    "maxSize": "Максімальны памер: {{size}} МБ"
+    "maxSize": "Максімальны памер: {{size}} МБ",
+    "converting": "Пераўтварэнне відарыса…"
   },
   "nofaces": "Твараў няма",
   "trainFaceAs": "Навучыць твар як:",
@@ -80,9 +82,9 @@
       "deletedFace_one": "Выдалены {{count}} твар.",
       "deletedFace_few": "Выдалена {{count}} твары.",
       "deletedFace_many": "Выдалена {{count}} твараў.",
-      "deletedName_one": "Выдалены {{count}} твар.",
-      "deletedName_few": "Выдалена {{count}} твары.",
-      "deletedName_many": "Выдалена {{count}} твараў.",
+      "deletedName_one": "{{count}} твар паспяхова выдалены.",
+      "deletedName_few": "{{count}} твары паспяхова выдалены.",
+      "deletedName_many": "{{count}} твараў паспяхова выдалена.",
       "renamedFace": "Твар перайменаваны на {{name}}",
       "trainedFace": "Твар навучаны.",
       "reclassifiedFace": "Твар перакласіфікаваны.",

@@ -6,19 +6,201 @@
       "button": "Forzar reinicio",
       "content": "Esta páxina recargarase en {{countdown}} segundos.",
       "title": "Frigate está Reiniciando"
-    }
+    },
+    "description": "Isto deterá Frigate brevemente mentres se reinicia."
   },
   "explore": {
     "plus": {
       "review": {
         "question": {
           "label": "Confirma esta etiqueta para Frigate Plus",
-          "ask_an": "E isto un obxecto <code>{{label}}</code>?"
+          "ask_an": "E isto un obxecto <code>{{label}}</code>?",
+          "ask_a": "Este obxecto é <code>{{label}}</code>?",
+          "ask_full": "Este obxecto é <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?"
+        },
+        "state": {
+          "submitted": "Enviado"
+        },
+        "toast": {
+          "error": "Non se puido enviar a Frigate+. Comproba a conexión de rede e téntao de novo."
         }
       },
       "submitToPlus": {
-        "label": "Enviar a Frigate+"
+        "label": "Enviar a Frigate+",
+        "desc": "Os obxectos en lugares que queres evitar non son falsos positivos. Se os envías como falsos positivos, confundirás o modelo."
+      }
+    },
+    "video": {
+      "viewInHistory": "Ver no historial"
+    }
+  },
+  "export": {
+    "time": {
+      "fromTimeline": "Seleccionar na liña de tempo",
+      "lastHour_one": "Última hora",
+      "custom": "Personalizado",
+      "start": {
+        "title": "Hora de inicio",
+        "label": "Seleccionar a hora de inicio"
+      },
+      "end": {
+        "title": "Hora de fin",
+        "label": "Seleccionar a hora de fin"
+      }
+    },
+    "name": {
+      "placeholder": "Pór nome á exportación"
+    },
+    "stream": {
+      "label": "Calidade",
+      "auto": "Automático",
+      "main": "Orixinal",
+      "sub": "Baixa",
+      "autoDesc": "Usa a emisión principal e recorre á secundaria, de menor calidade, cando a principal non está dispoñible.",
+      "mainDesc": "Exporta só a emisión principal, coa calidade orixinal. Faltarán os intervalos nos que non estea dispoñible.",
+      "subDesc": "Exporta só a emisión secundaria, de menor calidade. Faltarán os intervalos nos que non estea dispoñible."
+    },
+    "case": {
+      "newCaseOption": "Crear un caso novo",
+      "newCaseNamePlaceholder": "Nome do caso novo",
+      "newCaseDescriptionPlaceholder": "Descrición do caso",
+      "label": "Caso",
+      "placeholder": "Selecciona un caso",
+      "nameRequired": "O nome do caso é obrigatorio"
+    },
+    "select": "Seleccionar",
+    "export": "Exportar",
+    "queueing": "Pondo a exportación na cola...",
+    "selectOrExport": "Seleccionar ou exportar",
+    "tabs": {
+      "export": "Unha cámara",
+      "multiCamera": "Varias cámaras"
+    },
+    "multiCamera": {
+      "timeRange": "Intervalo de tempo",
+      "selectFromTimeline": "Seleccionar na liña de tempo",
+      "cameraSelection": "Cámaras",
+      "cameraSelectionHelp": "As cámaras con obxectos seguidos neste intervalo de tempo xa están seleccionadas",
+      "searchOrSelectGroup": "Pesquisa ou selecciona un grupo de cámaras...",
+      "selectAll": "Seleccionar todas as cámaras",
+      "clearSelection": "Borrar a selección",
+      "selectWithActivity": "Cámaras con obxectos seguidos",
+      "selectGroup": "Seleccionar grupo",
+      "noMatchingCameras": "Ningunha cámara coincide coa pesquisa",
+      "selectedCount": "{{selected}} / {{total}} seleccionadas",
+      "checkingActivity": "Comprobando a actividade das cámaras...",
+      "noCameras": "Non hai cámaras dispoñibles",
+      "noCamerasSelected": "Selecciona polo menos unha cámara",
+      "detectionCount_one": "1 obxecto seguido",
+      "nameLabel": "Nome da exportación",
+      "caseNameDefault": "Exportación de varias cámaras - {{date}}",
+      "namePlaceholder": "Nome base opcional para estas exportacións",
+      "queueingButton": "Pondo as exportacións na cola...",
+      "exportButton_one": "Exportar 1 cámara"
+    },
+    "multi": {
+      "title_one": "Exportar 1 revisión",
+      "description": "Exporta cada revisión seleccionada. Todas as exportacións agruparanse nun único caso.",
+      "descriptionNoCase": "Exporta cada revisión seleccionada.",
+      "caseNamePlaceholder": "Exportación de revisión - {{date}}",
+      "exportButton_one": "Exportar 1 revisión",
+      "exportingButton": "Exportando...",
+      "toast": {
+        "started_one": "Iniciouse 1 exportación.",
+        "partial": "Iniciáronse {{successful}} de {{total}} exportacións. Con erro: {{failedItems}}",
+        "failed": "Non se puideron iniciar {{total}} exportacións. Con erro: {{failedItems}}"
+      }
+    },
+    "toast": {
+      "success": "A exportación iniciouse correctamente. Consulta o ficheiro na páxina de exportacións.",
+      "queued": "A exportación está na cola. Consulta o progreso na páxina de exportacións.",
+      "view": "Ver",
+      "batchSuccess_one": "Iniciouse 1 exportación. Abrindo o caso.",
+      "batchPartial": "Iniciáronse {{successful}} de {{total}} exportacións. Cámaras con erro: {{failedCameras}}",
+      "batchFailed": "Non se puideron iniciar {{total}} exportacións. Cámaras con erro: {{failedCameras}}",
+      "batchQueuedSuccess_one": "1 exportación na cola.",
+      "batchQueuedPartial": "{{successful}} de {{total}} exportacións na cola. Cámaras con erro: {{failedCameras}}",
+      "batchQueueFailed": "Non se puideron pór na cola {{total}} exportacións. Cámaras con erro: {{failedCameras}}",
+      "error": {
+        "failed": "Non se puido pór na cola a exportación: {{error}}",
+        "endTimeMustAfterStartTime": "A hora de fin debe ser posterior á de inicio",
+        "noValidTimeSelected": "Non hai ningún intervalo de tempo válido seleccionado"
+      }
+    },
+    "fromTimeline": {
+      "saveExport": "Gardar a exportación",
+      "queueingExport": "Pondo a exportación na cola...",
+      "previewExport": "Vista previa da exportación",
+      "useThisRange": "Usar este intervalo"
+    }
+  },
+  "streaming": {
+    "label": "Emisión",
+    "restreaming": {
+      "disabled": "A retransmisión non está activada para esta cámara.",
+      "desc": {
+        "title": "Configura go2rtc para ter máis opcións de vista en directo e audio nesta cámara."
+      }
+    },
+    "showStats": {
+      "label": "Mostrar as estatísticas da emisión",
+      "desc": "Activa esta opción para mostrar as estatísticas da emisión sobre a imaxe da cámara."
+    },
+    "debugView": "Vista de depuración"
+  },
+  "search": {
+    "saveSearch": {
+      "label": "Gardar a pesquisa",
+      "desc": "Escribe un nome para esta pesquisa gardada.",
+      "placeholder": "Introduce un nome para a pesquisa",
+      "overwrite": "{{searchName}} xa existe. Se gardas, sobrescribirase o valor actual.",
+      "success": "Gardouse a pesquisa ({{searchName}}).",
+      "button": {
+        "save": {
+          "label": "Gardar esta pesquisa"
+        }
       }
     }
+  },
+  "recording": {
+    "shareTimestamp": {
+      "label": "Compartir marca de tempo",
+      "title": "Compartir marca de tempo",
+      "description": "Comparte un URL coa marca de tempo da posición actual do reprodutor ou escolle outra. Ten en conta que non é un URL público: só poden abrilo os usuarios con acceso a Frigate e a esta cámara.",
+      "custom": "Marca de tempo personalizada",
+      "button": "Compartir o URL con marca de tempo",
+      "shareTitle": "Marca de tempo de revisión de Frigate: {{camera}}"
+    },
+    "confirmDelete": {
+      "title": "Confirmar a eliminación",
+      "desc": {
+        "selected": "Seguro que queres eliminar todo o vídeo gravado asociado a este elemento de revisión?<br /><br />Mantén premida a tecla <em>Maiús</em> para omitir este diálogo no futuro."
+      },
+      "toast": {
+        "success": "O vídeo asociado aos elementos de revisión seleccionados eliminouse correctamente.",
+        "error": "Non se puido eliminar: {{error}}"
+      }
+    },
+    "button": {
+      "export": "Exportar",
+      "markAsReviewed": "Marcar como revisado",
+      "markAsUnreviewed": "Marcar como non revisado",
+      "deleteNow": "Eliminar agora",
+      "generateDescription": "Xerar unha descrición"
+    },
+    "genaiDescription": {
+      "toast": {
+        "success": "Solicitouse unha descrición con GenAI para este elemento de revisión.",
+        "error": "Non se puido solicitar a descrición: {{error}}"
+      }
+    }
+  },
+  "imagePicker": {
+    "selectImage": "Selecciona a miniatura dun obxecto seguido",
+    "unknownLabel": "Imaxe do activador gardada",
+    "search": {
+      "placeholder": "Pesquisa por etiqueta ou subetiqueta..."
+    },
+    "noImages": "Non se atoparon miniaturas para esta cámara"
   }
 }

@@ -6,7 +6,8 @@
   "saveOnly": "Hanya simpan",
   "toast": {
     "success": {
-      "copyToClipboard": "Konfigurasi disalin ke papan klip."
+      "copyToClipboard": "Konfigurasi disalin ke papan klip.",
+      "saved": "Konfigurasi berhasil disimpan."
     },
     "error": {
       "savingError": "Gagal menyimpan konfigurasi"

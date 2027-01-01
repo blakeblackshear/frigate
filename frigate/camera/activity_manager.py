@@ -18,13 +18,17 @@ from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
     CameraConfigUpdateSubscriber,
 )
+from frigate.detectors.detector_config import NON_LOGO_ATTRIBUTES
 
 logger = logging.getLogger(__name__)
 
 
 class CameraActivityManager:
     def __init__(
-        self, config: FrigateConfig, publish: Callable[[str, Any], None]
+        self,
+        config: FrigateConfig,
+        publish: Callable[[str, Any], None],
+        current_config: Callable[[], FrigateConfig],
     ) -> None:
         self.config = config
         self.publish = publish
@@ -38,6 +42,7 @@ class CameraActivityManager:
             config,
             config.cameras,
             [CameraConfigUpdateEnum.zones, CameraConfigUpdateEnum.objects],
+            current_config=current_config,
         )
 
         for camera_config in config.cameras.values():
@@ -179,7 +184,7 @@ class CameraActivityManager:
             return
 
         for label in camera_config.objects.track:
-            if label in self.config.model.non_logo_attributes:
+            if label in NON_LOGO_ATTRIBUTES:
                 continue
 
             new_count = all_objects[label]
@@ -290,6 +295,7 @@ class AudioActivityManager:
                         None,
                         "audio",
                         {},
+                        None,
                         None,
                     ),
                     EventMetadataTypeEnum.manual_event_create.value,

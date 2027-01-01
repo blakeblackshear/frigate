@@ -4,7 +4,8 @@
   "saveOnly": "Spara",
   "toast": {
     "success": {
-      "copyToClipboard": "Konfigurationen har kopierats till urklipp."
+      "copyToClipboard": "Konfigurationen har kopierats till urklipp.",
+      "saved": "Konfiguration har sparats."
     },
     "error": {
       "savingError": "Det gick inte att spara konfigurationen"
