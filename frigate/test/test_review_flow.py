@@ -18,6 +18,7 @@ import numpy as np
 
 from frigate.comms.detections_updater import DetectionTypeEnum
 from frigate.config import FrigateConfig
+from frigate.const import UPSERT_REVIEW_SEGMENT
 from frigate.review.maintainer import ReviewSegmentMaintainer
 from frigate.track.object_processing import ManualEventState
 
@@ -920,6 +921,31 @@ class TestManualEvents(ReviewFlowTestCase):
         data = self.maintainer.active_review_segments[CAMERA].get_data(False)["data"]
         self.assertCountEqual(data["objects"], ["dog", "person-verified", "person"])
         self.assertEqual(data["sub_labels"], ["Bob"])
+
+    def test_manual_event_on_active_segment_is_published(self) -> None:
+        self.feed((1, [self.tracked("dog1", "dog", 1)]))
+        self.feed_messages(self.manual_event("m1", 2, state=ManualEventState.start))
+
+        last = self.reviews()[-1]
+        self.assertEqual(last["type"], "update")
+        self.assertIn("m1", last["after"]["data"]["detections"])
+        self.assertNotIn("m1", last["before"]["data"]["detections"])
+        self.assertEqual(last["after"]["severity"], "alert")
+
+        upserts = [
+            c.args[1]
+            for c in self.maintainer.requestor.send_data.call_args_list
+            if c.args[0] == UPSERT_REVIEW_SEGMENT
+        ]
+        self.assertIn("m1", upserts[-1]["data"]["detections"])
+
+    def test_ending_manual_event_does_not_publish_update(self) -> None:
+        self.feed((1, [self.tracked("dog1", "dog", 1)]))
+        self.feed_messages(self.manual_event("m1", 2, state=ManualEventState.start))
+        published = len(self.reviews())
+        self.feed_messages(self.end_event("m1", 3))
+
+        self.assertEqual(len(self.reviews()), published)
 
     def test_ending_event_after_its_segment_closed_is_ignored(self) -> None:
         self.feed_messages(self.manual_event("m1", 1, state=ManualEventState.start))
