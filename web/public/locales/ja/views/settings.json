@@ -58,7 +58,7 @@
     "systemTelemetry": "テレメトリ",
     "systemBirdseye": "バードアイ",
     "systemFfmpeg": "FFmpeg",
-    "systemDetectorsAndModel": "検出器とモデル",
+    "systemDetectorsAndModel": "検知モデル",
     "systemMqtt": "MQTT",
     "systemGo2rtcStreams": "go2rtc ストリーム",
     "integrationSemanticSearch": "セマンティック検索",
@@ -119,17 +119,24 @@
       "liveFallbackTimeout": {
         "label": "ライブプレイヤーのフォールバック タイムアウト",
         "desc": "カメラの高画質ライブストリームが利用できない場合、指定した秒数後に低帯域モードへ切り替えます。デフォルトは 3 秒。"
+      },
+      "naturalAspectLayout": {
+        "label": "本来のアスペクト比を使用",
+        "desc": "カメラグループのライブビュー ダッシュボードで、各タイルをカメラ本来のアスペクト比に合わせたサイズで表示します。無効にすると、標準のワイド、横長、縦長のいずれかのタイル形状に合わせて表示されます。",
+        "descNote": "この設定のオン／オフを切り替えると、すべてのカメラグループのライブダッシュボードの保存済みレイアウトがクリアされます。手動での再設定が必要です。"
       }
     },
     "storedLayouts": {
       "title": "保存済みレイアウト",
       "desc": "カメラグループ内のレイアウトはドラッグ／リサイズできます。位置情報はブラウザのローカルストレージに保存されます。",
-      "clearAll": "すべてのレイアウトをクリア"
+      "clearAll": "すべてのレイアウトをクリア",
+      "clearConfirm": "このブラウザに保存されている、すべてのカメラグループのレイアウトをクリアします。この操作は元に戻せません。"
     },
     "cameraGroupStreaming": {
       "title": "カメラグループのストリーミング設定",
       "desc": "各カメラグループのストリーミング設定はブラウザのローカルストレージに保存されます。",
-      "clearAll": "すべてのストリーミング設定をクリア"
+      "clearAll": "すべてのストリーミング設定をクリア",
+      "clearConfirm": "このブラウザに保存されている、すべてのカメラグループのストリーミング設定をクリアします。この操作は元に戻せません。"
     },
     "recordingsViewer": {
       "title": "録画ビューア",
@@ -150,11 +157,48 @@
     "toast": {
       "success": {
         "clearStoredLayout": "{{cameraName}} の保存済みレイアウトをクリアしました",
-        "clearStreamingSettings": "全カメラグループのストリーミング設定をクリアしました。"
+        "clearStreamingSettings": "全カメラグループのストリーミング設定をクリアしました。",
+        "exportUiSettings": "設定をエクスポートしました",
+        "importUiSettings": "設定をインポートしました"
       },
       "error": {
         "clearStoredLayoutFailed": "保存済みレイアウトのクリアに失敗しました: {{errorMessage}}",
-        "clearStreamingSettingsFailed": "ストリーミング設定のクリアに失敗しました: {{errorMessage}}"
+        "clearStreamingSettingsFailed": "ストリーミング設定のクリアに失敗しました: {{errorMessage}}",
+        "exportUiSettingsFailed": "設定のエクスポートに失敗しました",
+        "importNothingToApply": "設定のインポートに失敗しました: ファイルに設定が含まれていません",
+        "importInvalidJson": "設定のインポートに失敗しました: ファイルが有効な JSON ではありません",
+        "importWrongType": "設定のインポートに失敗しました: Frigate からエクスポートした設定ファイルではありません",
+        "importUnsupportedVersion": "設定のインポートに失敗しました: このファイルにはより新しいバージョンの Frigate が必要です",
+        "importInvalidSchema": "設定のインポートに失敗しました: ファイルの形式が正しくありません",
+        "importUiSettingsFailed": "設定のインポートに失敗しました"
+      }
+    },
+    "backupRestore": {
+      "title": "バックアップと復元",
+      "transfer": {
+        "label": "デバイス設定ファイル",
+        "desc": "カメラグループのレイアウト、ストリーミング設定、UI の設定はブラウザに保存されています。バックアップや他のデバイスへの移行のために、ファイルにエクスポートできます。",
+        "export": "設定をエクスポート",
+        "import": "設定をインポート"
+      },
+      "importDialog": {
+        "title": "設定をインポート",
+        "desc": "このファイルから適用する項目を選択してください。インポートが完了すると Frigate が再読み込みされます。",
+        "exportedFrom": "{{date}} に Frigate 設定バージョン {{version}} からエクスポート",
+        "layouts_one": "Camera group layouts ({{count}} group)",
+        "layouts_other": "カメラグループのレイアウト（{{count}} グループ）",
+        "layoutsPhone": "スマートフォンでは常に標準グリッドを使用するため、カメラグループのレイアウトはインポートされません。",
+        "layoutsModeOn": "これらのレイアウトはカメラのアスペクト比に合わせたタイルサイズを使用しているため、インポートすると「本来のアスペクト比を使用」もオンになります。",
+        "layoutsModeOff": "これらのレイアウトは標準のタイルサイズを使用しているため、インポートすると「本来のアスペクト比を使用」もオフになります。",
+        "streaming_one": "Streaming settings ({{count}} camera)",
+        "streaming_other": "ストリーミング設定（{{count}} 台のカメラ）",
+        "preferences_one": "UI preferences ({{count}} setting)",
+        "preferences_other": "UI の設定（{{count}} 件）",
+        "unknownGroups_one": "Camera group {{groups}} is not on this server. Its settings will be saved but unused.",
+        "unknownGroups_other": "カメラグループ {{groups}} はこのサーバーにありません。設定は保存されますが、使用されません。",
+        "unknownCameras_one": "Camera {{cameras}} is not on this server. Its streaming settings will be ignored.",
+        "unknownCameras_other": "カメラ {{cameras}} はこのサーバーにありません。ストリーミング設定は無視されます。",
+        "confirm": "インポート"
       }
     }
   },
@@ -515,7 +559,8 @@
     "title": "ユーザー",
     "management": {
       "title": "ユーザー管理",
-      "desc": "この Frigate インスタンスのユーザーアカウントを管理します。"
+      "desc": "この Frigate インスタンスのユーザーアカウントを管理します。",
+      "authDisabled": "組み込みの認証は無効になっています。これらのアカウントは、認証を有効にした後のログインにのみ使用されます。"
     },
     "addUser": "ユーザーを追加",
     "updatePassword": "パスワードをリセット",
@@ -583,7 +628,8 @@
         "title": "新規ユーザーを作成",
         "desc": "新しいユーザーアカウントを追加し、Frigate UIの各エリアへのアクセス権限となる役割を指定します。",
         "usernameOnlyInclude": "ユーザー名に使用できるのは英数字、.、_ のみです",
-        "confirmPassword": "パスワードを確認してください"
+        "confirmPassword": "パスワードを確認してください",
+        "usernameOnlyDots": "ユーザー名をピリオドだけにすることはできません"
       },
       "deleteUser": {
         "title": "ユーザーを削除",
@@ -629,7 +675,9 @@
       "actions": "操作",
       "noRoles": "カスタムロールが見つかりません。",
       "editCameras": "カメラを編集",
-      "deleteRole": "ロールを削除"
+      "deleteRole": "ロールを削除",
+      "cameraCount_one": "{{count}} camera",
+      "cameraCount_other": "{{count}} 台のカメラ"
     },
     "toast": {
       "success": {
@@ -684,8 +732,8 @@
       "desc": "Frigate はブラウザで実行中、または PWA としてインストールされている場合に、端末へネイティブのプッシュ通知を送信できます。"
     },
     "notificationUnavailable": {
-      "desc": "Web プッシュ通知にはセキュアコンテキスト（<code>https://…</code>）が必要です。これはブラウザの制限です。通知を利用するには、セキュアに Frigate へアクセスしてください。",
-      "descPwa": "iOSでは、Frigateをホーム画面に追加した場合にのみ、Webプッシュ通知を利用できます。<strong>共有</strong>メニューを開き、<strong>ホーム画面に追加</strong>を選択してから、新しいアイコンからFrigateを起動し、このデバイスを通知対象として登録してください。"
+      "desc": "Web プッシュ通知にはセキュアコンテキスト（https://…）が必要です。これはブラウザの制限です。通知を利用するには、セキュアに Frigate へアクセスしてください。",
+      "descPwa": "iOSでは、Frigateをホーム画面に追加した場合にのみ、Webプッシュ通知を利用できます。共有メニューを開き、「ホーム画面に追加」を選択してから、新しいアイコンからFrigateを起動し、このデバイスを通知対象として登録してください。"
     },
     "globalSettings": {
       "title": "グローバル設定",
@@ -717,7 +765,8 @@
       "1hour": "1時間一時停止",
       "12hours": "12時間一時停止",
       "24hours": "24時間一時停止",
-      "untilRestart": "再起動まで一時停止"
+      "untilRestart": "再起動まで一時停止",
+      "custom": "指定した時刻まで一時停止..."
     },
     "cancelSuspension": "一時停止を解除",
     "toast": {
@@ -728,6 +777,12 @@
       "error": {
         "registerFailed": "通知登録の保存に失敗しました。"
       }
+    },
+    "customSuspension": {
+      "title": "一時停止の終了時刻を指定",
+      "description": "選択した時刻まで、このカメラの通知を一時停止します。",
+      "untilLabel": "一時停止の終了時刻",
+      "invalidTime": "現在より後の時刻を選択してください。"
     }
   },
   "frigatePlus": {
@@ -735,7 +790,14 @@
     "apiKey": {
       "title": "Frigate+ API キー",
       "desc": "Frigate+ API キーは Frigate+ サービスとの統合を有効にします。",
-      "plusLink": "Frigate+ の詳細を読む"
+      "plusLink": "Frigate+ の詳細を読む",
+      "formatValid": "Frigate+ API キーが見つかり、想定される形式と一致しています",
+      "formatInvalid": "Frigate+ API キーが見つからないか、想定される形式と一致していません",
+      "validate": "Frigate+ で検証",
+      "validating": "検証中…",
+      "serverValid": "この API キーは Frigate+ で承認されました",
+      "serverInvalid": "この API キーは Frigate+ で拒否されました",
+      "serverUnreachable": "この API キーを検証するための Frigate+ への接続ができません"
     },
     "snapshotConfig": {
       "title": "スナップショット設定",
@@ -769,7 +831,8 @@
         "ariaLabel": "モデルをタイプで絞り込み",
         "baseModels": "ベースモデル",
         "fineTunedModels": "ファインチューニング済みモデル"
-      }
+      },
+      "showIncompatible": "互換性のないモデルを表示"
     },
     "unsavedChanges": "未保存の Frigate+ 設定の変更",
     "restart_required": "再起動が必要です（Frigate+ モデルを変更）",
@@ -908,7 +971,7 @@
   },
   "cameraWizard": {
     "step3": {
-      "description": "カメラのストリームの役割を設定し、必要に応じてストリームを追加します。",
+      "description": "カメラの機能とストリームのロールを設定し、必要に応じてストリームを追加します。",
       "streamTitle": "ストリーム {{number}}",
       "roles": "ロール",
       "streamsTitle": "カメラ ストリーム",
@@ -942,11 +1005,26 @@
         "title": "ストリーム ロール",
         "detect": "物体検知用のメイン フィードです。",
         "record": "設定に基づいて映像フィードのセグメントを保存します。",
-        "audio": "音声ベース検知用のフィードです。"
+        "audio": "音声ベース検知用のフィードです。",
+        "record_sub": "画質の自動調整再生と長期保持のための低画質の録画です（通常はカメラのサブストリーム）。"
       },
       "featuresPopover": {
         "title": "ストリーム機能",
         "description": "go2rtc の再配信を使用してカメラへの接続数を削減します。"
+      },
+      "appleCompatibility": {
+        "title": "Apple デバイスでの再生を改善",
+        "description": "Safari、または iPhone、iPad、Mac で録画を視聴する場合はオンにしてください。"
+      },
+      "ptz": {
+        "title": "PTZ 操作を有効化",
+        "detectedNote": "ONVIF 経由で PTZ への対応が確認されました。PTZ カメラの場合、このオプションを有効にすると、UI からカメラのパン／チルト／ズームを操作できます。",
+        "connectionDetails": "ONVIF 接続の詳細",
+        "host": "ONVIF ホスト",
+        "port": "ONVIF ポート",
+        "username": "ONVIF ユーザー名",
+        "password": "ONVIF パスワード",
+        "hostRequiredWarning": "PTZ 操作を有効にする場合、ONVIF のホストとポートは必須です。"
       }
     },
     "title": "カメラを追加",
@@ -994,7 +1072,8 @@
         "nameLength": "カメラ名は64文字以下である必要があります",
         "invalidCharacters": "カメラ名に無効な文字が含まれています",
         "nameExists": "このカメラ名は既に存在します",
-        "customUrlRtspRequired": "カスタムURLは「rtsp://」または「rtsps://」で始まる必要があります。RTSP以外のカメラストリームについては、手動での設定が必要です。"
+        "customUrlRtspRequired": "カスタムURLは「rtsp://」または「rtsps://」で始まる必要があります。RTSP以外のカメラストリームについては、手動での設定が必要です。",
+        "onvifPortInvalid": "ONVIF ポートは 1～65535 の整数で指定する必要があります"
       },
       "connectionSettings": "接続設定",
       "detectionMethod": "ストリーム検知方法",
@@ -1211,34 +1290,34 @@
         "newNameCollision": "この名前のカメラは既に存在します",
         "newStreamsForced": "新しいカメラには、常にストリームがコピーされます。",
         "existingCamerasRadio": "既存のカメラ",
-        "allCameras": "すべてのカメラ",
+        "allCameras": "全カメラ",
         "existingPlaceholder": "少なくとも1台のカメラを選択",
         "existingDisabled": "コピー先のカメラがありません"
       },
       "categories": {
-        "legend": "クローンする設定",
+        "legend": "複製する設定",
         "description": "ソースカメラからコピーする設定を選択します。",
         "selectAll": "すべて選択",
         "selectNone": "選択解除",
         "resetDefaults": "デフォルトにリセット",
-        "general": "一般",
+        "general": "全般",
         "spatial": "空間設定",
         "streams": "ストリーム",
         "spatialWarningTitle": "解像度の不一致",
-        "spatialWarning": "ソースカメラ {{srcCamera}} の検出解像度 ({{srcWidth}}×{{srcHeight}}) は {{cameras}} と異なります。これらのカメラではポリゴンが一致しない可能性があります。これらのデフォルト設定はオフになっています。そのままコピーするには有効にしてください。",
+        "spatialWarning": "ソースカメラ {{srcCamera}} の検知解像度 ({{srcWidth}}×{{srcHeight}}) は {{cameras}} と異なります。これらのカメラではポリゴンが一致しない可能性があります。これらはデフォルトでオフになっています。そのままコピーするには有効にしてください。",
         "restartHint": "再起動が必要",
         "items": {
           "record": "録画",
           "snapshots": "スナップショット",
-          "review": "再生",
-          "motion": "動体検知",
-          "objects": "物体",
+          "review": "レビュー",
+          "motion": "モーション検知",
+          "objects": "オブジェクト",
           "audio": "音声検知",
           "audio_transcription": "音声文字起こし",
           "notifications": "通知",
           "birdseye": "バードアイ",
           "mqtt": "MQTT",
-          "timestamp_style": "タイムスタンプ形式",
+          "timestamp_style": "タイムスタンプスタイル",
           "onvif": "ONVIF",
           "lpr": "ナンバープレート認識",
           "face_recognition": "顔認識",
@@ -1246,9 +1325,9 @@
           "genai": "生成AI",
           "type": "カメラタイプ（通常 / 専用LPR）",
           "profiles": "プロファイル",
-          "detect": "サイズ検出",
+          "detect": "検知の解像度",
           "zones": "ゾーン",
-          "motion_mask": "動きマスク",
+          "motion_mask": "モーションマスク",
           "object_masks": "オブジェクトマスク",
           "ffmpeg_live": "ストリームURLとロール"
         }
@@ -1257,8 +1336,8 @@
         "changeCount_other": "{{count}}件の変更が適用されます",
         "restartNeeded": "一部の変更には再起動が必要です。",
         "liveOnly": "すべての変更は再起動なしで即時適用されます。",
-        "submit": "クローン",
-        "submitting": "クローン作成中…"
+        "submit": "複製",
+        "submitting": "複製中…"
       },
       "toast": {
         "success": "設定が {{cameraName}} にコピーされました",
@@ -1269,7 +1348,7 @@
         "partialFailureMulti": "{{successCount}} 台のカメラにコピーされました。{{failed}} で失敗しました: {{errorMessage}}",
         "newCameraPartialFailure": "カメラ {{cameraName}} が作成されましたが、一部の設定のコピーに失敗しました: {{errorMessage}}",
         "sourceMissing": "ソースカメラが存在しません",
-        "submitError": "カメラのクローン作成に失敗しました: {{errorMessage}}"
+        "submitError": "カメラの複製に失敗しました: {{errorMessage}}"
       }
     }
   },
@@ -1349,7 +1428,9 @@
         "orphansDeleted": "削除した孤立ファイル数",
         "aborted": "中断しました。削除が安全しきい値を超過するためです。",
         "error": "エラー",
-        "totals": "合計"
+        "totals": "合計",
+        "spaceToReclaim": "解放可能な容量",
+        "spaceReclaimed": "解放した容量"
       },
       "event_snapshots": "追跡オブジェクトのスナップショット",
       "event_thumbnails": "追跡オブジェクトのサムネイル",
@@ -1385,7 +1466,10 @@
     "overriddenGlobalHeading_other": "このカメラはグローバル設定のうち {{count}} 項目を上書きしています:",
     "overriddenGlobalNoDeltas": "このカメラはグローバル設定を上書きしていますが、値が異なる項目はありません。",
     "overriddenBaseConfigHeading_other": "{{profile}} プロファイルはベース設定のうち {{count}} 項目を上書きしています:",
-    "overriddenBaseConfigNoDeltas": "{{profile}} プロファイルはこのセクションを上書きしていますが、ベース設定と異なる値はありません。"
+    "overriddenBaseConfigNoDeltas": "{{profile}} プロファイルはこのセクションを上書きしていますが、ベース設定と異なる値はありません。",
+    "overriddenLive": "上書き済み（ライブ）",
+    "overriddenLiveTooltip": "このカメラは、ここに表示されている保存済みの設定とは異なる値で動作しています。Frigate の実行中は、ライブビュー、MQTT、アクティブなプロファイルによって値が変わることがあります。",
+    "overriddenLiveValue": "実行中の値: {{value}}"
   },
   "menuDot": {
     "overrideGlobal": "このセクションはグローバル設定を上書きします",
@@ -1428,8 +1512,8 @@
       "description": "これらの設定はこのカメラにのみ適用され、グローバル設定を上書きします。",
       "noCameras": "利用可能なカメラがありません"
     },
-    "advancedSettingsCount": "詳細設定 ({{count}})",
-    "advancedCount": "詳細 ({{count}})",
+    "advancedSettingsCount_other": "詳細設定 ({{count}})",
+    "advancedCount_other": "詳細 ({{count}})",
     "showAdvanced": "詳細設定を表示",
     "tabs": {
       "sharedDefaults": "共通デフォルト",
@@ -1451,7 +1535,12 @@
     },
     "knownPlates": {
       "namePlaceholder": "例: 妻の車",
-      "platePlaceholder": "ナンバーまたは正規表現"
+      "platePlaceholder": "ナンバーまたは正規表現",
+      "assignedTo": "{{name}} に割り当て済み",
+      "detected": "検知されたナンバープレート",
+      "noneDetected": "検知されたナンバープレートはまだありません",
+      "search": "ナンバープレートを検索または入力",
+      "useCustom": "「{{value}}」を使用"
     },
     "timezone": {
       "defaultOption": "ブラウザのタイムゾーンを使用"
@@ -1494,8 +1583,16 @@
         "preset-record-generic-audio-aac": "録画 (汎用 + 音声を AAC に変換)",
         "preset-record-mjpeg": "録画 - MJPEG カメラ",
         "preset-record-jpeg": "録画 - JPEG カメラ",
-        "preset-record-ubiquiti": "録画 - Ubiquiti カメラ"
-      }
+        "preset-record-ubiquiti": "録画 - Ubiquiti カメラ",
+        "preset-apple-silicon-h264": "Apple Silicon (H.264)",
+        "preset-apple-silicon-h265": "Apple Silicon (H.265)"
+      },
+      "default": "デフォルト",
+      "auto": "自動",
+      "autoDescription": "Frigate が Nvidia または VAAPI のハードウェアを自動判別します。保存すると、このフィールドには判別されたプリセットが表示され、見つからない場合は「無効」と表示されます。その他のハードウェアではプリセットの選択が必要です。",
+      "disabled": "無効",
+      "sameAsFfmpeg": "FFmpeg のハードウェアアクセラレーションと同じ",
+      "sameAsRecord": "録画の出力引数と同じ"
     },
     "cameraInputs": {
       "itemTitle": "ストリーム {{index}}",
@@ -1505,7 +1602,7 @@
         "go2rtcStreamLabel": "go2rtc ストリーム",
         "go2rtcStreamPlaceholder": "go2rtc ストリームを選択",
         "noGo2rtcStreams": "設定済みの go2rtc ストリームはありません",
-        "go2rtcStreamSearch": "ストリームを検索中...",
+        "go2rtcStreamSearch": "ストリームを検索...",
         "availableStreams": "利用可能なストリーム",
         "noMatchingStreams": "一致するストリームはありません"
       }
@@ -1580,14 +1677,18 @@
       "options": {
         "detect": "検知",
         "record": "録画",
-        "audio": "音声"
-      }
+        "audio": "音声",
+        "record_sub": "録画（サブストリーム）"
+      },
+      "roleInUse": "すでに別のストリームに割り当てられています",
+      "recordSubConflict": "1 つのストリームに record と record_sub の両方のロールを割り当てることはできません"
     },
     "genaiRoles": {
       "options": {
         "embeddings": "埋め込み",
         "descriptions": "説明",
-        "chat": "チャット"
+        "chat": "チャット",
+        "transcribe": "文字起こし"
       }
     },
     "semanticSearchModel": {
@@ -1633,19 +1734,58 @@
       "go2rtcStreamSearch": "ストリーム名を検索または入力してください…",
       "noGo2rtcStreams": "設定済みの go2rtc ストリームはありません",
       "availableStreams": "利用可能なストリーム",
-      "useCustom": "\"{{value}}\"を使用",
-      "addStream": "ストリームを追加"
+      "useCustom": "「{{value}}」を使用",
+      "addStream": "ストリームを追加",
+      "reorderHandle": "ドラッグで並び替え",
+      "transcodedBadge": "トランスコード",
+      "autoOrder": "自動で並べ替え",
+      "autoOrderTips": "各ストリームのビットレートを測定し、高い順に並べ替えます",
+      "measuring": "測定中…",
+      "rate": "{{kbps}} kbps",
+      "rateSet": "{{kbps}} kbps（設定値）",
+      "rateFailed": "測定できませんでした"
     },
     "ptzPresets": {
       "placeholder": "プリセットを選択または入力してください...",
-      "search": "検索またはプリセットを入力してください...",
+      "search": "プリセットを検索または入力...",
       "noPresets": "プリセットはありません",
       "available": "カメラプリセット",
-      "useCustom": "\"{{value}}\" を使用してください"
+      "useCustom": "「{{value}}」を使用"
     },
     "defaultRole": {
       "admin": "管理者",
-      "viewer": "閲覧者"
+      "viewer": "閲覧者",
+      "none": "なし（アクセスを拒否）"
+    },
+    "liveTranscode": {
+      "title": "トランスコードストリーム",
+      "description": "視聴中に go2rtc がリアルタイムでトランスコードする、低画質のストリームを追加します。",
+      "unavailable": "トランスコードストリームには、読み込み元となる go2rtc ストリームが必要です。先に go2rtc ストリームで追加してください。",
+      "enable": "トランスコードストリームを有効化",
+      "source": "ソースストリーム",
+      "height": "高さ",
+      "heightOption": "{{height}}p",
+      "bitrate": "ビットレート (kbps)",
+      "addQuality": "画質を追加",
+      "removeQuality": "画質を削除"
+    },
+    "birdseyeModes": {
+      "summary": "{{count}} 件選択",
+      "options": {
+        "continuous": "常時",
+        "motion": "モーション",
+        "all_objects": "すべてのオブジェクト",
+        "alerts": "アラート",
+        "detections": "検知"
+      }
+    },
+    "audioTranscriptionModel": {
+      "placeholder": "モデルを選択…",
+      "builtIn": "組み込みモデル",
+      "genaiProviders": "生成AIプロバイダ"
+    },
+    "audioTranscriptionModelSize": {
+      "notApplicable": "生成AIプロバイダには適用されません"
     }
   },
   "globalConfig": {
@@ -1678,7 +1818,8 @@
     "saveAllSuccess_other": "{{count}} 件のセクションをすべて保存しました。",
     "saveAllSuccessRestartRequired_other": "{{count}} 件のセクションをすべて保存しました。変更を適用するには Frigate を再起動してください。",
     "saveAllPartial_other": "{{totalCount}} 件中 {{successCount}} 件のセクションを保存しました。{{failCount}} 件失敗。",
-    "saveAllFailure": "すべてのセクションの保存に失敗しました。"
+    "saveAllFailure": "すべてのセクションの保存に失敗しました。",
+    "go2rtcSyncFailed": "保存しましたが、go2rtc を更新できませんでした。適用するには Frigate を再起動してください。"
   },
   "profiles": {
     "title": "プロファイル",
@@ -1812,6 +1953,10 @@
     "imageSource": {
       "recordings": "録画",
       "previews": "プレビュー"
+    },
+    "frameMode": {
+      "frames": "フレーム",
+      "annotated_frames": "注釈付きフレーム"
     }
   },
   "logger": {
@@ -1843,42 +1988,53 @@
       "recordDisabled": "録画が無効化されているため、レビュー項目は生成されません。",
       "detectDisabled": "物体検知が無効化されています。レビュー項目はアラートと検知を分類するために検知オブジェクトが必要です。",
       "allNonAlertDetections": "アラート以外のすべてのアクティビティが検知として含まれます。",
-      "genaiImageSourceRecordingsRecordDisabled": "画像ソースが「録画」に設定されていますが、録画は無効化されています。Frigate はプレビュー画像を代わりに使用します。"
+      "genaiImageSourceRecordingsRecordDisabled": "画像ソースが「録画」に設定されていますが、録画は無効化されています。Frigate はプレビュー画像を代わりに使用します。",
+      "recordRuntimeDisabled": "設定では録画が有効ですが、現在このカメラではオフになっているため、レビュー項目は生成されません。カメラのライブビューからオンに戻すか、アクティブなプロファイルによって無効化されていないか確認してください。",
+      "detectRuntimeDisabled": "設定では物体検知が有効ですが、現在このカメラではオフになっています。レビュー項目はアラートと検知を分類するために検知オブジェクトが必要です。カメラのライブビューからオンに戻すか、アクティブなプロファイルによって無効化されていないか確認してください。",
+      "genaiImageSourceRecordingsRecordRuntimeDisabled": "画像ソースが「録画」に設定されていますが、設定で録画が有効であるにもかかわらず、現在このカメラでは録画がオフになっています。Frigate はプレビュー画像を代わりに使用します。"
     },
     "audio": {
       "noAudioRole": "audio ロールが定義されたストリームがありません。音声検知を機能させるには audio ロールを有効にする必要があります。"
     },
     "audioTranscription": {
-      "audioDetectionDisabled": "このカメラでは音声検知が有効化されていません。音声文字起こしには音声検知が必要です。"
+      "audioDetectionDisabled": "このカメラでは音声検知が有効化されていません。音声文字起こしには音声検知が必要です。",
+      "audioDetectionRuntimeDisabled": "設定では音声検知が有効ですが、現在このカメラではオフになっているため、音声文字起こしは実行されません。カメラのライブビューからオンに戻すか、アクティブなプロファイルによって無効化されていないか確認してください。",
+      "genaiProviderSelected": "生成AIプロバイダが選択されているため、デバイスとモデルサイズの設定は無視されます。"
     },
     "detect": {
       "fpsGreaterThanFive": "検知 FPS を 5 より高く設定することは推奨されません。値を大きくしてもパフォーマンス上の問題を引き起こすだけで、メリットはありません。",
-      "disabled": "物体検知が無効化されています。スナップショット、レビュー項目、顔認識、ナンバープレート認識、生成AI などのエンリッチメントは機能しません。",
+      "disabled": "物体検知が無効化されています。スナップショット、レビュー項目、および顔認識、ナンバープレート認識、生成AI などの高度解析は機能しません。",
       "resolutionShouldBeMultipleOfFour": "最良の結果を得るため、検知の幅と高さは 4 の倍数にしてください。他の偶数値でも動作しますが、検知ストリームに視覚的なノイズや軽微な歪みが生じる可能性があります。",
       "aspectRatioMismatch": "入力した幅と高さは現在の検知解像度のアスペクト比と一致していません。映像が引き伸ばされたり歪んだりする可能性があります。",
       "maxFramesSet": "最大フレーム数を設定するとデフォルトの動作が上書きされ、静止物体の追跡が無効になります。これが必要な状況はごく稀ですので使用には注意が必要です。",
-      "squareResolution": "正方形の検出解像度は一般的ではありません。検出の幅と高さは、物体検出モデルの寸法ではなく、カメラのアスペクト比（例：16:9）に合わせる必要があります。アスペクト比が一致しないと、画像が引き伸ばされ、検出精度が低下する可能性があります。",
-      "resolutionHigh": "この検出解像度は推奨値よりも高く、検出精度が向上しないままリソース使用量が増加する可能性があります。ほとんどのカメラでは、1080p以下の検出解像度を推奨します。",
-      "globalResolutionMultipleCameras": "複数のカメラを設定する際は、グローバルな検出解像度が設定されます。すべてのカメラで解像度とアスペクト比が同一でない限り、各カメラのネイティブアスペクト比に合わせて、カメラごとに検出幅と検出高さを定義する必要があります。"
+      "squareResolution": "正方形の検知解像度は一般的ではありません。検知の幅と高さは、物体検知モデルの寸法ではなく、カメラのアスペクト比（例：16:9）に合わせる必要があります。アスペクト比が一致しないと、画像が引き伸ばされ、検知精度が低下する可能性があります。",
+      "resolutionHigh": "この検知解像度は推奨値よりも高く、検知精度が向上しないままリソース使用量が増加する可能性があります。ほとんどのカメラでは、1080p以下の検知解像度を推奨します。",
+      "globalResolutionMultipleCameras": "複数のカメラが構成されている状態で、グローバルな検知解像度が設定されています。すべてのカメラの解像度とアスペクト比が同じでない限り、各カメラ本来のアスペクト比に合わせて、検知の幅と高さをカメラごとに設定してください。",
+      "resolutionNotProbed": "Frigate はこのカメラの detect ストリームの解像度を取得できなかったため、デフォルトの 1280x720 を使用しています。実際のカメラと一致しない可能性があります。ストリームに合わせて検知の幅と高さを設定してください。",
+      "runtimeDisabled": "設定では物体検知が有効ですが、現在このカメラではオフになっています。カメラのライブビューからオンに戻すか、アクティブなプロファイルによる無効化が解除されるまで、スナップショット、レビュー項目、および顔認識、ナンバープレート認識、生成AI などの高度解析は機能しません。",
+      "sceneWithoutModel": "このシーンには検知モデルが設定されていないため、このカメラではデフォルトのモデルを使用します。このカメラ専用のモデルを使うには、このシーンのモデルを追加してください。"
     },
     "objects": {
       "genaiNoDescriptionsProvider": "説明を生成するには「descriptions」ロールを持つ生成AIプロバイダを設定する必要があります。"
     },
     "faceRecognition": {
-      "globalDisabled": "このカメラで顔認識機能を使うには、顔認識のエンリッチメントを有効にする必要があります。",
+      "globalDisabled": "このカメラで顔認識機能を使うには、顔認識の高度解析を有効にする必要があります。",
       "personNotTracked": "顔認識には「person」オブジェクトの追跡が必要です。このカメラのオブジェクト設定で「person」を有効にしてください。",
       "modelSizeLarge": "「large」モデルは合理的な性能を発揮するために GPU または NPU が必要です。CPU のみのシステムでは「small」を使用してください。"
     },
     "lpr": {
-      "globalDisabled": "このカメラで LPR 機能を使うには、ナンバープレート認識のエンリッチメントを有効にする必要があります。",
-      "vehicleNotTracked": "ナンバープレート認識には「car」または「motorcycle」の追跡が必要です。このカメラのオブジェクト設定でいずれかを有効にしてください。",
+      "globalDisabled": "このカメラで LPR 機能を使うには、ナンバープレート認識の高度解析を有効にする必要があります。",
+      "vehicleNotTracked": "ナンバープレート認識には車両の追跡が必要です。このカメラのオブジェクト設定で「car」または他の車両タイプを有効にしてください。",
       "modelSizeLarge": "「large」モデルは複数行のナンバープレート向けに最適化されています。お住まいの地域で複数行プレートが使われていない限り、「small」モデルの方が性能が良いためそちらを使用してください。"
     },
     "record": {
-      "noRecordRole": "record ロールが定義されたストリームがありません。録画は機能しません。"
+      "noRecordRole": "record ロールが定義されたストリームがありません。録画は機能しません。",
+      "noRecordSubRole": "record_sub ロールが定義されたストリームがありません。サブストリーム録画は機能しません。",
+      "profileBaseDisabled": "このカメラのベース設定で録画が無効になっているため、プロファイルで有効にしても効果がありません。ベース設定で録画を有効にし、無効にしたい場合にプロファイルを使用してください。"
     },
     "snapshots": {
-      "detectDisabled": "物体検知が無効化されています。スナップショットは追跡オブジェクトから生成されるため、作成されません。"
+      "detectDisabled": "物体検知が無効化されています。スナップショットは追跡オブジェクトから生成されるため、作成されません。",
+      "detectRuntimeDisabled": "設定では物体検知が有効ですが、現在このカメラではオフになっているため、スナップショットは作成されません。カメラのライブビューからオンに戻すか、アクティブなプロファイルによって無効化されていないか確認してください。"
     },
     "semanticSearch": {
       "jinav2SmallModelSize": "Jina V2 モデルの「small」サイズは RAM と推論コストが高くなります。専用 GPU と「large」モデルの組み合わせを推奨します。"
@@ -1888,11 +2044,67 @@
     },
     "model": {
       "optimizedFor320": "Frigateは320x320のモデルに最適化されており、これはほとんどのセットアップにおいて最適な選択です。640x640のモデルは処理速度が遅く、特定のシナリオでのみ有効です。",
-      "inputDimensionsNotDetectResolution": "モデルの入力幅と高さはオブジェクト検出モデルの入力寸法であり、カメラの検出解像度ではありません。これらは使用しているモデルの寸法と一致している必要があります。通常、320x320や640x640のような正方形のサイズになります。"
+      "inputDimensionsNotDetectResolution": "モデルの入力幅と高さは物体検知モデルの入力寸法であり、カメラの検知解像度ではありません。これらは使用しているモデルの寸法と一致している必要があります。通常、320x320や640x640のような正方形のサイズになります。"
     },
     "ffmpeg": {
       "hwaccelManualNotRecommended": "手動でのハードウェアアクセラレーション引数の指定は推奨されません。特定の要件がない限り、お使いのハードウェアに合ったプリセットを選択してください。",
-      "inputsMissingGo2rtcStream": "以下の入力項目は、現在は存在しない go2rtc の再ストリーム（restream）を指定しています。既存の再ストリームを選択するか、カメラの URL を手動で入力してください。そうしないと、このカメラへの接続に失敗します。"
+      "inputsMissingGo2rtcStream": "以下の入力項目は、現在は存在しない go2rtc のリストリームを指定しています。既存のリストリームを選択するか、カメラの URL を手動で入力してください。そうしないと、このカメラへの接続に失敗します。"
+    },
+    "live": {
+      "noGo2rtcStream": "このカメラのライブビューは、フレームレートが低く音声のない基本プレーヤーを使用しています。より滑らかな映像と音声を利用するには、このカメラの go2rtc ストリームを設定してください。"
+    },
+    "notifications": {
+      "profileBaseDisabled": "ベース設定で通知が有効なカメラがないため、プロファイルで有効にしても効果がありません。少なくとも 1 台のカメラのベース設定で通知を有効にしてください。",
+      "ttlDelay": "通知は最大 30 秒遅れて届くことがあり、レビュー項目の終了後でもライブビューへのリンクになっている場合があります。"
+    },
+    "birdseye": {
+      "objectTrackingDetectDisabled": "バードアイの対象に追跡オブジェクトが含まれていますが、このカメラでは物体検知が無効化されています。このカメラはバードアイに表示されません。",
+      "objectTrackingDetectRuntimeDisabled": "バードアイの対象に追跡オブジェクトが含まれていますが、設定で物体検知が有効であるにもかかわらず、現在このカメラではオフになっています。カメラのライブビューからオンに戻すか、アクティブなプロファイルによる無効化が解除されるまで、このカメラはバードアイに表示されません。"
+    }
+  },
+  "analyticsPreview": {
+    "show": "レポートをプレビュー",
+    "desc": "共有がオンの間、Frigate はこのレポートを 1 日 1 回送信します。カメラ名、ゾーン、ラベル、アドレスが含まれることはありません。",
+    "error": "プレビューを作成できません"
+  },
+  "notificationTtl": {
+    "immediate": "即時",
+    "reliable": "確実"
+  },
+  "detectionModels": {
+    "title": "検知モデル",
+    "description": "物体検知モデルと、それぞれを実行するハードウェアを設定します。シーン用のモデルは、サーマルカメラなど、一部のカメラで異なる学習済みモデルが必要な場合にのみ追加してください。カメラは、カメラの検知設定で指定したシーンによってモデルを選択します。",
+    "addModel": "モデルを追加",
+    "cameras_one": "{{count}} camera",
+    "cameras_other": "{{count}} 台のカメラ",
+    "scene": {
+      "label": "シーン",
+      "placeholder": "thermal",
+      "description": "このモデルの対象となるカメラを表す名前です。カメラは検知設定で同じシーンを指定してモデルを選択し、指定していないカメラではデフォルトのモデルを使用します。同じモデルファイルを使用するモデルは統合されるため、シーンは 1 つのモデルを複数のハードウェアに分散させるためではなく、異なるモデルを実行するために使用してください。"
+    },
+    "scenes": {
+      "default": "デフォルト"
+    },
+    "hardware": {
+      "label": "ハードウェア",
+      "placeholder": "ハードウェアを選択",
+      "loading": "検知ハードウェアを探しています...",
+      "none": "ハードウェアが選択されていません",
+      "claimedBy": "{{scene}} で使用中",
+      "detectorCount": "検出器",
+      "countRecommended_one": "Recommended for {{count}} camera",
+      "countRecommended_other": "{{count}} 台のカメラでの推奨値",
+      "unrecognized": "このモデルには、このシステムで見つからないハードウェアが設定されています: {{devices}}",
+      "description": "このモデルが検知を実行するハードウェアです。",
+      "detectorCountDescription": "このハードウェアで実行する検知プロセスの数です。検出器を増やすとより多くのカメラを処理できますが、デバイスのメモリ使用量も増えます。",
+      "unitsDescription": "ユニットごとに独自の検知プロセスを実行します。Coral のように共有できないユニットは、1 つのモデルでのみ使用できます。"
+    },
+    "tabs": {
+      "plus": "Frigate+",
+      "custom": "カスタムモデル"
+    },
+    "plusModel": {
+      "noModelSelected": "Frigate+ モデルを選択"
     }
   }
 }

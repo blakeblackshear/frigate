@@ -312,7 +312,7 @@
         }
     },
     "review": {
-        "label": "Revisiona",
+        "label": "Revisione",
         "description": "Impostazioni che controllano avvisi, rilevamenti e riepiloghi di revisione GenAI utilizzati dall'interfaccia utente e dall'archiviazione per questa telecamera.",
         "alerts": {
             "label": "Configurazione avvisi",

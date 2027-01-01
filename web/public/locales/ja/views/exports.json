@@ -25,7 +25,12 @@
     "editName": "名前を編集",
     "deleteExport": "エクスポートを削除",
     "assignToCase": "ケースに追加",
-    "removeFromCase": "ケースから削除"
+    "removeFromCase": "ケースから削除",
+    "caseOptions": "ケースのオプション",
+    "shareCase": "ケースを共有",
+    "downloadCase": "ケースをダウンロード",
+    "editCase": "ケースを編集",
+    "deleteCase": "ケースを削除"
   },
   "headings": {
     "cases": "ケース",
@@ -63,7 +68,8 @@
     "copying": "コピー中",
     "encoding": "エンコード中",
     "encodingRetry": "エンコード中 (再試行)",
-    "finalizing": "終了処理中"
+    "finalizing": "終了処理中",
+    "merging": "結合中"
   },
   "caseView": {
     "noDescription": "説明がありません",

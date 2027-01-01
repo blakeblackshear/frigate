@@ -55,7 +55,9 @@
         "invalidTimeRange": "終了時刻は開始時刻より後である必要があります",
         "searchFailed": "検索に失敗しました: {{message}}",
         "polygonTooSmall": "ポリゴンには少なくとも 3 つの点が必要です",
-        "unknown": "不明なエラー"
+        "unknown": "不明なエラー",
+        "alreadyRunning": "すでにモーション検索を実行中です。完了を待つか、キャンセルしてください。",
+        "tooManySearches": "実行中のモーション検索が多すぎます。いずれかが完了してからもう一度お試しください。"
     },
     "changePercentage": "{{percentage}}% 変化",
     "metrics": {

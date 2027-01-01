@@ -30,15 +30,33 @@
       }
     },
     "decodedFrames": "デコードしたフレーム:",
-    "droppedFrameRate": "ドロップしたフレームレート:"
+    "droppedFrameRate": "ドロップしたフレームレート:",
+    "stream": "ストリーム:",
+    "streamAuto": "{{stream}}（自動）"
   },
   "toast": {
     "success": {
       "submittedFrigatePlus": "フレームを Frigate+ に送信しました"
     },
     "error": {
-      "submitFrigatePlusFailed": "フレームの Frigate+ への送信に失敗しました"
+      "submitFrigatePlusFailed": "フレームの Frigate+ への送信に失敗しました",
+      "playRecordingsFailed": "録画の再生に失敗しました（エラー {{code}}）: {{message}}"
     }
   },
-  "cameraOff": "カメラはオフです"
+  "cameraOff": "カメラはオフです",
+  "quality": {
+    "auto": "自動",
+    "autoLow": "低画質で再生中（帯域幅の制限）",
+    "autoLowCodec": "低画質で再生中（オリジナルはこのブラウザで非対応）",
+    "autoLowSaveData": "低画質で再生中（データセーバー）",
+    "main": "オリジナル",
+    "sub": "低画質",
+    "notSupportedBrowser": "このブラウザでは対応していません",
+    "label": "画質",
+    "noAudio": "音声なし",
+    "audioRate": "音声 {{rate}} kHz",
+    "audioCodecRate": "{{codec}} {{rate}} kHz",
+    "noRecordings": "この期間の録画はありません"
+  },
+  "videoUnavailable": "映像を利用できません"
 }

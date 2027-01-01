@@ -31,7 +31,7 @@
         },
         "listen": {
             "label": "リスニングタイプ",
-            "description": "検出対象の音声イベントの種類の一覧（例：吠え声、火災報知器、会話、叫び声）。"
+            "description": "検知対象の音声イベントの種類の一覧（例：吠え声、火災報知器、会話、叫び声）。"
         },
         "enabled_in_config": {
             "label": "元の音声状態",
@@ -41,7 +41,11 @@
             "label": "検知スレッド",
             "description": "音声検知処理に使用するスレッド数。"
         },
-        "description": "全カメラの音声ベースのイベント検知設定（カメラ別に上書き可能）。"
+        "description": "全カメラの音声ベースのイベント検知設定（カメラ別に上書き可能）。",
+        "labelmap": {
+            "label": "音声ラベルマップのカスタマイズ",
+            "description": "標準の音声ラベルマップに統合する上書きや再マッピングのエントリ。"
+        }
     },
     "logger": {
         "default": {
@@ -72,7 +76,7 @@
         },
         "cookie_secure": {
             "label": "Cookie のセキュリティフラグ",
-            "description": "認証Cookieにセキュアフラグを設定します。TLSを使用する場合はtrueにする必要があります。"
+            "description": "認証 Cookie に常にセキュアフラグを設定します。Frigate が TLS で配信する場合は自動的に設定されます。Frigate の手前のリバースプロキシで TLS を終端する場合に有効にしてください。TLS ポートに接続するプロキシは、ブラウザに対して HTTPS で Frigate を配信する必要があります。"
         },
         "session_length": {
             "label": "セッションの期間",
@@ -120,7 +124,7 @@
         },
         "language": {
             "label": "文字起こし言語",
-            "description": "文字起こし／翻訳に使用する言語コード（例: 英語は 'en'）。対応言語コードは https://whisper-api.com/docs/languages/ を参照。"
+            "description": "文字起こし／翻訳に使用する言語コード（例: 英語は 'en'）。'auto' を指定するとモデルが言語を自動判別します。対応言語コードは https://whisper-api.com/docs/languages/ を参照。"
         },
         "device": {
             "label": "文字起こしデバイス",
@@ -129,6 +133,10 @@
         "model_size": {
             "label": "モデルサイズ",
             "description": "オフライン音声イベント文字起こしに使用するモデルサイズ。"
+        },
+        "model": {
+            "label": "音声文字起こしモデルまたは GenAI プロバイダ名",
+            "description": "文字起こしのバックエンド。Frigate 組み込みのローカルモデルを使う場合は 'whisper'、または transcribe ロールを持つ GenAI プロバイダ名。"
         }
     },
     "birdseye": {
@@ -177,6 +185,10 @@
         "idle_heartbeat_fps": {
             "label": "アイドル時ハートビート FPS",
             "description": "アイドル時に最後の合成バードアイフレームを再送するフレームレート。0 で無効。"
+        },
+        "modes": {
+            "label": "アクティビティの種類",
+            "description": "カメラをバードアイに表示する条件となるアクティビティの種類。"
         }
     },
     "database": {
@@ -245,6 +257,10 @@
         "annotation_offset": {
             "label": "注釈オフセット",
             "description": "タイムライン上のバウンディングボックスを録画と揃えるため、検知注釈を時間方向にずらすミリ秒数。正負どちらも指定可能。"
+        },
+        "scene": {
+            "label": "検知シーン",
+            "description": "このカメラが映す環境。設定済みのモデルのうち、どれをこのカメラで実行するかの選択に使用します。'default' のままのカメラでは、シーンが 'default' のモデルを実行します。"
         }
     },
     "go2rtc": {
@@ -337,6 +353,10 @@
         "version_check": {
             "label": "バージョンチェック",
             "description": "新しい Frigate のバージョンが利用可能かを外部にチェックする機能を有効にします。"
+        },
+        "analytics": {
+            "label": "匿名の利用統計を共有",
+            "description": "Frigate のメンテナーがサポート対象を判断する参考として、匿名の利用状況レポートを 1 日 1 回送信します。有効にするまでは何も送信されません。"
         }
     },
     "notifications": {
@@ -357,6 +377,10 @@
         "enabled_in_config": {
             "label": "元の通知状態",
             "description": "元の静的設定で通知が有効化されていたかを示します。"
+        },
+        "ttl": {
+            "label": "通知の TTL",
+            "description": "アラートの継続中に送信された通知について、デバイスに届かない場合のプッシュサービスの扱い。「即時」はすぐに配信し、できなければ破棄します。「確実」は最大 30 秒間再試行します。アラートの終了時に送信される通知は、常に最大 1 時間保持されます。"
         }
     },
     "networking": {
@@ -412,7 +436,7 @@
         },
         "default_role": {
             "label": "デフォルトロール",
-            "description": "ロールマッピングが適用されない場合に、プロキシ認証されたユーザーに割り当てられるデフォルトのロール。"
+            "description": "ロールマッピングが適用されない場合に、プロキシ認証されたユーザーに割り当てられるデフォルトのロール。'none' に設定すると、マッピングのないユーザーのアクセスを拒否します。"
         },
         "separator": {
             "label": "区切り文字",
@@ -464,7 +488,7 @@
         },
         "roles": {
             "label": "ロール",
-            "description": "GenAI のロール（chat、descriptions、embeddings）。1 ロールにつき 1 プロバイダ。"
+            "description": "GenAI のロール（chat、descriptions、embeddings、transcribe）。1 ロールにつき 1 プロバイダ。デフォルトで付与されるのは chat、descriptions、embeddings のみで、transcribe は明示的に指定する必要があります。"
         },
         "provider_options": {
             "label": "プロバイダオプション",
@@ -504,6 +528,10 @@
             "record": {
                 "label": "録画ロールの出力引数",
                 "description": "record ロールのストリームに使用されるデフォルト出力引数。"
+            },
+            "record_sub": {
+                "label": "サブストリーム録画の出力引数",
+                "description": "record_sub ロールのストリームに使用される出力引数。未設定の場合は record の出力引数を使用します。"
             }
         },
         "retry_interval": {
@@ -557,6 +585,30 @@
         "quality": {
             "label": "ライブ品質",
             "description": "jsmpeg ストリームのエンコード品質 (1 が最高、31 が最低)。"
+        },
+        "transcode": {
+            "label": "トランスコードストリーム",
+            "description": "go2rtc が必要に応じてトランスコードする低画質のライブストリーム。",
+            "enabled": {
+                "label": "トランスコードストリームを有効化",
+                "description": "視聴中に go2rtc がリアルタイムでトランスコードする、低画質のライブストリームを追加します。"
+            },
+            "source": {
+                "label": "ソースストリーム",
+                "description": "トランスコードする go2rtc ストリーム。デフォルトは最初のライブストリームです。"
+            },
+            "qualities": {
+                "label": "画質",
+                "description": "画質ごとに 1 つのトランスコードストリームが追加されます。",
+                "height": {
+                    "label": "高さ",
+                    "description": "出力の高さ（ピクセル）。幅はソースのアスペクト比に従います。"
+                },
+                "bitrate": {
+                    "label": "ビットレート",
+                    "description": "映像の目標および最大ビットレート（kbps）。"
+                }
+            }
         }
     },
     "motion": {
@@ -848,6 +900,54 @@
         "enabled_in_config": {
             "label": "元の録画状態",
             "description": "元の静的設定で録画が有効化されていたかを示します。"
+        },
+        "sub": {
+            "label": "サブストリーム録画",
+            "description": "低画質の 2 つ目のストリームを録画するための設定。",
+            "enabled": {
+                "label": "サブストリーム録画を有効化",
+                "description": "画質の自動調整再生と長期保持のために、低画質の 2 つ目のストリームの録画を有効にします。"
+            },
+            "continuous": {
+                "label": "サブストリームの常時保持",
+                "description": "追跡オブジェクトやモーションに関係なくサブストリームの録画を保持する日数。",
+                "days": {
+                    "label": "保持日数",
+                    "description": "録画を保持する日数。"
+                }
+            },
+            "motion": {
+                "label": "サブストリームのモーション録画保持",
+                "description": "モーションでトリガーされたサブストリームの録画を保持する日数。",
+                "days": {
+                    "label": "保持日数",
+                    "description": "録画を保持する日数。"
+                }
+            },
+            "alerts": {
+                "label": "サブストリームのアラート録画保持",
+                "description": "アラートのサブストリーム録画の保持設定。",
+                "days": {
+                    "label": "保持日数",
+                    "description": "アラートイベント録画を保持する日数。"
+                },
+                "mode": {
+                    "label": "保持モード",
+                    "description": "保持モード: all（全セグメントを保存）、motion（モーションがあるセグメントを保存）、active_objects（アクティブなオブジェクトを含むセグメントを保存）。"
+                }
+            },
+            "detections": {
+                "label": "サブストリームの検知録画保持",
+                "description": "検知のサブストリーム録画の保持設定。",
+                "days": {
+                    "label": "保持日数",
+                    "description": "検知イベント録画を保持する日数。"
+                },
+                "mode": {
+                    "label": "保持モード",
+                    "description": "保持モード: all（全セグメントを保存）、motion（モーションがあるセグメントを保存）、active_objects（アクティブなオブジェクトを含むセグメントを保存）。"
+                }
+            }
         }
     },
     "review": {
@@ -939,6 +1039,14 @@
             "activity_context_prompt": {
                 "label": "活動コンテキストプロンプト",
                 "description": "GenAI サマリーの文脈として、何が不審な活動で何がそうでないかを記述するカスタムプロンプト。"
+            },
+            "frame_mode": {
+                "label": "フレームモード",
+                "description": "モデルへのフレームの渡し方。'frames' はプロンプトに続けてフレームを送信し、連続した流れを単独でうまく追えるモデルに適しています。'annotated_frames' は各フレームにラベルを付け、オブジェクト追跡から得た注記を間に挟みます。繰り返しや逆方向の動きを見失いやすいモデルに有効です。"
+            },
+            "response_style": {
+                "label": "応答スタイル",
+                "description": "生成されるレビュー説明の文体プリセット。ユーザーに表示されるタイトル、サマリー、シーン説明の口調と詳しさを調整します。'default' では組み込みプロンプトをそのまま使用します。"
             }
         }
     },
@@ -1320,8 +1428,8 @@
             "description": "デフォルトの「すべてのカメラ」ライブダッシュボードにこのカメラを表示するかどうかを切り替えます。カメラグループや設定など、UI上の他の場所では引き続きこのカメラを利用できます。"
         },
         "review": {
-            "label": "再生画面に表示",
-            "description": "このカメラを再生画面（再生ページおよびそのカメラフィルター、モーション再生、履歴表示）に表示するかどうかを切り替えます。"
+            "label": "レビューに表示",
+            "description": "このカメラをレビュー（レビューページとそのカメラフィルター、モーションレビュー、履歴ビュー）に表示するかどうかを切り替えます。"
         }
     },
     "onvif": {
@@ -1398,6 +1506,58 @@
         "ignore_time_mismatch": {
             "label": "時刻差異を無視",
             "description": "ONVIF 通信時に、カメラと Frigate サーバー間の時刻同期差異を無視します。"
+        }
+    },
+    "models": {
+        "label": "検知モデル",
+        "description": "物体検知モデルと、それぞれを実行するハードウェア。カメラは detect.scene とモデルのシーンを照合してモデルを選択し、一致するものがなければ 'default' のモデルを使用します。",
+        "scene": {
+            "label": "モデルのシーン",
+            "description": "このモデルを使用するカメラ環境の名前（例: 'thermal'）。カメラは detect.scene に同じ値を設定してモデルを選択します。設定していないカメラでは 'default' のモデルを使用します。"
+        },
+        "devices": {
+            "label": "検知ハードウェア",
+            "description": "このモデルを実行するハードウェア。'<detector>' または '<detector>:<device>' の形式で指定します（例: 'edgetpu:pci:0'、'openvino:GPU'）。同じデバイスを複数回指定すると、そのデバイスで推論プロセスが追加で実行されます。"
+        },
+        "path": {
+            "label": "カスタム物体検知モデルパス",
+            "description": "カスタム検知モデルファイルへのパス（または Frigate+ モデルの場合は plus://<model_id>）。"
+        },
+        "labelmap_path": {
+            "label": "カスタム検出器のラベルマップ",
+            "description": "検出器で数値クラスを文字列ラベルに対応付けるラベルマップファイルのパス。"
+        },
+        "width": {
+            "label": "物体検知モデル入力幅",
+            "description": "モデル入力テンソルの幅（ピクセル）。"
+        },
+        "height": {
+            "label": "物体検知モデル入力高さ",
+            "description": "モデル入力テンソルの高さ（ピクセル）。"
+        },
+        "labelmap": {
+            "label": "ラベルマップカスタマイズ",
+            "description": "標準ラベルマップに統合する上書きや再マッピングのエントリ。"
+        },
+        "attributes_map": {
+            "label": "オブジェクトラベル→属性ラベルのマップ",
+            "description": "メタデータを付与するためのオブジェクトラベル→属性ラベルのマッピング（例: 'car' -> ['license_plate']）。"
+        },
+        "input_tensor": {
+            "label": "モデル入力テンソル形状",
+            "description": "モデルが期待するテンソル形式: 'nhwc' または 'nchw'。"
+        },
+        "input_pixel_format": {
+            "label": "モデル入力ピクセルカラー形式",
+            "description": "モデルが期待するピクセルカラースペース: 'rgb'、'bgr'、または 'yuv'。"
+        },
+        "input_dtype": {
+            "label": "モデル入力データ型",
+            "description": "モデル入力テンソルのデータ型（例: 'float32'）。"
+        },
+        "model_type": {
+            "label": "物体検知モデル種別",
+            "description": "一部の検出器で最適化に使用される、検出器モデルのアーキテクチャ種別（ssd、yolox、yolonas、yolo-generic、rfdetr、dfine）。"
         }
     }
 }

@@ -298,7 +298,8 @@
     "ID": "ID",
     "none": "Aucun",
     "all": "Tous",
-    "other": "Autre"
+    "other": "Autre",
+    "notAvailable": "N/A"
   },
   "unit": {
     "speed": {
@@ -323,7 +324,7 @@
   },
   "field": {
     "optional": "Facultatif",
-    "internalID": "L'ID interne utilisée par Frigate dans la configuration et la base de donnêes"
+    "internalID": "L'ID interne utilisée par Frigate dans la configuration et la base de données"
   },
   "list": {
     "two": "{{0}} et {{1}}",
@@ -340,7 +341,7 @@
     "desc": "Une erreur inattendue s'est produite sur la page. Un rechargement permet généralement de la résoudre. Si le problème persiste, copiez les détails et joignez-les à une discussion sur GitHub.",
     "staleTitle": "Rechargement requis",
     "staleDesc": "Une partie de l'interface n'a pas pu être chargée, ce qui signifie généralement que Frigate a été mis à jour alors que cet onglet était ouvert. Actualisez la page pour charger la nouvelle version.",
-    "partial": "Une partie de l'interface a cessé de fonctionner",
+    "partial": "Une partie de l'interface a cessé de fonctionner.",
     "copyDetails": "Coper les détails",
     "copyFailed": "Impossible de copier les détails dans le presse-papiers"
   },
@@ -365,5 +366,9 @@
     "action": {
       "toggleTheme": "Basculer entre les modes clair et sombre"
     }
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ limite temporairement les requêtes. Réessayez dans {{duration}} .",
+    "retryLater": "Frigate+ limite le nombre de requêtes. Réessayez plus tard."
   }
 }

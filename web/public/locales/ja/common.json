@@ -70,7 +70,8 @@
     "inProgress": "処理中",
     "invalidStartTime": "開始時刻が無効です",
     "invalidEndTime": "終了時刻が無効です",
-    "never": "なし"
+    "never": "なし",
+    "custom": "カスタム..."
   },
   "readTheDocumentation": "ドキュメントを見る",
   "unit": {
@@ -98,7 +99,8 @@
     "ID": "ID",
     "none": "なし",
     "all": "すべて",
-    "other": "その他"
+    "other": "その他",
+    "notAvailable": "N/A"
   },
   "button": {
     "apply": "適用",
@@ -148,13 +150,17 @@
     "saveAll": "すべて保存",
     "savingAll": "すべて保存中…",
     "undoAll": "すべて元に戻す",
-    "retry": "再試行"
+    "retry": "再試行",
+    "expand": "展開",
+    "collapse": "折りたたむ",
+    "clear": "クリア",
+    "reload": "再読み込み"
   },
   "menu": {
     "system": "システム",
-    "systemMetrics": "システムメトリクス",
+    "systemMetrics": "稼働状況とメトリクス",
     "configuration": "設定",
-    "systemLogs": "システムログ",
+    "systemLogs": "ログ",
     "settings": "設定",
     "configurationEditor": "設定エディタ",
     "languages": "言語",
@@ -249,7 +255,9 @@
       },
       "hr": "Hrvatski (クロアチア語)",
       "bs": "Bosanski (ボスニア語)",
-      "zhHant": "繁體中文 (繁体字中国語)"
+      "zhHant": "繁體中文 (繁体字中国語)",
+      "be": "Беларуская (ベラルーシ語)",
+      "srLatn": "Srpski (セルビア語、ラテン文字)"
     },
     "classification": "分類",
     "profiles": "プロファイル",
@@ -313,5 +321,40 @@
   "validation_errors": "入力エラー",
   "credentialField": {
     "savedPlaceholder": "保存済み — 変更しない場合は空欄"
+  },
+  "error": {
+    "title": "このページは動作を停止しました",
+    "desc": "このページで予期しないエラーが発生しました。通常は再読み込みで解消します。繰り返し発生する場合は、詳細をコピーして GitHub のディスカッションに添付してください。",
+    "staleTitle": "再読み込みが必要です",
+    "staleDesc": "インターフェースの一部を読み込めませんでした。多くの場合、このタブを開いている間に Frigate が更新されたことが原因です。再読み込みすると新しいバージョンが反映されます。",
+    "partial": "インターフェースの一部が動作を停止しました。",
+    "copyDetails": "詳細をコピー",
+    "copyFailed": "詳細をクリップボードにコピーできませんでした"
+  },
+  "plusRateLimited": {
+    "retryIn": "Frigate+ がリクエストを制限しています。{{duration}}後にもう一度お試しください。",
+    "retryLater": "Frigate+ がリクエストを制限しています。後でもう一度お試しください。"
+  },
+  "commandMenu": {
+    "title": "コマンドメニュー",
+    "description": "ページ、カメラ、設定、操作を検索",
+    "placeholder": "ページ、カメラ、設定、操作を検索",
+    "empty": "一致する項目はありません",
+    "hint": "{{key}} または / で開く、Enter で実行",
+    "section": {
+      "recent": "最近使用した項目",
+      "pages": "ページ",
+      "cameras": "カメラ",
+      "cameraGroups": "カメラグループ",
+      "settings": "設定",
+      "actions": "操作"
+    },
+    "camera": {
+      "live": "ライブ",
+      "review": "レビュー"
+    },
+    "action": {
+      "toggleTheme": "ライトモードとダークモードを切り替え"
+    }
   }
 }

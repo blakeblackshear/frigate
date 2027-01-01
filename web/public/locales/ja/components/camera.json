@@ -69,7 +69,7 @@
       }
     },
     "showAll": "全てのカメラグループを表示",
-    "showLess": "表示を縮小",
+    "showLess": "表示を減らす",
     "editGroups": "カメラグループを編集"
   },
   "debug": {

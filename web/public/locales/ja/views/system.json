@@ -9,7 +9,8 @@
       "go2rtc": "Go2RTC ログ - Frigate",
       "nginx": "Nginx ログ - Frigate",
       "websocket": "メッセージログ - Frigate"
-    }
+    },
+    "health": "稼働状況 - Frigate"
   },
   "title": "システム",
   "metrics": "システムメトリクス",
@@ -51,7 +52,7 @@
         "camera_activity": "カメラアクティビティ",
         "system": "システム",
         "camera": "カメラ",
-        "all_cameras": "全てのカメラ",
+        "all_cameras": "全カメラ",
         "cameras_count_one": "{{count}} カメラ",
         "cameras_count_other": "{{count}} カメラ"
       },
@@ -148,6 +149,10 @@
       "unused": {
         "title": "未使用",
         "tips": "Frigate の録画以外にドライブへ保存しているファイルがある場合、この値は Frigate が利用できる空き容量を正確に表さないことがあります。Frigate は録画以外のストレージ使用量を追跡しません。"
+      },
+      "subStream": {
+        "information": "サブストリームのストレージ情報",
+        "tips": "サブストリームを録画しているカメラでは、「オリジナル」と「低画質」の使用量が別々に表示されます。名称は録画再生時の画質の選択肢と同じです。低画質の録画は保持期間が終わるまでディスクに残るため、サブストリーム録画をオフにした後も、そのカメラの内訳が表示されることがあります。"
       }
     }
   },
@@ -175,13 +180,17 @@
         "analyzing": "キーフレームを分析中... 残り {{seconds}} 秒",
         "stillAnalyzing": "キーフレームの分析を継続中...",
         "recordStream": "録画ストリーム：",
-        "keyframeCount": "検出されたキーフレーム：",
-        "observedDuration": "検出された再生時間：",
+        "keyframeCount": "観測されたキーフレーム：",
+        "observedDuration": "観測時間：",
         "gap": "キーフレームの間隔（最小／平均／最大）：",
         "segmentLength": "録画セグメントの長さ：",
         "ok": "キーフレーム間隔は約 {{seconds}} 秒で、録画および再生に適しています。",
         "unknown": "キーフレーム間隔を特定できませんでした。",
-        "recordDisabled": "このカメラでは録画が無効になっています。"
+        "recordDisabled": "このカメラでは録画が無効になっています。",
+        "warningFixed": "キーフレームの間隔は均等ですが、まばらです（約 {{seconds}} 秒ごと）。録画は機能しますが、ライブ再生やシークの開始が遅くなります。カメラの I フレーム（キーフレーム）間隔をフレームレートに合わせて設定してください。",
+        "warningVariable": "キーフレームの間隔が不規則です（{{minSeconds}} 秒～{{maxSeconds}} 秒）。通常、スマートコーデック（H.264+/H.265+）が有効になっていることを示します。これは推奨されません。",
+        "errorFixed": "キーフレームの間隔（約 {{seconds}} 秒）が録画セグメントの長さ（{{segmentTime}} 秒）より長いため、一部のセグメントにはキーフレームがなく、再生できません。カメラの I フレーム（キーフレーム）間隔を、フレームレートに合わせて短くしてください。",
+        "errorVariable": "キーフレームの間隔が最大で約 {{seconds}} 秒に達し、録画セグメントの長さ（{{segmentTime}} 秒）を超えています。一部のセグメントにキーフレームが含まれず、再生できなくなります。カメラのスマートコーデック（+ 付きのコーデック）を無効にするか、キーフレーム間隔を短くしてください。"
       }
     },
     "framesAndDetections": "フレーム / 検知",
@@ -232,7 +241,12 @@
     "cameraIsOffline": "{{camera}} はオフラインです",
     "detectIsSlow": "{{detect}} が遅い（{{speed}} ms）",
     "detectIsVerySlow": "{{detect}} が非常に遅い（{{speed}} ms）",
-    "debugReplayActive": "デバッグリプレイセッションが実行中です"
+    "debugReplayActive": "デバッグリプレイセッションが実行中です",
+    "cameraSkippedDetections": "{{camera}} は {{pct}}% のフレームで検知をスキップしています",
+    "systemNotices_other": "{{count}} 件のシステムのお知らせ",
+    "moreMessages_other": "+{{count}}",
+    "reindexEmbeddingsFailed": "埋め込みの再インデックスに失敗しました。ログを確認してください",
+    "retentionUnmet": "空き容量を確保するため、保持期間が終わる前に録画が削除されています"
   },
   "enrichments": {
     "title": "高度解析",
@@ -260,5 +274,103 @@
       "classification_events_per_second": "{{name}} 分類の毎秒イベント数"
     },
     "averageInf": "平均推論時間"
+  },
+  "showAllTabs": "すべてのタブを表示",
+  "showLessTabs": "表示を減らす",
+  "health": {
+    "title": "稼働状況",
+    "notices": {
+      "title": "お知らせ",
+      "empty": "Frigate は正常に動作しています",
+      "acknowledge": "確認済みにする",
+      "acknowledgeHint": "次に発生するまで非表示にします",
+      "mute": "ミュート",
+      "muteHint": "今後表示しません",
+      "unmute": "ミュートを解除",
+      "showAgain": "再表示",
+      "openSettings": "設定を開く",
+      "openLink": "リンクを開く",
+      "noMatches": "フィルターに一致するお知らせはありません",
+      "hiddenTitle": "非表示",
+      "noneHidden": "非表示のお知らせはありません",
+      "showAll": "すべて再表示",
+      "showAllTitle": "非表示のお知らせをすべて表示しますか？",
+      "showAllDesc": "設定やストリームのチェックに関するものも含め、確認済みおよびミュート中のお知らせがすべて「お知らせ」の一覧に戻ります。",
+      "occurred_other": "最終発生 {{lastTime}} · {{time}} 以降 {{count}} 回",
+      "acknowledgedAt": "{{time}} に確認済み",
+      "mutedAt": "{{time}} にミュート",
+      "filter": {
+        "showHidden": "非表示の項目を表示",
+        "severity": "重要度",
+        "error": "エラー",
+        "warning": "警告",
+        "info": "情報"
+      },
+      "kinds": {
+        "detector_stuck": "検出器 {{detector}} が応答しなくなったため再起動されました",
+        "model_download_failed": "{{model}} の {{file}} のダウンロードに失敗しました: {{error}}",
+        "skipped_detections": "検知処理が追いつかず、1 分以上にわたり {{pct}}% のフレームがスキップされました",
+        "ffmpeg_high_cpu": "FFmpeg の CPU 使用率が高くなっています（平均 {{cpu}}%）",
+        "detect_high_cpu": "検知の CPU 使用率が高くなっています（平均 {{cpu}}%）",
+        "recording_audio_dropout": "録画に映像はありますが音声がほとんどないため、履歴での再生が止まることがあります。カメラの音声または go2rtc の音声変換を確認するか、「録画 (汎用、音声なし)」プリセットを使用して音声なしで録画してください",
+        "shm_too_low": "/dev/shm の割り当て（{{total}} MB）を {{min}} MB 以上に増やしてください",
+        "object_processing_behind": "追跡オブジェクトの処理が追いつかず、カメラのフレームが破棄されました。CPU 使用率と、コンテナまたは VM の CPU 制限や CPU ピンニングによって Frigate に割り当てられる CPU が不足していないかを確認してください",
+        "thread_crashed": "{{thread}} スレッドがクラッシュし、次に Frigate を再起動するまで停止しています。ログでエラーを確認してください",
+        "failed_login_other": "{{user}} のログイン試行の失敗",
+        "update_available": "Frigate {{version}} が利用可能です",
+        "analytics_prompt": "Frigate の改善に役立てるため、匿名の利用統計の共有をご検討ください"
+      },
+      "streamPrefix": "ストリーム {{index}}: {{message}}",
+      "streamPrefixRestream": "ストリーム {{index}}（go2rtc 経由）: {{message}}",
+      "streamProbeFailed": "ストリーム {{index}} をプローブできませんでした: {{error}}",
+      "cameraProbeFailed": "ストリームをプローブできませんでした: {{error}}"
+    },
+    "hardware": {
+      "title": "ハードウェア",
+      "objectDetection": "物体検知",
+      "hardwareAcceleration": "ハードウェアアクセラレーション",
+      "enrichments": {
+        "title": "高度解析",
+        "semantic_search": "セマンティック検索",
+        "face_recognition": "顔認識",
+        "lpr": "ナンバープレート認識",
+        "audio_transcription": "音声文字起こし"
+      },
+      "cameraConnections": "カメラの接続",
+      "allCamerasExcellent": "全カメラの接続状態は非常に良好です。",
+      "fps": "{{camera}} / {{expected}} fps",
+      "nothingConfigured": "設定されていません",
+      "allCameras": "全カメラ",
+      "probeUnavailable": "ハードウェアの検出を利用できません",
+      "justStarted": "Frigate は起動したばかりです",
+      "deviceNotFound": "{{devices}} はこのシステムで見つかりませんでした",
+      "detectorNotRunning": "検出器のプロセスが実行されていません",
+      "inferenceVerySlow": "推論が非常に遅い（{{speed}} ms）",
+      "inferenceSlow": "推論が遅い（{{speed}} ms）",
+      "inferenceMs": "{{speed}} ms",
+      "customArgs": "カスタム FFmpeg 引数",
+      "customArgsNotVerified": "カスタム FFmpeg 引数（未検証）",
+      "hwaccelNotConfigured": "ハードウェアデコードは使用されていませんが、{{family}} を利用できます。FFmpeg 設定で選択してください",
+      "hwaccelHardwareMissing": "{{family}} が設定されていますが、ハードウェアのプローブでは見つかりませんでした",
+      "unrecognizedDevice": "認識できないデバイスの上書き指定（未検証）",
+      "decoderUsage": "デコーダー {{usage}}",
+      "remoteProvider": "リモートプロバイダ",
+      "acceleratorMissing": "{{device}} が設定されていますが、互換性のあるアクセラレータが見つかりませんでした",
+      "modelNotRunYet": "モデルはまだ実行されていません。デバイスは初回の使用後に検証されます",
+      "fellBackToCpu": "{{device}} が設定されていますが、CPU で実行されています",
+      "cpuDespiteAccelerator": "アクセラレータを利用できますが、CPU で実行されています",
+      "probed": "プローブ済み",
+      "probing": "プローブ中...",
+      "recheck": "ハードウェアを再チェック",
+      "cameraStreams": "カメラストリーム",
+      "streamsNotChecked": "未チェック",
+      "streamsChecking": "チェック中 {{done}} / {{total}}",
+      "streamsClean": "ストリームに問題はありません",
+      "checked": "チェック済み",
+      "runAgain": "再実行",
+      "runStreamChecks": "ストリームチェックを実行",
+      "streamsChecked_other": "{{count}} 台のカメラをチェックしました",
+      "streamsFlagged_other": "{{count}} 台に問題があります（「お知らせ」に表示）"
+    }
   }
 }

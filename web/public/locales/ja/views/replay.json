@@ -24,6 +24,11 @@
             "stopError": "デバッグリプレイの停止に失敗しました: {{error}}",
             "goToReplay": "リプレイへ移動",
             "noRecordings": "選択された期間内に録画は見つかりませんでした"
+        },
+        "activeSession": {
+            "description": "{{camera}} のデバッグリプレイセッションがすでに実行中です。新しく開始するには停止してください。",
+            "stop": "リプレイを停止",
+            "stopping": "停止しています..."
         }
     },
     "page": {

@@ -472,7 +472,7 @@
         }
     },
     "review": {
-        "label": "Revisiona",
+        "label": "Revisione",
         "alerts": {
             "label": "Configurazione avvisi",
             "description": "Impostazioni relative a quali oggetti tracciati generano avvisi e alle modalità di conservazione degli avvisi stessi.",

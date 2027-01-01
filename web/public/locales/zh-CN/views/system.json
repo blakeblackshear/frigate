@@ -320,7 +320,8 @@
         "update_available": "Frigate {{version}} 已发布",
         "analytics_prompt": "考虑分享匿名使用统计，帮助开发者改进 Frigate",
         "failed_login_one": "尝试登录 {{user}} 失败",
-        "recording_audio_dropout": "录制目前有画面，但几乎没有音频，因此在“历史记录”中播放时可能卡顿。请检查摄像头的音频设置或 go2rtc 的音频转码配置，或使用“录制（通用，无音频）”预设进行无音频录制"
+        "recording_audio_dropout": "录制目前有画面，但几乎没有音频，因此在“历史记录”中播放时可能卡顿。请检查摄像头的音频设置或 go2rtc 的音频转码配置，或使用“录制（通用，无音频）”预设进行无音频录制",
+        "thread_crashed": "{{thread}} 线程已崩溃并停止工作，在 Frigate 重启之前将无法恢复。查看日志了解错误详情"
       },
       "streamPrefix": "视频流 {{index}}：{{message}}",
       "streamPrefixRestream": "视频流 {{index}}（通过 go2rtc）：{{message}}",
