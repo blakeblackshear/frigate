@@ -398,6 +398,16 @@ class TestClipKeyFrames(unittest.TestCase):
         plan = plan_clip(self._row([0, 5000, 10000]), 1000.0, 1010.0)
         assert plan.key_frame_durations == [5000]
 
+    def test_duplicate_offsets_never_emit_zero_gap(self):
+        # nginx-vod rejects the whole mapping on a gap of 0
+        plan = plan_clip(self._row([0, 2000, 2900, 2900, 4000]), 1000.0, 1010.0)
+        assert plan.key_frame_durations == [2000, 900, 1100]
+        assert plan.first_key_frame_offset_ms == 0
+
+    def test_only_duplicate_offsets_reports_none(self):
+        plan = plan_clip(self._row([0, 0]), 1000.0, 1010.0)
+        assert plan.key_frame_durations is None
+
 
 class TestVodManifestKeyFrames(CoverageDbTestCase):
     """Mapping emission of real vs placeholder keyFrameDurations."""
