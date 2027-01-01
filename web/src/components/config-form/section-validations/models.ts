@@ -10,7 +10,7 @@ function defaultModelPath(detector: string): string | undefined {
   }
 
   if (detector === "edgetpu") {
-    return "/edgetpu_model.tflite";
+    return "/edgetpu_yolov9s_model.tflite";
   }
 
   if (detector === "openvino") {
