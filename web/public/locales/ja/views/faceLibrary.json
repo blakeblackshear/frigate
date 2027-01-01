@@ -60,11 +60,13 @@
   },
   "imageEntry": {
     "validation": {
-      "selectImage": "画像ファイルを選択してください。"
+      "selectImage": "画像ファイルを選択してください。",
+      "heicConversionFailed": "この HEIC 画像を変換できません。JPEG で書き出してからお試しください。"
     },
     "dropActive": "ここに画像をドロップ…",
     "dropInstructions": "画像をここにドラッグ＆ドロップ、ペースト、またはクリックして選択",
-    "maxSize": "最大サイズ: {{size}}MB"
+    "maxSize": "最大サイズ: {{size}}MB",
+    "converting": "画像を変換中…"
   },
   "nofaces": "顔はありません",
   "trainFaceAs": "顔を次として学習:",

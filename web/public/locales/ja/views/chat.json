@@ -55,6 +55,12 @@
         "auto_scroll": {
             "title": "自動スクロール",
             "desc": "新しいメッセージが届いたら自動でスクロールします。"
+        },
+        "always_allow": {
+            "title": "常に許可する操作",
+            "desc": "アシスタントが事前の確認なしに実行できる操作です。",
+            "none": "なし",
+            "reset": "リセット"
         }
     },
     "stats": {
@@ -68,5 +74,15 @@
     },
     "thinking": {
         "toggle": "思考の表示を切替"
+    },
+    "approval": {
+        "title": "{{tool}} を承認しますか？",
+        "desc": "この操作は Frigate に変更を加えます。承認する前に詳細を確認してください。",
+        "approve": "承認",
+        "always_allow": "常に許可",
+        "reject": "拒否",
+        "approved": "承認済み",
+        "rejected": "拒否済み",
+        "placeholder": "続行するには、保留中の操作を承認または拒否してください"
     }
 }

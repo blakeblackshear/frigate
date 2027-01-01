@@ -90,19 +90,22 @@
       "namePlaceholder": "これらのエクスポート用オプションのベース名",
       "exportButton_other": "{{count}} 台のカメラをエクスポート",
       "searchOrSelectGroup": "検索するか、カメラグループを選択してください...",
-      "selectAll": "全てのカメラを選択",
+      "selectAll": "全カメラを選択",
       "clearSelection": "選択を解除",
       "selectWithActivity": "追跡対象のあるカメラ",
       "selectGroup": "グループを選択",
       "noMatchingCameras": "検索条件に一致するカメラはありません",
-      "selectedCount": "{{selected}} / {{total}} 個が選択されました"
+      "selectedCount": "{{selected}} / {{total}} 個が選択されました",
+      "noCamerasSelected": "少なくとも1台のカメラを選択",
+      "caseNameDefault": "複数カメラのエクスポート - {{date}}"
     },
     "case": {
       "newCaseOption": "新しいケースを作成",
       "newCaseNamePlaceholder": "新しいケース名",
       "newCaseDescriptionPlaceholder": "ケースの説明",
       "label": "ケース",
-      "placeholder": "ケースを選択"
+      "placeholder": "ケースを選択",
+      "nameRequired": "ケース名は必須です"
     },
     "tabs": {
       "export": "シングルカメラ",
@@ -120,6 +123,15 @@
         "partial": "{{total}} 件中 {{successful}} 件のエクスポートを開始しました。失敗: {{failedItems}}",
         "failed": "{{total}} 件のエクスポートを開始できませんでした。失敗: {{failedItems}}"
       }
+    },
+    "stream": {
+      "label": "画質",
+      "auto": "自動",
+      "main": "オリジナル",
+      "sub": "低画質",
+      "autoDesc": "メインストリームを使用し、メインストリームがない時間帯は低画質のサブストリームで補います。",
+      "mainDesc": "オリジナル画質のメインストリームのみをエクスポートします。メインストリームがない時間帯は欠落します。",
+      "subDesc": "低画質のサブストリームのみをエクスポートします。サブストリームがない時間帯は欠落します。"
     }
   },
   "streaming": {
@@ -165,7 +177,8 @@
       "export": "エクスポート",
       "markAsReviewed": "レビュー済みにする",
       "deleteNow": "今すぐ削除",
-      "markAsUnreviewed": "未レビューに戻す"
+      "markAsUnreviewed": "未レビューに戻す",
+      "generateDescription": "説明を生成"
     },
     "shareTimestamp": {
       "label": "タイムスタンプを共有",
@@ -174,6 +187,12 @@
       "custom": "カスタムタイムスタンプ",
       "button": "タイムスタンプ URL を共有",
       "shareTitle": "Frigate レビュータイムスタンプ: {{camera}}"
+    },
+    "genaiDescription": {
+      "toast": {
+        "success": "このレビュー項目の説明の生成を生成AI にリクエストしました。",
+        "error": "説明のリクエストに失敗しました: {{error}}"
+      }
     }
   },
   "imagePicker": {
