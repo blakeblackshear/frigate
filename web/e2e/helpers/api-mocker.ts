@@ -308,7 +308,7 @@ export class MediaMocker {
 
   async install() {
     // Camera snapshots
-    await this.page.route("**/api/*/latest.jpg**", (route) =>
+    await this.page.route("**/api/*/latest.{jpg,webp}**", (route) =>
       route.fulfill({
         contentType: "image/png",
         body: PLACEHOLDER_PNG,

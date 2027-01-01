@@ -66,6 +66,38 @@ test.describe("Live Single Camera — desktop controls @critical", () => {
     await expect(live.historyButton).toBeVisible();
   });
 
+  test("History only requests the current camera's recordings calendar", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await page.route("**/api/review/activity/motion**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/*/recordings**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/recordings/unavailable**", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route("**/api/*/recordings/coverage**", (route) =>
+      route.fulfill({ json: { spans: [], streams: {} } }),
+    );
+    const calendars: (string | null)[] = [];
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname === "/api/recordings/summary") {
+        calendars.push(url.searchParams.get("cameras"));
+      }
+    });
+
+    await frigateApp.goto("/#front_door");
+    const live = new LivePage(page, true);
+    await live.historyButton.click();
+    await expect(page.getByRole("button", { name: /actions/i })).toBeVisible();
+    await expect.poll(() => calendars).toContain("front_door");
+    expect(calendars).toEqual(["front_door"]);
+  });
+
   test("feature toggles render (at least 3)", async ({ frigateApp }) => {
     await frigateApp.goto("/#front_door");
     const live = new LivePage(frigateApp.page, true);
