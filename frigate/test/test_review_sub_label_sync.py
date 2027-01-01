@@ -114,6 +114,19 @@ class TestLiveSubLabels(unittest.TestCase):
         self.assertEqual(data["sub_labels"], ["Bob"])
         self.assertIn("Bob ← person", unified_objects(data))
 
+    def test_manual_verified_label_without_sub_label_is_not_named(self):
+        self.segment.add_manual_detection(
+            {"event_id": "manual1", "label": "person-verified", "sub_label": None}
+        )
+        self._add_object("car1", "car", "Work Truck")
+
+        data = self.segment.get_data(ended=True)["data"]
+
+        self.assertIn("person-verified", data["objects"])
+        self.assertEqual(data["verified_objects"], ["car-verified"])
+        self.assertEqual(data["sub_labels"], ["Work Truck"])
+        self.assertEqual(unified_objects(data), ["Work Truck ← car"])
+
 
 class TestRegeneratedSubLabels(unittest.TestCase):
     """Review items whose stored lists were rebuilt after a sub label edit."""
