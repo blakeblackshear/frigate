@@ -55,6 +55,10 @@ Frigate supports multiple different detectors that work on different types of ha
 
 - [RKNN](#rockchip-platform): RKNN models can run on Rockchip devices with included NPUs.
 
+**Mainline Linux NPUs** <CommunityBadge />
+
+- [Teflon](#teflon): Mesa's Teflon delegate can run TensorFlow Lite models on NPUs that have an open source driver in the mainline Linux kernel, such as VeriSilicon NPUs.
+
 **Synaptics** <CommunityBadge />
 
 - [Synaptics](#synaptics): synap models can run on Synaptics devices(e.g astra machina) with included NPUs.
@@ -923,6 +927,20 @@ Explanation of the parameters:
   - `tk_version`: Version of `rknn-toolkit2` (e.g. "2.3.0")
   - **example**: Specifying `output_name = "frigate-{quant}-{input_basename}-{soc}-v{tk_version}"` could result in a model called `frigate-i8-my_model-rk3588-v2.3.0.rknn`.
 - `config`: Configuration passed to `rknn-toolkit2` for model conversion. For an explanation of all available parameters have a look at section "2.2. Model configuration" of [this manual](https://github.com/MarcA711/rknn-toolkit2/releases/download/v2.3.2/03_Rockchip_RKNPU_API_Reference_RKNN_Toolkit2_V2.3.2_EN.pdf).
+
+## Teflon
+
+[Teflon](https://model-citizen.ai/getting-started/teflon/) is a TensorFlow Lite delegate from the Mesa project. It runs quantized `.tflite` models on NPUs that are supported by the mainline Linux kernel, without a vendor kernel or SDK.
+
+The delegate is included in the default arm64 image, currently from Mesa 25.0.7. See the [list of supported NPUs](https://model-citizen.ai/getting-started/integration/#supported-hardware) for the Mesa version that each one needs.
+
+See the [installation docs](../frigate/installation.md#npus-with-mainline-linux) for the kernel that is needed, and how to pass the NPU to the container.
+
+### Configuration {#configuration-teflon}
+
+<ModelConfigDropdown detectorTitle="Teflon" models={objectDetectorsModels.teflon.models} />
+
+The model is compiled for the NPU each time Frigate starts. This may take over a minute. Frigate does not detect objects until the log says that the NPU is ready. Newer versions of Mesa will reduce this delay to just a few seconds.
 
 ## AXERA
 

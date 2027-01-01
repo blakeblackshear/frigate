@@ -275,7 +275,7 @@ What each device needs when you're setting it up by hand. The automatic grant co
 | Synaptics SL1680          | per the Synaptics docs                                      | Unverified                                                                                                       |
 | MemryX                    | per the MemryX docs                                         | Still requires `privileged: true`, which means root. Out of scope for non-root operation                         |
 | Nvidia Jetson             | nvidia runtime plus Jetson nodes                            | Unverified. The nvidia runtime handles mapping, but check `/dev/nvhost-*` ownership on your board                |
-| VeriSilicon NPU (Teflon)  | per the driver, commonly `/dev/galcore`                     | Unverified. Check node ownership on your hardware before assuming this works                                     |
+| VeriSilicon NPU (Teflon)  | `/dev/dri/renderD*`                                         | Host render GID in `EXTRA_GROUPS`, from `getent group render`                                                    |
 | CPU detector              | none                                                        | Nothing, no device is opened                                                                                     |
 | ZMQ detector              | none                                                        | Nothing, inference happens over a socket                                                                         |
 | Apple Silicon             | none                                                        | Nothing, the NPU client runs on the host and Frigate reaches it over the network                                 |

@@ -1,4 +1,5 @@
 import logging
+import time
 from typing import Literal
 
 from pydantic import ConfigDict
@@ -18,7 +19,7 @@ DETECTOR_KEY = "teflon_tfl"
 
 
 class TeflonDetectorConfig(BaseDetectorConfig):
-    """Teflon delegate detector for TFLite using Mesa Teflon delegate library to accelerate inference on supported GPUs."""
+    """Teflon delegate detector for TFLite using Mesa Teflon delegate library to accelerate inference on supported NPUs."""
 
     model_config = ConfigDict(
         title="Teflon",
@@ -36,12 +37,18 @@ class TeflonTfl(DetectionApi):
         delegate_library = "/usr/lib/teflon/libteflon.so"
         device_config = {}
 
+        # compiling can take over a minute, during which nothing is detected
+        logger.info(
+            "Preparing the model for the NPU, objects are not detected until this is done"
+        )
+        start = time.monotonic()
         interpreter = tflite_load_delegate_interpreter(
             delegate_library, detector_config, device_config
         )
         self.tflite_model = TFLiteDetectionModel(
             interpreter, detector_config.model, DETECTOR_KEY
         )
+        logger.info("The NPU is ready after %.1f s", time.monotonic() - start)
 
     def detect_raw(self, tensor_input):
         return self.tflite_model.detect_raw(tensor_input)
