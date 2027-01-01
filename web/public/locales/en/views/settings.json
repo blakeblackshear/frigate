@@ -263,7 +263,19 @@
     "unsavedChanges": "Unsaved Enrichments settings changes",
     "birdClassification": {
       "title": "Bird Classification",
-      "desc": "Bird classification identifies known birds using a quantized Tensorflow model. When a known bird is recognized, its common name will be added as a sub_label. This information is included in the UI, filters, as well as in notifications."
+      "desc": "Bird classification identifies known birds using a quantized Tensorflow model. When a known bird is recognized, its common name will be added as a sub_label. This information is included in the UI, filters, as well as in notifications.",
+      "geomodelSpecies": {
+        "title": "Available bird species",
+        "desc": "Species the BirdNET geomodel predicts are plausible at the configured location and week, limited to species the bird classifier can identify. Classifier species that cannot be mapped to the geomodel pass the filter without appearing here.",
+        "count": "{{count}} species",
+        "unavailable": "The species list is available once the bird classification and the geomodel filter are enabled with a location and the geomodel files are downloaded.",
+        "name": "Species",
+        "score": "Score (threshold {{threshold}})",
+        "refresh": "Refresh species list",
+        "emptyList": "No species reaches the current threshold score at the configured location and this week.",
+        "count_one": "{{count}} species",
+        "count_other": "{{count}} species"
+      }
     },
     "semanticSearch": {
       "title": "Semantic Search",

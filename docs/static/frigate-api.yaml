@@ -1066,6 +1066,30 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
+  /classification/bird/geomodel:
+    get:
+      tags:
+        - Classification
+      summary: Get bird species currently accepted by the geomodel
+      description: |-
+        **Access:** Authenticated user with access to all cameras.
+
+        Lists the bird species the BirdNET geomodel currently considers
+            plausible at the configured latitude and longitude for the current week, sorted
+            by predicted occurrence score and restricted to species the bird classifier
+            maps onto the geomodel. Requires the bird geomodel to be enabled with a
+            configured location; returns an error while the files are still
+            downloading.
+      operationId: get_geomodel_species_classification_bird_geomodel_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+        - frigateUserAuth: []
+      x-required-role: all_cameras
   /faces:
     get:
       tags:

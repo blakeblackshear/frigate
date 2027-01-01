@@ -95,6 +95,7 @@ def require_admin_by_default():
         "/plus/models",
         "/recognized_license_plates",
         "/classification/attributes",
+        "/classification/bird/geomodel",
         "/timeline",
         "/timeline/hourly",
         "/recordings/storage",

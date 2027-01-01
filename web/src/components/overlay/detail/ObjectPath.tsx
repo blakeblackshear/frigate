@@ -126,7 +126,7 @@ export function ObjectPath({
           <TooltipPortal>
             <TooltipContent side="top" className="smart-capitalize">
               {pos.lifecycle_item
-                ? getLifecycleItemDescription(pos.lifecycle_item)
+                ? getLifecycleItemDescription(pos.lifecycle_item, config)
                 : t("trackingDetails.trackedPoint")}
             </TooltipContent>
           </TooltipPortal>

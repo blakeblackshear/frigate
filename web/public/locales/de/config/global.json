@@ -1389,6 +1389,26 @@
             "threshold": {
                 "label": "Mindestpunktzahl",
                 "description": "Mindestpunktzahl, die erforderlich ist, um eine Vogelklassifizierung zu akzeptieren."
+            },
+            "geomodel": {
+                "label": "Geografischer Filter",
+                "description": "Filtert die Vogelklassifizierung mit dem BirdNET-Geomodel, einem Geo-Verbreitungsmodell.",
+                "enabled": {
+                    "label": "Geomodel-Filter aktivieren",
+                    "description": "Filtert Vogelklassifizierungen mit dem BirdNET-Geomodel, sodass Arten, die am gespeicherten Standort in dieser Woche als sehr unwahrscheinlich gelten, nicht als Sub-Label gesetzt werden."
+                },
+                "latitude": {
+                    "label": "Breitengrad",
+                    "description": "Breitengrad des Kamerastandorts in Dezimalgrad (-90 bis 90)."
+                },
+                "longitude": {
+                    "label": "Längengrad",
+                    "description": "Längengrad des Kamerastandorts in Dezimalgrad (-180 bis 180)."
+                },
+                "threshold": {
+                    "label": "Mindest-Geomodel-Score",
+                    "description": "Mindestwahrscheinlichkeit, die das Geomodel einer Art an dieser Position und in dieser Woche zuweist, damit eine Klassifizierung dieser Art akzeptiert wird. Dem Geomodel unbekannte Arten werden immer durchgelassen."
+                }
             }
         },
         "custom": {

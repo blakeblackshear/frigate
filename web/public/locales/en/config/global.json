@@ -1195,6 +1195,26 @@
       "threshold": {
         "label": "Minimum score",
         "description": "Minimum classification score required to accept a bird classification."
+      },
+      "geomodel": {
+        "label": "Geographic filter",
+        "description": "Filter bird classifications with the BirdNET geomodel species distribution model.",
+        "enabled": {
+          "label": "Enable geomodel filter",
+          "description": "Filter bird classifications using the BirdNET geomodel so species that are unlikely at the configured location and week do not get applied as sub labels."
+        },
+        "latitude": {
+          "label": "Latitude",
+          "description": "Latitude of the camera location in decimal degrees (-90 to 90)."
+        },
+        "longitude": {
+          "label": "Longitude",
+          "description": "Longitude of the camera location in decimal degrees (-180 to 180)."
+        },
+        "threshold": {
+          "label": "Minimum geomodel score",
+          "description": "Minimum probability the geomodel assigns to a species at this location and week for a classification of that species to be accepted. Species unknown to the geomodel always pass."
+        }
       }
     },
     "custom": {

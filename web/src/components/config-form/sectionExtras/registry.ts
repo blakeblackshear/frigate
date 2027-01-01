@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import AnalyticsPreview from "./AnalyticsPreview";
+import BirdGeomodelSpecies from "./BirdGeomodelSpecies";
 import SemanticSearchReindex from "./SemanticSearchReindex.tsx";
 import CameraReviewStatusToggles from "./CameraReviewStatusToggles";
 import ProxyRoleMap from "./ProxyRoleMap";
@@ -59,6 +60,9 @@ export const sectionRenderers: SectionRenderers = {
   },
   telemetry: {
     AnalyticsPreview,
+  },
+  classification: {
+    BirdGeomodelSpecies,
   },
 };
 

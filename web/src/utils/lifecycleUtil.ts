@@ -1,17 +1,24 @@
 import { TrackingDetailsSequence } from "@/types/timeline";
+import { FrigateConfig } from "@/types/frigateConfig";
 import { t } from "i18next";
-import { getTranslatedLabel } from "./i18n";
-import { capitalizeFirstLetter, formatList } from "./stringUtil";
+import { getTranslatedLabel, getTranslatedSubLabel } from "./i18n";
+import { isAttributeLabel } from "./modelUtil";
+import { formatList } from "./stringUtil";
 
 export function getLifecycleItemDescription(
   lifecycleItem: TrackingDetailsSequence,
+  config?: FrigateConfig,
 ) {
   const rawLabel = Array.isArray(lifecycleItem.data.sub_label)
     ? lifecycleItem.data.sub_label[0]
     : lifecycleItem.data.sub_label || lifecycleItem.data.label;
 
   const label = lifecycleItem.data.sub_label
-    ? capitalizeFirstLetter(rawLabel)
+    ? getTranslatedSubLabel(
+        rawLabel,
+        undefined,
+        isAttributeLabel(config, rawLabel),
+      )
     : getTranslatedLabel(
         rawLabel,
         lifecycleItem.class_type === "heard" ? "audio" : "object",

@@ -88,13 +88,14 @@ import AttributeSelectDialog from "@/components/overlay/dialog/AttributeSelectDi
 import { Trans, useTranslation } from "react-i18next";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { usePlusRateLimit } from "@/hooks/use-plus-rate-limit";
-import { getTranslatedLabel } from "@/utils/i18n";
+import { getTranslatedLabel, getTranslatedSubLabel } from "@/utils/i18n";
 import { CameraNameLabel } from "@/components/camera/FriendlyNameLabel";
 import { DialogPortal } from "@radix-ui/react-dialog";
 import { useDetailStream } from "@/context/detail-stream-context";
 import { PiSlidersHorizontalBold } from "react-icons/pi";
 import { HiSparkles } from "react-icons/hi";
 import { useAudioTranscriptionProcessState } from "@/api/ws";
+import { isAttributeOfLabel } from "@/utils/modelUtil";
 
 const SEARCH_TABS = ["snapshot", "tracking_details"] as const;
 export type SearchTab = (typeof SEARCH_TABS)[number];
@@ -1342,7 +1343,16 @@ function ObjectDetailsTab({
                         "size-4 text-primary",
                       )}
                       {getTranslatedLabel(search.label, search.data.type)}
-                      {search.sub_label && ` (${search.sub_label})`}
+                      {search.sub_label &&
+                        ` (${getTranslatedSubLabel(
+                          search.sub_label,
+                          undefined,
+                          isAttributeOfLabel(
+                            config,
+                            search.label,
+                            search.sub_label,
+                          ),
+                        )})`}
                       {isAdmin && search.end_time && (
                         <Tooltip>
                           <TooltipTrigger asChild>
