@@ -367,7 +367,7 @@
     "triggers": "Attivatori",
     "roles": "Ruoli",
     "cameraManagement": "Gestione della telecamera",
-    "cameraReview": "Revisiona",
+    "cameraReview": "Revisione",
     "profiles": "Profili",
     "general": "Generale",
     "globalConfig": "Configurazione globale",
@@ -380,7 +380,7 @@
     "globalFfmpeg": "FFmpeg",
     "globalMotion": "Rilevamento movimento",
     "globalObjects": "Oggetti",
-    "globalReview": "Revisiona",
+    "globalReview": "Revisione",
     "globalAudioEvents": "Rilevamento audio",
     "globalLivePlayback": "Riproduzione in diretta",
     "globalTimestampStyle": "Stile orario",
@@ -409,7 +409,7 @@
     "cameraSnapshots": "Istantanee",
     "cameraMotion": "Rilevamento movimento",
     "cameraObjects": "Oggetti",
-    "cameraConfigReview": "Revisiona",
+    "cameraConfigReview": "Revisione",
     "cameraAudioEvents": "Rilevamento audio",
     "cameraAudioTranscription": "Trascrizione audio",
     "cameraNotifications": "Notifiche",
@@ -925,7 +925,7 @@
       "desc": "Abilita/disabilita temporaneamente le descrizioni di revisione generate dall'IA per questa telecamera fino al riavvio di Frigate. Se disabilitate, le descrizioni generate dall'IA non saranno richieste per gli elementi di revisione su questa telecamera."
     },
     "review": {
-      "title": "Revisiona",
+      "title": "Revisione",
       "desc": "Abilita/disabilita temporaneamente avvisi e rilevamenti per questa telecamera fino al riavvio di Frigate. Se disabilitato, non verranno generati nuovi elementi di revisione. ",
       "alerts": "Avvisi ",
       "detections": "Rilevamenti "
@@ -1275,7 +1275,7 @@
         "items": {
           "record": "Registrazione",
           "snapshots": "Istantanee",
-          "review": "Revisiona",
+          "review": "Revisione",
           "motion": "Rilevamento movimento",
           "objects": "Oggetti",
           "audio": "Rilevamento audio",
@@ -1406,7 +1406,7 @@
   },
   "configForm": {
     "sections": {
-      "review": "Revisiona",
+      "review": "Revisione",
       "record": "Registrazione",
       "snapshots": "Istantanee",
       "ffmpeg": "FFmpeg",
