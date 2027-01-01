@@ -43,11 +43,13 @@
   },
   "imageEntry": {
     "validation": {
-      "selectImage": "Por favor, selecciona un archivo de imagen."
+      "selectImage": "Por favor, selecciona un archivo de imagen.",
+      "heicConversionFailed": "No se puede convertir esta imagen HEIC. Prueba a exportarla como JPEG."
     },
     "dropActive": "Suelta la imagen aquí…",
     "dropInstructions": "Arrastra y suelta, o pega una imagen aquí, o haz clic para seleccionar",
-    "maxSize": "Tamaño máximo: {{size}}MB"
+    "maxSize": "Tamaño máximo: {{size}}MB",
+    "converting": "Convirtiendo imagen…"
   },
   "toast": {
     "success": {

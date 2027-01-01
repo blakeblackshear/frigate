@@ -1,1 +1,40 @@
-{}
+{
+    "minimum": "Debe ser como mínimo {{limit}}",
+    "maximum": "Debe ser como máximo {{limit}}",
+    "exclusiveMinimum": "Debe ser maior que {{limit}}",
+    "exclusiveMaximum": "Debe ser menor que {{limit}}",
+    "minLength": "Debe ter polo menos {{limit}} caracteres",
+    "maxLength": "Debe ter como máximo {{limit}} caracteres",
+    "minItems": "Debe ter polo menos {{limit}} elementos",
+    "maxItems": "Debe ter como máximo {{limit}} elementos",
+    "pattern": "Formato non válido",
+    "required": "Este campo é obrigatorio",
+    "type": "Tipo de valor non válido",
+    "enum": "Debe ser un dos valores permitidos",
+    "const": "O valor non coincide coa constante esperada",
+    "uniqueItems": "Os elementos non se poden repetir",
+    "format": "Formato non válido",
+    "additionalProperties": "Non se permiten propiedades descoñecidas",
+    "oneOf": "Debe coincidir exactamente cun dos esquemas permitidos",
+    "anyOf": "Debe coincidir polo menos cun dos esquemas permitidos",
+    "proxy": {
+        "header_map": {
+            "roleHeaderRequired": "A cabeceira de rol é obrigatoria cando hai asignacións de roles configuradas."
+        }
+    },
+    "ffmpeg": {
+        "inputs": {
+            "rolesUnique": "Cada rol só se pode asignar a unha emisión de entrada.",
+            "detectRequired": "Polo menos unha emisión de entrada debe ter asignado o rol «detect».",
+            "hwaccelDetectOnly": "Só a emisión de entrada co rol detect pode definir argumentos de aceleración por hardware."
+        }
+    },
+    "detect": {
+        "dimensionMustBeEven": "Debe ser un número par."
+    },
+    "models": {
+        "defaultRequired": "Un modelo debe usar a escena predeterminada. Sen el, as cámaras que non escollen unha escena non teñen ningún modelo ao que recorrer.",
+        "sceneDuplicate": "Cada modelo debe usar unha escena distinta.",
+        "sameModel": "Os modelos {{scene}} e {{other}} usan o mesmo ficheiro de modelo. Executar un mesmo modelo en varias escenas só reparte o traballo de detección entre detectores separados, o que é máis lento ca un único modelo con todo o hardware asignado a el."
+    }
+}

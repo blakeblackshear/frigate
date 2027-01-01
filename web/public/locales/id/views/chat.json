@@ -1,3 +1,88 @@
 {
-    "documentTitle": "Chat - Frigate"
+    "documentTitle": "Chat - Frigate",
+    "title": "Obrolan Frigate",
+    "subtitle": "Asisten AI Anda untuk manajemen dan wawasan kamera",
+    "placeholder": "Tanya apa saja...",
+    "error": "Terjadi kesalahan. Silakan coba lagi.",
+    "processing": "Memproses...",
+    "toolsUsed": "Digunakan: {{tools}}",
+    "showTools": "Tampilkan alat ({{count}})",
+    "hideTools": "Sembunyikan alat",
+    "call": "Panggilan",
+    "result": "Hasil",
+    "arguments": "Argumen:",
+    "response": "Respons:",
+    "attachment_chip_label": "{{label}} di {{camera}}",
+    "attachment_chip_remove": "Hapus lampiran",
+    "open_in_explore": "Buka di Jelajahi",
+    "attach_event_aria": "Lampirkan kejadian {{eventId}}",
+    "attachment_picker_paste_label": "Atau tempel ID kejadian",
+    "attachment_picker_attach": "Lampirkan",
+    "attachment_picker_placeholder": "Lampirkan kejadian",
+    "quick_reply_find_similar": "Temukan penampakan serupa",
+    "quick_reply_tell_me_more": "Ceritakan lebih lanjut tentang ini",
+    "quick_reply_when_else": "Kapan lagi ini terlihat?",
+    "quick_reply_find_similar_text": "Temukan penampakan serupa dengan ini.",
+    "quick_reply_tell_me_more_text": "Ceritakan lebih lanjut tentang yang ini.",
+    "quick_reply_when_else_text": "Kapan lagi ini terlihat?",
+    "anchor": "Referensi",
+    "similarity_score": "Kemiripan",
+    "no_similar_objects_found": "Tidak ada objek serupa yang ditemukan.",
+    "semantic_search_required": "Pencarian semantik harus diaktifkan untuk menemukan objek serupa.",
+    "send": "Kirim",
+    "suggested_requests": "Coba tanyakan:",
+    "approval": {
+        "placeholder": "Setujui atau tolak tindakan yang tertunda untuk melanjutkan",
+        "title": "Setujui {{tool}}?",
+        "desc": "Tindakan ini mengubah sesuatu di Frigate. Tinjau detailnya sebelum menyetujui.",
+        "approve": "Setujui",
+        "always_allow": "Selalu izinkan",
+        "reject": "Tolak",
+        "approved": "Disetujui",
+        "rejected": "Ditolak"
+    },
+    "starting_requests": {
+        "show_recent_events": "Tampilkan kejadian terbaru",
+        "show_camera_status": "Tampilkan status kamera",
+        "recap": "Apa yang terjadi saat saya pergi?",
+        "watch_camera": "Pantau aktivitas kamera"
+    },
+    "starting_requests_prompts": {
+        "show_recent_events": "Tampilkan kejadian terbaru dari satu jam terakhir",
+        "show_camera_status": "Bagaimana status kamera saya saat ini?",
+        "recap": "Apa yang terjadi saat saya pergi?",
+        "watch_camera": "Pantau pintu depan dan beri tahu saya jika ada yang datang"
+    },
+    "new_chat": "Obrolan baru",
+    "settings": {
+        "title": "Pengaturan obrolan",
+        "show_stats": {
+            "title": "Tampilkan statistik",
+            "desc": "Tampilkan kecepatan pembuatan dan ukuran konteks untuk respons obrolan.",
+            "while_generating": "Saat membuat",
+            "always": "Selalu"
+        },
+        "auto_scroll": {
+            "title": "Gulir otomatis",
+            "desc": "Ikuti pesan baru saat masuk."
+        },
+        "always_allow": {
+            "title": "Tindakan yang selalu diizinkan",
+            "desc": "Tindakan yang dapat dijalankan asisten tanpa bertanya terlebih dahulu.",
+            "none": "Tidak ada",
+            "reset": "Atur ulang"
+        }
+    },
+    "stats": {
+        "context": "{{tokens}} token",
+        "tokens_per_second": "{{rate}} t/s"
+    },
+    "reasoning": {
+        "active": "Menalar…",
+        "show": "Tampilkan penalaran",
+        "hide": "Sembunyikan penalaran"
+    },
+    "thinking": {
+        "toggle": "Alihkan penalaran"
+    }
 }

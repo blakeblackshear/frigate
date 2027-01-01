@@ -57,5 +57,6 @@
     "audioRate": "{{rate}}kHz audio",
     "audioCodecRate": "{{codec}}{{rate}}kHz",
     "noRecordings": "Sin grabaciones en este rango de tiempo"
-  }
+  },
+  "videoUnavailable": "Vídeo no disponible"
 }

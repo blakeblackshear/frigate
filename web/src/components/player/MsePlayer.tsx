@@ -490,7 +490,10 @@ function MSEPlayer({
             const end = sb.buffered.end(sb.buffered.length - 1) - 15;
             const start = sb.buffered.start(0);
             if (end - start > 1) {
-              sb.remove(start, end);
+              // buffered only covers where audio and video overlap, so
+              // removing from start would leave older audio behind
+
+              sb.remove(0, end);
               msRef.current?.setLiveSeekableRange(end, end + 15);
             }
           }

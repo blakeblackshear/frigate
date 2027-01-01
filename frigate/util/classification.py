@@ -53,6 +53,15 @@ def resize_classification_image(image: np.ndarray) -> np.ndarray:
     return cv2.resize(image, CLASSIFICATION_INPUT_SIZE)
 
 
+def normalize_classification_image(image: np.ndarray) -> np.ndarray:
+    """Scale 0 to 255 pixels to the -1 to 1 range MobileNetV2 was trained on.
+
+    Training and calibration both need to use this. Inference passes uint8, and
+    the quantized model applies the scaling it learned from calibration.
+    """
+    return image.astype(np.float32) / 127.5 - 1.0
+
+
 def prepare_training_dataset(dataset_dir: str, output_dir: str) -> None:
     """Write a copy of the dataset that is resized the same way as inference.
 
@@ -200,7 +209,13 @@ class ClassificationTrainingProcess(FrigateProcess):
                 img = cv2.imread(path)
                 img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
                 img = resize_classification_image(img)
-                img_array = np.array(img, dtype=np.float32) / 255.0
+
+                # The converter takes the model's input range from these pixels.
+                # Inference passes 0 to 255, so include both ends of that range.
+                img[0, 0] = 0
+                img[0, 1] = 255
+
+                img_array = normalize_classification_image(img)
                 img_array = img_array[None, ...]
                 yield [img_array]
 
@@ -274,7 +289,10 @@ class ClassificationTrainingProcess(FrigateProcess):
             # create training set, resized the same way as inference
             with tempfile.TemporaryDirectory() as training_dir:
                 prepare_training_dataset(dataset_dir, training_dir)
-                datagen = ImageDataGenerator(rescale=1.0 / 255, validation_split=0.2)
+                datagen = ImageDataGenerator(
+                    preprocessing_function=normalize_classification_image,
+                    validation_split=0.2,
+                )
                 train_gen = datagen.flow_from_directory(
                     training_dir,
                     target_size=CLASSIFICATION_INPUT_SIZE,

@@ -8,6 +8,89 @@
     "label": "Movemento"
   },
   "empty": {
-    "alert": "Non hai alertas que revisar"
+    "alert": "Non hai alertas que revisar",
+    "detection": "Non hai deteccións que revisar",
+    "motion": "Non se atoparon datos de movemento",
+    "recordingsDisabled": {
+      "title": "As gravacións deben estar activadas",
+      "description": "Só se poden crear elementos de revisión para unha cámara cando ten as gravacións activadas."
+    }
+  },
+  "camera": "Cámara",
+  "timeline": {
+    "label": "Liña de tempo"
+  },
+  "zoomIn": "Achegar",
+  "zoomOut": "Afastar",
+  "subOnlyQuality": "Neste intervalo de tempo só hai gravacións de baixa calidade",
+  "events": {
+    "label": "Eventos",
+    "aria": "Seleccionar eventos",
+    "noFoundForTimePeriod": "Non se atoparon eventos neste período."
+  },
+  "detail": {
+    "label": "Detalle",
+    "noDataFound": "Non hai datos de detalle que revisar",
+    "aria": "Mostrar ou ocultar a vista de detalle",
+    "trackedObject_one": "{{count}} obxecto",
+    "trackedObject_other": "{{count}} obxectos",
+    "noObjectDetailData": "Non hai datos de detalle do obxecto.",
+    "settings": "Configuración da vista de detalle",
+    "alwaysExpandActive": {
+      "title": "Expandir sempre o activo",
+      "desc": "Expande sempre os detalles do obxecto do elemento de revisión activo, se están dispoñibles."
+    }
+  },
+  "objectTrack": {
+    "trackedPoint": "Punto seguido",
+    "clickToSeek": "Fai clic para ir a este momento"
+  },
+  "documentTitle": "Revisión - Frigate",
+  "recordings": {
+    "documentTitle": "Gravacións - Frigate",
+    "invalidSharedLink": "Non se puido abrir a ligazón á gravación con marca de tempo por un erro de análise.",
+    "invalidSharedCamera": "Non se puido abrir a ligazón á gravación con marca de tempo porque a cámara é descoñecida ou non tes autorización."
+  },
+  "calendarFilter": {
+    "last24Hours": "Últimas 24 horas"
+  },
+  "markAsReviewed": "Marcar como revisado",
+  "markTheseItemsAsReviewed": "Marcar estes elementos como revisados",
+  "newReviewItems": {
+    "label": "Ver os novos elementos de revisión",
+    "button": "Novos elementos para revisar"
+  },
+  "selected_one": "{{count}} seleccionados",
+  "selected_other": "{{count}} seleccionados",
+  "select_all": "Todo",
+  "detected": "detectado",
+  "normalActivity": "Normal",
+  "needsReview": "Precisa revisión",
+  "securityConcern": "Problema de seguridade",
+  "motionSearch": {
+    "menuItem": "Pesquisa de movemento",
+    "openMenu": "Opcións da cámara"
+  },
+  "motionPreviews": {
+    "menuItem": "Ver as vistas previas de movemento",
+    "title": "Vistas previas de movemento: {{camera}}",
+    "mobileSettingsTitle": "Configuración das vistas previas de movemento",
+    "mobileSettingsDesc": "Axusta a velocidade de reprodución, o atenuado e o recorte, e escolle unha data para revisar os clips só con movemento.",
+    "dim": "Atenuar",
+    "dimAria": "Axustar a intensidade do atenuado",
+    "dimDesc": "Aumenta o atenuado para que se vexan mellor as zonas con movemento.",
+    "speed": "Velocidade",
+    "speedAria": "Seleccionar a velocidade de reprodución das vistas previas",
+    "speedDesc": "Escolle a velocidade á que se reproducen os clips das vistas previas.",
+    "back": "Atrás",
+    "empty": "Non hai vistas previas dispoñibles",
+    "noPreview": "Vista previa non dispoñible",
+    "seekAria": "Levar o reprodutor de {{camera}} a {{time}}",
+    "filter": "Filtro",
+    "filterDesc": "Selecciona zonas para mostrar só os clips con movemento nelas.",
+    "filterClear": "Borrar",
+    "crop": "Recortar ao filtro",
+    "cropAria": "Activar ou desactivar o recorte das vistas previas ás zonas filtradas",
+    "cropDesc": "Amplía as vistas previas ás zonas de filtro seleccionadas en lugar de mostrar a imaxe enteira."
   }
 }

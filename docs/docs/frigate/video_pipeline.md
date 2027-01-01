@@ -12,8 +12,6 @@ This guide provides an overview to help users understand some of the key Frigate
 At a high level, there are five processing steps that could be applied to a camera feed
 
 ```mermaid
-%%{init: {"themeVariables": {"edgeLabelBackground": "transparent"}}}%%
-
 flowchart LR
     Feed(Feed acquisition) --> Decode(Video decoding)
     Decode --> Motion(Motion detection)
@@ -34,8 +32,6 @@ These frames will then be compared over time to detect movement areas (a.k.a. mo
 The following diagram adds a lot more detail than the simple view explained before. The goal is to show the detailed data paths between the processing steps.
 
 ```mermaid
-%%{init: {"themeVariables": {"edgeLabelBackground": "transparent"}}}%%
-
 flowchart TD
     RecStore[(Recording<br>store)]
     SnapStore[(Snapshot<br>store)]

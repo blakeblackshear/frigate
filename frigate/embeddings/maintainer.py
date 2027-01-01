@@ -482,21 +482,24 @@ class EmbeddingMaintainer(threading.Thread):
                     if topic == EmbeddingsRequestEnum.embed_description.value:
                         return serialize(
                             self.embeddings.embed_description(
-                                data["id"], data["description"]
+                                data["id"],
+                                data["description"],
+                                upsert=data.get("upsert", True),
                             ),
                             pack=False,
                         )
                     elif topic == EmbeddingsRequestEnum.embed_thumbnail.value:
                         thumbnail = base64.b64decode(data["thumbnail"])
                         return serialize(
-                            self.embeddings.embed_thumbnail(data["id"], thumbnail),
+                            self.embeddings.embed_thumbnail(
+                                data["id"],
+                                thumbnail,
+                                upsert=data.get("upsert", True),
+                            ),
                             pack=False,
                         )
                     elif topic == EmbeddingsRequestEnum.generate_search.value:
-                        return serialize(
-                            self.embeddings.embed_description("", data, upsert=False),
-                            pack=False,
-                        )
+                        return self.embeddings.embed_search(data)
                     elif topic == EmbeddingsRequestEnum.reindex.value:
                         response = self.embeddings.start_reindex()
                         return "started" if response else "in_progress"
@@ -513,7 +516,9 @@ class EmbeddingMaintainer(threading.Thread):
             except Exception as e:
                 logger.exception(f"Unable to handle embeddings request {e}")
 
-        self.embeddings_responder.check_for_request(_handle_request)
+        self.embeddings_responder.check_for_request(
+            _handle_request, (self.event_subscriber, self.detection_subscriber)
+        )
 
     def _process_updates(self) -> None:
         """Process event updates"""
@@ -916,13 +921,8 @@ class EmbeddingMaintainer(threading.Thread):
                         )
 
     def _embed_thumbnail(self, event_id: str, thumbnail: bytes | None) -> None:
-        """Embed the thumbnail for an event."""
-        if not self.config.semantic_search.enabled:
-            return
-
-        # No thumbnail when the media directory could not be written
-        if thumbnail is None:
-            logger.debug("No thumbnail to embed for event %s", event_id)
+        """Embed the thumbnail for an event, if it has a usable one."""
+        if not self.config.semantic_search.enabled or thumbnail is None:
             return
 
         try:

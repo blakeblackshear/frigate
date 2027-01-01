@@ -2,7 +2,8 @@
   "description": {
     "addFace": "Tambah ke koleksi Pustaka Wajah dengan men-upload gambar pertama anda.",
     "placeholder": "Masukkan Nama untuk koleksi ini",
-    "invalidName": "Nama tidak valid. Nama hanya dapat berisi huruf, angka, spasi, apostrof, garis bawah, dan tanda hubung."
+    "invalidName": "Nama tidak valid. Nama hanya boleh berisi huruf, angka, spasi, tanda petik tunggal, garis bawah, dan tanda hubung.",
+    "nameCannotContainHash": "Nama tidak boleh mengandung #."
   },
   "details": {
     "scoreInfo": "Skor sub label adalah nilai gabungan dari tingkat keyakinan sistem dalam mengenali wajah. Nilai ini bisa berbeda dengan skor yang terlihat pada gambar cuplikan.",
@@ -31,7 +32,11 @@
     "title": "Pengenalan Terkini",
     "aria": "Pilih pengenalan terkini",
     "empty": "Tidak ada percobaan pengenalan wajah baru-baru ini",
-    "titleShort": "Terkini"
+    "titleShort": "Terkini",
+    "emptyNoLibrary": {
+      "title": "Unggah wajah",
+      "description": "Anda harus menambahkan setidaknya satu wajah ke pustaka agar pengenalan wajah dapat berfungsi."
+    }
   },
   "deleteFaceLibrary": {
     "title": "Hapus Nama",
@@ -55,11 +60,13 @@
   },
   "imageEntry": {
     "validation": {
-      "selectImage": "Silahkan pilih sebuah file gambar."
+      "selectImage": "Silahkan pilih sebuah file gambar.",
+      "heicConversionFailed": "Tidak dapat mengonversi gambar HEIC ini. Coba ekspor sebagai JPEG saja."
     },
     "dropActive": "Letakkan gambar di sini…",
     "dropInstructions": "Seret dan lepaskan atau tempel gambar di sini, atau klik untuk memilih",
-    "maxSize": "Ukuran maksimum: {{size}}MB"
+    "maxSize": "Ukuran maksimum: {{size}}MB",
+    "converting": "Mengonversi gambar…"
   },
   "nofaces": "Tidak ada wajah tersedia",
   "trainFaceAs": "Latih Gambar sebagai:",
@@ -72,7 +79,8 @@
       "deletedName_other": "{{count}} wajah telah berhasil dihapus.",
       "renamedFace": "Berhasil mengganti nama wajah ke {{name}}",
       "trainedFace": "Berhasil melatih wajah.",
-      "updatedFaceScore": "Berhasil memperbaharui nilai wajah."
+      "updatedFaceScore": "Skor wajah berhasil diperbarui ke {{name}} ({{score}}).",
+      "reclassifiedFace": "Wajah berhasil diklasifikasi ulang."
     },
     "error": {
       "uploadingImageFailed": "Gagal menunggah gambar: {{errorMessage}}",
@@ -81,7 +89,10 @@
       "deleteNameFailed": "Gagal menghapus nama: {{errorMessage}}",
       "renameFaceFailed": "Gagal mengganti nama wajah: {{errorMessage}}",
       "trainFailed": "Gagal untuk melatih: {{errorMessage}}",
-      "updateFaceScoreFailed": "Gagal untuk memperbaharui nilai wajah: {{errorMessage}}"
+      "updateFaceScoreFailed": "Gagal untuk memperbaharui nilai wajah: {{errorMessage}}",
+      "reclassifyFailed": "Gagal mengklasifikasi ulang wajah: {{errorMessage}}"
     }
-  }
+  },
+  "reclassifyFaceAs": "Klasifikasi ulang wajah sebagai:",
+  "reclassifyFace": "Klasifikasi Ulang Wajah"
 }

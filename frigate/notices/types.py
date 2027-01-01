@@ -101,6 +101,8 @@ _KINDS = (
         "system",
         link="/system#cameras",
     ),
+    # scoped to one of the main process's threads, which only a restart brings back
+    NoticeKind("thread_crashed", NoticeSeverity.error, "system", link="/logs"),
     # one row per user per burst; the login log lines carry the address
     NoticeKind(
         "failed_login",

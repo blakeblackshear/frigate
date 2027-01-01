@@ -82,7 +82,9 @@ class Dispatcher:
         if notice_registry is not None:
             notice_registry.subscribe(self._publish_notices)
 
-        self.camera_activity = CameraActivityManager(config, self.publish)
+        self.camera_activity = CameraActivityManager(
+            config, self.publish, current_config=lambda: self.config
+        )
         self.audio_activity = AudioActivityManager(config, self.publish)
         self.model_state: dict[str, ModelStatusTypesEnum] = {}
         self.job_state: dict[str, dict[str, Any]] = {}  # {job_type: job_data}

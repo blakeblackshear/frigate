@@ -94,7 +94,7 @@ paths:
       description: |-
         **Access:** Any authenticated user.
 
-        Returns the current authenticated user's profile including username, role, and allowed cameras. This endpoint requires authentication and returns information about the user's permissions.
+        Returns the current authenticated user's profile including username, role, allowed cameras, and whether the user's role has unrestricted camera access. This endpoint requires authentication and returns information about the user's permissions.
       operationId: profile_profile_get
       responses:
         '200':
@@ -7574,7 +7574,9 @@ paths:
         **Access:** Admin role required.
 
         Deletes recordings within the specified time range.
-            Recordings can be filtered by cameras and kept based on motion, objects, or audio attributes.
+            Recordings can be filtered by cameras.
+            Set keep to motion, object, or audio, separated by commas without spaces, to keep recordings that have any of them.
+            Keeping audio only keeps recordings where audio detection was enabled and heard sound above min_volume.
       operationId: delete_recordings_recordings_start__start__end__end__delete
       parameters:
         - name: start
@@ -8483,6 +8485,39 @@ components:
             - type: integer
             - type: 'null'
           title: Pre Capture
+        path_data:
+          anyOf:
+            - items:
+                prefixItems:
+                  - prefixItems:
+                      - type: number
+                        maximum: 1.0
+                        minimum: 0.0
+                      - type: number
+                        maximum: 1.0
+                        minimum: 0.0
+                    type: array
+                    maxItems: 2
+                    minItems: 2
+                  - type: number
+                    minimum: 0.0
+                type: array
+                maxItems: 2
+                minItems: 2
+              type: array
+              maxItems: 1000
+              examples:
+                -   -   -   - 0.42
+                            - 0.1
+                        - 1797946943.0
+                    -   -   - 0.43
+                            - 0.55
+                        - 1797946943.4
+            - type: 'null'
+          title: Object path
+          description: Points the object passed through, in chronological order.
+            Each point is [[x, y], timestamp], with x and y normalized to the 
+            frame (0 to 1) and timestamp in Unix seconds.
       type: object
       title: EventsCreateBody
     EventsDeleteBody:

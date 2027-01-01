@@ -10,6 +10,7 @@
 import { test, expect } from "../fixtures/frigate-test";
 import type { FrigateApp } from "../fixtures/frigate-test";
 import { getMonacoVisibleText } from "../helpers/monaco";
+import { configFactory } from "../fixtures/mock-data/config";
 import {
   restrictedProfile,
   viewerProfile,
@@ -245,6 +246,15 @@ test.describe("Command menu - permissions @high", () => {
     await frigateApp.installDefaults({
       profile: restrictedProfile(["garage"], { role: "restricted" }),
     });
+    // the server only returns the cameras this role may see
+    const config = configFactory();
+    const garageOnly = {
+      ...config,
+      cameras: { garage: config.cameras.garage },
+    };
+    await frigateApp.page.route("**/api/config", (route) =>
+      route.fulfill({ json: garageOnly }),
+    );
     await frigateApp.goto("/");
     await openMenu(frigateApp);
 

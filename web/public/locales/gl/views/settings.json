@@ -5,6 +5,2125 @@
     "general": "Configuracións UI - Frigate",
     "notifications": "Configuración de Notificacións - Frigate",
     "enrichments": "Configuración complementarias - Frigate",
-    "masksAndZones": "Editor de máscaras e zonas - Frigate"
+    "masksAndZones": "Editor de máscaras e zonas - Frigate",
+    "cameraManagement": "Xestionar cámaras - Frigate",
+    "cameraReview": "Configuración de revisión das cámaras - Frigate",
+    "motionTuner": "Axuste do movemento - Frigate",
+    "object": "Depuración - Frigate",
+    "globalConfig": "Configuración global - Frigate",
+    "cameraConfig": "Configuración das cámaras - Frigate",
+    "frigatePlus": "Configuración de Frigate+ - Frigate",
+    "detectorsAndModel": "Detectores e modelo - Frigate",
+    "maintenance": "Mantemento - Frigate",
+    "profiles": "Perfís - Frigate"
+  },
+  "menu": {
+    "system": "Sistema",
+    "profiles": "Perfís",
+    "general": "Xeral",
+    "globalConfig": "Configuración global",
+    "integrations": "Integracións",
+    "cameras": "Configuración das cámaras",
+    "ui": "Interface",
+    "uiSettings": "Configuración da interface",
+    "globalDetect": "Detección de obxectos",
+    "globalRecording": "Gravación",
+    "globalSnapshots": "Instantáneas",
+    "globalFfmpeg": "FFmpeg",
+    "globalMotion": "Detección de movemento",
+    "globalObjects": "Obxectos",
+    "globalReview": "Revisión",
+    "globalAudioEvents": "Detección de audio",
+    "globalLivePlayback": "Reprodución en directo",
+    "globalTimestampStyle": "Estilo da marca de tempo",
+    "systemDatabase": "Base de datos",
+    "systemTls": "TLS",
+    "systemAuthentication": "Autenticación",
+    "systemNetworking": "Rede",
+    "systemProxy": "Proxy",
+    "systemUi": "Interface",
+    "systemLogging": "Rexistro",
+    "systemEnvironmentVariables": "Variables de contorno",
+    "systemTelemetry": "Telemetría",
+    "systemBirdseye": "Birdseye",
+    "systemFfmpeg": "FFmpeg",
+    "systemDetectorsAndModel": "Modelos de detección",
+    "systemMqtt": "MQTT",
+    "systemGo2rtcStreams": "Emisións de go2rtc",
+    "integrationSemanticSearch": "Pesquisa semántica",
+    "integrationGenerativeAi": "IA xenerativa",
+    "integrationFaceRecognition": "Recoñecemento facial",
+    "integrationLpr": "Recoñecemento de matrículas",
+    "integrationObjectClassification": "Clasificación de obxectos",
+    "integrationAudioTranscription": "Transcrición de audio",
+    "cameraDetect": "Detección de obxectos",
+    "cameraFfmpeg": "Emisións (FFmpeg)",
+    "cameraRecording": "Gravación",
+    "cameraSnapshots": "Instantáneas",
+    "cameraMotion": "Detección de movemento",
+    "cameraObjects": "Obxectos",
+    "cameraConfigReview": "Revisión",
+    "cameraAudioEvents": "Detección de audio",
+    "cameraAudioTranscription": "Transcrición de audio",
+    "cameraNotifications": "Notificacións",
+    "cameraLivePlayback": "Reprodución en directo",
+    "cameraBirdseye": "Birdseye",
+    "cameraFaceRecognition": "Recoñecemento facial",
+    "cameraLpr": "Recoñecemento de matrículas",
+    "cameraMqttConfig": "MQTT",
+    "cameraOnvif": "ONVIF",
+    "cameraUi": "Interface da cámara",
+    "cameraTimestampStyle": "Estilo da marca de tempo",
+    "cameraMqtt": "MQTT da cámara",
+    "cameraManagement": "Xestión das cámaras",
+    "cameraReview": "Revisión",
+    "masksAndZones": "Máscaras / Zonas",
+    "motionTuner": "Axuste do movemento",
+    "enrichments": "Enriquecementos",
+    "users": "Usuarios",
+    "roles": "Roles",
+    "notifications": "Notificacións",
+    "triggers": "Activadores",
+    "debug": "Depuración",
+    "frigateplus": "Frigate+",
+    "maintenance": "Mantemento",
+    "mediaSync": "Sincronización de ficheiros multimedia",
+    "regionGrid": "Grade de rexións"
+  },
+  "analyticsPreview": {
+    "show": "Previsualizar o informe",
+    "desc": "Frigate envía este informe unha vez ao día mentres a opción de compartir está activada. Nunca inclúe nomes de cámaras, zonas, etiquetas nin enderezos.",
+    "error": "Non se pode xerar a vista previa"
+  },
+  "button": {
+    "overriddenGlobal": "Sobrescrito (global)",
+    "overriddenGlobalTooltip": "Esta cámara sobrescribe opcións da configuración global nesta sección",
+    "overriddenGlobalHeading_one": "Esta cámara sobrescribe {{count}} campo da configuración global:",
+    "overriddenGlobalHeading_other": "Esta cámara sobrescribe {{count}} campos da configuración global:",
+    "overriddenGlobalNoDeltas": "Esta cámara sobrescribe a configuración global, pero ningún valor é distinto.",
+    "overriddenLive": "Sobrescrito (en directo)",
+    "overriddenLiveTooltip": "Esta cámara funciona cun valor distinto do gardado na túa configuración, que é o que se mostra aquí. A vista en directo, MQTT ou un perfil activo poden cambialo mentres Frigate está en execución.",
+    "overriddenLiveValue": "Valor en execución: {{value}}",
+    "overriddenBaseConfig": "Sobrescrito (configuración base)",
+    "overriddenBaseConfigTooltip": "O perfil {{profile}} sobrescribe opcións de configuración nesta sección",
+    "overriddenBaseConfigHeading_one": "O perfil {{profile}} sobrescribe {{count}} campo da configuración base:",
+    "overriddenBaseConfigHeading_other": "O perfil {{profile}} sobrescribe {{count}} campos da configuración base:",
+    "overriddenBaseConfigNoDeltas": "O perfil {{profile}} sobrescribe esta sección, pero ningún valor é distinto da configuración base.",
+    "overriddenInCameras": {
+      "label_one": "Sobrescrito en {{count}} cámara",
+      "label_other": "Sobrescrito en {{count}} cámaras",
+      "tooltip_one": "{{count}} cámara sobrescribe valores nesta sección. Fai clic para ver os detalles.",
+      "tooltip_other": "{{count}} cámaras sobrescriben valores nesta sección. Fai clic para ver os detalles.",
+      "heading_one": "Esta sección global ten campos sobrescritos en {{count}} cámara.",
+      "heading_other": "Esta sección global ten campos sobrescritos en {{count}} cámaras.",
+      "othersField_one": "{{count}} máis",
+      "othersField_other": "{{count}} máis",
+      "profilePrefix": "Perfil {{profile}}: {{fields}}"
+    }
+  },
+  "menuDot": {
+    "overrideGlobal": "Esta sección sobrescribe a configuración global",
+    "overrideProfile": "O perfil {{profile}} sobrescribe esta sección",
+    "unsaved": "Esta sección ten cambios sen gardar"
+  },
+  "dialog": {
+    "unsavedChanges": {
+      "title": "Tes cambios sen gardar.",
+      "desc": "Queres gardar os cambios antes de continuar?"
+    }
+  },
+  "saveAllPreview": {
+    "title": "Cambios que se van gardar",
+    "triggerLabel": "Revisar os cambios pendentes",
+    "empty": "Non hai cambios pendentes.",
+    "scope": {
+      "label": "Ámbito",
+      "global": "Global",
+      "camera": "Cámara: {{cameraName}}"
+    },
+    "profile": {
+      "label": "Perfil"
+    },
+    "field": {
+      "label": "Campo"
+    },
+    "value": {
+      "label": "Valor novo",
+      "reset": "Restablecer"
+    }
+  },
+  "cameraSetting": {
+    "camera": "Cámara",
+    "noCamera": "Ningunha cámara"
+  },
+  "general": {
+    "title": "Configuración da interface",
+    "liveDashboard": {
+      "title": "Panel en directo",
+      "automaticLiveView": {
+        "label": "Vista en directo automática",
+        "desc": "Cambia automaticamente á vista en directo dunha cámara cando se detecta actividade. Se se desactiva, as imaxes estáticas das cámaras do panel en directo só se actualizan unha vez por minuto."
+      },
+      "playAlertVideos": {
+        "label": "Reproducir os vídeos das alertas",
+        "desc": "De forma predeterminada, as alertas recentes do panel en directo reprodúcense como vídeos pequenos en bucle. Desactiva esta opción para mostrar só unha imaxe estática das alertas recentes neste dispositivo ou navegador."
+      },
+      "displayCameraNames": {
+        "label": "Mostrar sempre os nomes das cámaras",
+        "desc": "Mostra sempre o nome de cada cámara nunha etiqueta no panel de vista en directo con varias cámaras."
+      },
+      "naturalAspectLayout": {
+        "label": "Usar as proporcións naturais",
+        "desc": "Nos paneis de vista en directo de grupos de cámaras, axusta cada mosaico á proporción natural da súa cámara. Se se desactiva, as cámaras axústanse a un mosaico estándar ancho, horizontal ou vertical.",
+        "descNote": "Ao activar ou desactivar esta opción borrarase o deseño gardado de todos os paneis en directo de grupos de cámaras. Terás que configuralos de novo manualmente."
+      },
+      "liveFallbackTimeout": {
+        "label": "Tempo de espera antes de reducir a calidade en directo",
+        "desc": "Cando a emisión en directo de alta calidade dunha cámara non está dispoñible, pasa ao modo de pouca largura de banda despois destes segundos. Predeterminado: 3."
+      }
+    },
+    "storedLayouts": {
+      "title": "Deseños gardados",
+      "desc": "As cámaras dun grupo pódense arrastrar e cambiar de tamaño. As posicións gárdanse no almacenamento local do navegador.",
+      "clearAll": "Borrar todos os deseños",
+      "clearConfirm": "Borrarase o deseño gardado de todos os grupos de cámaras neste navegador. Esta acción non se pode desfacer."
+    },
+    "cameraGroupStreaming": {
+      "title": "Configuración da emisión dos grupos de cámaras",
+      "desc": "A configuración da emisión de cada grupo de cámaras gárdase no almacenamento local do navegador.",
+      "clearAll": "Borrar toda a configuración da emisión",
+      "clearConfirm": "Borrarase a configuración da emisión de todos os grupos de cámaras neste navegador. Esta acción non se pode desfacer."
+    },
+    "backupRestore": {
+      "title": "Copia de seguridade e restauración",
+      "transfer": {
+        "label": "Ficheiro de configuración do dispositivo",
+        "desc": "Os deseños dos grupos de cámaras, a configuración da emisión e as preferencias da interface gárdanse no navegador. Expórtaos a un ficheiro para ter unha copia de seguridade ou para pasalos a outro dispositivo.",
+        "export": "Exportar a configuración",
+        "import": "Importar a configuración"
+      },
+      "importDialog": {
+        "title": "Importar a configuración",
+        "desc": "Escolle que queres aplicar deste ficheiro. Frigate recargarase cando remate a importación.",
+        "exportedFrom": "Exportado o {{date}} desde a versión de configuración {{version}} de Frigate",
+        "layouts_one": "Deseños de grupos de cámaras ({{count}} grupo)",
+        "layouts_other": "Deseños de grupos de cámaras ({{count}} grupos)",
+        "layoutsPhone": "Os deseños de grupos de cámaras non se importan nos teléfonos, que usan sempre a grade estándar.",
+        "layoutsModeOn": "Estes deseños axustan os mosaicos á proporción de cada cámara, así que ao importalos tamén se activará «Usar as proporcións naturais».",
+        "layoutsModeOff": "Estes deseños usan o tamaño de mosaico estándar, así que ao importalos tamén se desactivará «Usar as proporcións naturais».",
+        "streaming_one": "Configuración da emisión ({{count}} cámara)",
+        "streaming_other": "Configuración da emisión ({{count}} cámaras)",
+        "preferences_one": "Preferencias da interface ({{count}} opción)",
+        "preferences_other": "Preferencias da interface ({{count}} opcións)",
+        "unknownGroups_one": "O grupo de cámaras {{groups}} non está neste servidor. A súa configuración gardarase, pero non se usará.",
+        "unknownGroups_other": "Os grupos de cámaras {{groups}} non están neste servidor. A súa configuración gardarase, pero non se usará.",
+        "unknownCameras_one": "A cámara {{cameras}} non está neste servidor. Ignorarase a súa configuración da emisión.",
+        "unknownCameras_other": "As cámaras {{cameras}} non están neste servidor. Ignorarase a súa configuración da emisión.",
+        "confirm": "Importar"
+      }
+    },
+    "recordingsViewer": {
+      "title": "Visor de gravacións",
+      "defaultPlaybackRate": {
+        "label": "Velocidade de reprodución predeterminada",
+        "desc": "Velocidade predeterminada para reproducir as gravacións."
+      }
+    },
+    "calendar": {
+      "title": "Calendario",
+      "firstWeekday": {
+        "label": "Primeiro día da semana",
+        "desc": "O día no que comezan as semanas do calendario de revisión.",
+        "sunday": "Domingo",
+        "monday": "Luns"
+      }
+    },
+    "toast": {
+      "success": {
+        "clearStoredLayout": "Borrouse o deseño gardado de {{cameraName}}",
+        "clearStreamingSettings": "Borrouse a configuración da emisión de todos os grupos de cámaras.",
+        "exportUiSettings": "Configuración exportada",
+        "importUiSettings": "Configuración importada"
+      },
+      "error": {
+        "clearStoredLayoutFailed": "Non se puido borrar o deseño gardado: {{errorMessage}}",
+        "clearStreamingSettingsFailed": "Non se puido borrar a configuración da emisión: {{errorMessage}}",
+        "exportUiSettingsFailed": "Non se puido exportar a configuración",
+        "importNothingToApply": "Non se puido importar a configuración: o ficheiro non contén ningunha opción",
+        "importInvalidJson": "Non se puido importar a configuración: o ficheiro non é un JSON válido",
+        "importWrongType": "Non se puido importar a configuración: o ficheiro non é unha exportación de configuración de Frigate",
+        "importUnsupportedVersion": "Non se puido importar a configuración: o ficheiro require unha versión máis nova de Frigate",
+        "importInvalidSchema": "Non se puido importar a configuración: o formato do ficheiro non é correcto",
+        "importUiSettingsFailed": "Non se puido importar a configuración"
+      }
+    }
+  },
+  "enrichments": {
+    "title": "Configuración dos enriquecementos",
+    "unsavedChanges": "Cambios sen gardar na configuración dos enriquecementos",
+    "birdClassification": {
+      "title": "Clasificación de aves",
+      "desc": "A clasificación de aves identifica aves coñecidas cun modelo cuantizado de Tensorflow. Cando se recoñece unha ave, o seu nome común engádese como sub_label. Esta información inclúese na interface, nos filtros e nas notificacións."
+    },
+    "semanticSearch": {
+      "title": "Pesquisa semántica",
+      "desc": "A pesquisa semántica de Frigate permite atopar obxectos seguidos nos elementos de revisión a partir da propia imaxe, dunha descrición de texto escrita por ti ou dunha xerada automaticamente.",
+      "reindexNow": {
+        "label": "Reindexar agora",
+        "desc": "A reindexación xera de novo os embeddings de todos os obxectos seguidos. O proceso execútase en segundo plano, pode levar a CPU ao máximo e tardar bastante segundo o número de obxectos seguidos que teñas.",
+        "confirmTitle": "Confirmar a reindexación",
+        "confirmDesc": "Seguro que queres reindexar os embeddings de todos os obxectos seguidos? O proceso execútase en segundo plano, pero pode levar a CPU ao máximo e tardar bastante. Podes seguir o progreso na páxina Explorar.",
+        "confirmButton": "Reindexar",
+        "success": "A reindexación iniciouse correctamente.",
+        "alreadyInProgress": "A reindexación xa está en curso.",
+        "error": "Non se puido iniciar a reindexación: {{errorMessage}}"
+      },
+      "modelSize": {
+        "label": "Tamaño do modelo",
+        "desc": "O tamaño do modelo usado para os embeddings da pesquisa semántica.",
+        "small": {
+          "title": "pequeno",
+          "desc": "<em>pequeno</em> usa unha versión cuantizada do modelo que consome menos RAM e vai máis rápido na CPU, cunha diferenza moi pequena na calidade dos embeddings."
+        },
+        "large": {
+          "title": "grande",
+          "desc": "<em>grande</em> usa o modelo Jina completo e execútase automaticamente na GPU se é posible."
+        }
+      }
+    },
+    "faceRecognition": {
+      "title": "Recoñecemento facial",
+      "desc": "O recoñecemento facial permite asignarlles nomes ás persoas; cando se recoñece o seu rostro, Frigate asigna o nome como subetiqueta. Esta información inclúese na interface, nos filtros e nas notificacións.",
+      "modelSize": {
+        "label": "Tamaño do modelo",
+        "desc": "O tamaño do modelo usado para o recoñecemento facial.",
+        "small": {
+          "title": "pequeno",
+          "desc": "<em>pequeno</em> usa un modelo de embeddings faciais FaceNet que funciona con eficiencia na maioría das CPU."
+        },
+        "large": {
+          "title": "grande",
+          "desc": "<em>grande</em> usa un modelo de embeddings faciais ArcFace e execútase automaticamente na GPU se é posible."
+        }
+      }
+    },
+    "licensePlateRecognition": {
+      "title": "Recoñecemento de matrículas",
+      "desc": "Frigate pode recoñecer as matrículas dos vehículos e engadir automaticamente os caracteres detectados ao campo recognized_license_plate, ou un nome coñecido como sub_label, aos obxectos de tipo car. Un uso habitual é ler as matrículas dos coches que entran nunha finca ou que pasan pola rúa."
+    },
+    "restart_required": "Hai que reiniciar (cambiou a configuración dos enriquecementos)",
+    "toast": {
+      "success": "Gardouse a configuración dos enriquecementos. Reinicia Frigate para aplicar os cambios.",
+      "error": "Non se puideron gardar os cambios de configuración: {{errorMessage}}"
+    }
+  },
+  "cameraWizard": {
+    "title": "Engadir cámara",
+    "description": "Segue estes pasos para engadir unha cámara nova á túa instalación de Frigate.",
+    "steps": {
+      "nameAndConnection": "Nome e conexión",
+      "probeOrSnapshot": "Análise ou instantánea",
+      "streamConfiguration": "Configuración das emisións",
+      "validationAndTesting": "Validación e probas"
+    },
+    "save": {
+      "success": "A cámara nova {{cameraName}} gardouse correctamente.",
+      "failure": "Erro ao gardar {{cameraName}}."
+    },
+    "testResultLabels": {
+      "resolution": "Resolución",
+      "video": "Vídeo",
+      "audio": "Audio",
+      "fps": "FPS"
+    },
+    "commonErrors": {
+      "noUrl": "Indica un URL de emisión válido",
+      "testFailed": "A proba da emisión fallou: {{error}}"
+    },
+    "step1": {
+      "description": "Introduce os datos da cámara e escolle se queres analizala ou seleccionar a marca manualmente.",
+      "cameraName": "Nome da cámara",
+      "cameraNamePlaceholder": "p. ex., porta_principal ou Vista do xardín",
+      "host": "Host/enderezo IP",
+      "port": "Porto",
+      "username": "Usuario",
+      "usernamePlaceholder": "Opcional",
+      "password": "Contrasinal",
+      "passwordPlaceholder": "Opcional",
+      "selectTransport": "Selecciona o protocolo de transporte",
+      "cameraBrand": "Marca da cámara",
+      "selectBrand": "Selecciona a marca da cámara para usar o seu modelo de URL",
+      "customUrl": "URL de emisión personalizado",
+      "brandInformation": "Información da marca",
+      "brandUrlFormat": "Para cámaras con este formato de URL RTSP: {{exampleUrl}}",
+      "customUrlPlaceholder": "rtsp://usuario:contrasinal@host:porto/ruta",
+      "connectionSettings": "Configuración da conexión",
+      "detectionMethod": "Método de detección das emisións",
+      "onvifPort": "Porto ONVIF",
+      "probeMode": "Analizar a cámara",
+      "manualMode": "Selección manual",
+      "detectionMethodDescription": "Analiza a cámara con ONVIF (se o admite) para atopar os URL das emisións, ou selecciona manualmente a marca para usar URL predefinidos. Para introducir un URL RTSP personalizado, escolle o método manual e selecciona «Outra».",
+      "onvifPortDescription": "Nas cámaras compatibles con ONVIF adoita ser 80 ou 8080.",
+      "useDigestAuth": "Usar autenticación digest",
+      "useDigestAuthDescription": "Usa a autenticación HTTP digest para ONVIF. Algunhas cámaras precisan un usuario e contrasinal de ONVIF propios en lugar dos do administrador.",
+      "errors": {
+        "brandOrCustomUrlRequired": "Selecciona unha marca de cámara con host/IP ou escolle «Outra» cun URL personalizado",
+        "nameRequired": "O nome da cámara é obrigatorio",
+        "nameLength": "O nome da cámara debe ter 64 caracteres ou menos",
+        "invalidCharacters": "O nome da cámara contén caracteres non válidos",
+        "nameExists": "Xa existe unha cámara con ese nome",
+        "customUrlRtspRequired": "Os URL personalizados deben comezar por \"rtsp://\" ou \"rtsps://\". As emisións que non son RTSP hai que configuralas manualmente.",
+        "onvifPortInvalid": "O porto ONVIF debe ser un número enteiro entre 1 e 65535"
+      }
+    },
+    "step2": {
+      "description": "Analiza a cámara para atopar as emisións dispoñibles ou configúraa manualmente, segundo o método de detección que escolleses.",
+      "testSuccess": "A proba de conexión funcionou!",
+      "testFailed": "A proba de conexión fallou. Revisa os datos e téntao de novo.",
+      "testFailedTitle": "A proba fallou",
+      "streamDetails": "Detalles da emisión",
+      "probing": "Analizando a cámara...",
+      "retry": "Tentar de novo",
+      "testing": {
+        "probingMetadata": "Analizando os metadatos da cámara...",
+        "fetchingSnapshot": "Obtendo unha instantánea da cámara..."
+      },
+      "probeFailed": "Non se puido analizar a cámara: {{error}}",
+      "probingDevice": "Analizando o dispositivo...",
+      "probeSuccessful": "A análise funcionou",
+      "probeError": "Erro na análise",
+      "probeNoSuccess": "A análise non funcionou",
+      "deviceInfo": "Información do dispositivo",
+      "manufacturer": "Fabricante",
+      "model": "Modelo",
+      "firmware": "Firmware",
+      "profiles": "Perfís",
+      "ptzSupport": "Compatibilidade con PTZ",
+      "autotrackingSupport": "Compatibilidade co seguimento automático",
+      "presets": "Preaxustes",
+      "rtspCandidates": "Candidatos RTSP",
+      "rtspCandidatesDescription": "Ao analizar a cámara atopáronse estes URL RTSP. Proba a conexión para ver os metadatos da emisión.",
+      "noRtspCandidates": "Non se atopou ningún URL RTSP na cámara. Pode que as credenciais sexan incorrectas ou que a cámara non admita ONVIF ou o método usado para obter os URL RTSP. Volve atrás e introduce o URL RTSP manualmente.",
+      "candidateStreamTitle": "Candidato {{number}}",
+      "useCandidate": "Usar",
+      "uriCopy": "Copiar",
+      "uriCopied": "URI copiado no portapapeis",
+      "testConnection": "Probar a conexión",
+      "toggleUriView": "Fai clic para mostrar ou ocultar o URI completo",
+      "connected": "Conectado",
+      "notConnected": "Non conectado",
+      "errors": {
+        "hostRequired": "O host ou enderezo IP é obrigatorio"
+      }
+    },
+    "step3": {
+      "description": "Configura as funcións e os roles das emisións e engade máis emisións para a cámara.",
+      "streamsTitle": "Emisións da cámara",
+      "addStream": "Engadir emisión",
+      "addAnotherStream": "Engadir outra emisión",
+      "streamTitle": "Emisión {{number}}",
+      "streamUrl": "URL da emisión",
+      "streamUrlPlaceholder": "rtsp://usuario:contrasinal@host:porto/ruta",
+      "selectStream": "Selecciona unha emisión",
+      "searchCandidates": "Pesquisar candidatos...",
+      "noStreamFound": "Non se atopou ningunha emisión",
+      "url": "URL",
+      "resolution": "Resolución",
+      "selectResolution": "Selecciona a resolución",
+      "quality": "Calidade",
+      "selectQuality": "Selecciona a calidade",
+      "roles": "Roles",
+      "roleLabels": {
+        "detect": "Detección de obxectos",
+        "record": "Gravación",
+        "audio": "Audio"
+      },
+      "testStream": "Probar a conexión",
+      "testSuccess": "A proba da emisión funcionou!",
+      "testFailed": "A proba da emisión fallou",
+      "testFailedTitle": "A proba fallou",
+      "connected": "Conectado",
+      "notConnected": "Non conectado",
+      "featuresTitle": "Funcións",
+      "go2rtc": "Reducir as conexións coa cámara",
+      "appleCompatibility": {
+        "title": "Mellorar a reprodución en dispositivos Apple",
+        "description": "Activa esta opción se ves as gravacións en Safari ou nun iPhone, iPad ou Mac."
+      },
+      "detectRoleWarning": "Polo menos unha emisión debe ter o rol \"detect\" para continuar.",
+      "rolesPopover": {
+        "title": "Roles das emisións",
+        "detect": "Emisión principal para a detección de obxectos.",
+        "record": "Garda segmentos do vídeo segundo a configuración.",
+        "record_sub": "Gravacións de menor calidade para a reprodución adaptativa e unha retención máis longa (normalmente, a emisión secundaria da cámara).",
+        "audio": "Emisión para a detección baseada no audio."
+      },
+      "featuresPopover": {
+        "title": "Funcións da emisión",
+        "description": "Usa a retransmisión de go2rtc para reducir as conexións coa cámara."
+      },
+      "ptz": {
+        "title": "Activar os controis PTZ",
+        "detectedNote": "Detectouse compatibilidade con PTZ mediante ONVIF. Se é unha cámara PTZ, con esta opción activada poderás controlar o xiro, a inclinación e o zoom desde a interface.",
+        "connectionDetails": "Datos de conexión ONVIF",
+        "host": "Host ONVIF",
+        "port": "Porto ONVIF",
+        "username": "Usuario ONVIF",
+        "password": "Contrasinal ONVIF",
+        "hostRequiredWarning": "Precísanse un host e un porto ONVIF cando os controis PTZ están activados."
+      }
+    },
+    "step4": {
+      "description": "Validación e análise finais antes de gardar a cámara nova. Conecta todas as emisións antes de gardar.",
+      "validationTitle": "Validación das emisións",
+      "connectAllStreams": "Conectar todas as emisións",
+      "reconnectionSuccess": "A reconexión funcionou.",
+      "reconnectionPartial": "Algunhas emisións non se puideron volver conectar.",
+      "streamUnavailable": "A vista previa da emisión non está dispoñible",
+      "reload": "Recargar",
+      "connecting": "Conectando...",
+      "streamTitle": "Emisión {{number}}",
+      "valid": "Válida",
+      "failed": "Erro",
+      "notTested": "Sen probar",
+      "connectStream": "Conectar",
+      "connectingStream": "Conectando",
+      "disconnectStream": "Desconectar",
+      "estimatedBandwidth": "Largura de banda estimada",
+      "roles": "Roles",
+      "ffmpegModule": "Usar o modo de compatibilidade da emisión",
+      "ffmpegModuleDescription": "Se a emisión non carga despois de varios intentos, proba a activar isto. Frigate usará o módulo ffmpeg con go2rtc, o que pode mellorar a compatibilidade con algunhas cámaras.",
+      "none": "Ningunha",
+      "error": "Erro",
+      "streamValidated": "A emisión {{number}} validouse correctamente",
+      "streamValidationFailed": "Fallou a validación da emisión {{number}}",
+      "saveAndApply": "Gardar a cámara nova",
+      "saveError": "A configuración non é válida. Revísaa.",
+      "issues": {
+        "title": "Validación das emisións",
+        "videoCodecGood": "O códec de vídeo é {{codec}}.",
+        "audioCodecGood": "O códec de audio é {{codec}}.",
+        "resolutionHigh": "Unha resolución de {{resolution}} pode aumentar o uso de recursos.",
+        "resolutionLow": "Unha resolución de {{resolution}} pode ser demasiado baixa para detectar con fiabilidade obxectos pequenos.",
+        "resolutionUnknown": "Non se puido determinar a resolución desta emisión. Deberías establecer manualmente a resolución de detección en Configuración ou no ficheiro de configuración.",
+        "noAudioWarning": "Non se detectou audio nesta emisión; as gravacións non terán audio.",
+        "audioCodecRecordError": "Precísase o códec de audio AAC para que as gravacións teñan audio.",
+        "audioCodecRequired": "Precísase unha emisión con audio para a detección de audio.",
+        "restreamingWarning": "Reducir as conexións coa cámara na emisión de gravación pode aumentar un pouco o uso de CPU.",
+        "brands": {
+          "reolink-rtsp": "Non se recomenda RTSP con Reolink. Activa HTTP na configuración do firmware da cámara e volve iniciar o asistente.",
+          "reolink-http": "As emisións HTTP de Reolink deberían usar FFmpeg para mellorar a compatibilidade. Activa «Usar o modo de compatibilidade da emisión» para esta emisión."
+        },
+        "dahua": {
+          "substreamWarning": "A emisión secundaria 1 está limitada a unha resolución baixa. Moitas cámaras Dahua / Amcrest / EmpireTech admiten outras emisións secundarias que hai que activar na configuración da cámara. Recoméndase comprobalo e usalas se están dispoñibles."
+        },
+        "hikvision": {
+          "substreamWarning": "A emisión secundaria 1 está limitada a unha resolución baixa. Moitas cámaras Hikvision admiten outras emisións secundarias que hai que activar na configuración da cámara. Recoméndase comprobalo e usalas se están dispoñibles."
+        }
+      }
+    }
+  },
+  "cameraManagement": {
+    "title": "Xestionar cámaras",
+    "description": "Engade, edita e elimina cámaras, controla o estado de cada unha e configura os axustes por perfil e tipo de cámara. Para configurar as emisións, a detección, o movemento e outras opcións propias da cámara, escolle a sección correspondente en Configuración das cámaras.",
+    "addCamera": "Engadir unha cámara nova",
+    "deleteCamera": "Eliminar a cámara",
+    "deleteCameraDialog": {
+      "title": "Eliminar a cámara",
+      "description": "Ao eliminar unha cámara bórranse definitivamente todas as súas gravacións, obxectos seguidos e configuración. Pode que teñas que quitar manualmente as emisións de go2rtc asociadas a esta cámara.",
+      "selectPlaceholder": "Escolle unha cámara…",
+      "confirmTitle": "Seguro que queres continuar?",
+      "confirmWarning": "A eliminación de <strong>{{cameraName}}</strong> non se pode desfacer.",
+      "deleteExports": "Eliminar tamén as exportacións desta cámara",
+      "confirmButton": "Eliminar definitivamente",
+      "success": "A cámara {{cameraName}} eliminouse correctamente",
+      "error": "Non se puido eliminar a cámara {{cameraName}}"
+    },
+    "editCamera": "Editar a cámara:",
+    "selectCamera": "Selecciona unha cámara",
+    "backToSettings": "Volver á configuración da cámara",
+    "streams": {
+      "title": "Estado e detalles das cámaras",
+      "label": "Estado da cámara",
+      "description": "Establece o estado de funcionamento de cada cámara.<br /><br /><strong>Acendida</strong>: as emisións procésanse con normalidade.<br /><strong>Apagada</strong>: detén temporalmente o procesamento. Non se conserva ao reiniciar Frigate.<br /><strong>Desactivada</strong>: detén o procesamento e garda o cambio na configuración. Hai que reiniciar para volver activar unha cámara desactivada.<br /><br /><em>Nota: desactivar unha cámara non afecta ás retransmisións de go2rtc.</em><br /><br />Arrastra a asa para cambiar a orde das cámaras activas en toda a interface, incluídos o panel en directo e os menús de selección de cámaras.",
+      "disabledSubheading": "Desactivada na configuración",
+      "status": {
+        "on": "Acendida",
+        "off": "Apagada",
+        "disabled": "Desactivado"
+      },
+      "enableSuccess": "Activouse {{cameraName}}. Reinicia Frigate para aplicar o cambio.",
+      "disableSuccess": "Desactivouse {{cameraName}} e gardouse na configuración.",
+      "reorderHandle": "Arrastra para cambiar a orde",
+      "saving": "Gardando…",
+      "saved": "Gardado",
+      "details": {
+        "edit": "Editar os detalles da cámara",
+        "title": "Editar os detalles da cámara",
+        "description": "Actualiza o nome que se mostra, o URL externo e a visibilidade desta cámara en toda a interface de Frigate.",
+        "friendlyNameLabel": "Nome que se mostra",
+        "friendlyNameHelp": "Nome descritivo desta cámara en toda a interface de Frigate. Déixao baleiro para usar o ID da cámara.",
+        "webuiUrlLabel": "URL da interface web da cámara",
+        "webuiUrlHelp": "URL para abrir a interface web da cámara directamente desde a vista de depuración. Déixao baleiro para desactivar a ligazón.",
+        "webuiUrlInvalid": "Debe ser un URL válido (p. ex., https://example.com).",
+        "dashboardLabel": "Mostrar no panel en directo",
+        "dashboardHelp": "Mostra esta cámara no panel en directo predeterminado, Todas as cámaras. Segue dispoñible no resto de sitios, incluídos os grupos de cámaras.",
+        "reviewLabel": "Mostrar en Revisión",
+        "reviewHelp": "Mostra esta cámara en Revisión, incluídos o filtro de cámaras, a revisión de movemento e a vista do historial."
+      }
+    },
+    "cameraConfig": {
+      "add": "Engadir cámara",
+      "edit": "Editar a cámara",
+      "description": "Configura a cámara, incluídas as emisións de entrada e os roles.",
+      "name": "Nome da cámara",
+      "nameRequired": "O nome da cámara é obrigatorio",
+      "nameLength": "O nome da cámara debe ter menos de 64 caracteres.",
+      "namePlaceholder": "p. ex., porta_principal ou Vista do xardín",
+      "enabled": "Activado",
+      "ffmpeg": {
+        "inputs": "Emisións de entrada",
+        "path": "Ruta da emisión",
+        "pathRequired": "A ruta da emisión é obrigatoria",
+        "pathPlaceholder": "rtsp://...",
+        "roles": "Roles",
+        "rolesRequired": "Precísase polo menos un rol",
+        "rolesUnique": "Cada rol (audio, detect, record) só se pode asignar a unha emisión",
+        "addInput": "Engadir emisión de entrada",
+        "removeInput": "Quitar emisión de entrada",
+        "inputsRequired": "Precísase polo menos unha emisión de entrada"
+      },
+      "go2rtcStreams": "Emisións de go2rtc",
+      "streamUrls": "URL das emisións",
+      "addUrl": "Engadir URL",
+      "addGo2rtcStream": "Engadir emisión de go2rtc",
+      "toast": {
+        "success": "A cámara {{cameraName}} gardouse correctamente"
+      }
+    },
+    "profiles": {
+      "title": "Cámaras segundo o perfil",
+      "selectLabel": "Selecciona un perfil",
+      "description": "Configura que cámaras se acenden ou se apagan ao activar un perfil. As cámaras en «Herdar» manteñen o seu estado predeterminado.",
+      "inherit": "Herdar",
+      "on": "Acendida",
+      "off": "Apagada"
+    },
+    "cameraType": {
+      "title": "Tipo de cámara",
+      "label": "Tipo de cámara",
+      "description": "Establece o tipo de cada cámara. As cámaras LPR dedicadas teñen un único fin: cun zoom óptico potente, captan as matrículas de vehículos afastados. A maioría das cámaras deberían usar o tipo normal, salvo que a cámara sexa só para LPR e teña a imaxe centrada nas matrículas.",
+      "normal": "Normal",
+      "dedicatedLpr": "LPR dedicada",
+      "saveSuccess": "Actualizouse o tipo de cámara de {{cameraName}}. Reinicia Frigate para aplicar os cambios."
+    },
+    "clone": {
+      "sectionTitle": "Clonar a configuración",
+      "sectionDescription": "Copia a configuración dunha cámara a outra ou a unha nova.",
+      "button": "Clonar a configuración",
+      "title": "Clonar a configuración da cámara",
+      "description": "Copia a configuración dunha cámara a outra ou a varias, ou a unha nova. Nunca se copia a identidade (nome, nome descritivo, URL da interface web e orde).",
+      "source": {
+        "label": "Cámara de orixe",
+        "placeholder": "Selecciona unha cámara de orixe",
+        "required": "Selecciona unha cámara de orixe"
+      },
+      "target": {
+        "legend": "Destino",
+        "newRadio": "Cámara nova",
+        "newNameLabel": "Nome da cámara",
+        "newNamePlaceholder": "p. ex., porta_traseira ou Porta traseira",
+        "newNameRequired": "O nome da cámara é obrigatorio",
+        "newNameInvalid": "O nome da cámara non é válido",
+        "newNameCollision": "Xa existe unha cámara con este nome",
+        "newStreamsForced": "Nunha cámara nova sempre se copian as emisións.",
+        "existingCamerasRadio": "Cámaras existentes",
+        "allCameras": "Todas as cámaras",
+        "existingPlaceholder": "Selecciona polo menos unha cámara",
+        "existingDisabled": "Non hai outras cámaras ás que copiar"
+      },
+      "categories": {
+        "legend": "Configuración que se vai clonar",
+        "description": "Escolle que opcións se copian da cámara de orixe.",
+        "selectAll": "Seleccionar todo",
+        "selectNone": "Non seleccionar nada",
+        "resetDefaults": "Restablecer os valores predeterminados",
+        "general": "Xeral",
+        "spatial": "Configuración espacial",
+        "streams": "Emisións",
+        "spatialWarningTitle": "As resolucións non coinciden",
+        "spatialWarning": "A resolución de detección da cámara de orixe {{srcCamera}} ({{srcWidth}}×{{srcHeight}}) é distinta da de: {{cameras}}. Pode que os polígonos non queden ben colocados nesas cámaras. Estas opcións están desactivadas de forma predeterminada; actívaas para copialas tal cal.",
+        "restartHint": "Hai que reiniciar",
+        "items": {
+          "record": "Gravación",
+          "snapshots": "Instantáneas",
+          "review": "Revisión",
+          "motion": "Detección de movemento",
+          "objects": "Obxectos",
+          "audio": "Detección de audio",
+          "audio_transcription": "Transcrición de audio",
+          "notifications": "Notificacións",
+          "birdseye": "Birdseye",
+          "mqtt": "MQTT",
+          "timestamp_style": "Estilo da marca de tempo",
+          "onvif": "ONVIF",
+          "lpr": "Recoñecemento de matrículas",
+          "face_recognition": "Recoñecemento facial",
+          "semantic_search": "Pesquisa semántica",
+          "genai": "IA xenerativa",
+          "type": "Tipo de cámara (normal / LPR dedicada)",
+          "profiles": "Perfís",
+          "detect": "Dimensións de detección",
+          "zones": "Zonas",
+          "motion_mask": "Máscaras de movemento",
+          "object_masks": "Máscaras de obxectos",
+          "ffmpeg_live": "URL e roles das emisións"
+        }
+      },
+      "footer": {
+        "changeCount_one": "Aplicarase {{count}} cambio",
+        "changeCount_other": "Aplicaranse {{count}} cambios",
+        "restartNeeded": "Haberá que reiniciar para algúns cambios.",
+        "liveOnly": "Todos os cambios se aplicarán no momento, sen reiniciar.",
+        "submit": "Clonar",
+        "submitting": "Clonando…"
+      },
+      "toast": {
+        "success": "Copiouse a configuración a {{cameraName}}",
+        "successWithRestart": "Copiouse a configuración a {{cameraName}}. Reinicia Frigate para aplicar todos os cambios.",
+        "successMulti_one": "Copiouse a configuración a {{count}} cámara",
+        "successMulti_other": "Copiouse a configuración a {{count}} cámaras",
+        "successMultiWithRestart_one": "Copiouse a configuración a {{count}} cámara. Reinicia Frigate para aplicar todos os cambios.",
+        "successMultiWithRestart_other": "Copiouse a configuración a {{count}} cámaras. Reinicia Frigate para aplicar todos os cambios.",
+        "partialFailure": "{{successCount}} seccións aplicadas; «{{failedSection}}» fallou: {{errorMessage}}",
+        "partialFailureMulti": "Copiado a {{successCount}} cámara(s); fallou en {{failed}}: {{errorMessage}}",
+        "newCameraPartialFailure": "Creouse a cámara {{cameraName}}, pero non se puideron copiar algunhas opcións: {{errorMessage}}",
+        "sourceMissing": "A cámara de orixe xa non existe",
+        "submitError": "Non se puido clonar a cámara: {{errorMessage}}"
+      }
+    }
+  },
+  "cameraReview": {
+    "title": "Configuración de revisión da cámara",
+    "object_descriptions": {
+      "title": "Descricións de obxectos con IA xenerativa",
+      "desc": "Activa ou desactiva temporalmente as descricións de obxectos con IA xenerativa nesta cámara ata que se reinicie Frigate. Se se desactivan, non se solicitarán descricións para os obxectos seguidos nesta cámara."
+    },
+    "review_descriptions": {
+      "title": "Descricións de revisións con IA xenerativa",
+      "desc": "Activa ou desactiva temporalmente as descricións de revisións con IA xenerativa nesta cámara ata que se reinicie Frigate. Se se desactivan, non se solicitarán descricións para os elementos de revisión desta cámara."
+    },
+    "review": {
+      "title": "Revisión",
+      "desc": "Activa ou desactiva temporalmente as alertas e as deteccións desta cámara ata que se reinicie Frigate. Se se desactivan, non se xerarán elementos de revisión novos. ",
+      "alerts": "Alertas ",
+      "detections": "Deteccións "
+    },
+    "reviewClassification": {
+      "title": "Clasificación das revisións",
+      "desc": "Frigate clasifica os elementos de revisión en Alertas e Deteccións. De forma predeterminada, todos os obxectos <em>person</em> e <em>car</em> se consideran Alertas. Podes afinar a clasificación configurando zonas obrigatorias.",
+      "noDefinedZones": "Non hai zonas definidas para esta cámara.",
+      "objectAlertsTips": "Todos os obxectos {{alertsLabels}} de {{cameraName}} aparecerán como Alertas.",
+      "zoneObjectAlertsTips": "Todos os obxectos {{alertsLabels}} detectados en {{zone}} de {{cameraName}} aparecerán como Alertas.",
+      "objectDetectionsTips": "Todos os obxectos {{detectionsLabels}} sen clasificar de {{cameraName}} aparecerán como Deteccións, sexa cal sexa a zona na que estean.",
+      "zoneObjectDetectionsTips": {
+        "text": "Todos os obxectos {{detectionsLabels}} sen clasificar en {{zone}} de {{cameraName}} aparecerán como Deteccións.",
+        "notSelectDetections": "Todos os obxectos {{detectionsLabels}} detectados en {{zone}} de {{cameraName}} que non se clasifiquen como Alertas aparecerán como Deteccións, sexa cal sexa a zona na que estean.",
+        "regardlessOfZoneObjectDetectionsTips": "Todos os obxectos {{detectionsLabels}} sen clasificar de {{cameraName}} aparecerán como Deteccións, sexa cal sexa a zona na que estean."
+      },
+      "unsavedChanges": "Clasificación das revisións de {{camera}} sen gardar",
+      "selectAlertsZones": "Selecciona as zonas para as Alertas",
+      "selectDetectionsZones": "Selecciona as zonas para as Deteccións",
+      "limitDetections": "Limitar as deteccións a zonas concretas",
+      "toast": {
+        "success": "Gardouse a configuración da clasificación das revisións. Reinicia Frigate para aplicar os cambios."
+      }
+    }
+  },
+  "masksAndZones": {
+    "filter": {
+      "all": "Todas as máscaras e zonas"
+    },
+    "restart_required": "Hai que reiniciar (cambiaron as máscaras ou zonas)",
+    "disabledInConfig": "O elemento está desactivado no ficheiro de configuración",
+    "addDisabledProfile": "Engádeo antes á configuración base e despois sobrescríbeo no perfil",
+    "profileBase": "(base)",
+    "profileOverride": "(sobrescrito)",
+    "toast": {
+      "success": {
+        "copyCoordinates": "As coordenadas de {{polyName}} copiáronse no portapapeis."
+      },
+      "error": {
+        "copyCoordinatesFailed": "Non se puideron copiar as coordenadas no portapapeis."
+      }
+    },
+    "motionMaskLabel": "Máscara de movemento {{number}}",
+    "objectMaskLabel": "Máscara de obxecto {{number}}",
+    "form": {
+      "id": {
+        "error": {
+          "mustNotBeEmpty": "O ID non pode estar baleiro.",
+          "alreadyExists": "Esta cámara xa ten unha máscara con este ID."
+        }
+      },
+      "name": {
+        "error": {
+          "mustNotBeEmpty": "O nome non pode estar baleiro."
+        }
+      },
+      "zoneName": {
+        "error": {
+          "mustBeAtLeastTwoCharacters": "O nome da zona debe ter polo menos 2 caracteres.",
+          "mustNotBeSameWithCamera": "O nome da zona non pode ser igual ca o da cámara.",
+          "alreadyExists": "Esta cámara xa ten unha zona con este nome.",
+          "mustNotContainPeriod": "O nome da zona non pode conter puntos.",
+          "hasIllegalCharacter": "O nome da zona contén caracteres non permitidos.",
+          "mustHaveAtLeastOneLetter": "O nome da zona debe ter polo menos unha letra."
+        }
+      },
+      "distance": {
+        "error": {
+          "text": "A distancia debe ser maior ou igual que 0.1.",
+          "mustBeFilled": "Hai que encher todos os campos de distancia para usar a estimación de velocidade."
+        }
+      },
+      "inertia": {
+        "error": {
+          "mustBeAboveZero": "A inercia debe ser maior que 0."
+        }
+      },
+      "loiteringTime": {
+        "error": {
+          "mustBeGreaterOrEqualZero": "O tempo de permanencia debe ser maior ou igual que 0."
+        }
+      },
+      "speed": {
+        "error": {
+          "mustBeGreaterOrEqualTo": "O limiar de velocidade debe ser maior ou igual que 0.1."
+        }
+      },
+      "polygonDrawing": {
+        "type": {
+          "zone": "zona",
+          "motion_mask": "máscara de movemento",
+          "object_mask": "máscara de obxecto"
+        },
+        "removeLastPoint": "Quitar o último punto",
+        "reset": {
+          "label": "Borrar todos os puntos"
+        },
+        "snapPoints": {
+          "true": "Axustar os puntos",
+          "false": "Non axustar os puntos"
+        },
+        "delete": {
+          "title": "Confirmar a eliminación",
+          "desc": "Seguro que queres eliminar ({{type}}) <em>{{name}}</em>?",
+          "success": "Eliminouse {{name}}."
+        },
+        "revertOverride": {
+          "title": "Volver á configuración base",
+          "desc": "Quitaranse os cambios do perfil en <em>{{name}}</em> ({{type}}) e volverase á configuración base."
+        },
+        "error": {
+          "mustBeFinished": "Hai que rematar de debuxar o polígono antes de gardar."
+        }
+      }
+    },
+    "zones": {
+      "label": "Zonas",
+      "documentTitle": "Editar a zona - Frigate",
+      "desc": {
+        "title": "As zonas permiten definir unha área concreta da imaxe para saber se un obxecto está dentro dela.",
+        "documentation": "Documentación"
+      },
+      "add": "Engadir zona",
+      "edit": "Editar a zona",
+      "point_one": "{{count}} punto",
+      "point_other": "{{count}} puntos",
+      "clickDrawPolygon": "Fai clic para debuxar un polígono na imaxe.",
+      "name": {
+        "title": "Nome",
+        "inputPlaceHolder": "Introduce un nome…",
+        "tips": "O nome debe ter polo menos 2 caracteres e unha letra, e non pode ser o dunha cámara nin o doutra zona desta cámara."
+      },
+      "enabled": {
+        "title": "Activado",
+        "description": "Indica se esta zona está activa no ficheiro de configuración. Se está desactivada, MQTT non a pode activar. As zonas desactivadas ignóranse durante a execución."
+      },
+      "inertia": {
+        "title": "Inercia",
+        "desc": "Indica cantos fotogramas ten que estar un obxecto nunha zona para que se considere dentro dela. <em>Predeterminado: 3</em>"
+      },
+      "loiteringTime": {
+        "title": "Tempo de permanencia",
+        "desc": "Tempo mínimo, en segundos, que o obxecto ten que estar na zona para que se active. <em>Predeterminado: 0</em>"
+      },
+      "objects": {
+        "title": "Obxectos",
+        "desc": "Lista de obxectos aos que se aplica esta zona."
+      },
+      "allObjects": "Todos os obxectos",
+      "speedEstimation": {
+        "title": "Estimación da velocidade",
+        "desc": "Activa a estimación da velocidade dos obxectos nesta zona. A zona debe ter exactamente 4 puntos.",
+        "lineADistance": "Distancia da liña A ({{unit}})",
+        "lineBDistance": "Distancia da liña B ({{unit}})",
+        "lineCDistance": "Distancia da liña C ({{unit}})",
+        "lineDDistance": "Distancia da liña D ({{unit}})"
+      },
+      "speedThreshold": {
+        "title": "Limiar de velocidade ({{unit}})",
+        "desc": "Indica a velocidade mínima dos obxectos para que se teñan en conta nesta zona.",
+        "toast": {
+          "error": {
+            "pointLengthError": "Desactivouse a estimación da velocidade nesta zona. As zonas con estimación da velocidade deben ter exactamente 4 puntos.",
+            "loiteringTimeError": "As zonas cun tempo de permanencia maior que 0 non se deben usar coa estimación da velocidade."
+          }
+        }
+      },
+      "toast": {
+        "success": "Gardouse a zona ({{zoneName}})."
+      }
+    },
+    "motionMasks": {
+      "label": "Máscara de movemento",
+      "documentTitle": "Editar a máscara de movemento - Frigate",
+      "desc": {
+        "title": "As máscaras de movemento serven para evitar que certos tipos de movemento activen a detección. Se tapas demasiado, será máis difícil seguir os obxectos.",
+        "documentation": "Documentación"
+      },
+      "add": "Nova máscara de movemento",
+      "edit": "Editar a máscara de movemento",
+      "defaultName": "Máscara de movemento {{number}}",
+      "context": {
+        "title": "As máscaras de movemento serven para evitar que certos tipos de movemento activen a detección (por exemplo, pólas de árbores ou marcas de tempo da cámara). Úsaas <em>moi pouco</em>: se tapas demasiado, será máis difícil seguir os obxectos."
+      },
+      "point_one": "{{count}} punto",
+      "point_other": "{{count}} puntos",
+      "clickDrawPolygon": "Fai clic para debuxar un polígono na imaxe.",
+      "name": {
+        "title": "Nome",
+        "description": "Nome descritivo opcional para esta máscara de movemento.",
+        "placeholder": "Introduce un nome..."
+      },
+      "polygonAreaTooLarge": {
+        "title": "A máscara de movemento cobre o {{polygonArea}}% da imaxe da cámara. Non se recomendan máscaras de movemento grandes.",
+        "tips": "As máscaras de movemento non impiden que se detecten obxectos. Para iso debes usar unha zona obrigatoria."
+      },
+      "toast": {
+        "success": {
+          "title": "Gardouse {{polygonName}}.",
+          "noName": "Gardouse a máscara de movemento."
+        }
+      }
+    },
+    "objectMasks": {
+      "label": "Máscaras de obxectos",
+      "documentTitle": "Editar a máscara de obxecto - Frigate",
+      "desc": {
+        "title": "As máscaras de filtro de obxectos serven para descartar falsos positivos dun tipo de obxecto segundo a súa posición.",
+        "documentation": "Documentación"
+      },
+      "add": "Engadir máscara de obxecto",
+      "edit": "Editar a máscara de obxecto",
+      "context": "As máscaras de filtro de obxectos serven para descartar falsos positivos dun tipo de obxecto segundo a súa posición.",
+      "point_one": "{{count}} punto",
+      "point_other": "{{count}} puntos",
+      "clickDrawPolygon": "Fai clic para debuxar un polígono na imaxe.",
+      "name": {
+        "title": "Nome",
+        "description": "Nome descritivo opcional para esta máscara de obxecto.",
+        "placeholder": "Introduce un nome..."
+      },
+      "objects": {
+        "title": "Obxectos",
+        "desc": "Tipo de obxecto ao que se aplica esta máscara.",
+        "allObjectTypes": "Todos os tipos de obxecto"
+      },
+      "toast": {
+        "success": {
+          "title": "Gardouse {{polygonName}}.",
+          "noName": "Gardouse a máscara de obxecto."
+        }
+      }
+    },
+    "masks": {
+      "enabled": {
+        "title": "Activado",
+        "description": "Indica se esta máscara está activada no ficheiro de configuración. Se está desactivada, MQTT non a pode activar. As máscaras desactivadas ignóranse durante a execución."
+      }
+    }
+  },
+  "motionDetectionTuner": {
+    "title": "Axuste da detección de movemento",
+    "unsavedChanges": "Cambios sen gardar no axuste do movemento ({{camera}})",
+    "desc": {
+      "title": "Frigate usa a detección de movemento como primeira comprobación para saber se pasa algo na imaxe que mereza analizarse coa detección de obxectos.",
+      "documentation": "Ler a guía de axuste do movemento"
+    },
+    "Threshold": {
+      "title": "Limiar",
+      "desc": "O limiar determina canto ten que cambiar a luminancia dun píxel para considerarse movemento. <em>Predeterminado: 30</em>"
+    },
+    "contourArea": {
+      "title": "Área do contorno",
+      "desc": "A área do contorno serve para decidir que grupos de píxeles cambiados contan como movemento. <em>Predeterminado: 10</em>"
+    },
+    "improveContrast": {
+      "title": "Mellorar o contraste",
+      "desc": "Mellora o contraste nas escenas máis escuras. <em>Predeterminado: activado</em>"
+    },
+    "toast": {
+      "success": "Gardouse a configuración do movemento."
+    }
+  },
+  "debug": {
+    "title": "Depuración",
+    "detectorDesc": "Frigate usa os teus detectores ({{detectors}}) para detectar obxectos no vídeo da cámara.",
+    "desc": "A vista de depuración mostra en tempo real os obxectos seguidos e as súas estatísticas. A lista de obxectos mostra un resumo, con certo atraso, dos obxectos detectados.",
+    "openCameraWebUI": "Abrir a interface web de {{camera}}",
+    "debugging": "Depuración",
+    "objectList": "Lista de obxectos",
+    "noObjects": "Sen obxectos",
+    "audio": {
+      "title": "Audio",
+      "noAudioDetections": "Sen deteccións de audio",
+      "score": "puntuación",
+      "currentRMS": "RMS actual",
+      "currentdbFS": "dbFS actual"
+    },
+    "boundingBoxes": {
+      "title": "Caixas delimitadoras",
+      "desc": "Mostra as caixas delimitadoras arredor dos obxectos seguidos",
+      "colors": {
+        "label": "Cores das caixas delimitadoras",
+        "info": "<li>Ao iniciar, asígnase unha cor distinta a cada etiqueta de obxecto</li><li>Unha liña fina azul escura indica que o obxecto non se detecta neste momento</li><li>Unha liña fina gris indica que o obxecto se detecta como inmóbil</li><li>Unha liña grosa indica que o obxecto é o obxectivo do seguimento automático (cando está activado)</li>"
+      }
+    },
+    "timestamp": {
+      "title": "Marca de tempo",
+      "desc": "Superpón unha marca de tempo na imaxe"
+    },
+    "zones": {
+      "title": "Zonas",
+      "desc": "Mostra o contorno das zonas definidas"
+    },
+    "mask": {
+      "title": "Máscaras de movemento",
+      "desc": "Mostra os polígonos das máscaras de movemento"
+    },
+    "motion": {
+      "title": "Caixas de movemento",
+      "desc": "Mostra caixas arredor das áreas nas que se detecta movemento",
+      "tips": "<p><strong>Caixas de movemento</strong></p><br><p>Superpóñense caixas vermellas nas áreas da imaxe nas que se está detectando movemento</p>"
+    },
+    "regions": {
+      "title": "Rexións",
+      "desc": "Mostra unha caixa coa rexión de interese que se envía ao detector de obxectos",
+      "tips": "<p><strong>Caixas de rexión</strong></p><br><p>Superpóñense caixas de cor verde brillante nas áreas de interese da imaxe que se envían ao detector de obxectos.</p>"
+    },
+    "paths": {
+      "title": "Traxectorias",
+      "desc": "Mostra os puntos importantes da traxectoria do obxecto seguido",
+      "tips": "<p><strong>Traxectorias</strong></p><br><p>As liñas e os círculos indican os puntos importantes polos que pasou o obxecto seguido durante o seu ciclo de vida.</p>"
+    },
+    "objectShapeFilterDrawing": {
+      "title": "Debuxo do filtro de forma de obxectos",
+      "desc": "Debuxa un rectángulo na imaxe para ver a súa área e proporción",
+      "tips": "Activa esta opción para debuxar un rectángulo na imaxe da cámara e ver a súa área e proporción. Podes usar eses valores nos parámetros do filtro de forma de obxectos da configuración.",
+      "score": "Puntuación",
+      "ratio": "Proporción",
+      "area": "Área"
+    }
+  },
+  "timestampPosition": {
+    "tl": "Arriba á esquerda",
+    "tr": "Arriba á dereita",
+    "bl": "Abaixo á esquerda",
+    "br": "Abaixo á dereita"
+  },
+  "users": {
+    "title": "Usuarios",
+    "management": {
+      "title": "Xestión de usuarios",
+      "desc": "Xestiona as contas de usuario desta instancia de Frigate.",
+      "authDisabled": "A autenticación integrada está desactivada. Estas contas só serven para iniciar sesión cando se active."
+    },
+    "addUser": "Engadir usuario",
+    "updatePassword": "Restablecer o contrasinal",
+    "toast": {
+      "success": {
+        "createUser": "O usuario {{user}} creouse correctamente",
+        "deleteUser": "O usuario {{user}} eliminouse correctamente",
+        "updatePassword": "O contrasinal actualizouse correctamente.",
+        "roleUpdated": "Actualizouse o rol de {{user}}"
+      },
+      "error": {
+        "setPasswordFailed": "Non se puido gardar o contrasinal: {{errorMessage}}",
+        "createUserFailed": "Non se puido crear o usuario: {{errorMessage}}",
+        "deleteUserFailed": "Non se puido eliminar o usuario: {{errorMessage}}",
+        "roleUpdateFailed": "Non se puido actualizar o rol: {{errorMessage}}"
+      }
+    },
+    "table": {
+      "username": "Usuario",
+      "actions": "Accións",
+      "role": "Rol",
+      "noUsers": "Non se atoparon usuarios.",
+      "changeRole": "Cambiar o rol do usuario",
+      "password": "Restablecer o contrasinal",
+      "deleteUser": "Eliminar o usuario"
+    },
+    "dialog": {
+      "form": {
+        "user": {
+          "title": "Usuario",
+          "desc": "Só se permiten letras, números, puntos e guións baixos.",
+          "placeholder": "Introduce o nome de usuario"
+        },
+        "password": {
+          "title": "Contrasinal",
+          "placeholder": "Introduce o contrasinal",
+          "show": "Mostrar o contrasinal",
+          "hide": "Ocultar o contrasinal",
+          "confirm": {
+            "title": "Confirmar o contrasinal",
+            "placeholder": "Confirmar o contrasinal"
+          },
+          "requirements": {
+            "title": "Requisitos do contrasinal:",
+            "length": "Polo menos 12 caracteres"
+          },
+          "match": "Os contrasinais coinciden",
+          "notMatch": "Os contrasinais non coinciden"
+        },
+        "newPassword": {
+          "title": "Contrasinal novo",
+          "placeholder": "Introduce o contrasinal novo",
+          "confirm": {
+            "placeholder": "Repite o contrasinal novo"
+          }
+        },
+        "currentPassword": {
+          "title": "Contrasinal actual",
+          "placeholder": "Introduce o teu contrasinal actual"
+        },
+        "usernameIsRequired": "O nome de usuario é obrigatorio",
+        "passwordIsRequired": "O contrasinal é obrigatorio"
+      },
+      "createUser": {
+        "title": "Crear un usuario novo",
+        "desc": "Engade unha conta de usuario e indica un rol para darlle acceso a partes da interface de Frigate.",
+        "usernameOnlyInclude": "O nome de usuario só pode incluír letras, números, . ou _",
+        "usernameOnlyDots": "O nome de usuario non pode conter só puntos",
+        "confirmPassword": "Confirma o contrasinal"
+      },
+      "deleteUser": {
+        "title": "Eliminar o usuario",
+        "desc": "Esta acción non se pode desfacer. Eliminaranse definitivamente a conta de usuario e todos os datos asociados.",
+        "warn": "Seguro que queres eliminar <strong>{{username}}</strong>?"
+      },
+      "passwordSetting": {
+        "cannotBeEmpty": "O contrasinal non pode estar baleiro",
+        "doNotMatch": "Os contrasinais non coinciden",
+        "currentPasswordRequired": "O contrasinal actual é obrigatorio",
+        "incorrectCurrentPassword": "O contrasinal actual é incorrecto",
+        "passwordVerificationFailed": "Non se puido verificar o contrasinal",
+        "updatePassword": "Actualizar o contrasinal de {{username}}",
+        "setPassword": "Establecer contrasinal",
+        "desc": "Crea un contrasinal seguro para protexer esta conta.",
+        "multiDeviceWarning": "Nos demais dispositivos nos que tes a sesión iniciada haberá que volver iniciala nun prazo de {{refresh_time}}.",
+        "multiDeviceAdmin": "Tamén podes obrigar a todos os usuarios a autenticarse de novo inmediatamente se cambias o segredo JWT."
+      },
+      "changeRole": {
+        "title": "Cambiar o rol do usuario",
+        "select": "Selecciona un rol",
+        "desc": "Actualiza os permisos de <strong>{{username}}</strong>",
+        "roleInfo": {
+          "intro": "Selecciona o rol axeitado para este usuario:",
+          "admin": "Administrador",
+          "adminDesc": "Acceso completo a todas as funcións.",
+          "viewer": "Espectador",
+          "viewerDesc": "Só pode usar os paneis en directo, Revisión, Explorar e Exportacións.",
+          "customDesc": "Rol personalizado con acceso a cámaras concretas."
+        }
+      }
+    }
+  },
+  "roles": {
+    "management": {
+      "title": "Xestión dos roles de espectador",
+      "desc": "Xestiona os roles de espectador personalizados desta instancia de Frigate e as cámaras ás que teñen acceso."
+    },
+    "addRole": "Engadir rol",
+    "table": {
+      "role": "Rol",
+      "cameras": "Cámaras",
+      "actions": "Accións",
+      "noRoles": "Non se atoparon roles personalizados.",
+      "editCameras": "Editar as cámaras",
+      "deleteRole": "Eliminar o rol",
+      "cameraCount_one": "{{count}} cámara",
+      "cameraCount_other": "{{count}} cámaras"
+    },
+    "toast": {
+      "success": {
+        "createRole": "O rol {{role}} creouse correctamente",
+        "updateCameras": "Actualizáronse as cámaras do rol {{role}}",
+        "deleteRole": "O rol {{role}} eliminouse correctamente",
+        "userRolesUpdated_one": "{{count}} usuario con este rol pasou a «viewer», que ten acceso a todas as cámaras.",
+        "userRolesUpdated_other": "{{count}} usuarios con este rol pasaron a «viewer», que ten acceso a todas as cámaras."
+      },
+      "error": {
+        "createRoleFailed": "Non se puido crear o rol: {{errorMessage}}",
+        "updateCamerasFailed": "Non se puideron actualizar as cámaras: {{errorMessage}}",
+        "deleteRoleFailed": "Non se puido eliminar o rol: {{errorMessage}}",
+        "userUpdateFailed": "Non se puideron actualizar os roles dos usuarios: {{errorMessage}}"
+      }
+    },
+    "dialog": {
+      "createRole": {
+        "title": "Crear un rol novo",
+        "desc": "Engade un rol e indica a que cámaras ten acceso."
+      },
+      "editCameras": {
+        "title": "Editar as cámaras do rol",
+        "desc": "Actualiza as cámaras ás que ten acceso o rol <strong>{{role}}</strong>."
+      },
+      "deleteRole": {
+        "title": "Eliminar o rol",
+        "desc": "Esta acción non se pode desfacer. Eliminarase definitivamente o rol e os usuarios que o teñan pasarán ao rol «viewer», que lles dará acceso de espectador a todas as cámaras.",
+        "warn": "Seguro que queres eliminar <strong>{{role}}</strong>?",
+        "deleting": "Eliminando..."
+      },
+      "form": {
+        "role": {
+          "title": "Nome do rol",
+          "placeholder": "Introduce o nome do rol",
+          "desc": "Só se permiten letras, números, puntos e guións baixos.",
+          "roleIsRequired": "O nome do rol é obrigatorio",
+          "roleOnlyInclude": "O nome do rol só pode incluír letras, números, . ou _",
+          "roleExists": "Xa existe un rol con este nome."
+        },
+        "cameras": {
+          "title": "Cámaras",
+          "desc": "Selecciona as cámaras ás que ten acceso este rol. Precísase polo menos unha.",
+          "required": "Hai que seleccionar polo menos unha cámara."
+        }
+      }
+    }
+  },
+  "notification": {
+    "title": "Notificacións",
+    "notificationSettings": {
+      "title": "Configuración das notificacións",
+      "desc": "Frigate pode enviar notificacións push directamente ao teu dispositivo cando se usa no navegador ou está instalado como PWA."
+    },
+    "notificationUnavailable": {
+      "desc": "As notificacións push web requiren un contexto seguro (https://…). É unha limitación do navegador. Accede a Frigate de forma segura para usar as notificacións.",
+      "descPwa": "En iOS, as notificacións push web só están dispoñibles cando Frigate está instalado na pantalla de inicio. Abre o menú Compartir, escolle Engadir á pantalla de inicio e despois abre Frigate desde a icona nova para rexistrar este dispositivo."
+    },
+    "globalSettings": {
+      "title": "Configuración global",
+      "desc": "Suspende temporalmente as notificacións de cámaras concretas en todos os dispositivos rexistrados."
+    },
+    "email": {
+      "title": "Correo electrónico",
+      "placeholder": "p. ex., exemplo@correo.com",
+      "desc": "Precísase un correo electrónico válido, que se usará para avisarte se hai problemas co servizo push."
+    },
+    "cameras": {
+      "title": "Cámaras",
+      "noCameras": "Non hai cámaras dispoñibles",
+      "desc": "Selecciona para que cámaras queres activar as notificacións."
+    },
+    "deviceSpecific": "Configuración deste dispositivo",
+    "registerDevice": "Rexistrar este dispositivo",
+    "unregisterDevice": "Anular o rexistro deste dispositivo",
+    "sendTestNotification": "Enviar unha notificación de proba",
+    "unsavedRegistrations": "Rexistros de notificacións sen gardar",
+    "unsavedChanges": "Cambios nas notificacións sen gardar",
+    "active": "Notificacións activas",
+    "suspended": "Notificacións suspendidas {{time}}",
+    "suspendTime": {
+      "suspend": "Suspender",
+      "5minutes": "Suspender durante 5 minutos",
+      "10minutes": "Suspender durante 10 minutos",
+      "30minutes": "Suspender durante 30 minutos",
+      "1hour": "Suspender durante 1 hora",
+      "12hours": "Suspender durante 12 horas",
+      "24hours": "Suspender durante 24 horas",
+      "custom": "Suspender ata...",
+      "untilRestart": "Suspender ata o reinicio"
+    },
+    "customSuspension": {
+      "title": "Tempo de suspensión personalizado",
+      "description": "Suspende as notificacións desta cámara ata a hora seleccionada.",
+      "untilLabel": "Suspender ata",
+      "invalidTime": "Escolle unha hora futura."
+    },
+    "cancelSuspension": "Cancelar a suspensión",
+    "toast": {
+      "success": {
+        "registered": "O rexistro para recibir notificacións completouse correctamente. Hai que reiniciar Frigate antes de poder enviar notificacións, incluída a de proba.",
+        "settingSaved": "Gardouse a configuración das notificacións."
+      },
+      "error": {
+        "registerFailed": "Non se puido gardar o rexistro das notificacións."
+      }
+    }
+  },
+  "frigatePlus": {
+    "title": "Configuración de Frigate+",
+    "description": "Frigate+ é un servizo de subscrición que dá acceso a máis funcións para a túa instancia de Frigate, como usar modelos de detección de obxectos personalizados e adestrados cos teus propios datos. Aquí podes xestionar a configuración do teu modelo de Frigate+.",
+    "cardTitles": {
+      "api": "API",
+      "currentModel": "Modelo actual",
+      "otherModels": "Outros modelos",
+      "configuration": "Configuración"
+    },
+    "apiKey": {
+      "title": "Clave da API de Frigate+",
+      "formatValid": "Detectouse a clave da API de Frigate+ e ten o formato esperado",
+      "formatInvalid": "Non se detectou a clave da API de Frigate+ ou non ten o formato esperado",
+      "validate": "Validar con Frigate+",
+      "validating": "Validando…",
+      "serverValid": "Frigate+ aceptou esta clave da API",
+      "serverInvalid": "Frigate+ rexeitou esta clave da API",
+      "serverUnreachable": "Non se pode conectar con Frigate+ para validar esta clave da API",
+      "desc": "A clave da API de Frigate+ permite a integración co servizo Frigate+.",
+      "plusLink": "Máis información sobre Frigate+"
+    },
+    "snapshotConfig": {
+      "title": "Configuración das instantáneas",
+      "desc": "Para enviar imaxes a Frigate+ hai que ter activadas as instantáneas na configuración.",
+      "cleanCopyWarning": "Algunhas cámaras teñen as instantáneas desactivadas",
+      "table": {
+        "camera": "Cámara",
+        "snapshots": "Instantáneas"
+      }
+    },
+    "modelInfo": {
+      "title": "Información do modelo",
+      "modelType": "Tipo de modelo",
+      "trainDate": "Data de adestramento",
+      "baseModel": "Modelo base",
+      "plusModelType": {
+        "baseModel": "Modelo base",
+        "userModel": "Con axuste fino"
+      },
+      "supportedDetectors": "Detectores compatibles",
+      "cameras": "Cámaras",
+      "loading": "Cargando a información do modelo…",
+      "error": "Non se puido cargar a información do modelo",
+      "noModelLoaded": "Agora mesmo non hai ningún modelo de Frigate+ cargado.",
+      "availableModels": "Modelos de Frigate+ dispoñibles",
+      "loadingAvailableModels": "Cargando os modelos dispoñibles…",
+      "selectModel": "Selecciona un modelo",
+      "noModelsAvailable": "Non hai modelos dispoñibles",
+      "showIncompatible": "Mostrar os modelos incompatibles",
+      "filter": {
+        "ariaLabel": "Filtrar os modelos por tipo",
+        "baseModels": "Modelos base",
+        "fineTunedModels": "Modelos con axuste fino"
+      },
+      "modelSelect": "Aquí podes seleccionar os teus modelos dispoñibles en Frigate+. Só se poden seleccionar os que son compatibles coa configuración actual do detector."
+    },
+    "changeInDetectorsAndModel": "Cambiar o modelo",
+    "unsavedChanges": "Cambios sen gardar na configuración de Frigate+",
+    "restart_required": "Hai que reiniciar (cambiou o modelo de Frigate+)",
+    "toast": {
+      "success": "Gardouse a configuración de Frigate+. Reinicia Frigate para aplicar os cambios.",
+      "error": "Non se puideron gardar os cambios de configuración: {{errorMessage}}"
+    }
+  },
+  "triggers": {
+    "documentTitle": "Activadores",
+    "semanticSearch": {
+      "desc": "A pesquisa semántica debe estar activada para usar os activadores."
+    },
+    "management": {
+      "title": "Activadores",
+      "desc": "Xestiona os activadores de {{camera}}. Usa o tipo miniatura para reaccionar a miniaturas semellantes á do obxecto seguido que selecciones, e o tipo descrición para reaccionar a descricións semellantes ao texto que indiques."
+    },
+    "addTrigger": "Engadir activador",
+    "table": {
+      "name": "Nome",
+      "type": "Tipo",
+      "content": "Contido",
+      "threshold": "Limiar",
+      "actions": "Accións",
+      "noTriggers": "Non hai activadores configurados para esta cámara.",
+      "edit": "Editar",
+      "deleteTrigger": "Eliminar o activador",
+      "lastTriggered": "Última activación"
+    },
+    "type": {
+      "thumbnail": "Miniatura",
+      "description": "Descrición"
+    },
+    "actions": {
+      "notification": "Enviar notificación",
+      "sub_label": "Engadir subetiqueta",
+      "attribute": "Engadir atributo"
+    },
+    "dialog": {
+      "createTrigger": {
+        "title": "Crear activador",
+        "desc": "Crea un activador para a cámara {{camera}}"
+      },
+      "editTrigger": {
+        "title": "Editar o activador",
+        "desc": "Edita a configuración do activador da cámara {{camera}}"
+      },
+      "deleteTrigger": {
+        "title": "Eliminar o activador",
+        "desc": "Seguro que queres eliminar o activador <strong>{{triggerName}}</strong>? Esta acción non se pode desfacer."
+      },
+      "form": {
+        "name": {
+          "title": "Nome",
+          "placeholder": "Ponlle nome a este activador",
+          "description": "Introduce un nome ou unha descrición que identifique este activador e que non estea repetido",
+          "error": {
+            "minLength": "O campo debe ter polo menos 2 caracteres.",
+            "invalidCharacters": "O campo só pode conter letras, números, guións baixos e guións.",
+            "alreadyExists": "Esta cámara xa ten un activador con este nome."
+          }
+        },
+        "enabled": {
+          "description": "Activar ou desactivar este activador"
+        },
+        "type": {
+          "title": "Tipo",
+          "placeholder": "Selecciona o tipo de activador",
+          "description": "Actívase cando se detecta un obxecto seguido cunha descrición semellante",
+          "thumbnail": "Actívase cando se detecta un obxecto seguido cunha miniatura semellante"
+        },
+        "content": {
+          "title": "Contido",
+          "imagePlaceholder": "Selecciona unha miniatura",
+          "textPlaceholder": "Introduce o texto",
+          "imageDesc": "Só se mostran as 100 miniaturas máis recentes. Se non atopas a que buscas, revisa os obxectos anteriores en Explorar e crea un activador desde o menú de alí.",
+          "textDesc": "Introduce o texto que activará esta acción cando se detecte un obxecto seguido cunha descrición semellante.",
+          "error": {
+            "required": "O contido é obrigatorio."
+          }
+        },
+        "threshold": {
+          "title": "Limiar",
+          "desc": "Establece o limiar de semellanza deste activador. Canto máis alto, máis parecida ten que ser a coincidencia para que se active.",
+          "error": {
+            "min": "O limiar debe ser como mínimo 0",
+            "max": "O limiar debe ser como máximo 1"
+          }
+        },
+        "actions": {
+          "title": "Accións",
+          "desc": "De forma predeterminada, Frigate envía unha mensaxe MQTT para todos os activadores. As subetiquetas engaden o nome do activador á etiqueta do obxecto. Os atributos son metadatos polos que se pode pesquisar e gárdanse á parte nos metadatos do obxecto seguido.",
+          "error": {
+            "min": "Hai que seleccionar polo menos unha acción."
+          }
+        }
+      }
+    },
+    "wizard": {
+      "title": "Crear activador",
+      "step1": {
+        "description": "Configura as opcións básicas do activador."
+      },
+      "step2": {
+        "description": "Define o contido que activará esta acción."
+      },
+      "step3": {
+        "description": "Configura o limiar e as accións deste activador."
+      },
+      "steps": {
+        "nameAndType": "Nome e tipo",
+        "configureData": "Configurar os datos",
+        "thresholdAndActions": "Limiar e accións"
+      }
+    },
+    "toast": {
+      "success": {
+        "createTrigger": "O activador {{name}} creouse correctamente.",
+        "updateTrigger": "O activador {{name}} actualizouse correctamente.",
+        "deleteTrigger": "O activador {{name}} eliminouse correctamente."
+      },
+      "error": {
+        "createTriggerFailed": "Non se puido crear o activador: {{errorMessage}}",
+        "updateTriggerFailed": "Non se puido actualizar o activador: {{errorMessage}}",
+        "deleteTriggerFailed": "Non se puido eliminar o activador: {{errorMessage}}"
+      }
+    }
+  },
+  "maintenance": {
+    "title": "Mantemento",
+    "sync": {
+      "title": "Sincronización de ficheiros multimedia",
+      "desc": "Frigate limpa periodicamente os ficheiros multimedia segundo a túa configuración de retención. É normal ver algúns ficheiros orfos mentres Frigate funciona. Usa esta función para eliminar do disco os ficheiros multimedia orfos que xa non aparecen na base de datos.",
+      "started": "Iniciouse a sincronización de ficheiros multimedia.",
+      "alreadyRunning": "Xa hai unha sincronización en curso",
+      "error": "Non se puido iniciar a sincronización",
+      "currentStatus": "Estado",
+      "jobId": "ID da tarefa",
+      "startTime": "Hora de inicio",
+      "endTime": "Hora de fin",
+      "statusLabel": "Estado",
+      "results": "Resultados",
+      "errorLabel": "Erro",
+      "mediaTypes": "Tipos de ficheiros multimedia",
+      "allMedia": "Todos os ficheiros multimedia",
+      "dryRun": "Simulación",
+      "dryRunEnabled": "Non se eliminará ningún ficheiro",
+      "dryRunDisabled": "Eliminaranse ficheiros",
+      "force": "Forzar",
+      "forceDesc": "Omite o limiar de seguridade e completa a sincronización aínda que se vaia eliminar máis do 50% dos ficheiros.",
+      "verbose": "Detallado",
+      "verboseDesc": "Garda no disco a lista completa de ficheiros orfos para revisala.",
+      "running": "Sincronizando...",
+      "start": "Iniciar a sincronización",
+      "inProgress": "A sincronización está en curso. Esta páxina está desactivada.",
+      "status": {
+        "queued": "Na cola",
+        "running": "En execución",
+        "completed": "Completada",
+        "failed": "Erro",
+        "notRunning": "Detida"
+      },
+      "resultsFields": {
+        "filesChecked": "Ficheiros comprobados",
+        "orphansFound": "Orfos atopados",
+        "orphansDeleted": "Orfos eliminados",
+        "spaceToReclaim": "Espazo por recuperar",
+        "spaceReclaimed": "Espazo recuperado",
+        "aborted": "Cancelada. A eliminación superaría o limiar de seguridade.",
+        "error": "Erro",
+        "totals": "Totais"
+      },
+      "event_snapshots": "Instantáneas de obxectos seguidos",
+      "event_thumbnails": "Miniaturas de obxectos seguidos",
+      "review_thumbnails": "Miniaturas de revisión",
+      "previews": "Vistas previas",
+      "exports": "Exportacións",
+      "recordings": "Gravacións"
+    },
+    "regionGrid": {
+      "title": "Grade de rexións",
+      "desc": "A grade de rexións é unha optimización que aprende onde adoitan aparecer os obxectos de distintos tamaños no campo de visión de cada cámara. Frigate usa estes datos para axustar con eficiencia o tamaño das rexións de detección. A grade constrúese automaticamente co tempo a partir dos obxectos seguidos.",
+      "clear": "Borrar a grade de rexións",
+      "clearConfirmTitle": "Borrar a grade de rexións",
+      "clearConfirmDesc": "Non se recomenda borrar a grade de rexións, salvo que cambiases hai pouco o tamaño do modelo do detector ou a posición física da cámara e teñas problemas co seguimento de obxectos. A grade reconstruirase automaticamente co tempo segundo se sigan obxectos. Hai que reiniciar Frigate para que se apliquen os cambios.",
+      "clearSuccess": "A grade de rexións borrouse correctamente",
+      "clearError": "Non se puido borrar a grade de rexións",
+      "restartRequired": "Hai que reiniciar para que se apliquen os cambios da grade de rexións"
+    }
+  },
+  "configForm": {
+    "global": {
+      "title": "Configuración global",
+      "description": "Esta configuración aplícase a todas as cámaras, salvo que se sobrescriba na configuración propia da cámara."
+    },
+    "camera": {
+      "title": "Configuración da cámara",
+      "description": "Esta configuración aplícase só a esta cámara e sobrescribe a global.",
+      "noCameras": "Non hai cámaras dispoñibles"
+    },
+    "advancedSettingsCount_one": "Configuración avanzada ({{count}})",
+    "advancedSettingsCount_other": "Configuración avanzada ({{count}})",
+    "advancedCount_one": "Avanzado ({{count}})",
+    "advancedCount_other": "Avanzado ({{count}})",
+    "showAdvanced": "Mostrar a configuración avanzada",
+    "tabs": {
+      "sharedDefaults": "Valores predeterminados compartidos",
+      "system": "Sistema",
+      "integrations": "Integracións"
+    },
+    "additionalProperties": {
+      "keyLabel": "Clave",
+      "valueLabel": "Valor",
+      "keyPlaceholder": "Clave nova",
+      "remove": "Quitar",
+      "providerNameLabel": "Nome do provedor",
+      "providerNamePlaceholder": "p. ex., openai",
+      "variableNameLabel": "Nome da variable",
+      "variableNamePlaceholder": "p. ex., MY_VARIABLE",
+      "loggerNameLabel": "Nome do rexistrador",
+      "loggerNamePlaceholder": "p. ex., frigate.record",
+      "keyPatternError": "Usa só letras, números, guións e guións baixos (sen espazos)"
+    },
+    "knownPlates": {
+      "assignedTo": "Asignada a {{name}}",
+      "detected": "Matrículas detectadas",
+      "namePlaceholder": "p. ex., Coche da miña muller",
+      "noneDetected": "Aínda non se detectaron matrículas",
+      "platePlaceholder": "Matrícula ou expresión regular",
+      "search": "Pesquisa ou introduce unha matrícula",
+      "useCustom": "Usar «{{value}}»"
+    },
+    "liveStreams": {
+      "streamNameLabel": "Nome da emisión",
+      "streamNamePlaceholder": "p. ex., Emisión principal HD",
+      "go2rtcStreamLabel": "Emisión de go2rtc",
+      "go2rtcStreamPlaceholder": "Selecciona unha emisión de go2rtc",
+      "go2rtcStreamSearch": "Pesquisa ou introduce o nome dunha emisión…",
+      "noGo2rtcStreams": "Non hai emisións de go2rtc configuradas",
+      "availableStreams": "Emisións dispoñibles",
+      "useCustom": "Usar «{{value}}»",
+      "addStream": "Engadir emisión",
+      "reorderHandle": "Arrastra para cambiar a orde",
+      "transcodedBadge": "Transcodificada",
+      "autoOrder": "Orde automática",
+      "autoOrderTips": "Mide a taxa de bits de cada emisión e ordénaas de maior a menor",
+      "measuring": "Medindo…",
+      "rate": "{{kbps}} kbps",
+      "rateSet": "{{kbps}} kbps (fixada)",
+      "rateFailed": "Non se puido medir"
+    },
+    "liveTranscode": {
+      "title": "Emisións transcodificadas",
+      "description": "Engade emisións de menor calidade que go2rtc transcodifica en tempo real mentres alguén as está vendo.",
+      "unavailable": "As emisións transcodificadas precisan unha emisión de go2rtc como orixe. Engade antes unha en Emisións de go2rtc.",
+      "enable": "Activar as emisións transcodificadas",
+      "source": "Emisión de orixe",
+      "height": "Altura",
+      "heightOption": "{{height}}p",
+      "bitrate": "Taxa de bits (kbps)",
+      "addQuality": "Engadir calidade",
+      "removeQuality": "Quitar calidade"
+    },
+    "timezone": {
+      "defaultOption": "Usar o fuso horario do navegador"
+    },
+    "roleMap": {
+      "empty": "Sen asignacións de roles",
+      "roleLabel": "Rol",
+      "groupsLabel": "Grupos",
+      "addMapping": "Engadir asignación de rol",
+      "remove": "Quitar"
+    },
+    "ffmpegArgs": {
+      "preset": "Preaxuste",
+      "manual": "Argumentos manuais",
+      "inherit": "Herdar da configuración da cámara",
+      "default": "Predeterminado",
+      "auto": "Automático",
+      "autoDescription": "Frigate detecta hardware de Nvidia ou VAAPI. Despois de gardar, este campo mostra o preaxuste detectado, ou Desactivado se non se atopa ningún. O resto do hardware precisa un preaxuste.",
+      "disabled": "Desactivado",
+      "sameAsFfmpeg": "Igual que a aceleración por hardware de FFmpeg",
+      "sameAsRecord": "Igual que os argumentos de saída de gravación",
+      "useGlobalSetting": "Herdar da configuración global",
+      "selectPreset": "Seleccionar preaxuste",
+      "manualPlaceholder": "Introduce argumentos de FFmpeg",
+      "presetLabels": {
+        "preset-rpi-64-h264": "Raspberry Pi (H.264)",
+        "preset-rpi-64-h265": "Raspberry Pi (H.265)",
+        "preset-apple-silicon-h264": "Apple Silicon (H.264)",
+        "preset-apple-silicon-h265": "Apple Silicon (H.265)",
+        "preset-vaapi": "VAAPI (GPU Intel/AMD)",
+        "preset-intel-qsv-h264": "Intel QuickSync (H.264)",
+        "preset-intel-qsv-h265": "Intel QuickSync (H.265)",
+        "preset-nvidia": "GPU NVIDIA",
+        "preset-jetson-h264": "NVIDIA Jetson (H.264)",
+        "preset-jetson-h265": "NVIDIA Jetson (H.265)",
+        "preset-rkmpp": "Rockchip RKMPP",
+        "preset-http-jpeg-generic": "HTTP JPEG (xenérico)",
+        "preset-http-mjpeg-generic": "HTTP MJPEG (xenérico)",
+        "preset-http-reolink": "HTTP - Cámaras Reolink",
+        "preset-rtmp-generic": "RTMP (xenérico)",
+        "preset-rtsp-generic": "RTSP (xenérico)",
+        "preset-rtsp-restream": "RTSP - Retransmisión desde go2rtc",
+        "preset-rtsp-restream-low-latency": "RTSP - Retransmisión desde go2rtc (baixa latencia)",
+        "preset-rtsp-udp": "RTSP - UDP",
+        "preset-rtsp-blue-iris": "RTSP - Blue Iris",
+        "preset-record-generic": "Gravar (xenérico, sen audio)",
+        "preset-record-generic-audio-copy": "Gravar (xenérico + copiar o audio)",
+        "preset-record-generic-audio-aac": "Gravar (xenérico + audio a AAC)",
+        "preset-record-mjpeg": "Gravar - Cámaras MJPEG",
+        "preset-record-jpeg": "Gravar - Cámaras JPEG",
+        "preset-record-ubiquiti": "Gravar - Cámaras Ubiquiti"
+      }
+    },
+    "cameraInputs": {
+      "itemTitle": "Emisión {{index}}",
+      "sourceMode": {
+        "restream": "Retransmisión (go2rtc)",
+        "manual": "Ruta de entrada manual",
+        "go2rtcStreamLabel": "Emisión de go2rtc",
+        "go2rtcStreamPlaceholder": "Selecciona unha emisión de go2rtc",
+        "noGo2rtcStreams": "Non hai emisións de go2rtc configuradas",
+        "go2rtcStreamSearch": "Pesquisar emisións...",
+        "availableStreams": "Emisións dispoñibles",
+        "noMatchingStreams": "Ningunha emisión coincide"
+      }
+    },
+    "restartRequiredField": "Hai que reiniciar",
+    "restartRequiredFooter": "A configuración cambiou: hai que reiniciar",
+    "sections": {
+      "detect": "Detección",
+      "record": "Gravación",
+      "snapshots": "Instantáneas",
+      "motion": "Movemento",
+      "objects": "Obxectos",
+      "review": "Revisión",
+      "audio": "Audio",
+      "notifications": "Notificacións",
+      "live": "Vista en directo",
+      "timestamp_style": "Marcas de tempo",
+      "mqtt": "MQTT",
+      "database": "Base de datos",
+      "telemetry": "Telemetría",
+      "auth": "Autenticación",
+      "tls": "TLS",
+      "proxy": "Proxy",
+      "go2rtc": "go2rtc",
+      "ffmpeg": "FFmpeg",
+      "detectors": "Detectores",
+      "model": "Modelo",
+      "semantic_search": "Pesquisa semántica",
+      "genai": "GenAI",
+      "face_recognition": "Recoñecemento facial",
+      "lpr": "Recoñecemento de matrículas",
+      "birdseye": "Birdseye",
+      "masksAndZones": "Máscaras / Zonas"
+    },
+    "detect": {
+      "title": "Configuración da detección"
+    },
+    "record": {
+      "title": "Configuración da gravación"
+    },
+    "snapshots": {
+      "title": "Configuración das instantáneas"
+    },
+    "motion": {
+      "title": "Configuración do movemento"
+    },
+    "objects": {
+      "title": "Configuración dos obxectos"
+    },
+    "audioLabels": {
+      "summary": "{{count}} etiquetas de audio seleccionadas",
+      "empty": "Non hai etiquetas de audio dispoñibles"
+    },
+    "objectLabels": {
+      "summary": "{{count}} tipos de obxecto seleccionados",
+      "empty": "Non hai etiquetas de obxecto dispoñibles"
+    },
+    "reviewLabels": {
+      "summary": "{{count}} etiquetas seleccionadas",
+      "empty": "Non hai etiquetas dispoñibles"
+    },
+    "filters": {
+      "objectFieldLabel": "{{field}} de {{label}}"
+    },
+    "zoneNames": {
+      "summary": "{{count}} seleccionados",
+      "empty": "Non hai zonas dispoñibles"
+    },
+    "birdseyeModes": {
+      "summary": "{{count}} seleccionados",
+      "options": {
+        "continuous": "Continuo",
+        "motion": "Movemento",
+        "all_objects": "Todos os obxectos",
+        "alerts": "Alertas",
+        "detections": "Deteccións"
+      }
+    },
+    "inputRoles": {
+      "summary": "{{count}} roles seleccionados",
+      "empty": "Non hai roles dispoñibles",
+      "roleInUse": "Xa está asignado a outra emisión",
+      "recordSubConflict": "Unha emisión non pode ter á vez os roles record e record_sub",
+      "options": {
+        "detect": "Detectar",
+        "record": "Gravar",
+        "record_sub": "Gravar (emisión secundaria)",
+        "audio": "Audio"
+      }
+    },
+    "genaiRoles": {
+      "options": {
+        "embeddings": "Embedding",
+        "descriptions": "Descricións",
+        "chat": "Chat",
+        "transcribe": "Transcrición"
+      }
+    },
+    "semanticSearchModel": {
+      "placeholder": "Selecciona un modelo…",
+      "builtIn": "Modelos integrados",
+      "genaiProviders": "Provedores de GenAI"
+    },
+    "semanticSearchModelSize": {
+      "notApplicable": "Non se aplica aos provedores de GenAI"
+    },
+    "review": {
+      "title": "Configuración das revisións"
+    },
+    "audio": {
+      "title": "Configuración do audio"
+    },
+    "notifications": {
+      "title": "Configuración das notificacións"
+    },
+    "live": {
+      "title": "Configuración da vista en directo"
+    },
+    "timestamp_style": {
+      "title": "Configuración da marca de tempo"
+    },
+    "searchPlaceholder": "Pesquisar...",
+    "addCustomLabel": "Engadir unha etiqueta personalizada...",
+    "genaiModel": {
+      "placeholder": "Selecciona ou introduce un modelo…",
+      "search": "Pesquisa ou introduce un modelo…",
+      "noModels": "Non hai modelos dispoñibles",
+      "available": "Modelos dispoñibles",
+      "useCustom": "Usar «{{value}}»",
+      "refresh": "Actualizar os modelos",
+      "probeFailed": "Non se puideron consultar os modelos",
+      "fetchedModels": "A lista de modelos obtívose correctamente"
+    },
+    "ptzPresets": {
+      "placeholder": "Selecciona ou introduce un preaxuste...",
+      "search": "Pesquisa ou introduce un preaxuste...",
+      "noPresets": "Non hai preaxustes dispoñibles",
+      "available": "Preaxustes da cámara",
+      "useCustom": "Usar «{{value}}»"
+    },
+    "defaultRole": {
+      "admin": "Administrador",
+      "viewer": "Espectador",
+      "none": "Ningún (denegar o acceso)"
+    },
+    "audioTranscriptionModel": {
+      "placeholder": "Selecciona un modelo…",
+      "builtIn": "Modelos integrados",
+      "genaiProviders": "Provedores de GenAI"
+    },
+    "audioTranscriptionModelSize": {
+      "notApplicable": "Non se aplica aos provedores de GenAI"
+    }
+  },
+  "globalConfig": {
+    "title": "Configuración global",
+    "description": "Configura as opcións globais, que se aplican a todas as cámaras salvo que se sobrescriban.",
+    "toast": {
+      "success": "A configuración global gardouse correctamente",
+      "error": "Non se puido gardar a configuración global",
+      "validationError": "A validación fallou"
+    }
+  },
+  "cameraConfig": {
+    "title": "Configuración das cámaras",
+    "description": "Configura cada cámara por separado. Estas opcións sobrescriben os valores globais predeterminados.",
+    "overriddenBadge": "Sobrescrito",
+    "resetToGlobal": "Restablecer ao valor global",
+    "toast": {
+      "success": "A configuración da cámara gardouse correctamente",
+      "error": "Non se puido gardar a configuración da cámara"
+    }
+  },
+  "toast": {
+    "success": "A configuración gardouse correctamente",
+    "applied": "A configuración aplicouse correctamente",
+    "go2rtcSyncFailed": "Gardouse, pero non se puido actualizar go2rtc. Reinicia Frigate para aplicar os cambios.",
+    "successRestartRequired": "A configuración gardouse correctamente. Reinicia Frigate para aplicar os cambios.",
+    "error": "Non se puido gardar a configuración",
+    "validationError": "A validación fallou: {{message}}",
+    "resetSuccess": "Restablecer os valores globais predeterminados",
+    "resetError": "Non se puido restablecer a configuración",
+    "saveAllSuccess_one": "Gardouse correctamente {{count}} sección.",
+    "saveAllSuccess_other": "Gardáronse correctamente as {{count}} seccións.",
+    "saveAllSuccessRestartRequired_one": "Gardouse correctamente {{count}} sección. Reinicia Frigate para aplicar os cambios.",
+    "saveAllSuccessRestartRequired_other": "Gardáronse correctamente as {{count}} seccións. Reinicia Frigate para aplicar os cambios.",
+    "saveAllPartial_one": "Gardouse {{successCount}} de {{totalCount}} sección. Con erro: {{failCount}}.",
+    "saveAllPartial_other": "Gardáronse {{successCount}} de {{totalCount}} seccións. Con erro: {{failCount}}.",
+    "saveAllFailure": "Non se puido gardar ningunha sección."
+  },
+  "profiles": {
+    "title": "Perfís",
+    "activeProfile": "Perfil activo",
+    "noActiveProfile": "Ningún perfil activo",
+    "active": "Activo",
+    "activated": "Activouse o perfil «{{profile}}»",
+    "activateFailed": "Non se puido establecer o perfil",
+    "deactivated": "Perfil desactivado",
+    "noProfiles": "Non hai perfís definidos.",
+    "noOverrides": "Sen valores sobrescritos",
+    "cameraCount_one": "{{count}} cámara",
+    "cameraCount_other": "{{count}} cámaras",
+    "columnCamera": "Cámara",
+    "columnOverrides": "Valores sobrescritos polo perfil",
+    "baseConfig": "Configuración base",
+    "addProfile": "Engadir perfil",
+    "newProfile": "Perfil novo",
+    "profileNamePlaceholder": "p. ex., Armado, Ausente, Modo nocturno",
+    "friendlyNameLabel": "Nome do perfil",
+    "profileIdLabel": "ID do perfil",
+    "profileIdDescription": "Identificador interno usado na configuración e nas automatizacións",
+    "nameInvalid": "Só se permiten letras minúsculas, números e guións baixos",
+    "nameDuplicate": "Xa existe un perfil con este nome",
+    "error": {
+      "mustBeAtLeastTwoCharacters": "Debe ter polo menos 2 caracteres",
+      "mustNotContainPeriod": "Non pode conter puntos",
+      "alreadyExists": "Xa existe un perfil con este ID"
+    },
+    "renameProfile": "Cambiar o nome do perfil",
+    "renameSuccess": "O nome do perfil cambiou a «{{profile}}»",
+    "deleteProfile": "Eliminar o perfil",
+    "deleteProfileConfirm": "Queres eliminar o perfil «{{profile}}» de todas as cámaras? Esta acción non se pode desfacer.",
+    "deleteSuccess": "Eliminouse o perfil «{{profile}}»",
+    "createSuccess": "Creouse o perfil «{{profile}}»",
+    "removeOverride": "Quitar os cambios do perfil",
+    "deleteSection": "Eliminar os cambios da sección",
+    "deleteSectionConfirm": "Queres quitar os cambios de {{section}} do perfil {{profile}} en {{camera}}?",
+    "deleteSectionSuccess": "Quitáronse os cambios de {{section}} de {{profile}}",
+    "enableSwitch": "Activar os perfís",
+    "enabledDescription": "Os perfís están activados. Crea un perfil novo abaixo, vai a unha sección da configuración da cámara para facer os cambios e gárdaos para que se apliquen.",
+    "disabledDescription": "Os perfís permiten definir conxuntos con nome de cambios na configuración das cámaras (p. ex., armado, ausente, noite) que se poden activar cando queiras."
+  },
+  "unsavedChanges": "Tes cambios sen gardar",
+  "confirmReset": "Confirmar o restablecemento",
+  "resetToDefaultDescription": "Restableceranse os valores predeterminados de todas as opcións desta sección. Esta acción non se pode desfacer.",
+  "resetToGlobalDescription": "Restableceranse os valores globais predeterminados das opcións desta sección. Esta acción non se pode desfacer.",
+  "go2rtcStreams": {
+    "title": "Emisións de go2rtc",
+    "description": "Xestiona as emisións de go2rtc para retransmitir as cámaras. Cada emisión ten un nome e un ou máis URL de orixe.",
+    "addStream": "Engadir emisión",
+    "addStreamDesc": "Introduce un nome para a emisión nova. Usarase para referirse a ela na configuración da cámara.",
+    "addUrl": "Engadir URL",
+    "sourceNumber": "Orixe {{index}}",
+    "streamName": "Nome da emisión",
+    "streamNamePlaceholder": "p. ex., porta_principal",
+    "streamUrlPlaceholder": "p. ex., rtsp://usuario:contrasinal@192.168.1.100/emision",
+    "deleteStream": "Eliminar a emisión",
+    "deleteStreamConfirm": "Seguro que queres eliminar a emisión «{{streamName}}»? As cámaras que a usan poden deixar de funcionar.",
+    "noStreams": "Non hai emisións de go2rtc configuradas. Engade unha para comezar.",
+    "validation": {
+      "nameRequired": "O nome da emisión é obrigatorio",
+      "nameDuplicate": "Xa existe unha emisión con este nome",
+      "nameInvalid": "O nome da emisión só pode conter letras, números, guións baixos e guións",
+      "urlRequired": "Precísase polo menos un URL"
+    },
+    "renameStream": "Cambiar o nome da emisión",
+    "renameStreamDesc": "Introduce un nome novo para esta emisión. Ao cambialo poden deixar de funcionar as cámaras ou outras emisións que a usan polo nome.",
+    "newStreamName": "Nome novo da emisión",
+    "ffmpeg": {
+      "useFfmpegModule": "Usar o modo de compatibilidade (ffmpeg)",
+      "video": "Vídeo",
+      "audio": "Audio",
+      "hardware": "Aceleración por hardware",
+      "videoCopy": "Copiar",
+      "videoH264": "Transcodificar a H.264",
+      "videoH265": "Transcodificar a H.265",
+      "videoExclude": "Excluír",
+      "audioCopy": "Copiar",
+      "audioAac": "Transcodificar a AAC",
+      "audioOpus": "Transcodificar a Opus",
+      "audioPcmu": "Transcodificar a PCM μ-law",
+      "audioPcma": "Transcodificar a PCM A-law",
+      "audioPcm": "Transcodificar a PCM",
+      "audioMp3": "Transcodificar a MP3",
+      "audioExclude": "Excluír",
+      "hardwareNone": "Sen aceleración por hardware",
+      "hardwareAuto": "Automática (recomendado)",
+      "hardwareVaapi": "VAAPI",
+      "hardwareCuda": "CUDA",
+      "hardwareV4l2m2m": "V4L2 M2M",
+      "hardwareDxva2": "DXVA2",
+      "hardwareVideotoolbox": "VideoToolbox",
+      "addVideoCodec": "Engadir códec de vídeo",
+      "addAudioCodec": "Engadir códec de audio",
+      "removeCodec": "Quitar o códec"
+    }
+  },
+  "birdseye": {
+    "cameraOrder": {
+      "label": "Orde das cámaras",
+      "description": "Arrastra as cámaras para establecer a súa orde no deseño de Birdseye.",
+      "reorderHandle": "Arrastra para cambiar a orde",
+      "saving": "Gardando…",
+      "saved": "Gardado"
+    }
+  },
+  "notificationTtl": {
+    "immediate": "Inmediata",
+    "reliable": "Fiable"
+  },
+  "retainMode": {
+    "all": "Todo",
+    "motion": "Movemento",
+    "active_objects": "Obxectos activos"
+  },
+  "previewQuality": {
+    "very_high": "Moi alta",
+    "high": "Alta",
+    "medium": "Media",
+    "low": "Baixa",
+    "very_low": "Moi baixa"
+  },
+  "ui": {
+    "timeFormat": {
+      "browser": "Navegador",
+      "12hour": "12 horas",
+      "24hour": "24 horas"
+    },
+    "unitSystem": {
+      "metric": "Métrico",
+      "imperial": "Imperial"
+    }
+  },
+  "review": {
+    "imageSource": {
+      "recordings": "Gravacións",
+      "previews": "Vistas previas"
+    },
+    "frameMode": {
+      "frames": "Fotogramas",
+      "annotated_frames": "Fotogramas anotados"
+    }
+  },
+  "logger": {
+    "logLevel": {
+      "debug": "Depuración",
+      "info": "Información",
+      "warning": "Advertencia",
+      "error": "Erro",
+      "critical": "Crítico"
+    }
+  },
+  "onvif": {
+    "profileAuto": "Automático",
+    "profileLoading": "Cargando os perfís...",
+    "autotracking": {
+      "zooming": {
+        "disabled": "Desactivado",
+        "absolute": "Absoluto",
+        "relative": "Relativo"
+      }
+    }
+  },
+  "modelSize": {
+    "small": "Pequeno",
+    "large": "Grande"
+  },
+  "configMessages": {
+    "review": {
+      "recordDisabled": "A gravación está desactivada; non se xerarán elementos de revisión.",
+      "recordRuntimeDisabled": "A gravación está activada na túa configuración, pero agora mesmo está apagada para esta cámara, así que non se xerarán elementos de revisión. Volve acendela desde a vista en directo da cámara ou comproba se a está desactivando un perfil activo.",
+      "detectDisabled": "A detección de obxectos está desactivada. Os elementos de revisión precisan obxectos detectados para clasificar as alertas e as deteccións.",
+      "detectRuntimeDisabled": "A detección de obxectos está activada na túa configuración, pero agora mesmo está apagada para esta cámara. Os elementos de revisión precisan obxectos detectados para clasificar as alertas e as deteccións. Volve acendela desde a vista en directo da cámara ou comproba se a está desactivando un perfil activo.",
+      "allNonAlertDetections": "Toda a actividade que non sexa unha alerta se incluirá como detección.",
+      "genaiImageSourceRecordingsRecordDisabled": "A orixe das imaxes é «recordings», pero a gravación está desactivada. Frigate usará no seu lugar imaxes de vista previa.",
+      "genaiImageSourceRecordingsRecordRuntimeDisabled": "A orixe das imaxes é «recordings», pero a gravación está apagada agora mesmo para esta cámara aínda que a túa configuración a activa. Frigate usará no seu lugar imaxes de vista previa."
+    },
+    "live": {
+      "noGo2rtcStream": "A vista en directo desta cámara usa un reprodutor básico, con menos fotogramas por segundo e sen audio. Configura unha emisión de go2rtc para esta cámara e terás vídeo máis fluído e audio."
+    },
+    "audio": {
+      "noAudioRole": "Ningunha emisión ten definido o rol audio. Debes activalo para que funcione a detección de audio."
+    },
+    "audioTranscription": {
+      "audioDetectionDisabled": "A detección de audio non está activada para esta cámara. A transcrición de audio precisa que estea activa.",
+      "audioDetectionRuntimeDisabled": "A detección de audio está activada na túa configuración, pero agora mesmo está apagada para esta cámara, así que non se transcribirá o audio. Volve acendela desde a vista en directo da cámara ou comproba se a está desactivando un perfil activo.",
+      "genaiProviderSelected": "Hai un provedor de GenAI seleccionado, así que se ignoran as opcións de dispositivo e de tamaño do modelo."
+    },
+    "detect": {
+      "fpsGreaterThanFive": "Non se recomenda establecer os FPS de detección por riba de 5. Os valores máis altos poden causar problemas de rendemento e non achegan ningunha vantaxe.",
+      "resolutionNotProbed": "Frigate non puido determinar a resolución da emisión de detección desta cámara, así que usa o valor predeterminado de 1280x720, que pode non coincidir co da cámara. Axusta a largura e a altura de detección para que coincidan coa emisión.",
+      "disabled": "A detección de obxectos está desactivada. As instantáneas, os elementos de revisión e os enriquecementos, como o recoñecemento facial, o recoñecemento de matrículas e a IA xenerativa, non funcionarán.",
+      "runtimeDisabled": "A detección de obxectos está activada na túa configuración, pero agora mesmo está apagada para esta cámara. As instantáneas, os elementos de revisión e os enriquecementos, como o recoñecemento facial, o recoñecemento de matrículas e a IA xenerativa, non funcionarán ata que se volva acender desde a vista en directo da cámara ou ata que o perfil activo deixe de desactivala.",
+      "sceneWithoutModel": "Non hai ningún modelo de detección configurado para esta escena, así que esta cámara usa o modelo Predeterminado. Engade un modelo para esta escena se queres que a cámara teña o seu.",
+      "resolutionShouldBeMultipleOfFour": "Para obter os mellores resultados, a largura e a altura de detección deberían ser múltiplos de 4. Outros valores pares poden producir defectos visuais ou unha lixeira distorsión na emisión de detección.",
+      "aspectRatioMismatch": "A largura e a altura que introduciches non coinciden coa proporción da resolución de detección actual. A imaxe pode verse estirada ou deformada.",
+      "maxFramesSet": "Establecer un máximo de fotogramas cambia o comportamento predeterminado e desactiva o seguimento de obxectos inmóbiles. Fai falta en moi poucos casos; úsao con precaución.",
+      "squareResolution": "Unha resolución de detección cadrada non é habitual. A largura e a altura de detección deberían coincidir coa proporción da cámara (por exemplo, 16:9), non coas dimensións do modelo de detección de obxectos. Unha proporción que non coincide pode estirar a imaxe e reducir a precisión da detección.",
+      "resolutionHigh": "Esta resolución de detección é máis alta do recomendado e pode aumentar o uso de recursos sen mellorar a precisión. Para a maioría das cámaras recoméndase unha resolución de detección de 1080p ou menos.",
+      "globalResolutionMultipleCameras": "Hai unha resolución de detección global con varias cámaras configuradas. Salvo que todas teñan a mesma resolución e proporción, a largura e a altura de detección deberían definirse en cada cámara segundo a súa proporción nativa."
+    },
+    "model": {
+      "optimizedFor320": "Frigate está optimizado para un modelo de 320x320, a mellor opción para a maioría das instalacións. Un modelo de 640x640 é máis lento e só axuda en casos concretos.",
+      "inputDimensionsNotDetectResolution": "A largura e a altura de entrada do modelo son as dimensións de entrada do modelo de detección de obxectos, non a resolución de detección da cámara. Deben coincidir coas do modelo que uses, normalmente un tamaño cadrado como 320x320 ou 640x640."
+    },
+    "ffmpeg": {
+      "hwaccelManualNotRecommended": "Non se recomenda poñer manualmente os argumentos de aceleración por hardware. Se non tes un requisito concreto, selecciona o preaxuste que corresponda ao teu hardware.",
+      "inputsMissingGo2rtcStream": "Unha das entradas de abaixo apunta a unha retransmisión de go2rtc que xa non existe. Selecciona unha existente ou introduce o URL da cámara manualmente; se non, esta cámara non poderá conectarse."
+    },
+    "objects": {
+      "genaiNoDescriptionsProvider": "Debes configurar un provedor de GenAI co rol «descriptions» para que se xeren descricións."
+    },
+    "faceRecognition": {
+      "globalDisabled": "O enriquecemento de recoñecemento facial debe estar activado para que funcione nesta cámara.",
+      "personNotTracked": "O recoñecemento facial precisa que se siga o obxecto «person». Actívao en Obxectos para esta cámara.",
+      "modelSizeLarge": "O modelo «large» precisa unha GPU ou NPU para ter un rendemento razoable. Usa «small» nos sistemas que só teñen CPU."
+    },
+    "lpr": {
+      "globalDisabled": "O enriquecemento de recoñecemento de matrículas debe estar activado para que LPR funcione nesta cámara.",
+      "vehicleNotTracked": "O recoñecemento de matrículas precisa que se siga un vehículo. Activa «car» ou outro tipo de vehículo en Obxectos para esta cámara.",
+      "modelSizeLarge": "O modelo «large» está optimizado para matrículas de varias liñas. O modelo «small» rende mellor e é o que se debe usar, salvo que na túa rexión haxa matrículas de varias liñas."
+    },
+    "record": {
+      "noRecordRole": "Ningunha emisión ten definido o rol record. A gravación non funcionará.",
+      "noRecordSubRole": "Ningunha emisión ten definido o rol record_sub. A gravación da emisión secundaria non funcionará.",
+      "profileBaseDisabled": "A gravación está desactivada na configuración base desta cámara, así que activala nun perfil non ten efecto. Actívaa na configuración base e usa un perfil para desactivala."
+    },
+    "notifications": {
+      "profileBaseDisabled": "Ningunha cámara ten as notificacións activadas na súa configuración base, así que activalas nun perfil non ten efecto. Actívaas na configuración base de polo menos unha cámara.",
+      "ttlDelay": "As notificacións poden chegar ata 30 segundos tarde e seguir enlazando coa vista en directo despois de que rematase o elemento de revisión."
+    },
+    "birdseye": {
+      "objectTrackingDetectDisabled": "Birdseye inclúe os obxectos seguidos, pero a detección de obxectos está desactivada para esta cámara. A cámara non aparecerá en Birdseye.",
+      "objectTrackingDetectRuntimeDisabled": "Birdseye inclúe os obxectos seguidos, pero a detección de obxectos está apagada agora mesmo para esta cámara aínda que a túa configuración a activa. A cámara non aparecerá en Birdseye ata que se volva acender desde a súa vista en directo ou ata que o perfil activo deixe de desactivala."
+    },
+    "snapshots": {
+      "detectDisabled": "A detección de obxectos está desactivada. As instantáneas xéranse a partir dos obxectos seguidos, así que non se crearán.",
+      "detectRuntimeDisabled": "A detección de obxectos está activada na túa configuración, pero agora mesmo está apagada para esta cámara, así que non se crearán instantáneas. Volve acendela desde a vista en directo da cámara ou comproba se a está desactivando un perfil activo."
+    },
+    "semanticSearch": {
+      "jinav2SmallModelSize": "O tamaño «small» co modelo Jina V2 consome moita RAM e ten un custo de inferencia alto. Recoméndase o modelo «large» cunha GPU dedicada."
+    },
+    "onvif": {
+      "autotrackingNoZones": "O seguimento automático precisa polo menos unha zona. Define unha para esta cámara en Máscaras / Zonas e despois márcaa abaixo como zona obrigatoria."
+    }
+  },
+  "detectionModels": {
+    "title": "Modelos de detección",
+    "description": "Configura os modelos de detección de obxectos e o hardware no que se executa cada un. Engade un modelo para unha escena só se algunhas cámaras precisan un modelo con outro adestramento, como as cámaras térmicas. As cámaras escollen o modelo segundo a escena indicada na súa configuración de detección.",
+    "addModel": "Engadir modelo",
+    "cameras_one": "{{count}} cámara",
+    "cameras_other": "{{count}} cámaras",
+    "scene": {
+      "label": "Escena",
+      "placeholder": "thermal",
+      "description": "Nome para as cámaras ás que vai destinado este modelo. As cámaras escollen un modelo indicando a mesma escena na súa configuración de detección; as que non indican ningunha usan o modelo Predeterminado. Usa as escenas para executar modelos distintos, non para repartir un mesmo modelo entre varios equipos, xa que os modelos que usan o mesmo ficheiro se combinan."
+    },
+    "scenes": {
+      "default": "Predeterminado"
+    },
+    "hardware": {
+      "label": "Hardware",
+      "placeholder": "Seleccionar hardware",
+      "loading": "Buscando hardware de detección...",
+      "none": "Ningún hardware seleccionado",
+      "claimedBy": "usado por {{scene}}",
+      "detectorCount": "Detectores",
+      "countRecommended_one": "Recomendado para {{count}} cámara",
+      "countRecommended_other": "Recomendado para {{count}} cámaras",
+      "unrecognized": "Este modelo está configurado para un hardware que non se atopou neste sistema: {{devices}}",
+      "description": "O hardware no que este modelo executa a detección.",
+      "detectorCountDescription": "Cantos procesos de detección se executan neste hardware. Con máis detectores pódense atender máis cámaras, a cambio de usar máis memoria do dispositivo.",
+      "unitsDescription": "Cada unidade executa o seu propio proceso de detección. Unha unidade que non se pode compartir, como unha Coral, só a pode usar un modelo."
+    },
+    "tabs": {
+      "plus": "Frigate+",
+      "custom": "Modelo personalizado"
+    },
+    "plusModel": {
+      "noModelSelected": "Selecciona un modelo de Frigate+"
+    }
   }
 }

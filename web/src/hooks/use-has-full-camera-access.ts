@@ -1,27 +1,12 @@
-import { useAllowedCameras } from "@/hooks/use-allowed-cameras";
-import useSWR from "swr";
-import { FrigateConfig } from "@/types/frigateConfig";
-import { isReplayCamera } from "@/utils/cameraUtil";
+import { useContext } from "react";
+import { AuthContext } from "@/context/auth-context";
 
 /**
- * Returns true if the current user has access to all cameras.
- * This is used to determine birdseye access — users who can see
- * all cameras should also be able to see the birdseye view.
+ * Returns true if the current user's role has no camera list, which
+ * is only admin and viewer. The server refuses birdseye to every other
+ * role, even one that lists every camera.
  */
 export function useHasFullCameraAccess() {
-  const allowedCameras = useAllowedCameras();
-  const { data: config } = useSWR<FrigateConfig>("config", {
-    revalidateOnFocus: false,
-  });
-
-  if (!config?.cameras) return false;
-
-  const enabledCameraNames = Object.entries(config.cameras)
-    .filter(([name, cam]) => cam.enabled_in_config && !isReplayCamera(name))
-    .map(([name]) => name);
-
-  return (
-    enabledCameraNames.length > 0 &&
-    enabledCameraNames.every((name) => allowedCameras.includes(name))
-  );
+  const { auth } = useContext(AuthContext);
+  return auth.fullCameraAccess;
 }

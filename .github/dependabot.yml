@@ -144,15 +144,18 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
-    allow:
-      - dependency-name: "@docusaurus/*"
-    # No security group here. A grouped security job applies allow and drops
-    # every fix outside @docusaurus/*.
+    # Don't add an allow list here. It filters security updates too, and most
+    # docs alerts are in transitive packages.
     groups:
-      docusaurus:
-        patterns: ["@docusaurus/*"]
+      docs-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      docs-security:
+        applies-to: security-updates
+        patterns: ["*"]
     ignore:
-      # A Docusaurus major needs the openapi plugin and theme moved in the
-      # same commit
-      - dependency-name: "@docusaurus/*"
+      # Version updates only. Security fixes can still bring a major. A
+      # Docusaurus major needs the openapi plugin and theme moved in the same
+      # commit.
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]

@@ -897,7 +897,7 @@ def auth(request: Request):
     "/profile",
     dependencies=[Depends(allow_any_authenticated())],
     summary="Get user profile",
-    description="Returns the current authenticated user's profile including username, role, and allowed cameras. This endpoint requires authentication and returns information about the user's permissions.",
+    description="Returns the current authenticated user's profile including username, role, allowed cameras, and whether the user's role has unrestricted camera access. This endpoint requires authentication and returns information about the user's permissions.",
 )
 def profile(request: Request):
     username = request.headers.get("remote-user", "viewer")
@@ -907,8 +907,17 @@ def profile(request: Request):
     roles_dict = request.app.frigate_config.auth.roles
     allowed_cameras = User.get_allowed_cameras(role, roles_dict, all_camera_names)
 
+    # the UI uses this for Birdseye and camera groups. It has to match the
+    # server's Birdseye check, which refuses any role with a camera list
+    full_camera_access = not is_role_restricted(role, request.app.frigate_config)
+
     response = JSONResponse(
-        content={"username": username, "role": role, "allowed_cameras": allowed_cameras}
+        content={
+            "username": username,
+            "role": role,
+            "allowed_cameras": allowed_cameras,
+            "full_camera_access": full_camera_access,
+        }
     )
 
     if username == "anonymous":

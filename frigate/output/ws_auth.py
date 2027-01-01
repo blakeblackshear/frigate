@@ -41,3 +41,12 @@ def ws_has_camera_access(ws: Any, camera_name: str, config: FrigateConfig) -> bo
             return True
 
     return False
+
+
+def ws_is_watching(ws: Any, camera_name: str, config: FrigateConfig) -> bool:
+    """Return True when a connected, authorized client is watching the camera."""
+    return (
+        not ws.terminated
+        and ws.environ["PATH_INFO"] == f"/{camera_name}"
+        and ws_has_camera_access(ws, camera_name, config)
+    )

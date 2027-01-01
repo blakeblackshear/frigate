@@ -218,10 +218,13 @@ class EventProcessor(threading.Thread):
             # this would be an issue for long running events
             if self.events_in_process[event_data["id"]]["has_clip"]:
                 event_data["has_clip"] = True
-            # unless the snapshot could not be saved when the object ended
-            if self.events_in_process[event_data["id"]][
-                "has_snapshot"
-            ] and not event_data.get("snapshot_save_failed"):
+
+            # the snapshot is only written once the object ends, so the end
+            # message knows whether there is one
+            if (
+                event_type != EventStateEnum.end
+                and self.events_in_process[event_data["id"]]["has_snapshot"]
+            ):
                 event_data["has_snapshot"] = True
 
             event = {
@@ -329,6 +332,8 @@ class EventProcessor(threading.Thread):
             }
             if event_data.get("draw") is not None:
                 event[Event.data]["draw"] = event_data["draw"]
+            if event_data.get("path_data") is not None:
+                event[Event.data]["path_data"] = event_data["path_data"]
             if event_data.get("recognized_license_plate") is not None:
                 event[Event.data]["recognized_license_plate"] = event_data[
                     "recognized_license_plate"

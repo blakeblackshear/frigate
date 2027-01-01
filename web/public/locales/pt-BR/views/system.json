@@ -117,7 +117,7 @@
       "series": {
         "go2rtc": "go2rtc",
         "review_segment": "segmento de revisão",
-        "embeddings": "embeddings",
+        "embeddings": "incorporações",
         "recording": "gravação",
         "audio_detector": "detector de áudio"
       }
@@ -273,7 +273,7 @@
       "review_description_events_per_second": "Descrição de revisão",
       "object_description": "Descrição de objeto",
       "object_description_speed": "Velocidade da descrição de objeto",
-      "classification_events_per_second": "Eventos por segundo de classificação de {{name}}"
+      "classification_events_per_second": "{{name}} Classificação de Eventos por Segundo"
     },
     "averageInf": "Tempo médio de inferência"
   },
@@ -303,7 +303,8 @@
         "ffmpeg_high_cpu": "O uso de CPU do FFmpeg está alto ({{cpu}}% em média)",
         "detect_high_cpu": "O uso de CPU da detecção está alto ({{cpu}}% em média)",
         "object_processing_behind": "O processamento de objetos rastreados não conseguiu acompanhar o ritmo, resultando no descarte de quadros da câmera. Verifique a utilização da CPU e se há limites de CPU ou restrições de alocação de núcleos (pinning) no contêiner ou na máquina virtual que estejam deixando o Frigate com recursos de processamento insuficientes",
-        "analytics_prompt": "Considere compartilhar estatísticas de uso anônimas para ajudar os desenvolvedores a aprimorar o Frigate"
+        "analytics_prompt": "Considere compartilhar estatísticas de uso anônimas para ajudar os desenvolvedores a aprimorar o Frigate",
+        "recording_audio_dropout": "As gravações contêm vídeo, mas praticamente não possuem áudio; por isso, a reprodução no Histórico pode travar. Verifique o áudio da câmera ou a conversão de áudio do go2rtc, ou realize a gravação sem áudio utilizando a predefinição \"Record (Generic, no audio)\""
       },
       "streamPrefix": "Transmissão {{index}}: {{message}}",
       "streamPrefixRestream": "Transmissão {{index}} (via go2rtc): {{message}}",

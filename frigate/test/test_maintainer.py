@@ -425,14 +425,20 @@ class TestMoveSegment(unittest.IsolatedAsyncioTestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    async def _move(self, returncode: int = 0) -> tuple[dict | None, AsyncMock]:
+    async def _move(
+        self, returncode: int = 0, stderr: bytes | None = None
+    ) -> tuple[dict | None, AsyncMock]:
         def fake_exec(*args, **kwargs):
             # ffmpeg leaves its output behind even when it fails partway
             Path(args[-1]).write_bytes(b"remuxed")
             process = MagicMock()
             process.wait = AsyncMock()
             process.returncode = returncode
-            process.stderr = None
+            process.stderr = (
+                None
+                if stderr is None
+                else MagicMock(read=AsyncMock(return_value=stderr))
+            )
             return process
 
         start = datetime.datetime(2026, 4, 17, 15, 0, 0, tzinfo=datetime.UTC)
@@ -483,6 +489,15 @@ class TestMoveSegment(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(os.path.exists(self.dest_path))
         self.assertTrue(os.path.exists(self.cache_path))
         self.assertIn(self.cache_path, self.maintainer.end_time_cache)
+
+    async def test_failed_move_with_undecodable_error_is_kept_for_retry(self):
+        with patch("frigate.record.maintainer.logger.error") as log_error:
+            result, _ = await self._move(returncode=1, stderr=b"bad tag \xff\xc3\xa9")
+
+        self.assertIsNone(result)
+        self.assertFalse(os.path.exists(self.dest_path))
+        self.assertTrue(os.path.exists(self.cache_path))
+        log_error.assert_called_with("bad tag \ufffd\u00e9")
 
 
 REAL = (10.0, True, 9.9)

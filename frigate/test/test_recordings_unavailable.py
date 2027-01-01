@@ -500,13 +500,11 @@ class TestSnapshotFailureReachesTheEvent(unittest.TestCase):
         data = self._end(saved=True)
 
         self.assertTrue(data["has_snapshot"])
-        self.assertNotIn("snapshot_save_failed", data)
 
-    def test_a_snapshot_that_failed_is_dropped_and_flagged(self):
+    def test_a_snapshot_that_failed_is_dropped(self):
         data = self._end(saved=False)
 
         self.assertFalse(data["has_snapshot"])
-        self.assertTrue(data["snapshot_save_failed"])
 
     def _stored_has_snapshot(self, end_data: dict) -> bool:
         with (
@@ -525,22 +523,11 @@ class TestSnapshotFailureReachesTheEvent(unittest.TestCase):
 
         return insert.call_args.args[0][Event.has_snapshot]
 
-    def test_the_event_keeps_an_earlier_snapshot_flag_by_default(self):
-        # long running events are kept as saved even if the setting changes
-        self.obj.obj_data["end_time"] = 1010.0
-        self.obj.has_snapshot = False
-
-        self.assertTrue(self._stored_has_snapshot(self.obj.to_dict()))
-
     def test_the_event_drops_the_flag_when_the_snapshot_failed(self):
         self.obj.obj_data["end_time"] = 1010.0
         self.obj.has_snapshot = False
 
-        self.assertFalse(
-            self._stored_has_snapshot(
-                {**self.obj.to_dict(), "snapshot_save_failed": True}
-            )
-        )
+        self.assertFalse(self._stored_has_snapshot(self.obj.to_dict()))
 
 
 class TestFaceRecognizersOffline(unittest.TestCase):

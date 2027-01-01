@@ -117,12 +117,24 @@ export default function useKeyboardListener(
     [keys, listener],
   );
 
+  // A modifier released in another window never sends a keyup here.
+  const blurListener = useCallback(() => {
+    listener?.(null, {
+      down: false,
+      repeat: false,
+      ctrl: false,
+      shift: false,
+    });
+  }, [listener]);
+
   useEffect(() => {
     document.addEventListener("keydown", keyDownListener);
     document.addEventListener("keyup", keyUpListener);
+    window.addEventListener("blur", blurListener);
     return () => {
       document.removeEventListener("keydown", keyDownListener);
       document.removeEventListener("keyup", keyUpListener);
+      window.removeEventListener("blur", blurListener);
     };
-  }, [listener, keyDownListener, keyUpListener]);
+  }, [listener, keyDownListener, keyUpListener, blurListener]);
 }

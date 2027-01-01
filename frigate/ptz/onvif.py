@@ -442,6 +442,10 @@ class OnvifController:
             presets = []
 
         for preset in presets:
+            # zeep returns None for an empty preset element
+            if preset is None:
+                continue
+
             preset_name = getattr(preset, "Name") or f"preset {preset['token']}"
             # Some cameras (e.g. Reolink) return UTF-8 bytes that zeep decodes
             # as latin-1, producing mojibake. Detect that and repair it by

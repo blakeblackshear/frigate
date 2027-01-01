@@ -1165,6 +1165,7 @@
         "recording_audio_dropout",
         "shm_too_low",
         "object_processing_behind",
+        "thread_crashed",
         "failed_login"
       ],
       "title": "NoticeKindKey",

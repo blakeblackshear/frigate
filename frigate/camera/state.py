@@ -18,13 +18,13 @@ from frigate.config import (
 from frigate.const import CLIPS_DIR, THUMB_DIR
 from frigate.ptz.autotrack import PtzAutoTracker, calculate_max_target_box
 from frigate.track.tracked_object import TrackedObject
+from frigate.util.file import write_file
 from frigate.util.image import (
     SharedMemoryFrameManager,
     draw_box_with_label,
     draw_timestamp,
     is_better_thumbnail,
     is_label_printable,
-    write_image,
 )
 
 logger = logging.getLogger(__name__)
@@ -626,37 +626,45 @@ class CameraState:
         event_id: str,
         label: str,
         draw: dict[str, list[dict]],
-    ) -> None:
+    ) -> bool:
+        """Write the snapshot and thumbnail of a manual or dedicated LPR event.
+
+        Args:
+            frame: Image to save, or None for the camera's current frame
+            event_id: ID of the event
+            label: Label of the event
+            draw: What to draw on the snapshot
+
+        Returns:
+            Whether the snapshot was written
+        """
         img_frame = frame if frame is not None else self.get_current_frame()
+        snapshot_written = False
 
         ret, webp = cv2.imencode(
             ".webp", img_frame, [int(cv2.IMWRITE_WEBP_QUALITY), 80]
         )
 
+        if ret:
+            snapshot_written = write_file(
+                os.path.join(
+                    CLIPS_DIR,
+                    f"{self.name}-{event_id}-clean.webp",
+                ),
+                webp.tobytes(),
+            )
+
         # create thumbnail with max height of 175 and save
         width = int(175 * img_frame.shape[1] / img_frame.shape[0])
         thumb = cv2.resize(img_frame, dsize=(width, 175), interpolation=cv2.INTER_AREA)
-        thumb_path = os.path.join(THUMB_DIR, self.name)
+        ret, webp = cv2.imencode(".webp", thumb)
 
-        # the media volume can be offline, which must not stop this thread
-        try:
-            # first, it also creates the directory the snapshot goes in
-            os.makedirs(thumb_path, exist_ok=True)
+        if ret:
+            write_file(
+                os.path.join(THUMB_DIR, self.name, f"{event_id}.webp"), webp.tobytes()
+            )
 
-            if ret:
-                with open(
-                    os.path.join(
-                        CLIPS_DIR,
-                        f"{self.name}-{event_id}-clean.webp",
-                    ),
-                    "wb",
-                ) as p:
-                    p.write(webp.tobytes())
-        except OSError as err:
-            logger.warning("Unable to save images for event %s: %s", event_id, err)
-            return
-
-        write_image(os.path.join(thumb_path, f"{event_id}.webp"), thumb)
+        return snapshot_written
 
     def shutdown(self) -> None:
         for obj in self.tracked_objects.values():

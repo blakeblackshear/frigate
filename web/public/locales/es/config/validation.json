@@ -31,5 +31,10 @@
     },
     "detect": {
         "dimensionMustBeEven": "Debe ser un número par."
+    },
+    "models": {
+        "defaultRequired": "Un modelo debe usar la escena predeterminada. Sin él, las cámaras que no eligen una escena no tienen ningún modelo al que recurrir.",
+        "sceneDuplicate": "Cada modelo debe usar una escena distinta.",
+        "sameModel": "Los modelos {{scene}} y {{other}} usan el mismo archivo de modelo. Ejecutar un mismo modelo en varias escenas solo reparte el trabajo de detección entre detectores separados, lo que es más lento que un único modelo con todo el hardware asignado a él."
     }
 }

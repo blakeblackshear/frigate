@@ -79,13 +79,17 @@ export default function ExportActionGroup({
     return false;
   });
 
-  const handleDelete = useCallback(() => {
-    if (bypassDialog) {
-      onDelete();
-    } else {
-      setDeleteDialogOpen(true);
-    }
-  }, [bypassDialog, onDelete]);
+  const handleDelete = useCallback(
+    (e: React.MouseEvent) => {
+      // skip the dialog only while the button reads "Delete Now"
+      if (bypassDialog && e.shiftKey) {
+        onDelete();
+      } else {
+        setDeleteDialogOpen(true);
+      }
+    },
+    [bypassDialog, onDelete],
+  );
 
   // ── Remove from case ────────────────────────────────────────────
 

@@ -22,7 +22,9 @@
     "polygonControls": {
         "points_other": "{{count}} titik",
         "undo": "Urungkan titik terakhir",
-        "reset": "Atur ulang poligon"
+        "reset": "Atur ulang poligon",
+        "drawMode": "Gambar",
+        "moveMode": "Pindah"
     },
     "motionHeatmapLabel": "Peta Panas Gerakan",
     "dialog": {
@@ -38,11 +40,11 @@
     "settings": {
         "title": "Pengaturan Pencarian",
         "parallelMode": "Mode paralel",
-        "parallelModeDesc": "Pindai beberapa segmen rekaman secara bersamaan (lebih cepat, tetapi penggunaan CPU jauh lebih tinggi)",
+        "parallelModeDesc": "Pindai beberapa rentang rekaman sekaligus (lebih cepat; menggunakan lebih banyak sumber daya dekode)",
         "threshold": "Ambang Sensitivitas",
         "thresholdDesc": "Nilai yang lebih rendah mendeteksi perubahan yang lebih kecil (1-255)",
         "minArea": "Luas Perubahan Minimum",
-        "minAreaDesc": "Persentase minimum dari wilayah yang diminati yang harus berubah agar dianggap signifikan",
+        "minAreaDesc": "Ukuran minimum satu area bergerak, sebagai persentase dari area pantauan",
         "maxResults": "Jumlah Hasil Maksimum",
         "maxResultsDesc": "Berhenti setelah sebanyak ini cap waktu yang cocok"
     },
@@ -53,7 +55,9 @@
         "invalidTimeRange": "Waktu selesai harus setelah waktu mulai",
         "searchFailed": "Pencarian gagal: {{message}}",
         "polygonTooSmall": "Poligon harus memiliki setidaknya 3 titik",
-        "unknown": "Kesalahan tidak diketahui"
+        "unknown": "Kesalahan tidak diketahui",
+        "alreadyRunning": "Anda sudah memiliki pencarian gerakan yang sedang berjalan. Tunggu hingga selesai atau batalkan.",
+        "tooManySearches": "Terlalu banyak pencarian gerakan yang sedang berjalan. Coba lagi setelah salah satu selesai."
     },
     "changePercentage": "{{percentage}}% berubah",
     "metrics": {
@@ -66,6 +70,9 @@
         "framesDecoded": "Frame didekode",
         "wallTime": "Waktu pencarian",
         "segmentErrors": "Kesalahan segmen",
-        "seconds": "{{seconds}} dtk"
-    }
+        "seconds": "{{seconds}} dtk",
+        "minutesSeconds": "{{minutes}}m {{seconds}}d",
+        "scanSummary": "{{segments}} segmen · {{time}}"
+    },
+    "scanning": "Memindai {{time}}"
 }

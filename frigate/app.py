@@ -5,6 +5,7 @@ import os
 import secrets
 import shutil
 import sys
+import threading
 from collections.abc import Callable
 from multiprocessing import Queue
 from multiprocessing.managers import DictProxy, SyncManager
@@ -75,7 +76,7 @@ from frigate.models import (
     Trigger,
     User,
 )
-from frigate.notices import install_registry
+from frigate.notices import install_registry, raise_notice
 from frigate.notices.registry import NoticeRegistry
 from frigate.object_detection.base import ObjectDetectProcess
 from frigate.object_detection.util import create_detection_input_shm
@@ -365,6 +366,23 @@ class FrigateApp:
     def install_notice_registry(self) -> None:
         self.notice_registry = NoticeRegistry()
         install_registry(self.notice_registry)
+
+    def install_thread_crash_notice(self) -> None:
+        """Raise a notice when one of the app's own threads crashes."""
+        default_hook = threading.excepthook
+
+        def raise_crash_notice(args: threading.ExceptHookArgs) -> None:
+            default_hook(args)
+
+            if args.thread is None or self.stop_event.is_set():
+                return
+
+            # the app holds its permanent threads, unlike the ones started for a job
+            if args.thread in list(vars(self).values()):
+                name = args.thread.name
+                raise_notice("thread_crashed", scope=name, params={"thread": name})
+
+        threading.excepthook = raise_crash_notice
 
     def init_embeddings_client(self) -> None:
         # Create a client for other processes to use
@@ -716,6 +734,7 @@ class FrigateApp:
         self.bind_database()
         self.check_db_data_migrations()
         self.install_notice_registry()
+        self.install_thread_crash_notice()
 
         # Clean up any stale replay camera artifacts (filesystem + DB)
         cleanup_replay_cameras()
