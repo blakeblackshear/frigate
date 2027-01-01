@@ -108,7 +108,8 @@
         "failed_login_one": "Intento de inicio de sesión errado de {{user}}",
         "failed_login_other": "Intentos de inicio de sesión errados de {{user}}",
         "update_available": "Frigate {{version}} está dispoñible",
-        "analytics_prompt": "Considera compartir estatísticas de uso anónimas para axudar os desenvolvedores a mellorar Frigate"
+        "analytics_prompt": "Considera compartir estatísticas de uso anónimas para axudar os desenvolvedores a mellorar Frigate",
+        "thread_crashed": "O fío {{thread}} bloqueouse e deixou de funcionar ata o próximo reinicio de Frigate. Revisa o erro nos rexistros"
       },
       "streamPrefix": "Emisión {{index}}: {{message}}",
       "streamPrefixRestream": "Emisión {{index}} (mediante go2rtc): {{message}}",
