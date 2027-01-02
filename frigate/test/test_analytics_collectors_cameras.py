@@ -4,7 +4,7 @@ import unittest
 
 from frigate.analytics.collectors import cameras
 from frigate.analytics.schema import HeightBucket, HwaccelKey, RetainBucket
-from frigate.test.analytics_helpers import make_config, make_context
+from frigate.test.analytics_helpers import FRONT_CAMERA, make_config, make_context
 
 MASK = {"coordinates": "0,0,1,0,1,1"}
 
@@ -97,6 +97,16 @@ class TestCamerasCollector(unittest.TestCase):
         self.assertEqual((section.audio, section.audio_transcription), (1, 1))
         self.assertEqual(section.sub_stream_record, 0)
         self.assertEqual(section.connection_quality, {"excellent": 1})
+
+    def test_no_cameras_are_in_birdseye_when_it_is_off(self):
+        config = {
+            "birdseye": {"enabled": False},
+            "cameras": {"front": {**FRONT_CAMERA, "birdseye": {"enabled": True}}},
+        }
+
+        section = cameras.collect(make_context(make_config(config)))
+
+        self.assertEqual(section.birdseye, 0)
 
     def test_runtime_disabled_camera_skips_connection_quality(self):
         config = make_config(CONFIG)

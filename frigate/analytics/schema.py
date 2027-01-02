@@ -324,7 +324,9 @@ class CamerasSection(AnalyticsModel):
 
 class EnrichmentUsage(AnalyticsModel):
     enabled: bool = metric("Whether the enrichment is on")
-    model_size: ModelSizeEnum = metric("Configured model size")
+    model_size: ModelSizeEnum | None = metric(
+        "Configured model size, null when the enrichment is off"
+    )
     device: EnrichmentDevice | None = metric(
         "Device the model loaded on, null when it isn't loaded"
     )
@@ -333,21 +335,29 @@ class EnrichmentUsage(AnalyticsModel):
 class SemanticSearchUsage(AnalyticsModel):
     enabled: bool = metric("Whether semantic search is on")
     model: SemanticSearchModel | None = metric(
-        "Embedding model, genai for a GenAI provider"
+        "Embedding model, genai for a GenAI provider, null when semantic search is off"
     )
-    model_size: ModelSizeEnum = metric("Configured model size")
+    model_size: ModelSizeEnum | None = metric(
+        "Configured model size, null when semantic search is off or uses a GenAI "
+        "provider"
+    )
     device: EnrichmentDevice | None = metric(
         "Device the model loaded on, null when it isn't loaded"
     )
-    triggers: int = count("Semantic search triggers across cameras")
+    triggers: int = count(
+        "Semantic search triggers across enabled cameras, 0 when semantic search is off"
+    )
 
 
 class TranscriptionUsage(AnalyticsModel):
-    enabled: bool = metric("Whether audio transcription is on")
+    enabled: bool = metric("Whether audio transcription is on for any enabled camera")
     model: TranscriptionModel | None = metric(
-        "Transcription model, genai for a GenAI provider"
+        "Transcription model, genai for a GenAI provider, null when transcription is "
+        "off"
     )
-    model_size: ModelSizeEnum = metric("Configured model size")
+    model_size: ModelSizeEnum | None = metric(
+        "Configured model size, null when transcription is off or uses a GenAI provider"
+    )
 
 
 class GenAIUsage(AnalyticsModel):
@@ -364,7 +374,9 @@ class ClassificationUsage(AnalyticsModel):
 
 class BirdseyeUsage(AnalyticsModel):
     enabled: bool = metric("Whether birdseye is on")
-    modes: list[BirdseyeModeEnum] = metric("Birdseye modes")
+    modes: list[BirdseyeModeEnum] | None = metric(
+        "Birdseye modes, null when birdseye is off"
+    )
     restream: bool = metric("Whether birdseye is restreamed")
 
 
