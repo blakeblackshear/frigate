@@ -49,11 +49,11 @@ def _config(autotracking_enabled: bool) -> FrigateConfig:
     )
 
 
-def _make_profile() -> MagicMock:
+def _make_profile(token: str = "profile_1", has_encoder: bool = True) -> MagicMock:
     profile = MagicMock()
-    profile.token = "profile_1"
+    profile.token = token
     profile.Name = "MainStream"
-    profile.VideoEncoderConfiguration = MagicMock()
+    profile.VideoEncoderConfiguration = MagicMock() if has_encoder else None
     ptz_config = MagicMock()
     ptz_config.token = "ptz_config_1"
     ptz_config.DefaultContinuousPanTiltVelocitySpace = "space"
@@ -166,6 +166,47 @@ class TestOnvifInitRequests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(await controller._init_onvif(CAMERA))
         self.assertIsNone(controller.cams[CAMERA]["video_source_token"])
+
+    async def test_profile_with_encoder_is_preferred_but_not_required(self) -> None:
+        # Media1 profiles for H.265 streams have no encoder
+        h265 = _make_profile("h265", has_encoder=False)
+        h265_sub = _make_profile("h265_sub", has_encoder=False)
+        h264 = _make_profile("h264")
+        h264_sub = _make_profile("h264_sub")
+
+        for profiles, expected in (
+            ([h265, h265_sub], ["h265", "h265_sub"]),
+            ([h265, h264, h264_sub], ["h264", "h264_sub", "h265"]),
+        ):
+            with self.subTest(expected=expected):
+                controller = _make_controller(autotracking_enabled=False)
+                onvif = controller.cams[CAMERA]["onvif"]
+                media = onvif.create_media_service.return_value
+                media.GetProfiles.return_value = profiles
+
+                self.assertTrue(await controller._init_onvif(CAMERA))
+
+                cam = controller.cams[CAMERA]
+                self.assertEqual(cam["move_request"].ProfileToken, expected[0])
+                self.assertEqual([p["token"] for p in cam["profiles"]], expected)
+
+    async def test_configured_profile_does_not_need_an_encoder(self) -> None:
+        h264 = _make_profile("h264")
+        h265 = _make_profile("h265", has_encoder=False)
+        h265.Name = "H265Stream"
+
+        for configured in (h265.token, h265.Name):
+            with self.subTest(configured=configured):
+                controller = _make_controller(autotracking_enabled=False)
+                controller.config.cameras[CAMERA].onvif.profile = configured
+                onvif = controller.cams[CAMERA]["onvif"]
+                media = onvif.create_media_service.return_value
+                media.GetProfiles.return_value = [h264, h265]
+
+                self.assertTrue(await controller._init_onvif(CAMERA))
+
+                move_request = controller.cams[CAMERA]["move_request"]
+                self.assertEqual(move_request.ProfileToken, "h265")
 
     async def test_init_skips_empty_presets(self) -> None:
         # zeep parses an empty Preset element as None

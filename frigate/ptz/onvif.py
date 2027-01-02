@@ -231,13 +231,14 @@ class OnvifController:
         valid_profiles = [
             p
             for p in profiles
-            if p.VideoEncoderConfiguration
-            and p.PTZConfiguration
+            if p.PTZConfiguration
             and (
                 p.PTZConfiguration.DefaultContinuousPanTiltVelocitySpace is not None
                 or p.PTZConfiguration.DefaultContinuousZoomVelocitySpace is not None
             )
         ]
+
+        valid_profiles.sort(key=lambda p: not p.VideoEncoderConfiguration)
 
         # store available profiles for API response and log for debugging
         cam["profiles"] = [
