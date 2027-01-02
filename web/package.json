@@ -128,7 +128,6 @@
   },
   "overrides": {
     "@radix-ui/react-compose-refs": "1.1.2",
-    "@radix-ui/react-slot": "1.5.5",
-    "minimatch": "11.0.10"
+    "@radix-ui/react-slot": "1.5.5"
   }
 }

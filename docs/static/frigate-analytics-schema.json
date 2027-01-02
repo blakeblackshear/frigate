@@ -30,12 +30,19 @@
           "x-public": true
         },
         "modes": {
-          "description": "Birdseye modes",
-          "items": {
-            "$ref": "#/$defs/BirdseyeModeEnum"
-          },
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/BirdseyeModeEnum"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Birdseye modes, null when birdseye is off",
           "title": "Modes",
-          "type": "array",
           "x-public": true
         },
         "restream": {
@@ -548,8 +555,15 @@
           "x-public": true
         },
         "model_size": {
-          "$ref": "#/$defs/ModelSizeEnum",
-          "description": "Configured model size",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSizeEnum"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Configured model size, null when the enrichment is off",
           "x-public": true
         }
       },
@@ -1280,16 +1294,23 @@
               "type": "null"
             }
           ],
-          "description": "Embedding model, genai for a GenAI provider",
+          "description": "Embedding model, genai for a GenAI provider, null when semantic search is off",
           "x-public": true
         },
         "model_size": {
-          "$ref": "#/$defs/ModelSizeEnum",
-          "description": "Configured model size",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSizeEnum"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Configured model size, null when semantic search is off or uses a GenAI provider",
           "x-public": true
         },
         "triggers": {
-          "description": "Semantic search triggers across cameras",
+          "description": "Semantic search triggers across enabled cameras, 0 when semantic search is off",
           "minimum": 0,
           "title": "Triggers",
           "type": "integer",
@@ -1352,7 +1373,7 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {
-          "description": "Whether audio transcription is on",
+          "description": "Whether audio transcription is on for any enabled camera",
           "title": "Enabled",
           "type": "boolean",
           "x-public": true
@@ -1366,12 +1387,19 @@
               "type": "null"
             }
           ],
-          "description": "Transcription model, genai for a GenAI provider",
+          "description": "Transcription model, genai for a GenAI provider, null when transcription is off",
           "x-public": true
         },
         "model_size": {
-          "$ref": "#/$defs/ModelSizeEnum",
-          "description": "Configured model size",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSizeEnum"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Configured model size, null when transcription is off or uses a GenAI provider",
           "x-public": true
         }
       },

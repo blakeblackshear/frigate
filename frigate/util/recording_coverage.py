@@ -453,11 +453,16 @@ def _clip_key_frames(
         return None, 0
 
     clip_start = clip_from if clip_from is not None else 0
-    relative = [
-        int(k) - clip_start
-        for k in keyframes
-        if clip_start <= k < clip_start + duration
-    ]
+
+    # keyframes 1 ms or less apart can share an offset, and nginx-vod fails
+    # the whole mapping on a gap of 0
+    relative = sorted(
+        {
+            int(k) - clip_start
+            for k in keyframes
+            if clip_start <= k < clip_start + duration
+        }
+    )
 
     if len(relative) < 2:
         return None, 0

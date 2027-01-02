@@ -153,23 +153,30 @@ if [[ "$(id -u)" -eq 0 ]]; then
     if [[ "${FRIGATE_RUN_AS_ROOT:-false}" == "true" ]]; then
         rm -f /config/.permissions_version
     else
-        # Only when a mount backs /media/frigate itself: under a parent /media
-        # mount, a dedicated volume added later would be shadowed and skipped
         sentinel_args=(--sentinel /config/.permissions_version)
+        sentinel_mode=""
         root_services_mode=""
         if [[ -n "${FRIGATE_ROOT_SERVICES:-}" ]]; then
             # || true: an all-empty list (",") fails grep -v and errexit would kill the boot
             root_services_mode=$(tr ',' '\n' <<< "${FRIGATE_ROOT_SERVICES//[[:space:]]/}" | grep -v '^$' | sort -u | paste -sd, - || true)
-            if [[ -n "$root_services_mode" ]]; then
-                sentinel_args+=(--mode "$root_services_mode")
-            fi
+            sentinel_mode="$root_services_mode"
         fi
-        if ! awk '$2 == "/media/frigate" || $2 ~ /^\/media\/frigate\//' /proc/mounts | grep -q .; then
+        if awk '$2 == "/media/frigate" || $2 ~ /^\/media\/frigate\//' /proc/mounts | grep -q .; then
+            if ! mountpoint --quiet /media/frigate; then
+                # Docker creates this parent of the subdirectory mounts as root in
+                # every new container, and the sweep would read it as a replaced volume
+                chown "${PUID:-1000}:${PGID:-1000}" /media/frigate || true
+            fi
+        elif mountpoint --quiet /media; then
+            # Home Assistant mounts /media. Recording that in the sentinel makes a
+            # share mounted later at /media/frigate sweep instead of being skipped
+            sentinel_mode="${sentinel_mode:+${sentinel_mode}:}media"
+        else
+            # The container layer is new on every recreate
             sentinel_args=()
-        elif ! mountpoint --quiet /media/frigate; then
-            # Docker creates this parent of the subdirectory mounts as root in
-            # every new container, and the sweep would read it as a replaced volume
-            chown "${PUID:-1000}:${PGID:-1000}" /media/frigate || true
+        fi
+        if [[ -n "$sentinel_mode" ]]; then
+            sentinel_args+=(--mode "$sentinel_mode")
         fi
         /usr/local/bin/fix-ownership "${sentinel_args[@]}" \
             "${PUID:-1000}" "${PGID:-1000}" /config /media/frigate

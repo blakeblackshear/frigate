@@ -791,6 +791,7 @@ There are important limitations in HA OS to be aware of:
 - AMD GPUs are not supported because HA OS does not include the mesa driver.
 - Intel NPUs require Home Assistant OS 18.4 or newer. Earlier releases do not include the NPU firmware.
 - Nvidia GPUs are not supported because HA Apps do not support the Nvidia runtime.
+- Frigate can't run fully as a non-root user. The main process stays root, while go2rtc and nginx run unprivileged. See [Home Assistant OS](../configuration/non_root.md#home-assistant-os).
 
 :::
 

@@ -15,7 +15,6 @@ from typing import Any
 
 import numpy as np
 import psutil
-from peewee import fn
 
 from frigate.comms.detections_updater import DetectionSubscriber, DetectionTypeEnum
 from frigate.comms.inter_process import InterProcessRequestor
@@ -221,11 +220,13 @@ class RecordingMaintainer(threading.Thread):
 
         if key not in self.last_segment_end:
             last_db_end = (
-                Recordings.select(fn.MAX(Recordings.end_time))
+                Recordings.select(Recordings.end_time)
                 .where(
                     Recordings.camera == camera,
                     Recordings.stream_type == stream_type,
                 )
+                .order_by(Recordings.start_time.desc())
+                .limit(1)
                 .scalar()
             )
             # the 0.0 sentinel keeps the seed query from repeating

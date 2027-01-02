@@ -18,6 +18,7 @@ from frigate.analytics.schema import (
     UserRole,
 )
 from frigate.config.camera.genai import GenAIProviderEnum, GenAIRoleEnum
+from frigate.config.classification import ModelSizeEnum
 from frigate.const import REPLAY_CAMERA_PREFIX
 from frigate.models import User
 
@@ -80,6 +81,18 @@ def transcription_model(model: object) -> TranscriptionModel | None:
     return TranscriptionModel.whisper if name == "whisper" else TranscriptionModel.genai
 
 
+def local_model_size(
+    enabled: bool,
+    size: ModelSizeEnum,
+    model: SemanticSearchModel | TranscriptionModel | None = None,
+) -> ModelSizeEnum | None:
+    """The configured size, or None when the feature is off or runs on GenAI."""
+    if not enabled or model in (SemanticSearchModel.genai, TranscriptionModel.genai):
+        return None
+
+    return size
+
+
 def users() -> dict[UserRole, int]:
     """Count users by role, with any custom role counted as custom."""
     roles: Counter[UserRole] = Counter(
@@ -95,7 +108,7 @@ def collect(ctx: ReportContext) -> FeaturesSection:
     cameras = [
         camera
         for name, camera in config.cameras.items()
-        if not name.startswith(REPLAY_CAMERA_PREFIX)
+        if camera.enabled_in_config and not name.startswith(REPLAY_CAMERA_PREFIX)
     ]
     providers: Counter[GenAIProviderEnum] = Counter(
         genai.provider for genai in config.genai.values()
@@ -104,29 +117,45 @@ def collect(ctx: ReportContext) -> FeaturesSection:
         role for genai in config.genai.values() for role in genai.roles
     )
     custom = list(config.classification.custom.values())
+    face = config.face_recognition
+    lpr = config.lpr
+    semantic = config.semantic_search
+    embedding_model = semantic_model(semantic.model) if semantic.enabled else None
+    transcription = config.audio_transcription
+    birdseye = config.birdseye
+
+    # cameras inherit the global setting, and the model loads only if one has it on
+    transcribing = any(camera.audio_transcription.enabled for camera in cameras)
+    speech_model = transcription_model(transcription.model) if transcribing else None
 
     return FeaturesSection(
         face_recognition=EnrichmentUsage(
-            enabled=config.face_recognition.enabled,
-            model_size=config.face_recognition.model_size,
+            enabled=face.enabled,
+            model_size=local_model_size(face.enabled, face.model_size),
             device=enrichment_device(devices.get("face_recognition")),
         ),
         lpr=EnrichmentUsage(
-            enabled=config.lpr.enabled,
-            model_size=config.lpr.model_size,
+            enabled=lpr.enabled,
+            model_size=local_model_size(lpr.enabled, lpr.model_size),
             device=enrichment_device(devices.get("lpr")),
         ),
         semantic_search=SemanticSearchUsage(
-            enabled=config.semantic_search.enabled,
-            model=semantic_model(config.semantic_search.model),
-            model_size=config.semantic_search.model_size,
+            enabled=semantic.enabled,
+            model=embedding_model,
+            model_size=local_model_size(
+                semantic.enabled, semantic.model_size, embedding_model
+            ),
             device=enrichment_device(devices.get("semantic_search")),
-            triggers=sum(len(camera.semantic_search.triggers) for camera in cameras),
+            triggers=sum(len(camera.semantic_search.triggers) for camera in cameras)
+            if semantic.enabled
+            else 0,
         ),
         audio_transcription=TranscriptionUsage(
-            enabled=config.audio_transcription.enabled,
-            model=transcription_model(config.audio_transcription.model),
-            model_size=config.audio_transcription.model_size,
+            enabled=transcribing,
+            model=speech_model,
+            model_size=local_model_size(
+                transcribing, transcription.model_size, speech_model
+            ),
         ),
         genai=GenAIUsage(providers=histogram(providers), roles=histogram(roles)),
         classification_models=ClassificationUsage(
@@ -134,9 +163,9 @@ def collect(ctx: ReportContext) -> FeaturesSection:
             object=sum(1 for model in custom if model.object_config is not None),
         ),
         birdseye=BirdseyeUsage(
-            enabled=config.birdseye.enabled,
-            modes=list(config.birdseye.modes),
-            restream=config.birdseye.restream,
+            enabled=birdseye.enabled,
+            modes=list(birdseye.modes) if birdseye.enabled else None,
+            restream=birdseye.enabled and birdseye.restream,
         ),
         mqtt=config.mqtt.enabled,
         notifications=config.notifications.enabled

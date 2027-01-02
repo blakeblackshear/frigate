@@ -185,7 +185,7 @@ def collect(ctx: ReportContext) -> CamerasSection:
         flags["audio_transcription"] += (
             camera.audio.enabled and camera.audio_transcription.enabled
         )
-        flags["birdseye"] += camera.birdseye.enabled
+        flags["birdseye"] += ctx.config.birdseye.enabled and camera.birdseye.enabled
         flags["onvif"] += bool(camera.onvif.host)
         flags["autotracking"] += camera.onvif.autotracking.enabled
         flags["face_recognition"] += camera.face_recognition.enabled
