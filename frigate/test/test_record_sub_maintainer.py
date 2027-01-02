@@ -756,3 +756,32 @@ class TestSegmentChainSeeding(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(calls[0].args[3].timestamp(), self.T0 + 10.75, places=3)
         # second segment chains off the first's in-memory end
         self.assertAlmostEqual(calls[1].args[2].timestamp(), self.T0 + 10.75, places=3)
+
+    async def test_seeds_from_the_newest_row_of_the_stream(self):
+        maintainer = _build_chaining_maintainer(self.T0)
+        maintainer.last_segment_end = {}
+
+        for camera, stream_type, start, duration in (
+            ("test_cam", "main", self.T0 - 20, 10.35),
+            ("test_cam", "main", self.T0 - 10, 10.35),
+            # ends after the newest row, so MAX(end_time) would pick it
+            ("test_cam", "main", self.T0 - 300, 500),
+            ("test_cam", "sub", self.T0 - 5, 10.35),
+            ("other_cam", "main", self.T0, 10.35),
+        ):
+            Recordings.create(
+                id=f"{camera}-{stream_type}-{start}",
+                camera=camera,
+                path=f"/recordings/{camera}-{stream_type}-{start}.mp4",
+                start_time=start,
+                end_time=start + duration,
+                duration=duration,
+                stream_type=stream_type,
+            )
+
+        self.assertAlmostEqual(
+            maintainer._get_last_segment_end("test_cam", "main"),
+            self.T0 + 0.35,
+            places=3,
+        )
+        self.assertIsNone(maintainer._get_last_segment_end("other_cam", "sub"))
